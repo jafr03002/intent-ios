@@ -155,7 +155,7 @@ struct OnboardingPageDots: View {
         HStack(spacing: 6) {
             ForEach(0..<count, id: \.self) { i in
                 Capsule()
-                    .fill(i == index ? Color.white : Color.intent.secondary)
+                    .fill(i == index ? Color.white : Color.white.opacity(0.28)) // secondary (#202023) vanished on black
                     .frame(width: i == index ? 24 : 6, height: 6)
                     .contentShape(Rectangle().inset(by: -8))
                     .onTapGesture { onSelect?(i) }

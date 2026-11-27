@@ -91,7 +91,7 @@ public enum PresentationDeck {
     /// Calibration is "a week" with no count; later phases are numbered from week 2.
     public static func timeline(goal: String) -> [Phase] {
         let calibration = Phase(phase: "calibration", weeks: "First", length: nil, title: "Calibration",
-                                motive: "Find your footing while we dial in your calories.", deloads: false)
+                                motive: "Learn your sessions and settle your form before the real work starts.", deloads: false)
         switch goal {
         case "gain_weight":
             return [calibration,
@@ -163,6 +163,20 @@ public enum PresentationDeck {
     }
 
     /// The focus muscles without "No preference".
+    /// Whether the program really gives the focus muscles extra volume: every focus
+    /// muscle has more weekly sets than the other muscles' average. The Volume page
+    /// only claims "with extra for your …" when this holds.
+    public static func focusGetsExtra(_ volume: [MuscleVolume], focus: [String]) -> Bool {
+        let keys = Set(focus.map(muscleKey))
+        guard !keys.isEmpty else { return false }
+        let others = volume.filter { !keys.contains($0.muscle) }
+        let othersAverage = others.isEmpty ? 0 : Double(others.reduce(0) { $0 + $1.sets }) / Double(others.count)
+        return keys.allSatisfy { key in
+            guard let row = volume.first(where: { $0.muscle == key }) else { return false }
+            return Double(row.sets) > othersAverage
+        }
+    }
+
     public static func focus(_ priorityMuscles: [String]) -> [String] {
         priorityMuscles.filter { $0 != "No preference" }
     }
@@ -217,6 +231,20 @@ public enum StartDayPicker {
             guard dayNum >= 1, dayNum <= daysInMonth else { return nil }
             return cal.date(byAdding: .day, value: dayNum - 1, to: monthStart)
         }
+    }
+
+    /// `monthCells` without the leading week rows that are entirely before `today`,
+    /// so the picker opens on days that can actually be picked instead of a block
+    /// of greyed-out past days pushing them below the fold.
+    public static func monthCellsFrom(_ month: Date, today: Date, timeZone: TimeZone = .current) -> [Date?] {
+        let cells = monthCells(month, timeZone: timeZone)
+        var firstRow = 0
+        while firstRow * 7 < cells.count {
+            let row = cells[(firstRow * 7)..<min(cells.count, firstRow * 7 + 7)]
+            if row.contains(where: { $0.map { $0 >= today } ?? false }) { break }
+            firstRow += 1
+        }
+        return firstRow * 7 >= cells.count ? cells : Array(cells[(firstRow * 7)...])
     }
 
     /// The window a start day can be picked in: today through 30 days out.
