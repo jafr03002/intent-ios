@@ -50,6 +50,9 @@ struct OnboardingCommitmentView: View {
             let height = geo.size.height
             // The snap point: halfway down the space under the title.
             let snapCentre = Self.headerBottom + (height - Self.headerBottom) / 2
+            // The same point on screen: rows measure themselves globally, which is
+            // immune to the scroll view's safe-area padding.
+            let globalSnap = geo.frame(in: .global).minY + snapCentre
             ZStack(alignment: .top) {
                 Color.intent.background.ignoresSafeArea()
                 OnboardingLetterWash(bookend: false)
@@ -58,7 +61,7 @@ struct OnboardingCommitmentView: View {
                         VStack(spacing: 0) {
                             LazyVStack(spacing: 0) {
                                 ForEach(0..<(showAll ? Self.lastOffset + 1 : Self.firstWeek), id: \.self) { i in
-                                    row(i, snapCentre: snapCentre) {
+                                    row(i, snapCentre: globalSnap) {
                                         withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo(i, anchor: .top) }
                                     }
                                     .id(i)
@@ -75,7 +78,6 @@ struct OnboardingCommitmentView: View {
                             }
                         }
                     }
-                    .coordinateSpace(name: "days")
                     .scrollIndicators(.hidden)
                     .scrollTargetBehavior(.viewAligned)
                     // Row tops align here, which puts their middles on the snap point.
@@ -83,7 +85,7 @@ struct OnboardingCommitmentView: View {
                     .safeAreaPadding(.bottom, max(0, height - snapCentre - Self.rowHeight / 2))
                     .mask(fade(height: height))
                     .onPreferenceChange(RowMidKey.self) { mids in
-                        guard let nearest = mids.min(by: { abs($0.value - snapCentre) < abs($1.value - snapCentre) })?.key,
+                        guard let nearest = mids.min(by: { abs($0.value - globalSnap) < abs($1.value - globalSnap) })?.key,
                               nearest != centred else { return }
                         centred = nearest
                     }
@@ -175,11 +177,11 @@ struct OnboardingCommitmentView: View {
         }
         .buttonStyle(.plain)
         .background(GeometryReader { g in
-            Color.clear.preference(key: RowMidKey.self, value: [i: g.frame(in: .named("days")).midY])
+            Color.clear.preference(key: RowMidKey.self, value: [i: g.frame(in: .global).midY])
         })
         // Full size on the snap point, shrinking and dimming with distance.
         .visualEffect { [rowHeight = Self.rowHeight] content, proxy in
-            let mid = proxy.frame(in: .scrollView).midY
+            let mid = proxy.frame(in: .global).midY
             let t = min(abs(mid - snapCentre) / (rowHeight * 2.2), 1)
             return content
                 .scaleEffect(1 - t * 0.42, anchor: .leading)
