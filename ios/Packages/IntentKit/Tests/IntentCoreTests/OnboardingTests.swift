@@ -250,6 +250,62 @@ struct PresentationDeckTests {
         #expect(!PresentationDeck.isRealSchedule(p))
     }
 
+    @Test func fivePagesWithSessionsInsideProgram() {
+        #expect(PresentationDeck.Page.allCases.map(\.rawValue) == ["letter", "program", "journey", "volume", "happy"])
+    }
+
+    @Test func programSentencesAreAtMostTwo() {
+        var p = Program(id: 1, aiGenerated: true, days: [day(1, "A", minutes: 60, []), day(2, "B", minutes: 60, []),
+                                                         day(3, "C", minutes: 60, []), day(4, "D", minutes: 60, [])],
+                        generatedAt: "x")
+        p.splitType = "Upper/Lower"
+        let text = { (parts: [PresentationDeck.Part]) in parts.map(\.text).joined() }
+        #expect(text(PresentationDeck.programSentences(p, focus: ["Chest", "Shoulders"], injuries: nil))
+            == "I've set up an upper / lower split on the four days you have.")
+        #expect(text(PresentationDeck.programSentences(p, focus: [], injuries: "Left shoulder"))
+            == "I've set up an upper / lower split on the four days you have. I've picked exercises that work around your injury.")
+        p.splitType = "full_body"
+        #expect(text(PresentationDeck.programSentences(p, focus: [], injuries: "  ")) == "I've set up a full body split on the four days you have.")
+    }
+
+    @Test func journeyShowsWeightsOnlyWhereTheyChange() {
+        typealias I = PresentationDeck.JourneyItem
+        let cut = PresentationDeck.journey(goal: "lose_weight", start: 84, goalWeight: 75)
+        // 84 now → calibration, mini cut → 80 (est) → deload, diet → 75 goal.
+        #expect(cut == [
+            I.node(weight: 84, kind: .start),
+            I.span(title: "Calibration", weeks: 1, live: true, deloadEvery: nil),
+            I.span(title: "Mini cut", weeks: 6, live: false, deloadEvery: nil),
+            I.node(weight: 80, kind: .estimate),
+            I.span(title: "Deload", weeks: 1, live: false, deloadEvery: nil),
+            I.span(title: "Diet", weeks: 14, live: false, deloadEvery: nil),
+            I.node(weight: 75, kind: .goal),
+        ])
+        let bulk = PresentationDeck.journey(goal: "gain_weight", start: 76, goalWeight: 82)
+        #expect(bulk.count == 4)
+        #expect(bulk[2] == I.span(title: "Bulk", weeks: 26, live: false, deloadEvery: 8))
+        // Maintenance has no goal weight and no end.
+        let general = PresentationDeck.journey(goal: "general", start: 70, goalWeight: 70)
+        #expect(general == [I.node(weight: 70, kind: .start),
+                            I.span(title: "Calibration", weeks: 1, live: true, deloadEvery: nil),
+                            I.span(title: "Maintenance", weeks: nil, live: false, deloadEvery: nil)])
+        // No start weight: phases and the goal only.
+        #expect(PresentationDeck.journey(goal: "gain_weight", start: nil, goalWeight: 82).first
+            == I.span(title: "Calibration", weeks: 1, live: true, deloadEvery: nil))
+    }
+
+    @Test func recommendedStartIsTheFirstSessionDay() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Stockholm")!
+        let p = Program(id: 1, aiGenerated: true, days: [day(1, "Upper A", []), day(2, "Lower A", [])], generatedAt: "x",
+                        schedule: ProgramSchedule(mode: .fixed, slots: [1, 2, nil, nil, nil, nil, nil]))
+        let saturday = cal.date(from: DateComponents(year: 2026, month: 11, day: 28))!
+        #expect(PresentationDeck.recommendedStartOffset(program: p, today: saturday, calendar: cal) == 2) // Monday
+        let monday = cal.date(from: DateComponents(year: 2026, month: 11, day: 30))!
+        #expect(PresentationDeck.recommendedStartOffset(program: p, today: monday, calendar: cal) == 0)
+        #expect(PresentationDeck.session(on: monday, program: p, calendar: cal)?.label == "Upper A")
+        #expect(PresentationDeck.session(on: saturday, program: p, calendar: cal) == nil)
+    }
+
     @Test func highlightsDropCalibrationTalk() {
         var p = Program(id: 1, aiGenerated: true, generatedAt: "x")
         p.programHighlights = [ProgramHighlight(title: "Calibration first", detail: "x"),

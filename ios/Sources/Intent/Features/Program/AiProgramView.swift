@@ -42,24 +42,34 @@ struct AiProgramView: View {
         if phase == .generating {
             ProgramGeneratingView()
         } else if phase == .presentation, let freshProgram {
-            ProgramPresentationDeck(
+            // The same deck onboarding shows, so the two can't drift apart again.
+            OnboardingDeckView(
                 program: freshProgram,
                 goal: profile?.goal ?? "",
-                weightUnit: profile?.weightUnit,
-                name: profile?.name,
+                weightUnit: profile?.weightUnit ?? "kg",
+                name: profile?.name.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 },
                 priorityMuscles: profile?.priorityMuscles ?? [],
+                startWeight: profile?.weight,
+                injuries: profile?.injuries,
+                showRegenerateNudge: regenerateCount >= 3,
+                error: (poller?.isError ?? false) || updateProfileFailed,
+                initialPage: debugDeckPage,
+                initialTweaking: debug == .feedback,
                 onSatisfied: {
                     // The web goes to /dashboard; the tab shell can't switch tabs from
                     // here, so this returns to the program page.
                     phase = .idle
                 },
-                onSubmitFeedback: { feedback in Task { await regenerate(feedback) } },
-                isSubmitting: poller?.isPending ?? false,
-                showRegenerateNudge: regenerateCount >= 3,
-                error: (poller?.isError ?? false) || updateProfileFailed,
-                initialPage: debugDeckPage,
-                initiallyTweaking: debug == .feedback
+                onSubmitFeedback: { feedback in
+                    Task {
+                        await regenerate(ProgramFeedbackDraft(
+                            categories: feedback.categories.compactMap { ProgramFeedbackCategory(rawValue: $0.rawValue) },
+                            note: feedback.note, trainingDays: feedback.trainingDays))
+                    }
+                }
             )
+            .id(freshProgram.generatedAt) // a rebuilt program starts the deck over on page one
+            .hidesIntentTabBar()
         } else if loading {
             IntentPage { ProgramLoading() }
         } else if let program {
@@ -94,7 +104,7 @@ struct AiProgramView: View {
     private var debugDeckPage: Int {
         switch debug {
         case .deck(let page): page
-        case .feedback: ProgramPresentation.pages.count - 1
+        case .feedback: PresentationDeck.Page.allCases.count - 1
         default: 0
         }
     }

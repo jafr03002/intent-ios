@@ -74,7 +74,7 @@ struct CalibrationBriefingScreen: View {
                 if isLast {
                     VStack(spacing: 0) {
                         IntentSunMark(size: 52)
-                        Text("Good luck!").intentText(.screenTitle).padding(.top, 24)
+                        Text("Good luck.").intentText(.screenTitle).padding(.top, 24)
                         Text("Tick each set off as you go.").font(.intent(15))
                             .foregroundStyle(Color.intent.mutedForeground).padding(.top, 12)
                     }

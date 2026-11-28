@@ -56,7 +56,7 @@ struct LogConfirmSheet: View {
     }
 }
 
-/// "Good job" + a free-form note when a calibration session is finished. The note
+/// "Nice work" + a free-form note when a calibration session is finished. The note
 /// goes to workout_logs.notes: with the exercise notes it's what the coach reads at
 /// the calibration review.
 struct CalibrationFinishSheet: View {
@@ -69,15 +69,15 @@ struct CalibrationFinishSheet: View {
             IntentSunMark(size: 40)
                 .padding(.top, 28)
                 .accessibilityHidden(true)
-            Text("Good job").font(.intent(24, .light)).tracking(-0.24).padding(.top, 16)
-            Text("Anything on your mind about this session?")
+            Text("Nice work").font(.intent(24, .light)).tracking(-0.24).padding(.top, 16)
+            Text("Anything I should know about this session?")
                 .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                 .multilineTextAlignment(.center).padding(.top, 6)
             LogNotesField(text: note,
-                          placeholder: "Write anything: the gym was busy, the session ran long, a machine was missing...",
+                          placeholder: "The gym was busy, a machine was missing, it ran long...",
                           lines: 4...6) { note = String($0.prefix(2000)) }
                 .padding(.top, 16)
-            Text("Your coach reads this at your calibration review.")
+            Text("I'll read it when I put your review together.")
                 .font(.intent(11.5)).foregroundStyle(Color.intent.mutedForeground)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
             Button {
@@ -96,7 +96,7 @@ struct CalibrationFinishSheet: View {
             .disabled(saving)
             .padding(.top, 16)
             Button { onFinish(nil) } label: {
-                Text("Finish without a note").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                Text("Nothing to add").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
                     .frame(maxWidth: .infinity).frame(height: 40)
             }
             .buttonStyle(.plain)
