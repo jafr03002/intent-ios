@@ -252,9 +252,19 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
     }
 
     private func target(of step: Step) -> CGRect? {
-        guard let raw = step.anchor, let id = TourAnchorID(rawValue: raw) else { return nil }
-        return rects[id]
+        guard let raw = step.anchor, let id = TourAnchorID(rawValue: raw), var rect = rects[id] else { return nil }
+        // A page section taller than the visible area (the daily check-in) would
+        // otherwise run its hole down over the tab bar: stop it above the bar.
+        // (The raised Start disc pokes above the bar, so it doesn't set the line.)
+        if !Self.tabAnchors.contains(id),
+           let barTop = Self.tabAnchors.filter({ $0 != .startDisc }).compactMap({ rects[$0]?.minY }).min(),
+           rect.maxY > barTop - TourMetrics.holePadding {
+            rect.size.height = max(0, barTop - TourMetrics.holePadding * 2 - rect.minY)
+        }
+        return rect
     }
+
+    private static var tabAnchors: [TourAnchorID] { [.programTab, .nutritionTab, .youTab, .startDisc] }
 
     private var stepAnimation: Animation {
         reduceMotion ? .easeInOut(duration: 0.25) : .spring(response: 0.45, dampingFraction: 0.86)
