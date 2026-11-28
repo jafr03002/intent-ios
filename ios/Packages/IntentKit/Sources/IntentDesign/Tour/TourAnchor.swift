@@ -1,0 +1,39 @@
+#if canImport(SwiftUI) // Apple-only module; compiles empty on Linux so `swift test` works in WSL
+import SwiftUI
+
+/// Elements the navigation tour can spotlight. Screens tag a view with
+/// `.tourAnchor(.todayHero)`; `TourOverlay` (same folder) reads the collected
+/// bounds through `TourAnchorKey` and cuts a hole in the scrim around it.
+///
+/// Shared contract between the dashboard/tab bar (which place anchors) and the
+/// tour engine (which reads them). Add cases here rather than inventing strings.
+public enum TourAnchorID: String, Hashable, Sendable, CaseIterable {
+    case todayHero
+    case weekStrip
+    case startDisc
+    case dailyCheckin
+    case programTab
+    case nutritionTab
+    case youTab
+}
+
+/// Collects anchor bounds up the view tree. Read with
+/// `.overlayPreferenceValue(TourAnchorKey.self) { anchors in ... }` and resolve each
+/// `Anchor<CGRect>` with a `GeometryProxy`.
+public struct TourAnchorKey: PreferenceKey {
+    public static let defaultValue: [TourAnchorID: Anchor<CGRect>] = [:]
+    public static func reduce(
+        value: inout [TourAnchorID: Anchor<CGRect>],
+        nextValue: () -> [TourAnchorID: Anchor<CGRect>]
+    ) {
+        value.merge(nextValue()) { $1 }
+    }
+}
+
+public extension View {
+    /// Marks this view as a spotlight target for the navigation tour.
+    func tourAnchor(_ id: TourAnchorID) -> some View {
+        anchorPreference(key: TourAnchorKey.self, value: .bounds) { [id: $0] }
+    }
+}
+#endif

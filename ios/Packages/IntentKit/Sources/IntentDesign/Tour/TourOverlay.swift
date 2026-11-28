@@ -1,0 +1,579 @@
+#if canImport(SwiftUI) // Apple-only module; compiles empty on Linux so `swift test` works in WSL
+import SwiftUI
+
+// The first-visit navigation tour: a SwiftUI remake of the web `CoachmarkTour`
+// (artifacts/traintent/src/components/onboarding/CoachmarkTour.tsx).
+//
+// A black scrim covers the whole screen, tab bar and safe areas included, with a
+// rounded hole over the step's target so the real element reads at full contrast.
+// A Sessions card next to it carries the copy, with Genie hanging off a top corner.
+//
+// Screens tag targets with `.tourAnchor(_:)`; the root that contains all of them
+// (the tab shell) applies `.navigationTour(...)`, which reads `TourAnchorKey`
+// and resolves each anchor in its own geometry.
+
+/// How a tour ended.
+public enum TourOutcome: String, Sendable, Equatable {
+    /// The user went through every step (Done, or tapped through a hand-off).
+    case completed
+    /// "Skip tour" / "Not now".
+    case skipped
+    /// Tapped the dimmed backdrop (or VoiceOver escape).
+    case dismissed
+}
+
+/// What the overlay needs from a step. `IntentCore.TourStep` already has these
+/// exact members, so the app conforms it with an empty extension:
+///
+///     extension TourStep: @retroactive TourStepRepresentable {}
+///
+/// `kind.rawValue` is "info", "center" or "handOff" (anything else reads as info);
+/// `anchor` is a `TourAnchorID` raw value, nil for a centred card.
+public protocol TourStepRepresentable: Identifiable where ID == String {
+    associatedtype Kind: RawRepresentable where Kind.RawValue == String
+    var kind: Kind { get }
+    var anchor: String? { get }
+    var text: String { get }
+}
+
+/// A ready-made step for callers (and previews) that don't come from `TourPlanner`.
+public struct TourOverlayStep: TourStepRepresentable, Equatable, Sendable {
+    public enum Kind: String, Sendable { case info, center, handOff }
+
+    public var id: String
+    public var kind: Kind
+    public var anchor: String?
+    public var text: String
+
+    public init(id: String, kind: Kind, anchor: TourAnchorID?, text: String) {
+        self.id = id
+        self.kind = kind
+        self.anchor = anchor?.rawValue
+        self.text = text
+    }
+}
+
+public extension View {
+    /// Runs the spotlight tour over this view while `isPresented` is true.
+    ///
+    /// Apply it at the root that contains every anchor (including the tab bar).
+    /// Steps whose anchor isn't on screen when the tour opens are dropped once, and
+    /// the numbering is frozen from then on. With `showsIntro`, a leading `.center`
+    /// step is an intro card ("Not now" / "Let's go") that isn't counted.
+    ///
+    /// A `.handOff` step has no Next: its hole passes taps through to the real
+    /// element. When the user taps it, `onHandOff(step)` runs and the tour finishes
+    /// `.completed`. `isPresented` is set back to false before `onFinish` runs.
+    func navigationTour<Step: TourStepRepresentable>(
+        steps: [Step],
+        isPresented: Binding<Bool>,
+        showsIntro: Bool = true,
+        onFinish: @escaping (TourOutcome) -> Void,
+        onHandOff: @escaping (Step) -> Void = { _ in }
+    ) -> some View {
+        modifier(NavigationTourModifier(
+            steps: steps,
+            isPresented: isPresented,
+            showsIntro: showsIntro,
+            onFinish: onFinish,
+            onHandOff: onHandOff
+        ))
+    }
+}
+
+// MARK: - Modifier
+
+/// The current hand-off hole in global coordinates, reported up by the layer so
+/// the tap that falls through it to the real element can be recognised here.
+private struct HandOffTarget: Equatable {
+    var hole: CGRect
+    var stepID: String
+}
+
+private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier {
+    let steps: [Step]
+    @Binding var isPresented: Bool
+    let showsIntro: Bool
+    let onFinish: (TourOutcome) -> Void
+    let onHandOff: (Step) -> Void
+
+    @State private var handOff: HandOffTarget?
+
+    func body(content: Content) -> some View {
+        content
+            // Watches taps *alongside* the real controls (the tab button still gets
+            // its tap), and only while a hand-off hole is open.
+            .simultaneousGesture(
+                SpatialTapGesture(coordinateSpace: .global).onEnded { value in
+                    guard let target = handOff, target.hole.contains(value.location),
+                          let step = steps.first(where: { $0.id == target.stepID }) else { return }
+                    completeHandOff(step)
+                },
+                including: handOff == nil ? .subviews : .all
+            )
+            .overlayPreferenceValue(TourAnchorKey.self) { anchors in
+                GeometryReader { safe in
+                    GeometryReader { proxy in
+                        let rects = Self.resolve(anchors, in: proxy)
+                        if isPresented {
+                            // A fresh layer per presentation, so its frozen steps and
+                            // index start over every time the tour opens.
+                            TourLayer(
+                                steps: steps,
+                                rects: rects,
+                                size: proxy.size,
+                                safeInsets: safe.safeAreaInsets,
+                                globalOrigin: proxy.frame(in: .global).origin,
+                                showsIntro: showsIntro,
+                                finish: finish,
+                                handOff: completeHandOff,
+                                reportHandOff: { handOff = $0 }
+                            )
+                            .transition(.opacity)
+                        }
+                    }
+                    .ignoresSafeArea()
+                }
+            }
+            .onChange(of: isPresented) { _, presented in
+                if !presented { handOff = nil }
+            }
+    }
+
+    private static func resolve(_ anchors: [TourAnchorID: Anchor<CGRect>], in proxy: GeometryProxy) -> [TourAnchorID: CGRect] {
+        anchors.mapValues { proxy[$0] }
+    }
+
+    private func completeHandOff(_ step: Step) {
+        guard isPresented else { return }
+        onHandOff(step)
+        finish(.completed)
+    }
+
+    private func finish(_ outcome: TourOutcome) {
+        guard isPresented else { return }
+        handOff = nil
+        withAnimation(.easeOut(duration: 0.2)) { isPresented = false }
+        onFinish(outcome)
+    }
+}
+
+// MARK: - Layer
+
+private enum TourStepStyle {
+    case info, center, handOff
+
+    init(_ raw: String) {
+        switch raw {
+        case "center": self = .center
+        case "handOff": self = .handOff
+        default: self = .info
+        }
+    }
+}
+
+private enum TourMetrics {
+    /// How far the undimmed hole reaches past the target, and its corner radius.
+    static let holePadding: CGFloat = 8
+    static let holeRadius: CGFloat = 14
+    /// The white ring sits 4pt outside the target, inside the hole.
+    static let ringOutset: CGFloat = 4
+    static let gutter: CGFloat = 16
+    static let bubbleMaxWidth: CGFloat = 300
+    static let centerMaxWidth: CGFloat = 340
+    /// Below the target unless there's less room than this under it.
+    static let minRoomBelow: CGFloat = 180
+    static let gap: CGFloat = 12
+    static let genieSize: CGFloat = 40
+    static let centerGenieSize: CGFloat = 64
+    static let genieInset: CGFloat = 16
+}
+
+private struct TourLayer<Step: TourStepRepresentable>: View {
+    let steps: [Step]
+    let rects: [TourAnchorID: CGRect]
+    let size: CGSize
+    let safeInsets: EdgeInsets
+    let globalOrigin: CGPoint
+    let showsIntro: Bool
+    let finish: (TourOutcome) -> Void
+    let handOff: (Step) -> Void
+    let reportHandOff: (HandOffTarget?) -> Void
+
+    /// The steps that survived the on-screen check, latched when the tour opens.
+    @State private var resolved: [Step]?
+    @State private var index = 0
+    @State private var bubbleHeight: CGFloat = 150
+    @AccessibilityFocusState private var bubbleFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if let resolved, resolved.indices.contains(index) {
+                ZStack(alignment: .topLeading) {
+                    stepView(resolved[index], in: resolved)
+                }
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
+                // Reduce Motion: swap whole steps with a crossfade instead of
+                // springing the hole, ring and card from one target to the next.
+                .id(reduceMotion ? index : 0)
+                .transition(.opacity)
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .onAppear(perform: freeze)
+        .onChange(of: handOffTarget, initial: true) { _, target in reportHandOff(target) }
+        .task(id: index) {
+            // Let the card land before VoiceOver moves to it.
+            try? await Task.sleep(for: .milliseconds(350))
+            bubbleFocused = true
+        }
+    }
+
+    // MARK: Steps
+
+    private func freeze() {
+        guard resolved == nil else { return }
+        let screen = CGRect(origin: .zero, size: size)
+        let kept = steps.filter { step in
+            if TourStepStyle(step.kind.rawValue) == .center { return true }
+            guard let rect = target(of: step) else { return false }
+            return rect.width > 0 && rect.height > 0 && screen.intersects(rect)
+        }
+        resolved = kept
+        if kept.isEmpty { finish(.completed) }
+    }
+
+    private func target(of step: Step) -> CGRect? {
+        guard let raw = step.anchor, let id = TourAnchorID(rawValue: raw) else { return nil }
+        return rects[id]
+    }
+
+    private var stepAnimation: Animation {
+        reduceMotion ? .easeInOut(duration: 0.25) : .spring(response: 0.45, dampingFraction: 0.86)
+    }
+
+    private func advance(in steps: [Step]) {
+        if index + 1 >= steps.count {
+            finish(.completed)
+        } else {
+            withAnimation(stepAnimation) { index += 1 }
+        }
+    }
+
+    /// The live hand-off hole in global coordinates, while a hand-off step shows.
+    private var handOffTarget: HandOffTarget? {
+        guard let resolved, resolved.indices.contains(index) else { return nil }
+        let step = resolved[index]
+        guard TourStepStyle(step.kind.rawValue) == .handOff, let rect = target(of: step) else { return nil }
+        let hole = rect.insetBy(dx: -TourMetrics.holePadding, dy: -TourMetrics.holePadding)
+        return HandOffTarget(hole: hole.offsetBy(dx: globalOrigin.x, dy: globalOrigin.y), stepID: step.id)
+    }
+
+    // MARK: Step view
+
+    @ViewBuilder
+    private func stepView(_ step: Step, in steps: [Step]) -> some View {
+        let style = TourStepStyle(step.kind.rawValue)
+        // An info step whose target has gone (scrolled away, view swapped) falls
+        // back to a centred card rather than pointing at nothing.
+        let spot: CGRect? = style == .center ? nil : target(of: step)
+        let centered = spot == nil
+        let hasIntro = showsIntro && steps.first.map { TourStepStyle($0.kind.rawValue) == .center } == true
+        let isIntro = hasIntro && index == 0
+        let isLast = index == steps.count - 1
+        let counted = steps.count - (hasIntro ? 1 : 0)
+        let number = index + 1 - (hasIntro ? 1 : 0)
+        let eyebrow = isIntro ? "Quick tour" : "Step \(number) of \(counted)"
+        let passThrough = style == .handOff && spot != nil
+
+        let hole = spot.map { $0.insetBy(dx: -TourMetrics.holePadding, dy: -TourMetrics.holePadding) }
+            ?? CGRect(x: size.width / 2, y: size.height / 2, width: 0, height: 0)
+
+        // The dimming. Never hit-tested: taps are the catcher's business.
+        TourScrimShape(hole: hole)
+            .fill(Color.black.opacity(0.6), style: FillStyle(eoFill: true))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+
+        // Tapping the backdrop ends the tour. On a hand-off step the catcher has
+        // the same hole as the scrim, so a tap there reaches the real element.
+        Color.clear
+            .contentShape(TourScrimShape(hole: passThrough ? hole : .zero), eoFill: true)
+            .onTapGesture { finish(.dismissed) }
+            .accessibilityHidden(true)
+
+        if let spot {
+            let ring = spot.insetBy(dx: -TourMetrics.ringOutset, dy: -TourMetrics.ringOutset)
+            RoundedRectangle(cornerRadius: TourMetrics.holeRadius - TourMetrics.ringOutset, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5)
+                .frame(width: ring.width, height: ring.height)
+                .offset(x: ring.minX, y: ring.minY)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                .transition(.opacity)
+        }
+
+        let placement = bubblePlacement(target: spot)
+        let mood: GenieMood = isIntro ? .wave : (isLast ? .cheer : .idle)
+
+        bubble(
+            text: step.text,
+            eyebrow: eyebrow,
+            centered: centered,
+            width: placement.width,
+            genieSide: placement.genieSide,
+            mood: mood,
+            secondary: (isIntro ? "Not now" : "Skip tour", { finish(.skipped) }),
+            primary: primaryAction(style: style, step: step, isIntro: isIntro, isLast: isLast, steps: steps),
+            modal: !passThrough
+        )
+        .offset(x: placement.origin.x, y: placement.origin.y)
+    }
+
+    private func primaryAction(style: TourStepStyle, step: Step, isIntro: Bool, isLast: Bool, steps: [Step]) -> (String, () -> Void)? {
+        if isIntro { return ("Let's go", { advance(in: steps) }) }
+        if style == .handOff {
+            // VoiceOver activates elements without a touch, so the pass-through tap
+            // never registers; give it an explicit way through instead.
+            return voiceOverEnabled ? ("Open", { handOff(step) }) : nil
+        }
+        return (isLast ? "Done" : "Next", { advance(in: steps) })
+    }
+
+    // MARK: Placement
+
+    private struct Placement {
+        var origin: CGPoint
+        var width: CGFloat
+        var genieSide: HorizontalEdge
+    }
+
+    private func bubblePlacement(target: CGRect?) -> Placement {
+        let gutter = TourMetrics.gutter
+        guard let target else {
+            let width = min(TourMetrics.centerMaxWidth, size.width - gutter * 2)
+            let y = max(safeInsets.top + TourMetrics.centerGenieSize / 2 + gutter, (size.height - bubbleHeight) / 2)
+            return Placement(origin: CGPoint(x: (size.width - width) / 2, y: y), width: width, genieSide: .leading)
+        }
+
+        let width = min(TourMetrics.bubbleMaxWidth, size.width - gutter * 2)
+        let lift = TourMetrics.genieSize / 2
+        let ring = target.insetBy(dx: -TourMetrics.ringOutset, dy: -TourMetrics.ringOutset)
+
+        let roomBelow = size.height - safeInsets.bottom - ring.maxY
+        let above = roomBelow < TourMetrics.minRoomBelow
+        let desiredTop = above
+            ? ring.minY - TourMetrics.gap - bubbleHeight
+            : ring.maxY + TourMetrics.gap
+        // Keep the whole card (Genie's overhang included) on screen.
+        let minTop = safeInsets.top + gutter / 2 + lift
+        let maxTop = size.height - safeInsets.bottom - gutter / 2 - bubbleHeight
+        let top = min(max(desiredTop, minTop), max(minTop, maxTop))
+
+        let left = min(max(target.midX - width / 2, gutter), size.width - gutter - width)
+
+        // Genie hangs over the card's top edge, which below a small target is the
+        // target itself. Take the leading corner unless that's the one in the way.
+        func genieBox(_ side: HorizontalEdge) -> CGRect {
+            let x = side == .leading
+                ? left + TourMetrics.genieInset
+                : left + width - TourMetrics.genieInset - TourMetrics.genieSize
+            return CGRect(x: x, y: top - lift, width: TourMetrics.genieSize, height: TourMetrics.genieSize)
+        }
+        let side: HorizontalEdge = genieBox(.leading).intersects(ring) && !genieBox(.trailing).intersects(ring)
+            ? .trailing : .leading
+
+        return Placement(origin: CGPoint(x: left, y: top), width: width, genieSide: side)
+    }
+
+    // MARK: Bubble
+
+    private func bubble(
+        text: String,
+        eyebrow: String,
+        centered: Bool,
+        width: CGFloat,
+        genieSide: HorizontalEdge,
+        mood: GenieMood,
+        secondary: (String, () -> Void),
+        primary: (String, () -> Void)?,
+        modal: Bool
+    ) -> some View {
+        let genieSize = centered ? TourMetrics.centerGenieSize : TourMetrics.genieSize
+        let genieAlignment: Alignment = centered ? .top : (genieSide == .leading ? .topLeading : .topTrailing)
+
+        return VStack(alignment: centered ? .center : .leading, spacing: 0) {
+            Text(eyebrow)
+                .intentText(.eyebrow)
+                .foregroundStyle(Color.intent.mutedForeground)
+                .accessibilityHidden(true)
+            Text(text)
+                .intentText(.body)
+                .foregroundStyle(Color.intent.foreground)
+                .multilineTextAlignment(centered ? .center : .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+                .accessibilityLabel("\(eyebrow). \(text)")
+                .accessibilityFocused($bubbleFocused)
+            HStack(spacing: 12) {
+                Button(secondary.0, action: secondary.1)
+                    .buttonStyle(TourTextButtonStyle())
+                Spacer(minLength: 0)
+                if let primary {
+                    Button(primary.0, action: primary.1)
+                        .buttonStyle(TourPillButtonStyle())
+                }
+            }
+            .padding(.top, 14)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, centered ? genieSize / 2 + 14 : 26)
+        .padding(.bottom, 14)
+        .frame(width: width, alignment: centered ? .center : .leading)
+        .background(Color.intent.card, in: RoundedRectangle(cornerRadius: IntentRadius.notice, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: IntentRadius.notice, style: .continuous)
+                .strokeBorder(Color.intent.cardBorder, lineWidth: IntentMetrics.hairline)
+        )
+        .overlay(alignment: genieAlignment) {
+            GenieView(size: genieSize, mood: mood)
+                .padding(.horizontal, centered ? 0 : TourMetrics.genieInset)
+                .offset(y: -genieSize / 2)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        .background(
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { bubbleHeight = geo.size.height }
+                    .onChange(of: geo.size.height) { _, height in bubbleHeight = height }
+            }
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(modal ? .isModal : [])
+        .accessibilityAction(.escape) { finish(.dismissed) }
+    }
+}
+
+// MARK: - Pieces
+
+/// The scrim: the whole rect minus a continuous rounded hole (even-odd), with the
+/// hole animatable so it springs from one target to the next.
+struct TourScrimShape: Shape {
+    var hole: CGRect
+
+    var animatableData: CGRect.AnimatableData {
+        get { hole.animatableData }
+        set { hole.animatableData = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        if hole.width > 0.5, hole.height > 0.5 {
+            let r = min(TourMetrics.holeRadius, hole.width / 2, hole.height / 2)
+            path.addRoundedRect(in: hole, cornerSize: CGSize(width: r, height: r), style: .continuous)
+        }
+        return path
+    }
+}
+
+/// Compact white pill (Next / Done / Let's go).
+private struct TourPillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.intent(14, .semibold))
+            .lineLimit(1)
+            .foregroundStyle(Color.intent.primaryForeground)
+            .padding(.horizontal, 20)
+            .frame(minHeight: 40)
+            .background(Capsule().fill(Color.intent.primary.opacity(configuration.isPressed ? 0.85 : 1)))
+            .contentShape(Capsule())
+            .padding(.vertical, 2)
+    }
+}
+
+/// Muted text button (Skip tour / Not now), with a full 44pt tap target.
+private struct TourTextButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.intent(14, .medium))
+            .lineLimit(1)
+            .foregroundStyle(Color.intent.mutedForeground.opacity(configuration.isPressed ? 0.6 : 1))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Preview
+
+private struct TourPreviewScreen: View {
+    @State private var showing = true
+    @State private var log = "Tour running"
+    @State private var tab = 0
+
+    private let steps: [TourOverlayStep] = [
+        .init(id: "intro", kind: .center, anchor: nil, text: "I've set up your first week. Quick look around?"),
+        .init(id: "today", kind: .info, anchor: .todayHero, text: "Today's session is ready. Tap Start when you're at the gym."),
+        .init(id: "dailyCheckin", kind: .info, anchor: .dailyCheckin, text: "One tap a day keeps your plan tuned to you."),
+        // Not on screen in this preview, so it's dropped when the tour opens.
+        .init(id: "nutrition", kind: .info, anchor: .nutritionTab, text: "Your nutrition lives here."),
+        .init(id: "calibration", kind: .center, anchor: nil, text: "This week I'm just watching how you train. I'll prep a quick briefing before each session, and after a week you can ask me for your review."),
+        .init(id: "programTab", kind: .handOff, anchor: .programTab, text: "Your whole week lives here. Tap to have a look."),
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Today").intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
+                RoundedRectangle(cornerRadius: IntentRadius.hero, style: .continuous)
+                    .fill(Color.intent.card)
+                    .frame(height: 210)
+                    .tourAnchor(.todayHero)
+                RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
+                    .fill(Color.intent.secondary)
+                    .frame(height: 64)
+                    .tourAnchor(.weekStrip)
+                RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
+                    .fill(Color.intent.card)
+                    .frame(height: 84)
+                    .tourAnchor(.dailyCheckin)
+                Text(log).intentText(.caption).foregroundStyle(Color.intent.mutedForeground)
+                Button("Replay tour") { showing = true }
+                    .buttonStyle(.intentOutline)
+                Spacer(minLength: 0)
+            }
+            .padding(IntentSpacing.gutter)
+
+            HStack(spacing: 0) {
+                tabItem("Today", 0)
+                tabItem("Program", 1).tourAnchor(.programTab)
+                tabItem("You", 2)
+            }
+            .background(Color.intent.card.ignoresSafeArea(edges: .bottom))
+        }
+        .background(Color.intent.background.ignoresSafeArea())
+        .navigationTour(
+            steps: steps,
+            isPresented: $showing,
+            onFinish: { log = "Finished: \($0.rawValue)" },
+            onHandOff: { log = "Handed off at \($0.id)" }
+        )
+    }
+
+    private func tabItem(_ title: String, _ i: Int) -> some View {
+        Button(title) {
+            tab = i
+            log = "Opened \(title)"
+        }
+        .font(.intent(11, .medium))
+        .foregroundStyle(tab == i ? Color.intent.foreground : Color.intent.mutedForeground)
+        .frame(maxWidth: .infinity, minHeight: IntentMetrics.tabBarHeight)
+    }
+}
+
+#Preview("Navigation tour") {
+    TourPreviewScreen()
+}
+#endif
