@@ -18,6 +18,9 @@ enum ProgramAPI {
         var weightUnit: String?
         var priorityMuscles: [String]
         var programPageTourSeenAt: String?
+        /// Bodyweight and injuries note: the deck's journey estimates and Program sentences.
+        var weight: Double? = nil
+        var injuries: String? = nil
 
         var isIndependent: Bool { mode == "independent" }
         /// AI onboarding is the only place goal/experience get set.
@@ -39,7 +42,7 @@ enum ProgramAPI {
             let p = try ok.body.json
             return Profile(userId: p.userId, name: p.name, mode: p.mode, goal: p.goal, experience: p.experience,
                            trainingDays: p.trainingDays, weightUnit: p.weightUnit, priorityMuscles: p.priorityMuscles,
-                           programPageTourSeenAt: p.programPageTourSeenAt)
+                           programPageTourSeenAt: p.programPageTourSeenAt, weight: p.weight, injuries: p.injuries)
         case .notFound: return nil
         case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
         }
