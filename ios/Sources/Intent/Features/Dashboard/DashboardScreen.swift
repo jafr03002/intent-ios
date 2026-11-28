@@ -52,9 +52,13 @@ struct DashboardScreen: View {
                     await startToday(program.id)
                 }
             }
+        } else if let start = model.walkthroughStart {
+            // The one-time calibration walkthrough comes first; the navigation tour
+            // opens when the real dashboard appears after it.
+            DashboardCalibrationWalkthrough(calibrationStart: start, initialStep: debug.walkthroughStep) {
+                await finishWalkthrough()
+            }
         } else {
-            // The calibration walkthrough takeover is retired from the route: the
-            // navigation tour introduces the dashboard now.
             dashboard
         }
     }
@@ -448,6 +452,18 @@ struct DashboardScreen: View {
         return true
     }
 
+    private func finishWalkthrough() async -> Bool {
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let now = iso.string(from: Date())
+        do {
+            _ = try await client.api.updateProfile(body: .json(.init(calibrationWalkthroughSeenAt: now))).ok.body.json
+        } catch {
+            return false
+        }
+        model.walkthroughFinished = true
+        return true
+    }
 }
 
 /// `openDate` as a sheet item.

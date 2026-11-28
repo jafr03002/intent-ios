@@ -24,6 +24,9 @@ final class DashboardModel {
     /// Settings' calendar colour overrides, by day label.
     var colorOverrides: [String: String] = [:]
 
+    /// Set once the walkthrough's "Show me around" saved (the mock backend is
+    /// stateless, so the refetched profile can't be trusted to carry it).
+    var walkthroughFinished = false
 
     let weekStart: String
     let today: String
@@ -164,6 +167,17 @@ final class DashboardModel {
         return Calibration.isPreCalibrationLocked(aiGenerated: program.aiGenerated, startDate: program.startDate, today: Date())
     }
 
+    /// The calibration window's first day when the one-time walkthrough is due.
+    var walkthroughStart: Date? {
+        guard let profile, !isIndependent, !walkthroughFinished else { return nil }
+        let rows = phaseRows
+        guard Calibration.shouldShowCalibrationWalkthrough(
+            rows, onboardingCompletedAt: profile.onboardingCompletedAt,
+            calibrationWalkthroughSeenAt: profile.calibrationWalkthroughSeenAt, today: Date()) else { return nil }
+        let groups = Calibration.buildCalibrationGroups(
+            Calibration.buildPhaseRanges(rows, onboardingCompletedAt: profile.onboardingCompletedAt))
+        return Calibration.findCalibrationGroup(groups, Date())?.start
+    }
 
     var isCalibrationProgram: Bool {
         Calibration.isCalibrationProgram(aiGenerated: program?.aiGenerated, shortTermPhase: program?.shortTermPhase?.rawValue)

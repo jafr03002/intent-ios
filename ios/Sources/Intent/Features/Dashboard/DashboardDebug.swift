@@ -26,6 +26,7 @@ struct DashboardDebugOptions {
     var editTargets = false
     /// Open the first-visit tour on this step (screenshots of later steps).
     var tourStartAt = 0
+    var walkthroughStep = 0
 
     static func fromLaunchArguments() -> DashboardDebugOptions {
         var o = DashboardDebugOptions()
@@ -37,6 +38,9 @@ struct DashboardDebugOptions {
         case .dashboardIndependentBottom: o.scenario = "independent"; o.scrollAnchor = .bottom
         case .dashboardIndependentEdit: o.scenario = "independent"; o.editTargets = true; o.scrollAnchor = .targets
         case .dashboardCalibration: o.scenario = "dashboard-calibration"
+        case .dashboardCalibrationCover: o.scenario = "dashboard-calibration-intro"
+        case .dashboardCalibrationIntro: o.scenario = "dashboard-calibration-intro"; o.walkthroughStep = 1
+        case .dashboardCalibrationReview: o.scenario = "dashboard-calibration-intro"; o.walkthroughStep = 2
         case .dashboardPrecalibration: o.scenario = "dashboard-precalibration"
         case .dashboardNoProgram: o.scenario = "dashboard-noprogram"
         case .dashboardFirstVisit: o.scenario = "dashboard-firstvisit"
