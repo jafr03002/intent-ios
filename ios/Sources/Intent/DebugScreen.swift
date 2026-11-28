@@ -101,6 +101,7 @@ enum DebugScreen: String, CaseIterable {
     case styleguide
     case styleguideComponents = "styleguide-components"
     case styleguideLists = "styleguide-lists"
+    case genie
 
     // [api] / [auth] diagnostics
     case api

@@ -6,7 +6,8 @@ import Foundation
 
 public enum OnboardingStep: String, Sendable, CaseIterable, Equatable {
     case mode, name, bodyStats, goal
-    case experience, activity, trainingDays, preferredRestDays, equipment, details, priorityMuscles
+    /// `trainingDays` picks the weekdays; the rest days are the ones left over.
+    case experience, activity, trainingDays, equipment, details, priorityMuscles
     case targets, review
 }
 
@@ -20,8 +21,8 @@ public struct OnboardingChoice: Sendable, Equatable {
 
 public enum OnboardingOptions {
     public static let modes: [OnboardingChoice] = [
-        .init("ai", "AI Coach", "AI builds your program, monitors progress, and adjusts weekly based on your check-ins"),
-        .init("independent", "Independent", "You're in control. Build your own program, log your sessions, and track progression yourself - no AI involved"),
+        .init("ai", "AI Coach", "I build your program, watch your progress and adjust it each week"),
+        .init("independent", "Independent", "You're in control: your own program and your own logging, no AI involved"),
     ]
 
     public static let goals: [OnboardingChoice] = [
@@ -50,7 +51,7 @@ public enum OnboardingOptions {
         .init("high", "High", "10,000 – 12,500+ steps a day"),
     ]
 
-    /// Rest-day choices (no sub line).
+    /// Weekday choices for the training-days step (no sub line).
     public static let weekdays: [OnboardingChoice] = [
         .init("mon", "Mon", ""), .init("tue", "Tue", ""), .init("wed", "Wed", ""), .init("thu", "Thu", ""),
         .init("fri", "Fri", ""), .init("sat", "Sat", ""), .init("sun", "Sun", ""),
@@ -83,7 +84,7 @@ public enum OnboardingOptions {
     public static func steps(for mode: String) -> [OnboardingStep] {
         let base: [OnboardingStep] = [.mode, .name, .bodyStats, .goal]
         if mode == "ai" {
-            return base + [.experience, .activity, .trainingDays, .preferredRestDays, .equipment, .details, .priorityMuscles, .review]
+            return base + [.experience, .activity, .trainingDays, .equipment, .details, .priorityMuscles, .review]
         }
         return base + [.targets, .review]
     }
@@ -113,7 +114,11 @@ public struct OnboardingForm: Sendable, Equatable {
     public var experience = ""
     public var activityLevel = ""
     public var trainingDays = 4
+    /// Sent as-is. Since the merged days step it's every weekday not picked to train.
     public var preferredRestDays: [String] = []
+    /// The weekdays picked on the days step, Monday first. Not sent: it becomes
+    /// `trainingDays` (the count) and `preferredRestDays` (the others).
+    public var trainingWeekdays: [String] = []
     public var equipment: [String] = []
     public var age = ""
     public var sex = ""
@@ -184,9 +189,10 @@ public struct OnboardingForm: Sendable, Equatable {
         cardioDays.isEmpty ? nil : FieldLimits.rangeError(cardioMinutes, FieldLimits.cardioMinutes)
     }
 
-    /// The strict number of off-days plus one day of scheduling slack.
-    public var maxPreferredRestDays: Int { 7 - trainingDays + 1 }
-    public var tooManyPreferredRestDays: Bool { preferredRestDays.count > maxPreferredRestDays }
+    /// The picked days fit the 2-6 a program can be built around.
+    public var trainingWeekdaysValid: Bool { OnboardingOptions.trainingDayRange.contains(trainingWeekdays.count) }
+    /// Six picked: another day would leave no rest day.
+    public var atTrainingDayCap: Bool { trainingWeekdays.count >= OnboardingOptions.trainingDayRange.upperBound }
 
     public var steps: [OnboardingStep] { OnboardingOptions.steps(for: mode) }
 
@@ -196,7 +202,7 @@ public struct OnboardingForm: Sendable, Equatable {
         case .bodyStats: ageError == nil && weightError == nil
         case .goal: !goal.isEmpty && goalWeightError == nil
         case .experience: !experience.isEmpty
-        case .preferredRestDays: !tooManyPreferredRestDays
+        case .trainingDays: trainingWeekdaysValid
         case .equipment: !equipment.isEmpty
         case .targets: calorieTargetError == nil && stepTargetError == nil && cardioMinutesError == nil
         default: true
@@ -217,8 +223,20 @@ public struct OnboardingForm: Sendable, Equatable {
         activityLevel = activityLevel == value ? "" : value
     }
 
-    public mutating func togglePreferredRestDay(_ value: String) {
-        if preferredRestDays.contains(value) { preferredRestDays.removeAll { $0 == value } } else { preferredRestDays.append(value) }
+    /// Picks or drops a training weekday (capped at six), then derives the count and
+    /// the rest days from the pick, both in week order.
+    public mutating func toggleTrainingDay(_ value: String) {
+        if trainingWeekdays.contains(value) {
+            trainingWeekdays.removeAll { $0 == value }
+        } else {
+            guard !atTrainingDayCap else { return }
+            trainingWeekdays.append(value)
+        }
+        let week = OnboardingOptions.weekdays.map(\.value)
+        let picked = Set(trainingWeekdays)
+        trainingWeekdays = week.filter { picked.contains($0) }
+        trainingDays = trainingWeekdays.count
+        preferredRestDays = week.filter { !picked.contains($0) }
     }
 
     public mutating func toggleCardioDay(_ value: String) {
@@ -287,10 +305,16 @@ public struct OnboardingForm: Sendable, Equatable {
         add(!goalWeight.isEmpty, "Goal weight", "\(goalWeight) \(weightUnit)")
         add(!experience.isEmpty, "Experience", OnboardingOptions.experience.first { $0.value == experience }?.label)
         add(!activityLevel.isEmpty, "Activity level", OnboardingOptions.activity.first { $0.value == activityLevel }?.label)
-        add(isAI, "Training days", "\(trainingDays) days/week")
-        add(!preferredRestDays.isEmpty, "Rest days", preferredRestDays.map { d in
-            OnboardingOptions.weekdays.first { $0.value == d }?.label ?? ""
-        }.joined(separator: ", "))
+        func dayLabels(_ days: [String]) -> String {
+            days.map { d in OnboardingOptions.weekdays.first { $0.value == d }?.label ?? "" }.joined(separator: ", ")
+        }
+        if trainingWeekdays.isEmpty {
+            add(isAI, "Training days", "\(trainingDays) days/week")
+            add(!preferredRestDays.isEmpty, "Rest days", dayLabels(preferredRestDays))
+        } else {
+            // The rest days are just the ones left over, so one row says it all.
+            add(isAI, "Training days", dayLabels(trainingWeekdays))
+        }
         add(!equipment.isEmpty, "Equipment", equipment.joined(separator: ", "))
         add(!age.isEmpty, "Age", age)
         add(!sex.isEmpty, "Sex", sex)

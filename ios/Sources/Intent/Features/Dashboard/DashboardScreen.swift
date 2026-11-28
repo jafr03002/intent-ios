@@ -48,11 +48,9 @@ struct DashboardScreen: View {
                     await startToday(program.id)
                 }
             }
-        } else if let start = model.walkthroughStart {
-            DashboardCalibrationWalkthrough(calibrationStart: start, initialStep: debug.walkthroughStep) {
-                await finishWalkthrough()
-            }
         } else {
+            // The calibration walkthrough takeover is retired from the route: the
+            // navigation tour introduces the dashboard now.
             dashboard
         }
     }

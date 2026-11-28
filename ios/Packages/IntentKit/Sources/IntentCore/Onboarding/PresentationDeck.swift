@@ -18,27 +18,23 @@ public enum PresentationDeck {
         public static func fact(_ s: String) -> Part { Part(text: s, fact: true) }
     }
 
-    /// The Program page's sentences, at most three: what it's built around, the
-    /// split on the days they have, then the injury it works around (or, with no
-    /// injury, how long a session runs).
+    /// The Program page's lines, in the coach's voice, at most two: the split on the
+    /// days they have, then the injury it works around. The focus muscles live on
+    /// the letter and the Volume page, and session length on the Sessions label, so
+    /// they aren't repeated here (`focus` is kept for callers).
     public static func programSentences(_ program: Program, focus: [String], injuries: String?) -> [Part] {
         var parts: [Part] = []
-        let focusText = joinWithAnd(focus.map(muscleKey))
-        if !focusText.isEmpty {
-            parts += [.plain("Built around your "), .fact(focusText), .plain(". ")]
-        }
         let split = splitText(program.splitType)
         let days = "\(numberWord(program.days.count)) days"
         if split.isEmpty {
-            parts += [.plain(focusText.isEmpty ? "Built for the " : "On the "), .fact(days), .plain(" you have.")]
+            parts += [.plain("I've built it for the "), .fact(days), .plain(" you have.")]
         } else {
-            parts += [.plain(article(split)), .fact("\(split) split"), .plain(" on the "), .fact(days), .plain(" you have.")]
+            parts += [.plain("I've set up \(article(split).lowercased())"), .fact("\(split) split"),
+                      .plain(" on the "), .fact(days), .plain(" you have.")]
         }
         let injury = JS.trim(injuries ?? "")
         if !injury.isEmpty {
-            parts += [.plain(" Exercises are picked to "), .fact("work around your injury"), .plain(".")]
-        } else if let duration = durationText(program.days) {
-            parts += [.plain(" About "), .fact(duration), .plain(" a session.")]
+            parts += [.plain(" I've picked exercises that "), .fact("work around your injury"), .plain(".")]
         }
         return parts
     }

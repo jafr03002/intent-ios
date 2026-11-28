@@ -121,16 +121,18 @@ struct OnboardingDeckView: View {
 
     private var letterPage: some View {
         let longTerm = PresentationDeck.longTerm(goal: goal)
+        // One line in the coach's voice: days, goal, focus. The split is on the
+        // Program page, so it isn't said twice.
         var parts: [OnboardingSayPart] = [
-            .fact("\(PresentationDeck.capitalise(PresentationDeck.numberWord(days.count))) days a week"),
-            .plain(", \(PresentationDeck.splitText(program.splitType)). "),
+            .plain("I've built you "),
+            .fact("\(PresentationDeck.numberWord(days.count)) days a week"),
         ]
         if let longTerm {
-            parts += [.plain("You're heading into a "), .fact(longTerm + (goalWeightText.map { " toward \($0)" } ?? ""))]
+            parts += [.plain(" to "), .fact(longTerm + (goalWeightText.map { " toward \($0)" } ?? ""))]
         } else {
-            parts += [.plain("You'll train at "), .fact("maintenance")]
+            parts += [.plain(" at "), .fact("maintenance")]
         }
-        parts += focus.isEmpty ? [.plain(".")] : [.plain(", with extra focus on your "), .fact(focusText), .plain(".")]
+        parts += focus.isEmpty ? [.plain(".")] : [.plain(", with extra for your "), .fact(focusText), .plain(".")]
         // The half sun behind the page is the only image now; the small sun is gone.
         return VStack(alignment: .leading, spacing: 0) {
             OnboardingSay([.fact(name.map { "\($0), your plan is ready." } ?? "Your plan is ready.")], size: 32, lineHeight: 1.2)
@@ -177,8 +179,8 @@ struct OnboardingDeckView: View {
                 }
             }
             Text(PresentationDeck.isRealSchedule(program)
-                 ? "\(days.count) training days a week, on the days you kept free."
-                 : "\(days.count) training days a week, with rest spread between them.")
+                 ? "On the days you kept free."
+                 : "I've spread rest days in between.")
                 .font(.intent(11)).foregroundStyle(Color.intent.mutedForeground)
                 .padding(.top, 8)
         }
@@ -193,10 +195,12 @@ struct OnboardingDeckView: View {
     }
 
     private var journeyPage: some View {
-        var parts: [OnboardingSayPart] = [.plain("Start with "), .fact("a week of calibration"), .plain(", ")]
+        // The one place the deck explains calibration: what it's for, in a clause.
+        // The session rules wait for the briefing before the first session.
+        var parts: [OnboardingSayPart] = [.fact("A week of calibration"), .plain(" so I can learn how you train, ")]
         switch goal {
         case "gain_weight":
-            parts += goalWeightText.map { [.plain("then a "), .fact("bulk"), .plain(" all the way to "), .fact($0), .plain(".")] }
+            parts += goalWeightText.map { [.plain("then a "), .fact("bulk"), .plain(" to "), .fact($0), .plain(".")] }
                 ?? [.plain("then a "), .fact("bulk"), .plain(" to build size.")]
         case "lose_weight":
             parts += goalWeightText.map { [.plain("then "), .fact("step by step"), .plain(" down to "), .fact($0), .plain(".")] }
@@ -220,8 +224,8 @@ struct OnboardingDeckView: View {
         return VStack(alignment: .leading, spacing: 0) {
             // Only claim "extra" for the focus muscles when the sets back it up.
             OnboardingPageHead(title: "Volume", parts: !PresentationDeck.focusGetsExtra(volume, focus: focus)
-                ? [.fact("\(total) hard sets"), .plain(" a week, spread across every muscle.")]
-                : [.fact("\(total) hard sets"), .plain(" a week, with extra for your "), .fact(focusText), .plain(".")])
+                ? [.plain("I've spread "), .fact("\(total) hard sets"), .plain(" a week across every muscle.")]
+                : [.plain("I've planned "), .fact("\(total) hard sets"), .plain(" a week, with extra for your "), .fact(focusText), .plain(".")])
             VStack(spacing: 0) {
                 ForEach(Array(volume.enumerated()), id: \.offset) { i, row in
                     let prioritised = focusKeys.contains(row.muscle)
@@ -254,11 +258,11 @@ struct OnboardingDeckView: View {
         VStack(alignment: .leading, spacing: 0) {
             OnboardingSun(size: 64)
             OnboardingSay([.fact("Happy with it?")], size: 32, lineHeight: 1.2).padding(.top, 24)
-            OnboardingSay([.plain("You can change anything before you start. Once you're training, your coach adjusts it from your real sessions.")],
+            OnboardingSay([.plain("Once you're training, I'll keep tuning it from your real sessions.")],
                           size: 20, lineHeight: 1.4)
                 .padding(.top, 16)
             if error {
-                Text("Something went wrong rebuilding your program. Please try again.")
+                Text("I couldn't rebuild your program just now. Try again?")
                     .font(.intent(13)).foregroundStyle(Color.intent.destructive)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 14)
@@ -364,7 +368,8 @@ struct OnboardingJourneyRail: View {
             .frame(width: 30)
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(title).font(.intent(17, .light)).foregroundStyle(Color.intent.foreground.opacity(0.75))
-                Text(weeks.map { "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
+                // A one-week phase reads "a week", so calibration never shows a count.
+                Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
             }
             Spacer(minLength: 0)
         }
@@ -445,7 +450,7 @@ struct OnboardingFeedbackSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("What would you change?").font(.intent(22)).tracking(-0.22)
-                Text("Pick anything that applies, or just leave a note. Your coach rebuilds it.")
+                Text("Pick anything, or leave a note. I'll rebuild it.")
                     .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                 OnboardingWrap {
@@ -474,7 +479,7 @@ struct OnboardingFeedbackSheet: View {
                     .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.secondary))
                     .padding(.top, 16)
                 if showRegenerateNudge {
-                    Text("Programs improve as you train - consider starting and adjusting from real sessions instead of regenerating again.")
+                    Text("I tune it from your real sessions, so starting now often beats another rebuild.")
                         .font(.intent(12.5)).lineSpacing(3).foregroundStyle(Color.intent.mutedForeground)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 12)

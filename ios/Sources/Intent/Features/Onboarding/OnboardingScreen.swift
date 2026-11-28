@@ -112,8 +112,7 @@ enum OnboardingDebug {
         f.goalWeight = "80"
         f.experience = "intermediate"
         f.activityLevel = "moderate"
-        f.trainingDays = 4
-        f.preferredRestDays = ["wed", "sat", "sun"]
+        for d in ["mon", "tue", "thu", "fri"] { f.toggleTrainingDay(d) } // 4 days, rest Wed/Sat/Sun
         f.equipment = ["Full gym"]
         f.sex = "male"
         f.priorityMuscles = ["Chest", "Shoulders"]
@@ -127,9 +126,9 @@ enum OnboardingDebug {
             model.saveGoalWeight() // below the current 74 kg: shows the direction error
         case "onboarding-days": model.go(to: .trainingDays)
         case "onboarding-rest":
-            model.form.trainingDays = 5
-            model.form.preferredRestDays = ["wed", "sat", "sun", "mon"]
-            model.go(to: .preferredRestDays)
+            // Rest days are now part of the days step: show it at the six-day cap.
+            for d in ["wed", "sat"] { model.form.toggleTrainingDay(d) }
+            model.go(to: .trainingDays)
         case "onboarding-equipment":
             model.form.equipment = ["Dumbbells only", "Pull-up bar"]
             model.go(to: .equipment)

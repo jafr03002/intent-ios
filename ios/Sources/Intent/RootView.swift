@@ -1,3 +1,4 @@
+import IntentDesign
 import SwiftUI
 
 struct RootView: View {
@@ -68,6 +69,7 @@ struct RootView: View {
         case .styleguide: StyleguideView(part: .tokens)
         case .styleguideComponents: StyleguideView(part: .components)
         case .styleguideLists: StyleguideView(part: .lists)
+        case .genie: GenieGallery()
         case .api: ApiDebugView()
         case .signIn: SignInDebugView()
         }

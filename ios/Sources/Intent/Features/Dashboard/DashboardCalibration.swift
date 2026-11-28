@@ -280,12 +280,12 @@ struct DashboardPreCalibrationLock: View {
                 DashboardTitle(text: name)
             }
             VStack(alignment: .leading, spacing: 16) {
-                Text("You chose to start on \(DashboardFormat.date(startDate, "EEE, MMM d")) but you can start today.")
+                Text("Your plan starts \(DashboardFormat.date(startDate, "EEE d MMM")). Want to start today instead?")
                     .intentText(.body)
                     .foregroundStyle(Color.intent.foreground)
                     .fixedSize(horizontal: false, vertical: true)
                 if failed {
-                    Text("Couldn't update your start date. Please try again.")
+                    Text("I couldn't move your start date. Try again?")
                         .font(.intent(12, .medium)).foregroundStyle(Color.intent.destructive)
                 }
                 Button {

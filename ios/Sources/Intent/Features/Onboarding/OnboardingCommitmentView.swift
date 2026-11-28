@@ -114,7 +114,8 @@ struct OnboardingCommitmentView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            OnboardingPageHead(title: "Start day", parts: [.plain("Scroll to the day you want to begin.")])
+            OnboardingPageHead(title: "Start day", parts: [.fact("When do you want to start?"),
+                                                           .plain(" I'll line your first week up from there.")])
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
