@@ -160,8 +160,9 @@ final class OnboardingModel {
         )
     }
 
-    /// Saves the profile; AI + "Generate program" then builds the program here.
-    /// Everything else (Independent, "Generate program later") lands on the app.
+    /// Saves the profile; AI + "Build my program" then builds the program here.
+    /// Everything else (Independent, "Not now") lands on the app; a program built
+    /// later from the AI program page gets the same deck and start-day screens.
     func finish(generateNow: Bool) async {
         finishAction = generateNow ? .generate : .later
         createPending = true

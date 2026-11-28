@@ -13,7 +13,9 @@ struct AiProgramView: View {
     var debug: ProgramDebug = .none
     var reloadProfile: () async -> Void
 
-    private enum Phase { case idle, generating, presentation }
+    /// `startDay` follows the deck's "Yes, let's go" when the new program has no start
+    /// date yet (generated later, after onboarding), as it does in onboarding.
+    private enum Phase { case idle, generating, presentation, startDay }
 
     @State private var program: Program?
     @State private var loading = true
@@ -26,6 +28,8 @@ struct AiProgramView: View {
     @State private var openSettings = false
     @State private var openOnboarding = false
     @State private var didStart = false
+    @State private var savingStartDate = false
+    @State private var startDateError: String?
 
     private var isAiModeActive: Bool { profile?.isIndependent != true }
     private var aiProfileReady: Bool { profile?.aiProfileReady ?? false }
@@ -40,26 +44,48 @@ struct AiProgramView: View {
 
     @ViewBuilder private var content: some View {
         if phase == .generating {
-            ProgramGeneratingView()
+            OnboardingGeneratingView()
+        } else if phase == .startDay, let freshProgram {
+            // Onboarding's start-day screen, reused rather than copied.
+            OnboardingCommitmentView(program: freshProgram, isSaving: savingStartDate, error: startDateError) { date in
+                Task { await saveStartDate(date, programId: freshProgram.id) }
+            }
+            .hidesIntentTabBar()
         } else if phase == .presentation, let freshProgram {
-            ProgramPresentationDeck(
+            // The same deck onboarding shows, so the two can't drift apart again.
+            OnboardingDeckView(
                 program: freshProgram,
                 goal: profile?.goal ?? "",
-                weightUnit: profile?.weightUnit,
-                name: profile?.name,
+                weightUnit: profile?.weightUnit ?? "kg",
+                name: profile?.name.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 },
                 priorityMuscles: profile?.priorityMuscles ?? [],
-                onSatisfied: {
-                    // The web goes to /dashboard; the tab shell can't switch tabs from
-                    // here, so this returns to the program page.
-                    phase = .idle
-                },
-                onSubmitFeedback: { feedback in Task { await regenerate(feedback) } },
-                isSubmitting: poller?.isPending ?? false,
+                startWeight: profile?.weight,
+                injuries: profile?.injuries,
                 showRegenerateNudge: regenerateCount >= 3,
                 error: (poller?.isError ?? false) || updateProfileFailed,
                 initialPage: debugDeckPage,
-                initiallyTweaking: debug == .feedback
+                initialTweaking: debug == .feedback,
+                onSatisfied: {
+                    // A program without a start date picks one first, as onboarding
+                    // does. Then (the web goes to /dashboard; the tab shell can't
+                    // switch tabs from here) back to the program page.
+                    if freshProgram.startDate == nil {
+                        startDateError = nil
+                        phase = .startDay
+                    } else {
+                        phase = .idle
+                    }
+                },
+                onSubmitFeedback: { feedback in
+                    Task {
+                        await regenerate(ProgramFeedbackDraft(
+                            categories: feedback.categories.compactMap { ProgramFeedbackCategory(rawValue: $0.rawValue) },
+                            note: feedback.note, trainingDays: feedback.trainingDays))
+                    }
+                }
             )
+            .id(freshProgram.generatedAt) // a rebuilt program starts the deck over on page one
+            .hidesIntentTabBar()
         } else if loading {
             IntentPage { ProgramLoading() }
         } else if let program {
@@ -94,7 +120,7 @@ struct AiProgramView: View {
     private var debugDeckPage: Int {
         switch debug {
         case .deck(let page): page
-        case .feedback: ProgramPresentation.pages.count - 1
+        case .feedback: PresentationDeck.Page.allCases.count - 1
         default: 0
         }
     }
@@ -112,8 +138,8 @@ struct AiProgramView: View {
     @ViewBuilder private var emptyState: some View {
         if !aiProfileReady {
             ProgramCenteredMessage(
-                title: "A few things to set before AI can build your program",
-                message: "We don't have your goal, experience, or equipment yet - the AI coach needs those to write a program."
+                title: "A few answers before I build your program",
+                message: "I need your goal, experience and equipment to write it."
             ) {
                 Button("Set up AI coaching") { openOnboarding = true }
                     .buttonStyle(.intentPrimary)
@@ -122,14 +148,14 @@ struct AiProgramView: View {
         } else if isAiModeActive {
             ProgramCenteredMessage(
                 title: "No AI program yet",
-                message: "Your AI coach has what it needs - generate your first program to get started."
+                message: "I have what I need. I'll build it whenever you're ready."
             ) {
                 VStack(spacing: 16) {
-                    Button("Generate my program") { handleGenerate() }
+                    Button("Build my program") { handleGenerate() }
                         .buttonStyle(.intentPrimary)
                         .fixedSize()
                     if poller?.isError == true {
-                        Text("Something went wrong generating your program. Try again.")
+                        Text("Something went wrong building your program. Try again.")
                             .font(.intent(14, .regular))
                             .foregroundStyle(Color.intent.destructive)
                     }
@@ -196,6 +222,26 @@ struct AiProgramView: View {
         guard let poller else { return }
         phase = .generating
         Task { await follow { try await poller.run(nil) } }
+    }
+
+    /// The start-day screen's confirm: saves the local calendar day (never a UTC
+    /// midnight), then back to the program page with the dated program.
+    private func saveStartDate(_ date: Date, programId: Int) async {
+        savingStartDate = true
+        defer { savingStartDate = false }
+        let body = Components.Schemas.ProgramStartDateUpdate(startDate: Calibration.localDateString(date))
+        do {
+            switch try await services.api.api.setProgramStartDate(path: .init(id: programId), body: .json(body)) {
+            case .ok: break
+            default: throw IntentAPIError.http(statusCode: 0, message: nil)
+            }
+        } catch {
+            appLog.error("program: start date save failed: \(String(describing: error), privacy: .public)")
+            startDateError = "Couldn't save your start date. Please try again."
+            return
+        }
+        await loadProgram()
+        phase = .idle
     }
 
     private func regenerate(_ feedback: ProgramFeedbackDraft) async {
