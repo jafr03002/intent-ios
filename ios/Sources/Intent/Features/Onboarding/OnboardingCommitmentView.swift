@@ -2,8 +2,12 @@ import IntentCore
 import IntentDesign
 import SwiftUI
 
-/// "Start day" (CommitmentScreen.tsx): Today / Tomorrow / next Monday as one tap,
-/// "Another day" opens a month grid for the rest of the 30-day window.
+/// "Start day" (the Nov 2026 review's scroll picker; replaces CommitmentScreen's
+/// option cards). Each day is one big row - the month over a huge date, the weekday,
+/// the session and what it trains. Rows snap to the middle; the middle day is the
+/// pick, and the button follows it. Days slide up behind the fixed title and fade.
+/// The first week scrolls freely; "Pick a later date" opens the rest of the 30-day
+/// window. The first day with a real session is tagged Recommended and opened on.
 struct OnboardingCommitmentView: View {
     let program: IntentCore.Program
     let isSaving: Bool
@@ -11,13 +15,19 @@ struct OnboardingCommitmentView: View {
     let onConfirm: (Date) -> Void
 
     private let today: Date
-    private let rangeEnd: Date
-    private let picks: [StartDayPicker.QuickPick]
     private let calendar: Calendar
+    private let recommended: Int
 
-    @State private var selected: Date
-    @State private var pickingOther: Bool
-    @State private var viewMonth: Date
+    @State private var showAll: Bool
+    @State private var centred: Int
+    @State private var didOpen = false
+
+    private static let firstWeek = 7
+    private static let lastOffset = 30
+    private static let rowHeight: CGFloat = 170
+    private static let gateHeight: CGFloat = 110
+    /// Where the title block ends, measured from the top of the scroll area.
+    private static let headerBottom: CGFloat = 150
 
     init(program: IntentCore.Program, isSaving: Bool, error: String?, initialPickingOther: Bool = false,
          now: Date = Date(), onConfirm: @escaping (Date) -> Void) {
@@ -27,168 +37,173 @@ struct OnboardingCommitmentView: View {
         calendar = cal
         let start = cal.startOfDay(for: now)
         today = start
-        rangeEnd = StartDayPicker.rangeEnd(today: start)
-        picks = StartDayPicker.quickPicks(today: start)
-        _selected = State(initialValue: start)
-        _pickingOther = State(initialValue: initialPickingOther)
-        _viewMonth = State(initialValue: cal.date(from: cal.dateComponents([.year, .month], from: start))!)
+        let rec = PresentationDeck.recommendedStartOffset(program: program, today: start, calendar: cal)
+        recommended = rec
+        _showAll = State(initialValue: initialPickingOther)
+        _centred = State(initialValue: rec)
     }
 
-    private var isQuickPick: Bool { picks.contains { calendar.isDate($0.date, inSameDayAs: selected) } }
-    private var firstMonth: Date { calendar.date(from: calendar.dateComponents([.year, .month], from: today))! }
-    private var lastMonth: Date { calendar.date(from: calendar.dateComponents([.year, .month], from: rangeEnd))! }
+    private func date(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: today)! }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            Color.intent.background.ignoresSafeArea()
-            OnboardingLetterWash(bookend: false)
-            ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    OnboardingPageHead(title: "Start day", parts: headParts)
-                    VStack(spacing: 10) {
-                        ForEach(picks, id: \.key) { p in
-                            optionCard(title: p.title,
-                                       subtitle: p.key == "monday" ? "\(Self.format(p.date, "d MMM")) · the start of a fresh week"
-                                                                   : Self.format(p.date, "EEEE d MMM"),
-                                       selected: calendar.isDate(selected, inSameDayAs: p.date), trailing: false) {
-                                selected = p.date
-                                pickingOther = false
+        GeometryReader { geo in
+            let height = geo.size.height
+            // The snap point: halfway down the space under the title.
+            let snapCentre = Self.headerBottom + (height - Self.headerBottom) / 2
+            ZStack(alignment: .top) {
+                Color.intent.background.ignoresSafeArea()
+                OnboardingLetterWash(bookend: false)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            LazyVStack(spacing: 0) {
+                                ForEach(0..<(showAll ? Self.lastOffset + 1 : Self.firstWeek), id: \.self) { i in
+                                    row(i, snapCentre: snapCentre) {
+                                        withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo(i, anchor: .top) }
+                                    }
+                                    .id(i)
+                                }
+                            }
+                            .scrollTargetLayout()
+                            if !showAll {
+                                gate {
+                                    showAll = true
+                                    DispatchQueue.main.async {
+                                        withAnimation(.easeOut(duration: 0.4)) { proxy.scrollTo(Self.firstWeek, anchor: .top) }
+                                    }
+                                }
                             }
                         }
-                        optionCard(title: "Another day",
-                                   subtitle: isQuickPick ? "Up to 30 days out" : Self.format(selected, "EEEE d MMM"),
-                                   selected: !isQuickPick, trailing: true) {
-                            withAnimation(.easeOut(duration: 0.2)) { pickingOther.toggle() }
-                        }
                     }
-                    .padding(.top, 28)
-                    if pickingOther { monthPicker.padding(.top, 24).id("monthPicker").transition(.opacity) }
-                    if let error {
-                        Text(error).font(.intent(13)).foregroundStyle(Color.intent.destructive).padding(.top, 20)
+                    .coordinateSpace(name: "days")
+                    .scrollIndicators(.hidden)
+                    .scrollTargetBehavior(.viewAligned)
+                    // Row tops align here, which puts their middles on the snap point.
+                    .safeAreaPadding(.top, snapCentre - Self.rowHeight / 2)
+                    .safeAreaPadding(.bottom, max(0, height - snapCentre - Self.rowHeight / 2))
+                    .mask(fade(height: height))
+                    .onPreferenceChange(RowMidKey.self) { mids in
+                        guard let nearest = mids.min(by: { abs($0.value - snapCentre) < abs($1.value - snapCentre) })?.key,
+                              nearest != centred else { return }
+                        centred = nearest
+                    }
+                    .task {
+                        guard !didOpen else { return }
+                        didOpen = true
+                        proxy.scrollTo(recommended, anchor: .top)
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 56)
-                .padding(.bottom, 40)
-            }
-            .scrollIndicators(.hidden)
-            // Opening "Another day" brings the month grid into view instead of
-            // leaving it below the fold behind the dock.
-            .onChange(of: pickingOther) { _, open in
-                guard open else { return }
-                // Next runloop: the grid has to be laid out before it can be scrolled to.
-                DispatchQueue.main.async {
-                    withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("monthPicker", anchor: .bottom) }
-                }
-            }
-            .task {
-                if pickingOther { proxy.scrollTo("monthPicker", anchor: .bottom) }
-            }
+                header.allowsHitTesting(false)
             }
         }
         .foregroundStyle(Color.intent.foreground)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             OnboardingLetterDock(
-                label: calendar.isDate(selected, inSameDayAs: today) ? "Start today" : "Start \(Self.format(selected, "EEE d MMM"))",
+                label: centred == 0 ? "Start today" : "Start \(Self.format(date(centred), "EEE d MMM"))",
                 disabled: isSaving,
-                onNext: { onConfirm(selected) })
-        }
-    }
-
-    private var headParts: [OnboardingSayPart] {
-        if let first = program.days.first {
-            return [.plain("Your first session is "), .fact(first.label), .plain(", "), .fact(first.focus.lowercased()), .plain(".")]
-        }
-        return [.plain("Pick the day you "), .fact("start training"), .plain(".")]
-    }
-
-    private func optionCard(title: String, subtitle: String, selected: Bool, trailing: Bool,
-                            action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.intent(15))
-                    Text(subtitle).font(.intent(12.5))
-                        .foregroundStyle(selected ? Color.black.opacity(0.6) : Color.intent.mutedForeground)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if selected {
-                    Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold))
-                } else if trailing {
-                    Image(systemName: "chevron.right").font(.system(size: 13))
-                        .foregroundStyle(Color.intent.mutedForeground)
-                        .rotationEffect(.degrees(pickingOther ? 90 : 0))
+                onNext: { onConfirm(date(centred)) }
+            ) {
+                if let error {
+                    Text(error).font(.intent(13)).foregroundStyle(Color.intent.destructive).padding(.top, 12)
                 }
             }
-            .padding(.horizontal, 20).padding(.vertical, 16)
-            .foregroundStyle(selected ? Color.black : Color.intent.foreground)
-            .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
-                .fill(selected ? Color.white : Color.intent.card))
-            .contentShape(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous))
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            OnboardingPageHead(title: "Start day", parts: [.plain("Scroll to the day you want to begin.")])
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
+        .padding(.top, 40)
+    }
+
+    /// Clear under the title, solid through the middle, gone again above the button.
+    private func fade(height: CGFloat) -> some View {
+        let top = Self.headerBottom
+        return LinearGradient(stops: [
+            .init(color: .clear, location: 0),
+            .init(color: .clear, location: max(0, (top - 20) / height)),
+            .init(color: .black, location: min(1, (top + 110) / height)),
+            .init(color: .black, location: max(0, 1 - 90 / height)),
+            .init(color: .clear, location: 1),
+        ], startPoint: .top, endPoint: .bottom)
+    }
+
+    private func row(_ i: Int, snapCentre: CGFloat, onTap: @escaping () -> Void) -> some View {
+        let d = date(i)
+        let session = PresentationDeck.session(on: d, program: program, calendar: calendar)
+        return Button(action: onTap) {
+            HStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(Self.format(d, "MMM").uppercased())
+                        .font(.intent(13, .medium)).tracking(2.6).foregroundStyle(Color.intent.mutedForeground)
+                        .padding(.leading, 6)
+                    Text("\(calendar.component(.day, from: d))")
+                        .font(.intent(104, .light)).tracking(-5).monospacedDigit()
+                        .lineLimit(1).fixedSize()
+                }
+                .frame(minWidth: 122, alignment: .leading)
+                VStack(alignment: .leading, spacing: 4) {
+                    if i == 0 || i == recommended {
+                        HStack(spacing: 8) {
+                            if i == 0 {
+                                Text("TODAY").font(.intent(10, .semibold)).tracking(1.2).foregroundStyle(Color.intent.mutedForeground)
+                            }
+                            if i == recommended {
+                                Text("RECOMMENDED").font(.intent(10, .semibold)).tracking(0.8).foregroundStyle(Color.black)
+                                    .padding(.horizontal, 8).padding(.vertical, 3)
+                                    .background(Capsule().fill(Color.intent.sessionsCyan))
+                            }
+                        }
+                        .padding(.bottom, 2)
+                    }
+                    Text(Self.format(d, "EEEE")).font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
+                    Text(session?.label ?? "Rest").font(.intent(30, .light)).tracking(-0.6).lineLimit(1)
+                        .foregroundStyle(session == nil ? Color.intent.mutedForeground : Color.intent.foreground)
+                    Text(session.map { PresentationDeck.capitalise($0.focus) } ?? "A day off")
+                        .font(.intent(14, .light)).foregroundStyle(Color.intent.mutedForeground)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 24)
+            .frame(height: Self.rowHeight)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private var monthPicker: some View {
-        let canPrev = !calendar.isDate(viewMonth, equalTo: firstMonth, toGranularity: .month)
-        let canNext = !calendar.isDate(viewMonth, equalTo: lastMonth, toGranularity: .month)
-        let cells = StartDayPicker.monthCellsFrom(viewMonth, today: today)
-        return VStack(spacing: 0) {
-            HStack {
-                Text(Self.format(viewMonth, "MMMM yyyy")).font(.intent(17, .light))
-                Spacer()
-                monthButton("chevron.left", label: "Previous month", enabled: canPrev) {
-                    viewMonth = calendar.date(byAdding: .month, value: -1, to: viewMonth)!
-                }
-                monthButton("chevron.right", label: "Next month", enabled: canNext) {
-                    viewMonth = calendar.date(byAdding: .month, value: 1, to: viewMonth)!
-                }
-            }
-            .padding(.bottom, 12)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 4) {
-                ForEach(ProgramScheduleReader.weekdayLabels, id: \.self) { d in
-                    Text(d).font(.intent(10.5)).tracking(0.6).textCase(.uppercase)
-                        .foregroundStyle(Color.intent.mutedForeground).padding(.bottom, 4)
-                }
-                ForEach(Array(cells.enumerated()), id: \.offset) { _, date in
-                    if let date { dayCell(date) } else { Color.clear.frame(height: 48) }
-                }
-            }
+        .background(GeometryReader { g in
+            Color.clear.preference(key: RowMidKey.self, value: [i: g.frame(in: .named("days")).midY])
+        })
+        // Full size on the snap point, shrinking and dimming with distance.
+        .visualEffect { [rowHeight = Self.rowHeight] content, proxy in
+            let mid = proxy.frame(in: .scrollView).midY
+            let t = min(abs(mid - snapCentre) / (rowHeight * 2.2), 1)
+            return content
+                .scaleEffect(1 - t * 0.42, anchor: .leading)
+                .offset(y: (mid > snapCentre ? -1 : 1) * t * 18)
+                .opacity(1 - t * 0.78)
         }
+        .accessibilityLabel("\(Self.format(d, "EEEE d MMMM")), \(session?.label ?? "rest day")\(i == 0 ? ", today" : "")\(i == recommended ? ", recommended" : "")")
+        .accessibilityAddTraits(i == centred ? .isSelected : [])
     }
 
-    private func dayCell(_ date: Date) -> some View {
-        let disabled = date < today || date > rangeEnd
-        let isSelected = calendar.isDate(date, inSameDayAs: selected)
-        let isToday = calendar.isDate(date, inSameDayAs: today)
-        return Button { selected = date } label: {
-            VStack(spacing: 4) {
-                Text("\(calendar.component(.day, from: date))")
-                    .font(.intent(15, isSelected && !disabled ? .regular : .light))
-                    .frame(width: 40, height: 40)
-                    .foregroundStyle(disabled ? Color.intent.mutedForeground.opacity(0.3)
-                                     : isSelected ? Color.black : Color.intent.foreground)
-                    .background(Circle().fill(!disabled && isSelected ? Color.white : Color.clear))
-                Circle().fill(isToday ? Color.white : Color.clear).frame(width: 4, height: 4)
+    private func gate(_ open: @escaping () -> Void) -> some View {
+        Button(action: open) {
+            HStack(spacing: 6) {
+                Text("Pick a later date").font(.intent(15, .light))
+                Image(systemName: "chevron.down").font(.system(size: 12, weight: .medium))
             }
-            .padding(.vertical, 2)
+            .foregroundStyle(Color.intent.foreground)
+            .padding(.horizontal, 20).padding(.vertical, 12)
+            .background(Capsule().fill(Color.intent.card))
+            .overlay(Capsule().strokeBorder(Color.intent.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
-        .disabled(disabled)
-        .accessibilityLabel(Self.format(date, "EEEE d MMMM"))
-    }
-
-    private func monthButton(_ icon: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon).font(.system(size: 13)).frame(width: 32, height: 32)
-                .foregroundStyle(Color.intent.mutedForeground)
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : 0.3)
-        .accessibilityLabel(label)
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.gateHeight)
     }
 
     /// date-fns `format` patterns in English.
@@ -198,5 +213,13 @@ struct OnboardingCommitmentView: View {
         f.timeZone = .current
         f.dateFormat = pattern
         return f.string(from: date)
+    }
+}
+
+/// Each visible row's middle, in the scroll view's space, keyed by day offset.
+private struct RowMidKey: PreferenceKey {
+    static let defaultValue: [Int: CGFloat] = [:]
+    static func reduce(value: inout [Int: CGFloat], nextValue: () -> [Int: CGFloat]) {
+        value.merge(nextValue(), uniquingKeysWith: { $1 })
     }
 }

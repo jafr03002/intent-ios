@@ -68,6 +68,8 @@ struct OnboardingScreen: View {
                     name: model.form.name.trimmingCharacters(in: .whitespaces).isEmpty ? nil
                         : model.form.name.trimmingCharacters(in: .whitespaces),
                     priorityMuscles: model.form.priorityMuscles,
+                    startWeight: OnboardingForm.doubleOrNil(model.form.weight),
+                    injuries: model.form.injuries,
                     showRegenerateNudge: model.regenerateCount >= 3,
                     error: model.deckError,
                     initialPage: debugDeckPage, initialTweaking: debugTweaking,
@@ -94,7 +96,7 @@ struct OnboardingScreen: View {
 enum OnboardingDebug {
     static let deckPages: [String: Int] = [
         "onboarding-deck": 0, "onboarding-deck-program": 1, "onboarding-deck-journey": 2,
-        "onboarding-deck-volume": 3, "onboarding-deck-sessions": 4, "onboarding-deck-happy": 5, "onboarding-tweak": 5,
+        "onboarding-deck-volume": 3, "onboarding-deck-happy": 4, "onboarding-tweak": 4,
     ]
 
     static func deckPage(_ name: String) -> Int { deckPages[name] ?? 0 }
