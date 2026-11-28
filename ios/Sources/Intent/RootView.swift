@@ -1,3 +1,4 @@
+import IntentDesign
 import SwiftUI
 
 struct RootView: View {
@@ -13,7 +14,7 @@ struct RootView: View {
         case .settings: MainTabView(initialTab: .you)
         case .start: MainTabView(initialTab: .home, startOpen: true)
         case .dashboardMiddle, .dashboardBottom, .dashboardDay, .dashboardIndependent, .dashboardIndependentBottom,
-             .dashboardIndependentEdit, .dashboardCalibration, .dashboardCalibrationIntro, .dashboardCalibrationReview,
+             .dashboardIndependentEdit, .dashboardCalibration, .dashboardCalibrationCover, .dashboardCalibrationIntro, .dashboardCalibrationReview,
              .dashboardPrecalibration, .dashboardNoProgram:
             MainTabView(initialTab: .home)
 
@@ -41,7 +42,7 @@ struct RootView: View {
         case .onboarding, .onboardingGoal, .onboardingGoalWeight, .onboardingDays, .onboardingRest,
              .onboardingEquipment, .onboardingDetails, .onboardingMuscles, .onboardingTargets, .onboardingReview,
              .onboardingReviewIndependent, .onboardingGenerating, .onboardingDeck, .onboardingDeckProgram,
-             .onboardingDeckJourney, .onboardingDeckVolume, .onboardingDeckSessions, .onboardingDeckHappy,
+             .onboardingDeckJourney, .onboardingDeckVolume, .onboardingDeckHappy,
              .onboardingTweak, .onboardingCommit, .onboardingCommitOther:
             OnboardingScreen(debug: screen.rawValue)
 
@@ -68,6 +69,7 @@ struct RootView: View {
         case .styleguide: StyleguideView(part: .tokens)
         case .styleguideComponents: StyleguideView(part: .components)
         case .styleguideLists: StyleguideView(part: .lists)
+        case .genie: GenieGallery()
         case .api: ApiDebugView()
         case .signIn: SignInDebugView()
         }
