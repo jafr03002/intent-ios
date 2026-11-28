@@ -1,3 +1,4 @@
+#if canImport(SwiftUI) // Apple-only module; compiles empty on Linux so `swift test` works in WSL
 import SwiftUI
 
 /// Elements the navigation tour can spotlight. Screens tag a view with
@@ -35,3 +36,4 @@ public extension View {
         anchorPreference(key: TourAnchorKey.self, value: .bounds) { [id: $0] }
     }
 }
+#endif
