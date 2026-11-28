@@ -24,6 +24,7 @@ struct SettingsScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
+    @Environment(DashboardTourController.self) private var tour: DashboardTourController?
     @State private var data = SettingsData()
 
     @State private var name = ""
@@ -202,6 +203,12 @@ struct SettingsScreen: View {
             ) {
                 pendingMode = isAI ? "independent" : "ai"
                 showModeConfirm = true
+            }
+            // Standalone debug hosts have no shell, so no tour to replay.
+            if let tour {
+                SettingsActionRow(title: "Replay tour", subtitle: "A quick look around Home and the tabs.") {
+                    tour.requestReplay()
+                }
             }
             if showModeConfirm {
                 SettingsConfirmSheet(

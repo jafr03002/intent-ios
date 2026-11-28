@@ -29,14 +29,94 @@ public struct WeekStripDay: Sendable, Equatable {
     public var isToday: Bool
     /// Sessions logged on this date, in the order the API listed them (newest first).
     public var logged: [DashboardLoggedSession]
-    /// What a fixed schedule pencils in for the date (nil for rotating programs).
+    /// What the schedule (fixed or rotating) pencils in for the date; nil on a rest day
+    /// or when the schedule can't say.
     public var planned: DashboardPlannedDay?
     /// The logged session's label, else the planned one.
     public var label: String?
     public var done: Bool { !logged.isEmpty }
 }
 
+/// What today holds, read from the program's schedule (fixed or rotating).
+public struct DashboardToday: Sendable, Equatable {
+    /// The schedule can place days on dates. Without one (no schedule, empty slots, a
+    /// rotating cycle with no start date) the dashboard can't tell rest from training,
+    /// so it treats every day as one it could train on (the old behaviour).
+    public var scheduleKnown: Bool
+    /// Today resolves to a program day.
+    public var isTraining: Bool
+    /// Today's planned day, when it's a training day.
+    public var todayDay: DashboardPlannedDay?
+    /// The first date after today with a session (local YYYY-MM-DD), within the lookahead.
+    public var nextSessionDate: String?
+    public var nextSessionDay: DashboardPlannedDay?
+    /// Whole days from today to `nextSessionDate`.
+    public var daysUntilNext: Int?
+
+    public init(scheduleKnown: Bool, isTraining: Bool, todayDay: DashboardPlannedDay? = nil,
+                nextSessionDate: String? = nil, nextSessionDay: DashboardPlannedDay? = nil, daysUntilNext: Int? = nil) {
+        self.scheduleKnown = scheduleKnown
+        self.isTraining = isTraining
+        self.todayDay = todayDay
+        self.nextSessionDate = nextSessionDate
+        self.nextSessionDay = nextSessionDay
+        self.daysUntilNext = daysUntilNext
+    }
+
+    /// A rest day the schedule is sure about.
+    public var isRestDay: Bool { scheduleKnown && !isTraining }
+}
+
 public enum DashboardLogic {
+    // MARK: Today
+
+    /// Resolves today and the next session through `ProgramScheduleReader.resolveDayForDate`
+    /// (fixed AND rotating). A slot naming a day the program doesn't have still counts as
+    /// training (the server's schedule wins; the label is just unknown).
+    public static func today(schedule: ProgramSchedule?, programStartDate: String?, days: [DashboardPlannedDay],
+                             today: String, lookahead: Int = 28, timeZone: TimeZone = .current) -> DashboardToday {
+        guard let schedule, !schedule.slots.isEmpty, ProgramScheduleReader.ymd(today) != nil else {
+            return DashboardToday(scheduleKnown: false, isTraining: true)
+        }
+        if schedule.mode == .rotating {
+            guard let startDate = programStartDate, ProgramScheduleReader.daysBetween(startDate, today) != nil else {
+                return DashboardToday(scheduleKnown: false, isTraining: true)
+            }
+        }
+        let slots = ProgramScheduleReader.upcomingSlots(schedule, startDate: programStartDate, from: today,
+                                                        count: max(1, lookahead + 1), timeZone: timeZone)
+        func day(_ n: Int?) -> DashboardPlannedDay? { n.flatMap { n in days.first { $0.dayNumber == n } } }
+        let todayNumber = slots.first?.dayId
+        let next = slots.enumerated().dropFirst().first { $0.element.dayId != nil }
+        return DashboardToday(
+            scheduleKnown: true,
+            isTraining: todayNumber != nil,
+            todayDay: day(todayNumber),
+            nextSessionDate: next?.element.date,
+            nextSessionDay: day(next?.element.dayId),
+            daysUntilNext: next?.offset)
+    }
+
+    static let shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+    /// When the next session is, for "Next session ___": "tomorrow", a weekday within
+    /// the week ("Thu"), else a date ("Dec 12"). Nil when nothing is scheduled.
+    public static func nextSessionPhrase(_ today: DashboardToday, timeZone: TimeZone = .current) -> String? {
+        guard let date = today.nextSessionDate, let days = today.daysUntilNext else { return nil }
+        if days == 1 { return "tomorrow" }
+        if days <= 6, let i = ProgramScheduleReader.mondayIndexOf(date, timeZone: timeZone) {
+            return ProgramScheduleReader.weekdayLabels[i]
+        }
+        guard let (_, m, d) = ProgramScheduleReader.ymd(date), (1...12).contains(Int(m)) else { return nil }
+        return "\(shortMonths[Int(m) - 1]) \(Int(d))"
+    }
+
+    /// The rest-day hero's line: "Rest day. Next session Thu."
+    public static func restDayLine(_ today: DashboardToday, timeZone: TimeZone = .current) -> String {
+        guard let when = nextSessionPhrase(today, timeZone: timeZone) else { return "Rest day." }
+        return "Rest day. Next session \(when)."
+    }
+
     // MARK: Dates
 
     /// `greet()`: by the local hour.
@@ -126,23 +206,23 @@ public enum DashboardLogic {
         public static func opacity(offset: Int) -> Double { 1 - 0.06 * Double(abs(offset)) }
     }
 
-    /// Seven days from `weekStart` (a Monday). Only a fixed schedule says what a day
-    /// holds; a logged session shows either way.
+    /// Seven days from `weekStart` (a Monday). The schedule (fixed by weekday, or a
+    /// rotating cycle anchored on the start date) pencils in what a day holds; a logged
+    /// session shows either way. (The web's WeekStrip only reads fixed schedules; the
+    /// app reads both so the strip agrees with the hero's rest-day state.)
     public static func weekStripDays(weekStart: String, today: String, schedule: ProgramSchedule?,
                                      programStartDate: String?, days: [DashboardPlannedDay],
                                      sessions: [DashboardLoggedSession],
                                      timeZone: TimeZone = .current) -> [WeekStripDay] {
         var byDate: [String: [DashboardLoggedSession]] = [:]
         for s in sessions { byDate[s.date, default: []].append(s) }
-        let isFixed = schedule?.mode == .fixed
         let start = Calibration.parseLocalDateString(weekStart, timeZone: timeZone)
         return (0..<7).map { i in
             let dateValue = start.map { Calibration.addDays($0, i, timeZone: timeZone) }
             let date = dateValue.map { ProgramScheduleReader.todayDateString(at: $0, timeZone: timeZone) } ?? "NaN-NaN-NaN"
             let logged = byDate[date] ?? []
-            let plannedNumber = isFixed
-                ? ProgramScheduleReader.resolveDayForDate(schedule, startDate: programStartDate, date: date, timeZone: timeZone)
-                : nil
+            let plannedNumber = ProgramScheduleReader.resolveDayForDate(
+                schedule, startDate: programStartDate, date: date, timeZone: timeZone)
             let planned = plannedNumber.flatMap { n in days.first { $0.dayNumber == n } }
             let dom = dateValue.flatMap { JSDate.localParts(JSDate.ms($0), timeZone)?.day } ?? 0
             return WeekStripDay(
