@@ -53,7 +53,7 @@ struct DashboardDailyCheckin: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 if locked {
-                    Text("Generate a program to start logging your daily check-in.")
+                    Text("Once your program's built, your daily check-in lives here.")
                         .intentText(.caption)
                         .foregroundStyle(Color.intent.mutedForeground)
                         .padding(.horizontal, 8)

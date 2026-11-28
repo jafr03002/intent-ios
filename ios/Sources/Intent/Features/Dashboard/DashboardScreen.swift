@@ -197,8 +197,9 @@ struct DashboardScreen: View {
     private var greetingLine: String {
         if model.program != nil, model.todayPlan.isRestDay { return "A rest day. Recovery is part of the plan." }
         if model.program != nil, let next = model.nextDay { return GreetingLines.greetingLine(dayLabel: next.label) }
+        if model.isCalibrationProgram { return "Your first week." }
         if let stats = model.stats { return "Week \(stats.currentWeek) of your program." }
-        return "Start logging your workouts here and get to work."
+        return "Your program will show up here."
     }
 
     // MARK: Hero
@@ -225,8 +226,8 @@ struct DashboardScreen: View {
                         ProgramScreen()
                     } label: {
                         DashboardHeroActionLabel(
-                            title: model.isIndependent ? "Build your program" : "Generate a program",
-                            subtitle: model.isIndependent ? "Set up your training days" : "Your coach writes it from your answers",
+                            title: model.isIndependent ? "Build your program" : "Build my program",
+                            subtitle: model.isIndependent ? "Set up your training days" : "I'll write it from your answers",
                             systemImage: "chevron.right")
                     }
                     .buttonStyle(DashboardSurfaceButtonStyle())
@@ -265,8 +266,8 @@ struct DashboardScreen: View {
     private var checkinBanner: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Time for your weekly check-in").font(.intent(14, .medium)).foregroundStyle(Color.intent.foreground)
-                Text("Your AI coach will adjust next week's program based on your answers")
+                Text("Check-in time").font(.intent(14, .medium)).foregroundStyle(Color.intent.foreground)
+                Text("Two minutes, and I'll tune next week for you.")
                     .font(.intent(12.5)).lineSpacing(4).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -294,7 +295,13 @@ struct DashboardScreen: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                if let week = program.weekInPhase {
+                if program.shortTermPhase == .calibration {
+                    // Calibration is "your first week", never a count ("Week 1 of 1").
+                    Text("Your first week")
+                        .intentText(.caption)
+                        .foregroundStyle(Color.intent.mutedForeground)
+                        .fixedSize()
+                } else if let week = program.weekInPhase {
                     Text("Week \(week)\(program.phaseTotalWeeks.map { " of \($0)" } ?? "")")
                         .intentText(.caption)
                         .foregroundStyle(Color.intent.mutedForeground)
