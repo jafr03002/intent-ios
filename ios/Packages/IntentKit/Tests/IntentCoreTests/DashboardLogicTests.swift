@@ -73,7 +73,81 @@ struct DashboardLogicTests {
         let rotating = DashboardLogic.weekStripDays(
             weekStart: "2026-11-02", today: "2026-11-04", schedule: ProgramSchedule(mode: .rotating, slots: [1, 2]),
             programStartDate: "2026-10-19", days: days, sessions: [], timeZone: tz)
-        #expect(rotating.allSatisfy { $0.planned == nil })
+        // 2026-10-19 + 14 = 11-02 -> slot 0 (Upper A), alternating from there.
+        #expect(rotating.map { $0.planned?.label } == ["Upper A", "Lower A", "Upper A", "Lower A", "Upper A", "Lower A", "Upper A"])
+
+        let rotatingRest = DashboardLogic.weekStripDays(
+            weekStart: "2026-11-02", today: "2026-11-04", schedule: ProgramSchedule(mode: .rotating, slots: [1, nil, 2]),
+            programStartDate: "2026-11-03", days: days, sessions: [], timeZone: tz)
+        // Before the start date nothing is planned; then 1, rest, 2, 1, rest, 2.
+        #expect(rotatingRest.map { $0.planned?.dayNumber } == [nil, 1, nil, 2, 1, nil, 2])
+        #expect(DashboardLogic.accessibilityLabel(rotatingRest[2]) == "Wed 4 - rest day, today, open details")
+    }
+
+    let days = [DashboardPlannedDay(dayNumber: 1, label: "Upper A"), DashboardPlannedDay(dayNumber: 2, label: "Lower A"),
+                DashboardPlannedDay(dayNumber: 3, label: "Upper B"), DashboardPlannedDay(dayNumber: 4, label: "Lower B")]
+
+    @Test func todayFixedSchedule() {
+        let fixed = ProgramSchedule(mode: .fixed, slots: [1, 2, nil, 3, 4, nil, nil])
+        // Wed 2026-11-04: rest; Thu is Upper B.
+        let wed = DashboardLogic.today(schedule: fixed, programStartDate: "2026-10-19", days: days,
+                                       today: "2026-11-04", timeZone: tz)
+        #expect(wed.scheduleKnown && wed.isRestDay && !wed.isTraining)
+        #expect(wed.todayDay == nil)
+        #expect(wed.nextSessionDate == "2026-11-05")
+        #expect(wed.nextSessionDay?.label == "Upper B")
+        #expect(wed.daysUntilNext == 1)
+        #expect(DashboardLogic.restDayLine(wed, timeZone: tz) == "Rest day. Next session tomorrow.")
+
+        // Mon 2026-11-02: training (Upper A), next is Tue.
+        let mon = DashboardLogic.today(schedule: fixed, programStartDate: "2026-10-19", days: days,
+                                       today: "2026-11-02", timeZone: tz)
+        #expect(mon.isTraining && !mon.isRestDay)
+        #expect(mon.todayDay?.label == "Upper A")
+        #expect(mon.nextSessionDate == "2026-11-03")
+
+        // Sat 2026-11-07: rest; next is Mon, two days on.
+        let sat = DashboardLogic.today(schedule: fixed, programStartDate: nil, days: days,
+                                       today: "2026-11-07", timeZone: tz)
+        #expect(sat.isRestDay && sat.daysUntilNext == 2)
+        #expect(DashboardLogic.restDayLine(sat, timeZone: tz) == "Rest day. Next session Mon.")
+    }
+
+    @Test func todayRotatingSchedule() {
+        let rotating = ProgramSchedule(mode: .rotating, slots: [1, nil, nil, 2])
+        // Start 11-01: 11-01 = 1, 02 rest, 03 rest, 04 = 2, 05 = 1 ...
+        let rest = DashboardLogic.today(schedule: rotating, programStartDate: "2026-11-01", days: days,
+                                        today: "2026-11-02", timeZone: tz)
+        #expect(rest.isRestDay)
+        #expect(rest.nextSessionDate == "2026-11-04" && rest.daysUntilNext == 2)
+        #expect(rest.nextSessionDay?.label == "Lower A")
+        #expect(DashboardLogic.restDayLine(rest, timeZone: tz) == "Rest day. Next session Wed.")
+
+        let training = DashboardLogic.today(schedule: rotating, programStartDate: "2026-11-01", days: days,
+                                            today: "2026-11-04", timeZone: tz)
+        #expect(training.isTraining && training.todayDay?.label == "Lower A")
+        #expect(training.nextSessionDate == "2026-11-05")
+
+        // Before the start date: no session today, the first one is the start date.
+        let early = DashboardLogic.today(schedule: rotating, programStartDate: "2026-11-20", days: days,
+                                         today: "2026-11-04", timeZone: tz)
+        #expect(early.isRestDay && early.nextSessionDate == "2026-11-20")
+        #expect(DashboardLogic.restDayLine(early, timeZone: tz) == "Rest day. Next session Nov 20.")
+    }
+
+    @Test func todayUnknownSchedule() {
+        // No schedule, empty slots, or a rotating cycle with no anchor: can't tell, so not a rest day.
+        for (schedule, start) in [(nil, "2026-11-01"), (ProgramSchedule(mode: .fixed, slots: []), "2026-11-01"),
+                                  (ProgramSchedule(mode: .rotating, slots: [1, nil]), nil)] as [(ProgramSchedule?, String?)] {
+            let t = DashboardLogic.today(schedule: schedule, programStartDate: start, days: days, today: "2026-11-04", timeZone: tz)
+            #expect(!t.scheduleKnown && t.isTraining && !t.isRestDay)
+            #expect(t.nextSessionDate == nil)
+        }
+        // All rest: known, no next session inside the lookahead.
+        let none = DashboardLogic.today(schedule: ProgramSchedule(mode: .fixed, slots: [nil, nil, nil, nil, nil, nil, nil]),
+                                        programStartDate: nil, days: days, today: "2026-11-04", timeZone: tz)
+        #expect(none.isRestDay && none.nextSessionDate == nil)
+        #expect(DashboardLogic.restDayLine(none, timeZone: tz) == "Rest day.")
     }
 
     @Test func arcAndCounts() {

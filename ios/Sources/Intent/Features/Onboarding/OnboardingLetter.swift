@@ -98,7 +98,9 @@ struct OnboardingLetterWash: View {
 }
 
 /// `LetterDock`: one white pill in thumb reach, a round Back beside it when there
-/// is somewhere to go back to, over a fade to black.
+/// is somewhere to go back to, over a fade to black. Every onboarding screen (form,
+/// deck, start day) pins it to the bottom so the controls never move; `footer`
+/// carries a quiet secondary link or an error under the pill.
 struct OnboardingLetterDock<Footer: View>: View {
     let label: String
     var disabled = false
@@ -177,10 +179,11 @@ struct OnboardingSun: View {
 
 /// The "Building your program" screen (GeneratingScreen.tsx): a turning disc with a
 /// dumbbell and a status line that steps through six messages, 1.8 s apart, and
-/// stays on the last.
+/// stays on the last. The one generating screen: onboarding and the AI program page
+/// (generate later, rebuilds) both show it.
 struct OnboardingGeneratingView: View {
     static let messages = [
-        "Laying out the schedule…", "Setting up workouts…", "Structuring your split…",
+        "Laying out your week…", "Setting up your workouts…", "Structuring your split…",
         "Balancing muscle groups…", "Dialing in sets and reps…", "Almost there…",
     ]
     @State private var index = 0

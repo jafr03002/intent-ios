@@ -4,8 +4,9 @@ import IntentDesign
 import SwiftUI
 
 /// components/calibration/CalibrationWalkthrough.tsx: shown once, in place of the
-/// dashboard, the first time a client is inside an active calibration window. Two
-/// "coach's letter" pages, then "Show me around" marks it seen.
+/// dashboard, the first time a client is inside an active calibration window. A
+/// cover on the Eclipse half sun (the Nov 2026 review), then two "coach's letter"
+/// pages, then "Show me around" marks it seen. Steps: 0 cover, 1 intro, 2 review.
 struct DashboardCalibrationWalkthrough: View {
     let calibrationStart: Date
     let onFinish: @MainActor () async -> Bool
@@ -28,11 +29,16 @@ struct DashboardCalibrationWalkthrough: View {
     private static let reviewFromDay = 8
     private static let weekdayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
-    private var isLast: Bool { step == 1 }
+    private var isLast: Bool { step == 2 }
+    private var isCover: Bool { step == 0 }
 
     var body: some View {
         ZStack(alignment: .top) {
             Color.intent.background.ignoresSafeArea()
+            if isCover {
+                IntentEclipseBackdrop().transition(.opacity)
+                cover.transition(.opacity)
+            } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
@@ -41,7 +47,7 @@ struct DashboardCalibrationWalkthrough: View {
                     }
                     .padding(.top, 16)
                     Group {
-                        if step == 0 { intro } else { review }
+                        if step == 1 { intro } else { review }
                     }
                     .padding(.top, 28)
                     .id(step)
@@ -55,6 +61,8 @@ struct DashboardCalibrationWalkthrough: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .transition(.opacity)
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { dock }
         // Full screen like the deck and Start day before it: no tab bar or Start disc
@@ -64,6 +72,23 @@ struct DashboardCalibrationWalkthrough: View {
     }
 
     // MARK: Pages
+
+    /// The chapter opener: the plan-ready page's layout with a bold title.
+    private var cover: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Calibration").font(.intent(52, .semibold)).tracking(-1.8)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            (Text("Your first week. ").foregroundColor(Color.intent.mutedForeground)
+             + Text("We learn how you train and eat").foregroundColor(Color.intent.foreground)
+             + Text(", then tune everything to you.").foregroundColor(Color.intent.mutedForeground))
+                .font(.intent(21, .light)).tracking(-0.42).lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
+        .padding(.top, 72)
+    }
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -181,13 +206,13 @@ struct DashboardCalibrationWalkthrough: View {
 
     private var pageDots: some View {
         HStack(spacing: 6) {
-            ForEach(0..<2, id: \.self) { i in
+            ForEach(1..<3, id: \.self) { i in
                 Capsule().fill(i == step ? Color.white : Color.white.opacity(0.28))
                     .frame(width: i == step ? 24 : 6, height: 6)
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("Page \(step + 1) of 2")
+        .accessibilityLabel("Page \(step) of 2")
     }
 
     /// `LetterDock`: one white pill in thumb reach, a round Back beside it.
@@ -205,7 +230,7 @@ struct DashboardCalibrationWalkthrough: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Back")
             }
-            Button(isLast ? "Show me around" : "Next") {
+            Button(isCover ? "Show me how" : isLast ? "Show me around" : "Next") {
                 if isLast {
                     Task {
                         isSaving = true
@@ -213,7 +238,7 @@ struct DashboardCalibrationWalkthrough: View {
                         isSaving = false
                     }
                 } else {
-                    withAnimation(.easeOut(duration: 0.22)) { step = min(1, step + 1) }
+                    withAnimation(.easeOut(duration: 0.22)) { step = min(2, step + 1) }
                 }
             }
             .buttonStyle(.intentPrimary)
@@ -255,12 +280,12 @@ struct DashboardPreCalibrationLock: View {
                 DashboardTitle(text: name)
             }
             VStack(alignment: .leading, spacing: 16) {
-                Text("You chose to start on \(DashboardFormat.date(startDate, "EEE, MMM d")) but you can start today.")
+                Text("Your plan starts \(DashboardFormat.date(startDate, "EEE d MMM")). Want to start today instead?")
                     .intentText(.body)
                     .foregroundStyle(Color.intent.foreground)
                     .fixedSize(horizontal: false, vertical: true)
                 if failed {
-                    Text("Couldn't update your start date. Please try again.")
+                    Text("I couldn't move your start date. Try again?")
                         .font(.intent(12, .medium)).foregroundStyle(Color.intent.destructive)
                 }
                 Button {

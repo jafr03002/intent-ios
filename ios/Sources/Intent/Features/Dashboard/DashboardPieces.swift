@@ -114,6 +114,75 @@ struct DashboardHeroActionLabel: View {
     }
 }
 
+/// The hero's bottom row on a rest day: calm, no big white play disc. Genie naps,
+/// the line says when the next session is, and "Train anyway" stays one tap away
+/// (to the program page, as Start workout does) - a rest day never blocks training.
+struct DashboardRestDayRow: View {
+    /// "Rest day. Next session Thu."
+    let line: String
+    /// The next scheduled session's label.
+    let nextLabel: String?
+    /// The session "Train anyway" would open (for VoiceOver).
+    let anywayLabel: String?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            GenieView(size: 36, mood: .sleep)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(line)
+                    .font(.intent(15))
+                    .foregroundStyle(Color.intent.foreground)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let nextLabel {
+                    Text("\(nextLabel) is next.")
+                        .intentText(.caption)
+                        .foregroundStyle(Color.intent.mutedForeground)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            NavigationLink {
+                ProgramScreen()
+            } label: {
+                Text("Train anyway")
+            }
+            .buttonStyle(DashboardSmallPillStyle(primary: false))
+            .accessibilityHint(anywayLabel.map { "Opens your program at \($0)" } ?? "Opens your program")
+            .fixedSize()
+        }
+        .padding(.vertical, 14)
+        .padding(.leading, 16)
+        .padding(.trailing, 12)
+        .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
+            .fill(Color.intent.secondary))
+    }
+}
+
+/// Progress toward goal before there's anything to show: one quiet card instead of
+/// zeroed stats and an empty chart.
+struct DashboardNewcomerProgressCard: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Progress toward goal")
+                .intentText(.sectionTitle)
+                .foregroundStyle(Color.intent.foreground)
+                .padding(.bottom, IntentSpacing.sectionTitle)
+            HStack(spacing: 14) {
+                GenieView(size: 36, mood: .idle)
+                    .accessibilityHidden(true)
+                Text("This fills in after your first few sessions. I'll track the trend for you.")
+                    .intentText(.caption)
+                    .foregroundStyle(Color.intent.mutedForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(20)
+            .intentSurface(radius: IntentRadius.groupedList)
+        }
+    }
+}
+
 struct DashboardSurfaceButtonStyle: ButtonStyle {
     var fill: Color = Color.intent.secondary
     var pressed: Color = Color.intent.accent

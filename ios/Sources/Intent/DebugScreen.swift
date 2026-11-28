@@ -36,10 +36,19 @@ enum DebugScreen: String, CaseIterable {
     case dashboardIndependentBottom = "dashboard-independent-bottom"
     case dashboardIndependentEdit = "dashboard-independent-edit"
     case dashboardCalibration = "dashboard-calibration"
+    /// The first-visit tour opened on step N (0 = intro), first-visit scenario.
+    case dashboardTour1 = "dashboard-tour-1"
+    case dashboardTour2 = "dashboard-tour-2"
+    case dashboardTour3 = "dashboard-tour-3"
+    case dashboardTour4 = "dashboard-tour-4"
+    case dashboardCalibrationCover = "dashboard-calibration-cover"
     case dashboardCalibrationIntro = "dashboard-calibration-intro"
     case dashboardCalibrationReview = "dashboard-calibration-review"
     case dashboardPrecalibration = "dashboard-precalibration"
     case dashboardNoProgram = "dashboard-noprogram"
+    /// First visit (tour unseen, nothing logged), today a session / a rest day.
+    case dashboardFirstVisit = "dashboard-firstvisit"
+    case dashboardFirstVisitRest = "dashboard-firstvisit-rest"
 
     // [features] standalone screens
     case log
@@ -85,7 +94,6 @@ enum DebugScreen: String, CaseIterable {
     case onboardingDeckProgram = "onboarding-deck-program"
     case onboardingDeckJourney = "onboarding-deck-journey"
     case onboardingDeckVolume = "onboarding-deck-volume"
-    case onboardingDeckSessions = "onboarding-deck-sessions"
     case onboardingDeckHappy = "onboarding-deck-happy"
     case onboardingTweak = "onboarding-tweak"
     case onboardingCommit = "onboarding-commit"
@@ -101,6 +109,7 @@ enum DebugScreen: String, CaseIterable {
     case styleguide
     case styleguideComponents = "styleguide-components"
     case styleguideLists = "styleguide-lists"
+    case genie
 
     // [api] / [auth] diagnostics
     case api

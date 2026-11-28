@@ -60,6 +60,29 @@ import Testing
         #expect(moved.id == 31)
     }
 
+    @Test func firstVisitScenariosDecode() async throws {
+        // A brand-new user on their first dashboard visit: tour unseen, nothing logged,
+        // a rotating schedule whose start date puts today on a session (or a rest day).
+        for scenario in ["dashboard-firstvisit", "dashboard-firstvisit-rest"] {
+            let api = client(scenario).api
+            let profile = try await api.getProfile().ok.body.json
+            #expect(profile.dashboardTourSeenAt == nil, "\(scenario)")
+            #expect(profile.calibrationWalkthroughSeenAt != nil)
+            let program = try await api.getCurrentProgram().ok.body.json
+            #expect(program.schedule?.mode == .rotating)
+            #expect(program.schedule?.slots == [1, nil, nil, 2, 3, nil, 4])
+            #expect(program.startDate != nil)
+            #expect(try await api.listPrograms().ok.body.json.count == 1)
+            #expect(try await api.listWorkouts().ok.body.json.isEmpty)
+            #expect(try await api.getPersonalRecords().ok.body.json.isEmpty)
+            #expect(try await api.getWorkoutStats().ok.body.json.totalLogged == 0)
+            if case .ok = try await api.getGoalProgress() { Issue.record("expected no bodyweight yet") }
+            _ = try await api.getDailyLogsWeek(query: .init(startDate: "2026-11-02")).ok.body.json
+            let saved = try await api.updateProfile(body: .json(.init(dashboardTourSeenAt: "2026-11-02T10:00:00.000Z"))).ok.body.json
+            #expect(saved.dashboardTourSeenAt != nil)
+        }
+    }
+
     @Test func noProgramScenario() async throws {
         let api = client("dashboard-noprogram").api
         if case .ok = try await api.getCurrentProgram() { Issue.record("expected no program") }

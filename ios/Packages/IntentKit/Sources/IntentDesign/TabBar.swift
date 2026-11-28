@@ -30,6 +30,16 @@ public struct IntentTabBar: View {
             case .you: "person.crop.circle"
             }
         }
+
+        /// The navigation tour's spotlight id for this tab.
+        public var tourAnchor: TourAnchorID? {
+            switch self {
+            case .home: nil
+            case .program: .programTab
+            case .nutrition: .nutritionTab
+            case .you: .youTab
+            }
+        }
     }
 
     private let selection: Tab?
@@ -107,6 +117,15 @@ public struct IntentTabBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
+        .modifier(TabTourAnchor(id: tab.tourAnchor))
+    }
+
+    /// Tags a tab for the navigation tour (Home has no anchor: the tour starts there).
+    private struct TabTourAnchor: ViewModifier {
+        let id: TourAnchorID?
+        @ViewBuilder func body(content: Content) -> some View {
+            if let id { content.tourAnchor(id) } else { content }
+        }
     }
 
     private var startButton: some View {
@@ -118,6 +137,8 @@ public struct IntentTabBar: View {
                     .foregroundStyle(Color.black)
                     .frame(width: IntentMetrics.startDisc, height: IntentMetrics.startDisc)
                     .background(Circle().fill(Color.white))
+                    // The tour spotlights the white disc itself, not the whole column.
+                    .tourAnchor(.startDisc)
                     // `ring-4 ring-black`: a black collar that cuts the disc out of the bar's hairline.
                     .background(Circle().fill(Color.black).padding(-4))
                     .padding(.top, -IntentMetrics.startDiscRise)

@@ -5,8 +5,118 @@ import Foundation
 // weekly volume, the week grid, and the start-day quick picks / month grid.
 
 public enum PresentationDeck {
+    /// Sessions merged into Program (the Nov 2026 deck review), so five pages.
     public enum Page: String, Sendable, CaseIterable {
-        case letter, program, journey, volume, sessions, happy
+        case letter, program, journey, volume, happy
+    }
+
+    /// A piece of a letter sentence: facts read white, the words between grey.
+    public struct Part: Sendable, Equatable {
+        public var text: String
+        public var fact: Bool
+        public static func plain(_ s: String) -> Part { Part(text: s, fact: false) }
+        public static func fact(_ s: String) -> Part { Part(text: s, fact: true) }
+    }
+
+    /// The Program page's lines, in the coach's voice, at most two: the split on the
+    /// days they have, then the injury it works around. The focus muscles live on
+    /// the letter and the Volume page, and session length on the Sessions label, so
+    /// they aren't repeated here (`focus` is kept for callers).
+    public static func programSentences(_ program: Program, focus: [String], injuries: String?) -> [Part] {
+        var parts: [Part] = []
+        let split = splitText(program.splitType)
+        let days = "\(numberWord(program.days.count)) days"
+        if split.isEmpty {
+            parts += [.plain("I've built it for the "), .fact(days), .plain(" you have.")]
+        } else {
+            parts += [.plain("I've set up \(article(split).lowercased())"), .fact("\(split) split"),
+                      .plain(" on the "), .fact(days), .plain(" you have.")]
+        }
+        let injury = JS.trim(injuries ?? "")
+        if !injury.isEmpty {
+            parts += [.plain(" I've picked exercises that "), .fact("work around your injury"), .plain(".")]
+        }
+        return parts
+    }
+
+    static func article(_ word: String) -> String {
+        guard let first = word.lowercased().first else { return "A " }
+        return "aeiou".contains(first) ? "An " : "A "
+    }
+
+    // MARK: Journey
+
+    /// One step down the Journey rail: a weight you pass through, or a phase
+    /// stretched between two of them.
+    public enum JourneyItem: Sendable, Equatable {
+        case node(weight: Double, kind: NodeKind)
+        case span(title: String, weeks: Int?, live: Bool, deloadEvery: Int?)
+    }
+
+    public enum NodeKind: Sendable, Equatable { case start, estimate, goal }
+
+    /// Weeks a phase lasts (calibration is one; maintenance is open-ended).
+    static func phaseWeeks(_ p: Phase) -> Int? {
+        if p.phase == "calibration" { return 1 }
+        guard let length = p.length, let n = Int(length.split(separator: " ").first ?? "") else { return nil }
+        return n
+    }
+
+    /// How fast each phase moves the scale, relative to the others: the mini cut is
+    /// the short, sharp one; calibration and deload hold weight.
+    static func paceFactor(_ phase: String) -> Double {
+        switch phase {
+        case "mini_cut": 1.5
+        case "diet", "bulk": 1
+        default: 0
+        }
+    }
+
+    /// The journey as weights and the phases between them. Estimates are spread
+    /// over the moving phases by length and pace, rounded to whole units, and a
+    /// weight is only shown where it changes.
+    public static func journey(goal: String, start: Double?, goalWeight: Double?) -> [JourneyItem] {
+        let phases = timeline(goal: goal)
+        let moving = goal == "gain_weight" || goal == "lose_weight"
+        let target = moving ? goalWeight : nil
+        let totalPace = phases.reduce(0.0) { $0 + Double(phaseWeeks($1) ?? 0) * paceFactor($1.phase) }
+        var items: [JourneyItem] = []
+        if let start { items.append(.node(weight: JS.round(start), kind: .start)) }
+        var lastShown = start.map(JS.round)
+        var done = 0.0
+        for (i, p) in phases.enumerated() {
+            let weeks = phaseWeeks(p)
+            items.append(.span(title: p.title, weeks: weeks, live: i == 0, deloadEvery: p.deloads ? 8 : nil))
+            done += Double(weeks ?? 0) * paceFactor(p.phase)
+            if i == phases.count - 1 {
+                if let target { items.append(.node(weight: target, kind: .goal)) }
+            } else if let start, let target, totalPace > 0 {
+                let estimate = JS.round(start + (target - start) * done / totalPace)
+                if estimate != lastShown {
+                    items.append(.node(weight: estimate, kind: .estimate))
+                    lastShown = estimate
+                }
+            }
+        }
+        return items
+    }
+
+    // MARK: Start day
+
+    /// The session on a date, from the Monday-first week (nil on a rest day).
+    public static func session(on date: Date, program: Program, calendar: Calendar) -> ProgramDay? {
+        let weekday = calendar.component(.weekday, from: date) // 1 = Sunday
+        return week(program)[(weekday + 5) % 7]
+    }
+
+    /// The first day from today that has a real session, as days from today; 0
+    /// when the week has none.
+    public static func recommendedStartOffset(program: Program, today: Date, calendar: Calendar) -> Int {
+        for i in 0..<7 {
+            guard let d = calendar.date(byAdding: .day, value: i, to: today) else { break }
+            if session(on: d, program: program, calendar: calendar) != nil { return i }
+        }
+        return 0
     }
 
     static let numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven"]

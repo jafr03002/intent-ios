@@ -206,8 +206,10 @@ public enum LogScreenRules {
     }
 }
 
-/// pages/calibration-briefing.tsx: Jakob's calibration-session rules, one per card,
-/// then "Good luck!".
+/// pages/calibration-briefing.tsx, cut to three cards in the coach's voice (see
+/// ios/docs/onboarding-voice.md): two short points, then "Good luck.". Why
+/// calibration exists is said once, on the deck's Journey page; the end-of-session
+/// note is asked for by the finish sheet itself, so it isn't announced here.
 public enum CalibrationBriefing {
     public struct Point: Sendable, Equatable {
         public var title: String
@@ -215,22 +217,16 @@ public enum CalibrationBriefing {
     }
 
     public static let points: [Point] = [
-        Point(title: "No logging this week",
-              body: "Your main focus is finding the machines and giving honest feedback on whatever happens during your sessions."),
-        Point(title: "Don't train at max effort",
-              body: "Leave a few reps in the tank and focus on execution. Going all in during the first week isn't the goal - once you're ready after the review, we go all in."),
-        Point(title: "The order isn't strict",
-              body: "Follow the exercise order as well as you can, but it isn't the end of the world if an exercise gets swapped for another."),
-        Point(title: "Leave a note if something gets in the way",
-              body: "Add a note on that exercise. Your coach will read it and make adjustments if needed."),
-        Point(title: "Afterwards, write anything that comes to mind",
-              body: "When you finish, you'll get a box for anything about the session. It all goes to your coach for the review."),
+        Point(title: "This week, just train.",
+              body: "I'll handle the numbers. Find your machines and keep a few reps in the tank."),
+        Point(title: "Something off? Tell me.",
+              body: "The order can bend. Add a note on any exercise and I'll adjust it."),
     ]
 
-    /// The rules plus the closing "Good luck!" card.
+    /// The points plus the closing "Good luck." card.
     public static var stepCount: Int { points.count + 1 }
 
-    public static let intro = "Great, you're starting a session. Since you're in calibration, keep these things in mind:"
+    public static let intro = "Two quick things for your first week."
 
     /// "Calibration · Upper A".
     public static func eyebrow(dayLabel: String?) -> String {

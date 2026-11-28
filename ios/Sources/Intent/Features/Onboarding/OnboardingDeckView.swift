@@ -3,9 +3,12 @@ import IntentCore
 import IntentDesign
 import SwiftUI
 
-/// The post-generation deck (PresentationDeck.tsx, direction C "Coach's letter"):
-/// letter -> program -> journey -> volume -> sessions -> "Happy with it?". The last
-/// page's "Tweak something" opens the feedback sheet that rebuilds the program.
+/// The post-generation deck (PresentationDeck.tsx, direction C "Coach's letter",
+/// reworked in the Nov 2026 review): letter -> program -> journey -> volume ->
+/// "Happy with it?". The letter sits on the Eclipse half sun; Sessions and the week
+/// grid now live on the Program page. The last page's "Tweak something" opens the
+/// feedback sheet that rebuilds the program. Shown after onboarding and after a
+/// regeneration on the AI program page.
 struct OnboardingDeckView: View {
     typealias Page = PresentationDeck.Page
 
@@ -14,6 +17,10 @@ struct OnboardingDeckView: View {
     let weightUnit: String
     let name: String?
     let priorityMuscles: [String]
+    /// Today's bodyweight and the injuries note, for the journey estimates and the
+    /// Program page's third sentence. Nil hides what they feed.
+    let startWeight: Double?
+    let injuries: String?
     let showRegenerateNudge: Bool
     let error: Bool
     let onSatisfied: () -> Void
@@ -23,12 +30,14 @@ struct OnboardingDeckView: View {
     @State private var tweaking: Bool
 
     init(program: IntentCore.Program, goal: String, weightUnit: String, name: String?, priorityMuscles: [String],
+         startWeight: Double? = nil, injuries: String? = nil,
          showRegenerateNudge: Bool, error: Bool, initialPage: Int = 0, initialTweaking: Bool = false,
          onSatisfied: @escaping () -> Void, onSubmitFeedback: @escaping (OnboardingFeedback) -> Void) {
         self.program = program; self.goal = goal; self.weightUnit = weightUnit; self.name = name
-        self.priorityMuscles = priorityMuscles; self.showRegenerateNudge = showRegenerateNudge; self.error = error
+        self.priorityMuscles = priorityMuscles; self.startWeight = startWeight; self.injuries = injuries
+        self.showRegenerateNudge = showRegenerateNudge; self.error = error
         self.onSatisfied = onSatisfied; self.onSubmitFeedback = onSubmitFeedback
-        _page = State(initialValue: initialPage)
+        _page = State(initialValue: min(max(0, initialPage), Page.allCases.count - 1))
         _tweaking = State(initialValue: initialTweaking)
     }
 
@@ -45,8 +54,11 @@ struct OnboardingDeckView: View {
     var body: some View {
         ZStack(alignment: .top) {
             Color.intent.background.ignoresSafeArea()
-            OnboardingLetterWash(bookend: current == .letter || current == .happy)
-                .animation(.easeOut(duration: 0.22), value: current)
+            if current == .letter {
+                IntentEclipseBackdrop().transition(.opacity)
+            } else {
+                OnboardingLetterWash(bookend: current == .happy).transition(.opacity)
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
@@ -101,7 +113,6 @@ struct OnboardingDeckView: View {
         case .program: programPage
         case .journey: journeyPage
         case .volume: volumePage
-        case .sessions: sessionsPage
         case .happy: happyPage
         }
     }
@@ -110,69 +121,86 @@ struct OnboardingDeckView: View {
 
     private var letterPage: some View {
         let longTerm = PresentationDeck.longTerm(goal: goal)
+        // One line in the coach's voice: days, goal, focus. The split is on the
+        // Program page, so it isn't said twice.
         var parts: [OnboardingSayPart] = [
-            .fact("\(PresentationDeck.capitalise(PresentationDeck.numberWord(days.count))) days a week"),
-            .plain(", \(PresentationDeck.splitText(program.splitType)). "),
+            .plain("I've built you "),
+            .fact("\(PresentationDeck.numberWord(days.count)) days a week"),
         ]
         if let longTerm {
-            parts += [.plain("You're heading into a "), .fact(longTerm + (goalWeightText.map { " toward \($0)" } ?? ""))]
+            parts += [.plain(" to "), .fact(longTerm + (goalWeightText.map { " toward \($0)" } ?? ""))]
         } else {
-            parts += [.plain("You'll train at "), .fact("maintenance")]
+            parts += [.plain(" at "), .fact("maintenance")]
         }
-        parts += focus.isEmpty ? [.plain(".")] : [.plain(", with extra focus on your "), .fact(focusText), .plain(".")]
+        parts += focus.isEmpty ? [.plain(".")] : [.plain(", with extra for your "), .fact(focusText), .plain(".")]
+        // The half sun behind the page is the only image now; the small sun is gone.
         return VStack(alignment: .leading, spacing: 0) {
-            OnboardingSun(size: 48)
             OnboardingSay([.fact(name.map { "\($0), your plan is ready." } ?? "Your plan is ready.")], size: 32, lineHeight: 1.2)
-                .padding(.top, 24)
             OnboardingSay(parts, size: 22, lineHeight: 1.38).padding(.top, 16)
         }
-        .padding(.top, 64)
+        .padding(.top, 40)
     }
 
+    /// Program: at most three sentences, then the sessions (tap to see the
+    /// exercises) and the week they fall on.
     private var programPage: some View {
-        let word = PresentationDeck.numberWord(days.count)
+        let sentences = PresentationDeck.programSentences(program, focus: focus, injuries: injuries)
+            .map { $0.fact ? OnboardingSayPart.fact($0.text) : .plain($0.text) }
+        let week = PresentationDeck.week(program)
         return VStack(alignment: .leading, spacing: 0) {
-            OnboardingPageHead(title: "Program", parts: focus.isEmpty
-                ? [.plain("Built for the "), .fact("\(word) days"), .plain(" you have.")]
-                : [.plain("Built around your "), .fact(focusText), .plain(", on the "), .fact("\(word) days"), .plain(" you have.")])
-            Text(program.programName).font(.intent(19, .light)).foregroundStyle(Color.intent.mutedForeground)
-                .padding(.top, 24)
-            VStack(spacing: 8) {
-                if !focus.isEmpty {
-                    highlightCard(eyebrow: "Your focus",
-                                  title: "\(PresentationDeck.capitalise(focusText)) come first",
-                                  detail: "They get extra sets every week, so they grow ahead of the rest.")
-                }
-                ForEach(Array(PresentationDeck.highlights(program).enumerated()), id: \.offset) { _, h in
-                    highlightCard(eyebrow: nil, title: h.title, detail: h.detail)
+            OnboardingPageHead(title: "Program", parts: sentences)
+
+            sectionLabel("Sessions", trailing: PresentationDeck.durationText(days).map { "about \($0) each" })
+                .padding(.top, 32)
+            VStack(spacing: 0) {
+                ForEach(Array(days.enumerated()), id: \.offset) { i, day in
+                    OnboardingSessionRow(day: day, isLast: i == days.count - 1)
                 }
             }
-            .padding(.top, 12)
+
+            sectionLabel("Your week", trailing: nil).padding(.top, 28).padding(.bottom, 6)
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+            LazyVGrid(columns: columns, spacing: 4) {
+                ForEach(ProgramScheduleReader.weekdayLabels, id: \.self) { wd in
+                    Text(wd).font(.intent(10, .medium)).foregroundStyle(Color.intent.mutedForeground)
+                }
+                ForEach(0..<7, id: \.self) { i in
+                    if let day = week[i] {
+                        Text(day.label).font(.intent(9.5, .medium)).foregroundStyle(Color.intent.foreground)
+                            .lineLimit(3).minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
+                            .padding(.horizontal, 4).padding(.vertical, 6)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.intent.card))
+                    } else {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Color.intent.border, lineWidth: 1)
+                            .frame(minHeight: 68)
+                    }
+                }
+            }
+            Text(PresentationDeck.isRealSchedule(program)
+                 ? "On the days you kept free."
+                 : "I've spread rest days in between.")
+                .font(.intent(11)).foregroundStyle(Color.intent.mutedForeground)
+                .padding(.top, 8)
         }
     }
 
-    private func highlightCard(eyebrow: String?, title: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if let eyebrow {
-                Text(eyebrow).font(.intent(10)).tracking(1.2).textCase(.uppercase)
-                    .foregroundStyle(Color.intent.sessionsCyan).padding(.bottom, 2)
-            }
-            Text(title).font(.intent(15)).foregroundStyle(Color.intent.foreground)
-            Text(detail).font(.intent(12.5)).lineSpacing(3).foregroundStyle(Color.intent.mutedForeground)
-                .fixedSize(horizontal: false, vertical: true)
+    private func sectionLabel(_ title: String, trailing: String?) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
+            Spacer()
+            if let trailing { Text(trailing).font(.intent(12)).foregroundStyle(Color.intent.mutedForeground) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20).padding(.vertical, 16)
-        .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
     }
 
     private var journeyPage: some View {
-        let phases = PresentationDeck.timeline(goal: goal)
-        let currentIndex = PresentationDeck.currentIndex(phases, shortTermPhase: program.shortTermPhase?.rawValue, goal: goal)
-        var parts: [OnboardingSayPart] = [.plain("Start with "), .fact("a week of calibration"), .plain(", ")]
+        // The one place the deck explains calibration: what it's for, in a clause.
+        // The session rules wait for the briefing before the first session.
+        var parts: [OnboardingSayPart] = [.fact("A week of calibration"), .plain(" so I can learn how you train, ")]
         switch goal {
         case "gain_weight":
-            parts += goalWeightText.map { [.plain("then a "), .fact("bulk"), .plain(" all the way to "), .fact($0), .plain(".")] }
+            parts += goalWeightText.map { [.plain("then a "), .fact("bulk"), .plain(" to "), .fact($0), .plain(".")] }
                 ?? [.plain("then a "), .fact("bulk"), .plain(" to build size.")]
         case "lose_weight":
             parts += goalWeightText.map { [.plain("then "), .fact("step by step"), .plain(" down to "), .fact($0), .plain(".")] }
@@ -182,25 +210,9 @@ struct OnboardingDeckView: View {
         }
         return VStack(alignment: .leading, spacing: 0) {
             OnboardingPageHead(title: "Your journey", parts: parts)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(phases.enumerated()), id: \.offset) { i, p in
-                    OnboardingTimelineRow(phase: p, now: i == currentIndex)
-                }
-                if let goalWeightText, let week = PresentationDeck.goalWeek(goal) {
-                    HStack(spacing: 14) {
-                        Image(systemName: "flag")
-                            .font(.system(size: 12, weight: .semibold))
-                            .frame(width: 30, height: 30)
-                            .overlay(Circle().strokeBorder(Color.white, lineWidth: 1.5))
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(goalWeightText).font(.intent(30, .light)).tracking(-0.6)
-                            Text("Goal · week \(week)").font(.intent(10.5)).tracking(1.26).textCase(.uppercase)
-                                .foregroundStyle(Color.intent.mutedForeground)
-                        }
-                    }
-                }
-            }
-            .padding(.top, 32)
+            OnboardingJourneyRail(items: PresentationDeck.journey(goal: goal, start: startWeight, goalWeight: program.longTermGoalWeight),
+                                  unit: weightUnit, goalWeek: PresentationDeck.goalWeek(goal))
+                .padding(.top, 40)
         }
     }
 
@@ -209,12 +221,11 @@ struct OnboardingDeckView: View {
         let total = volume.reduce(0) { $0 + $1.sets }
         let maxSets = max(1, volume.map(\.sets).max() ?? 1)
         let focusKeys = Set(focus.map(PresentationDeck.muscleKey))
-        let week = PresentationDeck.week(program)
         return VStack(alignment: .leading, spacing: 0) {
             // Only claim "extra" for the focus muscles when the sets back it up.
             OnboardingPageHead(title: "Volume", parts: !PresentationDeck.focusGetsExtra(volume, focus: focus)
-                ? [.fact("\(total) hard sets"), .plain(" a week, spread across every muscle.")]
-                : [.fact("\(total) hard sets"), .plain(" a week, with extra for your "), .fact(focusText), .plain(".")])
+                ? [.plain("I've spread "), .fact("\(total) hard sets"), .plain(" a week across every muscle.")]
+                : [.plain("I've planned "), .fact("\(total) hard sets"), .plain(" a week, with extra for your "), .fact(focusText), .plain(".")])
             VStack(spacing: 0) {
                 ForEach(Array(volume.enumerated()), id: \.offset) { i, row in
                     let prioritised = focusKeys.contains(row.muscle)
@@ -240,48 +251,6 @@ struct OnboardingDeckView: View {
                 }
             }
             .padding(.top, 20)
-
-            Text("Your week").intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
-                .padding(.top, 28).padding(.bottom, 10)
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
-            LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(ProgramScheduleReader.weekdayLabels, id: \.self) { wd in
-                    Text(wd).font(.intent(10, .medium)).foregroundStyle(Color.intent.mutedForeground)
-                }
-                ForEach(0..<7, id: \.self) { i in
-                    if let day = week[i] {
-                        Text(day.label).font(.intent(9.5, .medium)).foregroundStyle(Color.intent.foreground)
-                            .lineLimit(3).minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
-                            .padding(.horizontal, 4).padding(.vertical, 6)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.intent.card))
-                    } else {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Color.intent.border, lineWidth: 1)
-                            .frame(minHeight: 68)
-                    }
-                }
-            }
-            Text(PresentationDeck.isRealSchedule(program)
-                 ? "\(days.count) training days a week, on the days you kept free."
-                 : "\(days.count) training days a week, with rest spread between them.")
-                .font(.intent(11)).foregroundStyle(Color.intent.mutedForeground)
-                .padding(.top, 8)
-        }
-    }
-
-    private var sessionsPage: some View {
-        let duration = PresentationDeck.durationText(days)
-        var parts: [OnboardingSayPart] = [.fact("\(PresentationDeck.capitalise(PresentationDeck.numberWord(days.count))) sessions")]
-        parts += duration.map { [.plain(", about "), .fact($0), .plain(" each.")] } ?? [.plain(".")]
-        return VStack(alignment: .leading, spacing: 0) {
-            OnboardingPageHead(title: "Sessions", parts: parts)
-            VStack(spacing: 0) {
-                ForEach(Array(days.enumerated()), id: \.offset) { i, day in
-                    OnboardingSessionRow(day: day, isLast: i == days.count - 1)
-                }
-            }
-            .padding(.top, 20)
         }
     }
 
@@ -289,11 +258,11 @@ struct OnboardingDeckView: View {
         VStack(alignment: .leading, spacing: 0) {
             OnboardingSun(size: 64)
             OnboardingSay([.fact("Happy with it?")], size: 32, lineHeight: 1.2).padding(.top, 24)
-            OnboardingSay([.plain("You can change anything before you start. Once you're training, your coach adjusts it from your real sessions.")],
+            OnboardingSay([.plain("Once you're training, I'll keep tuning it from your real sessions.")],
                           size: 20, lineHeight: 1.4)
                 .padding(.top, 16)
             if error {
-                Text("Something went wrong rebuilding your program. Please try again.")
+                Text("I couldn't rebuild your program just now. Try again?")
                     .font(.intent(13)).foregroundStyle(Color.intent.destructive)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 14)
@@ -312,84 +281,100 @@ enum OnboardingDeckFormat {
     }
 }
 
-/// One phase on the journey rail.
-private struct OnboardingTimelineRow: View {
-    let phase: PresentationDeck.Phase
-    let now: Bool
+/// The journey as weights on one white line (the Nov 2026 review): the weights you
+/// pass through are big numbers on the line, the phases are the stretches between
+/// them, each as long as the phase lasts. Dots and line are plain solid white;
+/// only the "EST" tags are blue.
+struct OnboardingJourneyRail: View {
+    let items: [PresentationDeck.JourneyItem]
+    let unit: String
+    let goalWeek: Int?
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.offset) { i, item in
+                switch item {
+                case let .node(weight, kind): node(i, weight: weight, kind: kind)
+                case let .span(title, weeks, _, deloadEvery): span(i, title: title, weeks: weeks, deloadEvery: deloadEvery)
+                }
+            }
+        }
+    }
+
+    private var lastIndex: Int { items.count - 1 }
+
+    private func node(_ i: Int, weight: Double, kind: PresentationDeck.NodeKind) -> some View {
+        let goal = kind == .goal
+        return HStack(spacing: 16) {
+            ZStack {
+                VStack(spacing: 0) {
+                    Rectangle().fill(i > 0 ? Color.white : .clear)
+                    Rectangle().fill(i < lastIndex ? Color.white : .clear)
+                }
+                .frame(width: 2)
+                Circle().fill(Color.white).frame(width: goal ? 22 : 16, height: goal ? 22 : 16)
+            }
+            .frame(width: 30)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text("\(OnboardingDeckFormat.number(weight)) \(unit)")
+                    .font(.intent(goal ? 64 : 46, .light)).tracking(goal ? -2.6 : -1.6)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                switch kind {
+                case .start:
+                    Text("now").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
+                case .estimate:
+                    Text("EST").font(.intent(10, .semibold)).tracking(1.2).foregroundStyle(Color.intent.sessionsCyan)
+                case .goal:
+                    if let goalWeek {
+                        Text("week \(goalWeek)").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(height: goal ? 76 : 58)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func span(_ i: Int, title: String, weeks: Int?, deloadEvery: Int?) -> some View {
+        let afterSpan: Bool = {
+            guard i > 0, case .span = items[i - 1] else { return false }
+            return true
+        }()
+        // A stretch grows with the phase, but gently, so a 26-week bulk still fits.
+        let height: CGFloat = weeks.map { 38 + 24 * sqrt(CGFloat($0)) } ?? 80
+        return HStack(spacing: 16) {
             ZStack(alignment: .top) {
-                if now {
-                    Circle().fill(Color.white).frame(width: 18, height: 18)
-                        .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1).frame(width: 28, height: 28))
-                        .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 1).frame(width: 40, height: 40))
-                        .padding(.top, 1)
-                } else {
-                    Circle().fill(Color.intent.background).frame(width: 12, height: 12)
-                        .overlay(Circle().strokeBorder(Color.intent.mutedForeground.opacity(0.6), lineWidth: 2))
-                        .padding(.top, 4)
+                Group {
+                    if i < lastIndex {
+                        Rectangle().fill(Color.white)
+                    } else {
+                        LinearGradient(colors: [.white, .white.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    }
+                }
+                .frame(width: 2)
+                if afterSpan {
+                    Circle().fill(Color.white).frame(width: 8, height: 8).offset(y: -4)
+                }
+                if let deloadEvery, let weeks {
+                    GeometryReader { geo in
+                        ForEach(Array(stride(from: deloadEvery, to: weeks, by: deloadEvery)), id: \.self) { w in
+                            Capsule().fill(Color.white).frame(width: 14, height: 2)
+                                .position(x: geo.size.width / 2, y: geo.size.height * CGFloat(w) / CGFloat(weeks))
+                        }
+                    }
                 }
             }
             .frame(width: 30)
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text(phase.weeks).font(.intent(10.5)).tracking(1.26).textCase(.uppercase)
-                        .foregroundStyle(Color.intent.mutedForeground)
-                    Spacer()
-                    if let length = phase.length {
-                        Text(length).font(.intent(12))
-                            .foregroundStyle(now ? Color.black : Color.intent.mutedForeground)
-                            .padding(.horizontal, 10).padding(.vertical, 2)
-                            .background(Capsule().fill(now ? Color.white : Color.intent.card))
-                    }
-                }
-                Text(phase.title).font(.intent(19)).padding(.top, 4)
-                Text(phase.motive).font(.intent(13)).lineSpacing(3).foregroundStyle(Color.intent.mutedForeground)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-                if now {
-                    Text("You start here").font(.intent(10)).tracking(1.2).textCase(.uppercase)
-                        .foregroundStyle(Color.intent.sessionsCyan).padding(.top, 8)
-                }
-                if phase.deloads {
-                    HStack(spacing: 4) {
-                        ForEach(0..<7, id: \.self) { t in
-                            if t % 2 == 1 {
-                                Capsule().fill(Color.intent.mutedForeground).frame(width: 8, height: 3)
-                            } else {
-                                Capsule().fill(Color.intent.secondary).frame(maxWidth: .infinity).frame(height: 3)
-                            }
-                        }
-                    }
-                    .padding(.top, 10)
-                    Text("Deload week every 8 weeks").font(.intent(11))
-                        .foregroundStyle(Color.intent.mutedForeground.opacity(0.8)).padding(.top, 6)
-                }
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(title).font(.intent(17, .light)).foregroundStyle(Color.intent.foreground.opacity(0.75))
+                // A one-week phase reads "a week", so calibration never shows a count.
+                Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
             }
-            .padding(.bottom, 24)
+            Spacer(minLength: 0)
         }
-        // The rail runs from under the dot to the next row; as a background it takes
-        // the row's height instead of growing to whatever the scroll view offers.
-        .background(alignment: .topLeading) {
-            rail.frame(width: 30).padding(.top, 22).padding(.bottom, -6)
-        }
-    }
-
-    @ViewBuilder private var rail: some View {
-        if now {
-            LinearGradient(colors: [.white, .white.opacity(0.15)], startPoint: .top, endPoint: .bottom).frame(width: 2)
-        } else {
-            Rectangle().fill(Color.clear).frame(width: 2)
-                .overlay(
-                    Line().stroke(Color.intent.accent, style: StrokeStyle(lineWidth: 2, dash: [5, 5]))
-                )
-        }
-    }
-
-    private struct Line: Shape {
-        func path(in rect: CGRect) -> Path {
-            Path { p in p.move(to: CGPoint(x: rect.midX, y: rect.minY)); p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY)) }
-        }
+        .frame(height: height)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -465,7 +450,7 @@ struct OnboardingFeedbackSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("What would you change?").font(.intent(22)).tracking(-0.22)
-                Text("Pick anything that applies, or just leave a note. Your coach rebuilds it.")
+                Text("Pick anything, or leave a note. I'll rebuild it.")
                     .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                 OnboardingWrap {
@@ -494,7 +479,7 @@ struct OnboardingFeedbackSheet: View {
                     .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.secondary))
                     .padding(.top, 16)
                 if showRegenerateNudge {
-                    Text("Programs improve as you train - consider starting and adjusting from real sessions instead of regenerating again.")
+                    Text("I tune it from your real sessions, so starting now often beats another rebuild.")
                         .font(.intent(12.5)).lineSpacing(3).foregroundStyle(Color.intent.mutedForeground)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 12)
