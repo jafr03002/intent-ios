@@ -154,7 +154,7 @@ public enum ProgramPresentation {
     /// Calibration is "a week", never a week count.
     public static func timeline(goal: String) -> [PresentationPhase] {
         let calibration = PresentationPhase(phase: "calibration", weeks: "First", length: nil, title: "Calibration",
-                                            motive: "Find your footing while we dial in your calories.", deloads: false)
+                                            motive: "Learn your sessions and settle your form before the real work starts.", deloads: false)
         switch goal {
         case "gain_weight":
             return [calibration,

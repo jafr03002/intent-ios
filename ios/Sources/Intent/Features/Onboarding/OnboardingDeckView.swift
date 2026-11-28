@@ -211,7 +211,8 @@ struct OnboardingDeckView: View {
         let focusKeys = Set(focus.map(PresentationDeck.muscleKey))
         let week = PresentationDeck.week(program)
         return VStack(alignment: .leading, spacing: 0) {
-            OnboardingPageHead(title: "Volume", parts: focus.isEmpty
+            // Only claim "extra" for the focus muscles when the sets back it up.
+            OnboardingPageHead(title: "Volume", parts: !PresentationDeck.focusGetsExtra(volume, focus: focus)
                 ? [.fact("\(total) hard sets"), .plain(" a week, spread across every muscle.")]
                 : [.fact("\(total) hard sets"), .plain(" a week, with extra for your "), .fact(focusText), .plain(".")])
             VStack(spacing: 0) {
@@ -288,7 +289,7 @@ struct OnboardingDeckView: View {
         VStack(alignment: .leading, spacing: 0) {
             OnboardingSun(size: 64)
             OnboardingSay([.fact("Happy with it?")], size: 32, lineHeight: 1.2).padding(.top, 24)
-            OnboardingSay([.plain("You can change anything before you start. Once you're training, I'll adjust it from your real sessions.")],
+            OnboardingSay([.plain("You can change anything before you start. Once you're training, your coach adjusts it from your real sessions.")],
                           size: 20, lineHeight: 1.4)
                 .padding(.top, 16)
             if error {
@@ -464,7 +465,7 @@ struct OnboardingFeedbackSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("What would you change?").font(.intent(22)).tracking(-0.22)
-                Text("Pick anything that applies, or just leave a note. We'll rebuild it.")
+                Text("Pick anything that applies, or just leave a note. Your coach rebuilds it.")
                     .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                 OnboardingWrap {

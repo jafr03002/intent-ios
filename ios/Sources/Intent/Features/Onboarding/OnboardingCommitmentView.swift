@@ -42,6 +42,7 @@ struct OnboardingCommitmentView: View {
         ZStack(alignment: .top) {
             Color.intent.background.ignoresSafeArea()
             OnboardingLetterWash(bookend: false)
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingPageHead(title: "Start day", parts: headParts)
@@ -62,7 +63,7 @@ struct OnboardingCommitmentView: View {
                         }
                     }
                     .padding(.top, 28)
-                    if pickingOther { monthPicker.padding(.top, 24).transition(.opacity) }
+                    if pickingOther { monthPicker.padding(.top, 24).id("monthPicker").transition(.opacity) }
                     if let error {
                         Text(error).font(.intent(13)).foregroundStyle(Color.intent.destructive).padding(.top, 20)
                     }
@@ -72,6 +73,19 @@ struct OnboardingCommitmentView: View {
                 .padding(.bottom, 40)
             }
             .scrollIndicators(.hidden)
+            // Opening "Another day" brings the month grid into view instead of
+            // leaving it below the fold behind the dock.
+            .onChange(of: pickingOther) { _, open in
+                guard open else { return }
+                // Next runloop: the grid has to be laid out before it can be scrolled to.
+                DispatchQueue.main.async {
+                    withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("monthPicker", anchor: .bottom) }
+                }
+            }
+            .task {
+                if pickingOther { proxy.scrollTo("monthPicker", anchor: .bottom) }
+            }
+            }
         }
         .foregroundStyle(Color.intent.foreground)
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -120,7 +134,7 @@ struct OnboardingCommitmentView: View {
     private var monthPicker: some View {
         let canPrev = !calendar.isDate(viewMonth, equalTo: firstMonth, toGranularity: .month)
         let canNext = !calendar.isDate(viewMonth, equalTo: lastMonth, toGranularity: .month)
-        let cells = StartDayPicker.monthCells(viewMonth)
+        let cells = StartDayPicker.monthCellsFrom(viewMonth, today: today)
         return VStack(spacing: 0) {
             HStack {
                 Text(Self.format(viewMonth, "MMMM yyyy")).font(.intent(17, .light))

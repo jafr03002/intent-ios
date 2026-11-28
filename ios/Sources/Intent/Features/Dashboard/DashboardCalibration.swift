@@ -57,6 +57,9 @@ struct DashboardCalibrationWalkthrough: View {
             .scrollIndicators(.hidden)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { dock }
+        // Full screen like the deck and Start day before it: no tab bar or Start disc
+        // under "Next" (and no way to skip the letter from the bar).
+        .hidesIntentTabBar()
         .foregroundStyle(Color.intent.foreground)
     }
 
@@ -179,7 +182,7 @@ struct DashboardCalibrationWalkthrough: View {
     private var pageDots: some View {
         HStack(spacing: 6) {
             ForEach(0..<2, id: \.self) { i in
-                Capsule().fill(i == step ? Color.white : Color.intent.secondary)
+                Capsule().fill(i == step ? Color.white : Color.white.opacity(0.28))
                     .frame(width: i == step ? 24 : 6, height: 6)
             }
         }
@@ -218,10 +221,11 @@ struct DashboardCalibrationWalkthrough: View {
         }
         .padding(.horizontal, 24)
         .padding(.top, 40)
-        .padding(.bottom, 16) // the shell lays the tab bar out below this screen
+        .padding(.bottom, 8) // as OnboardingLetterDock; the tab bar is hidden here
         .background(
             LinearGradient(colors: [.clear, Color.black.opacity(0.9), .black], startPoint: .top, endPoint: .bottom)
-                .allowsHitTesting(false))
+                .allowsHitTesting(false)
+                .ignoresSafeArea())
     }
 
     // MARK: Dates (local)

@@ -227,6 +227,18 @@ struct PresentationDeckTests {
         #expect(PresentationDeck.durationText([day(1, "A", [])]) == nil)
     }
 
+    @Test func focusGetsExtraOnlyWhenTheSetsSaySo() {
+        let v: [PresentationDeck.MuscleVolume] = [
+            .init(muscle: "quads", sets: 10), .init(muscle: "chest", sets: 6), .init(muscle: "shoulders", sets: 6),
+            .init(muscle: "lats", sets: 6), .init(muscle: "biceps", sets: 4), .init(muscle: "triceps", sets: 4),
+        ]
+        // Chest 6 is not above the others' average (6), so no "extra" claim.
+        #expect(!PresentationDeck.focusGetsExtra(v, focus: ["Chest", "Shoulders"]))
+        #expect(PresentationDeck.focusGetsExtra(v, focus: ["Quads"]))
+        #expect(!PresentationDeck.focusGetsExtra(v, focus: ["Calves"])) // not trained at all
+        #expect(!PresentationDeck.focusGetsExtra(v, focus: []))
+    }
+
     @Test func weekFromSchedule() {
         let days = [day(1, "A", []), day(2, "B", [])]
         var p = Program(id: 1, aiGenerated: true, days: days, generatedAt: "x",
@@ -272,5 +284,16 @@ struct StartDayPickerTests {
         #expect(cells.prefix(6).allSatisfy { $0 == nil })
         #expect(cells[6] != nil)
         #expect(cells.compactMap { $0 }.count == 30)
+    }
+
+    @Test func monthGridSkipsPastWeeks() {
+        // Today Fri 27 Nov 2026: the picker starts on the week of Mon 23 Nov.
+        let cells = StartDayPicker.monthCellsFrom(date(2026, 11, 1), today: date(2026, 11, 27), timeZone: tz)
+        #expect(cells.count == 14)
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = tz
+        #expect(cells.first!.map { cal.component(.day, from: $0) } == 23)
+        #expect(cells[7].map { cal.component(.day, from: $0) } == 30)
+        // A later month keeps every row.
+        #expect(StartDayPicker.monthCellsFrom(date(2026, 12, 1), today: date(2026, 11, 27), timeZone: tz).count == 35)
     }
 }
