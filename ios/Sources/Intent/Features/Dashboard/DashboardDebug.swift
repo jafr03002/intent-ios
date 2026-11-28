@@ -24,6 +24,8 @@ struct DashboardDebugOptions {
     var scrollAnchor: DashboardAnchor?
     var openTodaySheet = false
     var editTargets = false
+    /// Open the first-visit tour on this step (screenshots of later steps).
+    var tourStartAt = 0
 
     static func fromLaunchArguments() -> DashboardDebugOptions {
         var o = DashboardDebugOptions()
@@ -38,6 +40,10 @@ struct DashboardDebugOptions {
         case .dashboardPrecalibration: o.scenario = "dashboard-precalibration"
         case .dashboardNoProgram: o.scenario = "dashboard-noprogram"
         case .dashboardFirstVisit: o.scenario = "dashboard-firstvisit"
+        case .dashboardTour1: o.scenario = "dashboard-firstvisit"; o.tourStartAt = 1
+        case .dashboardTour2: o.scenario = "dashboard-firstvisit"; o.tourStartAt = 2
+        case .dashboardTour3: o.scenario = "dashboard-firstvisit"; o.tourStartAt = 3
+        case .dashboardTour4: o.scenario = "dashboard-firstvisit"; o.tourStartAt = 4
         case .dashboardFirstVisitRest: o.scenario = "dashboard-firstvisit-rest"
         default: break
         }

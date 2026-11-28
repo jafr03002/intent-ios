@@ -22,6 +22,8 @@ final class DashboardTourController {
     /// Auto-presented (or replayed) once in this shell already. The mock backend is
     /// stateless, so the refetched profile can't be trusted to carry the seen stamp.
     private(set) var shownThisSession = false
+    /// Debug only (`dashboard-tour-N` screens): open on step N to screenshot it.
+    var startAt = 0
 
     func present(_ steps: [TourStep]) {
         guard !steps.isEmpty else { return }
@@ -80,6 +82,7 @@ struct DashboardTourHost: ViewModifier {
         content.navigationTour(
             steps: controller.steps,
             isPresented: $controller.isPresented,
+            startAt: controller.startAt,
             onFinish: { _ in controller.finish() },
             onHandOff: { step in
                 controller.finish()

@@ -36,6 +36,11 @@ enum DebugScreen: String, CaseIterable {
     case dashboardIndependentBottom = "dashboard-independent-bottom"
     case dashboardIndependentEdit = "dashboard-independent-edit"
     case dashboardCalibration = "dashboard-calibration"
+    /// The first-visit tour opened on step N (0 = intro), first-visit scenario.
+    case dashboardTour1 = "dashboard-tour-1"
+    case dashboardTour2 = "dashboard-tour-2"
+    case dashboardTour3 = "dashboard-tour-3"
+    case dashboardTour4 = "dashboard-tour-4"
     case dashboardPrecalibration = "dashboard-precalibration"
     case dashboardNoProgram = "dashboard-noprogram"
     /// First visit (tour unseen, nothing logged), today a session / a rest day.

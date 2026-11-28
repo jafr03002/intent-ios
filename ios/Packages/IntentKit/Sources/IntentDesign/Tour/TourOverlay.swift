@@ -68,6 +68,7 @@ public extension View {
         steps: [Step],
         isPresented: Binding<Bool>,
         showsIntro: Bool = true,
+        startAt: Int = 0,
         onFinish: @escaping (TourOutcome) -> Void,
         onHandOff: @escaping (Step) -> Void = { _ in }
     ) -> some View {
@@ -75,6 +76,7 @@ public extension View {
             steps: steps,
             isPresented: isPresented,
             showsIntro: showsIntro,
+            startAt: startAt,
             onFinish: onFinish,
             onHandOff: onHandOff
         ))
@@ -94,6 +96,7 @@ private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier
     let steps: [Step]
     @Binding var isPresented: Bool
     let showsIntro: Bool
+    let startAt: Int
     let onFinish: (TourOutcome) -> Void
     let onHandOff: (Step) -> Void
 
@@ -125,6 +128,7 @@ private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier
                                 safeInsets: safe.safeAreaInsets,
                                 globalOrigin: proxy.frame(in: .global).origin,
                                 showsIntro: showsIntro,
+                                startAt: startAt,
                                 finish: finish,
                                 handOff: completeHandOff,
                                 reportHandOff: { handOff = $0 }
@@ -196,6 +200,8 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
     let safeInsets: EdgeInsets
     let globalOrigin: CGPoint
     let showsIntro: Bool
+    /// Index (into the kept steps) to open on; 0 normally, later for debug captures.
+    let startAt: Int
     let finish: (TourOutcome) -> Void
     let handOff: (Step) -> Void
     let reportHandOff: (HandOffTarget?) -> Void
@@ -242,7 +248,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
             return rect.width > 0 && rect.height > 0 && screen.intersects(rect)
         }
         resolved = kept
-        if kept.isEmpty { finish(.completed) }
+        if kept.isEmpty { finish(.completed) } else { index = min(max(startAt, 0), kept.count - 1) }
     }
 
     private func target(of step: Step) -> CGRect? {

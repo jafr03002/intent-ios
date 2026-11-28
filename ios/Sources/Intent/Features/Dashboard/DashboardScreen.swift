@@ -163,6 +163,7 @@ struct DashboardScreen: View {
         try? await Task.sleep(for: .milliseconds(450))
         guard !Task.isCancelled, openDate == nil else { return }
         let context = DashboardTourController.context(for: model, firstName: firstName)
+        tour.startAt = replay ? 0 : debug.tourStartAt
         tour.present(TourPlanner.steps(for: context))
         if !replay {
             await DashboardTourController.markSeen(client)
