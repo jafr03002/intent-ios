@@ -195,7 +195,7 @@ struct DashboardScreen: View {
     }
 
     private var greetingLine: String {
-        if model.program != nil, model.todayPlan.isRestDay { return "A rest day. Recovery is part of the plan." }
+        if model.program != nil, model.todayPlan.isRestDay { return "Recovery is part of the plan." }
         if model.program != nil, let next = model.nextDay { return GreetingLines.greetingLine(dayLabel: next.label) }
         if model.isCalibrationProgram { return "Your first week." }
         if let stats = model.stats { return "Week \(stats.currentWeek) of your program." }

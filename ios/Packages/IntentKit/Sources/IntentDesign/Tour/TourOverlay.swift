@@ -429,7 +429,9 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
             .padding(.top, 14)
         }
         .padding(.horizontal, 20)
-        .padding(.top, centered ? genieSize / 2 + 14 : 26)
+        // Genie is `size * 214 / 150` tall and hangs half his width above the card,
+        // so clear the part of him that sits inside it (his tail) plus a gap.
+        .padding(.top, genieSize * 214 / 150 - genieSize / 2 + 12)
         .padding(.bottom, 14)
         .frame(width: width, alignment: centered ? .center : .leading)
         .background(Color.intent.card, in: RoundedRectangle(cornerRadius: IntentRadius.notice, style: .continuous))
