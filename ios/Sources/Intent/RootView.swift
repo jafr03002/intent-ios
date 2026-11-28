@@ -13,8 +13,8 @@ struct RootView: View {
         case .settings: MainTabView(initialTab: .you)
         case .start: MainTabView(initialTab: .home, startOpen: true)
         case .dashboardMiddle, .dashboardBottom, .dashboardDay, .dashboardIndependent, .dashboardIndependentBottom,
-             .dashboardIndependentEdit, .dashboardCalibration, .dashboardCalibrationIntro, .dashboardCalibrationReview,
-             .dashboardPrecalibration, .dashboardNoProgram:
+             .dashboardIndependentEdit, .dashboardCalibration, .dashboardCalibrationCover, .dashboardCalibrationIntro, .dashboardCalibrationReview,
+             .dashboardPrecalibration, .dashboardNoProgram, .dashboardFirstVisit, .dashboardFirstVisitRest:
             MainTabView(initialTab: .home)
 
         case .log: LogDebugHost(variant: .fresh)
@@ -41,7 +41,7 @@ struct RootView: View {
         case .onboarding, .onboardingGoal, .onboardingGoalWeight, .onboardingDays, .onboardingRest,
              .onboardingEquipment, .onboardingDetails, .onboardingMuscles, .onboardingTargets, .onboardingReview,
              .onboardingReviewIndependent, .onboardingGenerating, .onboardingDeck, .onboardingDeckProgram,
-             .onboardingDeckJourney, .onboardingDeckVolume, .onboardingDeckSessions, .onboardingDeckHappy,
+             .onboardingDeckJourney, .onboardingDeckVolume, .onboardingDeckHappy,
              .onboardingTweak, .onboardingCommit, .onboardingCommitOther:
             OnboardingScreen(debug: screen.rawValue)
 

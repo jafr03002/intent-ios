@@ -1,3 +1,4 @@
+import IntentCore
 import IntentDesign
 import SwiftUI
 
@@ -16,6 +17,7 @@ struct MainTabView: View {
     @State private var showStart = false
     @State private var launcher: WorkoutLauncher
     @State private var hideTabBar = false
+    @State private var tour = DashboardTourController()
 
     init(initialTab: IntentTabBar.Tab = .home, startOpen: Bool = false, launcher: WorkoutLauncher? = nil) {
         _tab = State(initialValue: initialTab)
@@ -53,7 +55,32 @@ struct MainTabView: View {
         }
         .background(Color.intent.background.ignoresSafeArea())
         .onPreferenceChange(HidesTabBarKey.self) { hideTabBar = $0 }
+        // The first-visit tour sits over content AND tab bar so it can spotlight both.
+        .modifier(DashboardTourHost(controller: tour, onHandOff: handOff))
+        .environment(tour)
+        .onChange(of: tour.replayRequested) { _, requested in
+            // Settings' "Replay tour": back to Home, where the dashboard presents it.
+            guard requested else { return }
+            selectTab(.home)
+        }
         .workoutLauncherChrome(launcher, selectTab: { tab = $0; showStart = false })
+    }
+
+    /// A tab-bar tap's switch (also closes an open logger), for the tour's hand-offs
+    /// and replays.
+    private func selectTab(_ next: IntentTabBar.Tab) {
+        tab = next
+        showStart = false
+        launcher.closeLog()
+    }
+
+    /// The user tapped the highlighted tab or Start disc to leave the tour.
+    private func handOff(_ step: TourStep) {
+        if let target = DashboardTourController.tab(forHandOff: step) {
+            selectTab(target)
+        } else if step.anchor == TourAnchorID.startDisc.rawValue {
+            launcher.handleStart(pickerOpen: $showStart)
+        }
     }
 
     @ViewBuilder private var content: some View {

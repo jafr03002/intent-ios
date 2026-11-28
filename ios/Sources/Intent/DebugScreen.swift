@@ -36,10 +36,14 @@ enum DebugScreen: String, CaseIterable {
     case dashboardIndependentBottom = "dashboard-independent-bottom"
     case dashboardIndependentEdit = "dashboard-independent-edit"
     case dashboardCalibration = "dashboard-calibration"
+    case dashboardCalibrationCover = "dashboard-calibration-cover"
     case dashboardCalibrationIntro = "dashboard-calibration-intro"
     case dashboardCalibrationReview = "dashboard-calibration-review"
     case dashboardPrecalibration = "dashboard-precalibration"
     case dashboardNoProgram = "dashboard-noprogram"
+    /// First visit (tour unseen, nothing logged), today a session / a rest day.
+    case dashboardFirstVisit = "dashboard-firstvisit"
+    case dashboardFirstVisitRest = "dashboard-firstvisit-rest"
 
     // [features] standalone screens
     case log
@@ -85,7 +89,6 @@ enum DebugScreen: String, CaseIterable {
     case onboardingDeckProgram = "onboarding-deck-program"
     case onboardingDeckJourney = "onboarding-deck-journey"
     case onboardingDeckVolume = "onboarding-deck-volume"
-    case onboardingDeckSessions = "onboarding-deck-sessions"
     case onboardingDeckHappy = "onboarding-deck-happy"
     case onboardingTweak = "onboarding-tweak"
     case onboardingCommit = "onboarding-commit"

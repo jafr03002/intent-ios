@@ -4,16 +4,20 @@ import IntentDesign
 import SwiftUI
 
 /// The Home tab: port of pages/dashboard.tsx (Sessions). Top to bottom: the week on
-/// an arc over the wash, the greeting, the hero (current week, PRs this week, Start
-/// workout), the weekly check-in banner (AI), this week's targets (AI narrative or
-/// Independent's editable card), today's check-in (bodyweight, calories, steps,
-/// cardio) and progress toward goal. Two takeovers replace it: the pre-calibration
-/// lock and the one-time calibration walkthrough.
+/// an arc over the wash, the greeting, the hero (current week, PRs this week, and
+/// Start workout - or the rest-day state when the schedule keeps today clear), the
+/// weekly check-in banner (AI, never in calibration), today's check-in (bodyweight,
+/// calories, steps, cardio), this week's targets (AI narrative or Independent's
+/// editable card) and progress toward goal (one quiet card until there's history).
+/// Two takeovers replace it: the pre-calibration lock and the one-time calibration
+/// walkthrough. The first visit opens the navigation tour (DashboardTour.swift).
 ///
-/// Not ported yet: the first-run coachmark tours (dashboard + calendar nudge), and
-/// the live WebGL wash (the static `.sessions-wash` fallback is drawn instead).
+/// Not ported yet: the calendar nudge tour, and the live WebGL wash (the static
+/// `.sessions-wash` fallback is drawn instead).
 struct DashboardScreen: View {
     @Environment(AppServices.self) private var services
+    /// Nil outside MainTabView (standalone debug hosts): no tour then.
+    @Environment(DashboardTourController.self) private var tour: DashboardTourController?
     @State private var model = DashboardModel()
     @State private var openDate: String?
     @State private var showCalendar = false
@@ -105,13 +109,21 @@ struct DashboardScreen: View {
 
     // MARK: The dashboard
 
+    /// Today first: the hero (train or rest), then today's check-in, then the week's
+    /// targets and the longer view. Stats that would all read zero for a newcomer fold
+    /// into one quiet card at the bottom.
     private var dashboard: some View {
         page {
             DashboardWeekStrip(model: model, openDate: $openDate)
+                .tourAnchor(.weekStrip)
                 .id(DashboardAnchor.top.id)
             greeting
             hero
+                .tourAnchor(.todayHero)
             if model.showCheckinBanner { checkinBanner }
+            DashboardDailyCheckin(model: model, client: client)
+                .tourAnchor(.dailyCheckin)
+                .id(DashboardAnchor.checkin.id)
             if !model.isIndependent, let program = model.program, program.aiGenerated,
                program.shortTermPhase != nil || program.dailyCalorieTarget != nil || program.dailyStepTarget != nil {
                 narrative(program)
@@ -121,14 +133,48 @@ struct DashboardScreen: View {
                                             startEditing: debug.editTargets)
                     .id(DashboardAnchor.targets.id)
             }
-            DashboardDailyCheckin(model: model, client: client)
-                .id(DashboardAnchor.checkin.id)
-            progressSection
-                .id(DashboardAnchor.bottom.id)
+            Group {
+                if model.goal == nil && !model.hasTrainingHistory {
+                    DashboardNewcomerProgressCard()
+                } else {
+                    progressSection
+                }
+            }
+            .id(DashboardAnchor.bottom.id)
         }
         .sheet(item: Binding(get: { openDate.map(DashboardSheetDate.init) }, set: { openDate = $0?.date })) { item in
             daySheet(item.date)
         }
+        .task { await presentTourIfDue() }
+        .onChange(of: tour?.replayRequested ?? false) { _, requested in
+            if requested { Task { await presentTourIfDue() } }
+        }
+    }
+
+    // MARK: First-visit tour
+
+    /// Opens the navigation tour on the first dashboard visit (`dashboardTourSeenAt`
+    /// null) or when Settings asked for a replay. Only called from `dashboard`, so
+    /// never over a takeover (pre-calibration lock, walkthrough) - those replace this
+    /// view, and its `.task` runs when the real dashboard appears.
+    private func presentTourIfDue() async {
+        guard let tour, model.isLoaded, !model.isPreCalibrationLocked else { return }
+        let replay = tour.replayRequested
+        guard replay || tour.shouldAutoPresent(seenAt: model.profile?.dashboardTourSeenAt) else { return }
+        // Let the page (and its anchors) settle before the scrim comes down.
+        try? await Task.sleep(for: .milliseconds(450))
+        guard !Task.isCancelled, openDate == nil else { return }
+        let context = DashboardTourController.context(for: model, firstName: firstName)
+        tour.present(TourPlanner.steps(for: context))
+        if !replay {
+            await DashboardTourController.markSeen(client)
+        }
+    }
+
+    /// The name the tour may greet with (nil rather than the "Welcome" fallback).
+    private var firstName: String? {
+        let name = displayName
+        return name == "Welcome" ? nil : name
     }
 
     private var greeting: some View {
@@ -151,6 +197,7 @@ struct DashboardScreen: View {
     }
 
     private var greetingLine: String {
+        if model.program != nil, model.todayPlan.isRestDay { return "A rest day. Recovery is part of the plan." }
         if model.program != nil, let next = model.nextDay { return GreetingLines.greetingLine(dayLabel: next.label) }
         if let stats = model.stats { return "Week \(stats.currentWeek) of your program." }
         return "Start logging your workouts here and get to work."
@@ -160,13 +207,19 @@ struct DashboardScreen: View {
 
     private var hero: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                heroStat(model.stats.map { "\($0.currentWeek)" } ?? "-", "Current week")
-                IntentDivider(.vertical)
-                heroStat("\(model.recentPrCount)", "PRs this week")
+            // A newcomer's stats would read "week 1, 0 PRs": skip them until there's
+            // something to count (the newcomer card at the bottom says when).
+            if model.hasTrainingHistory {
+                HStack(spacing: 0) {
+                    heroStat(model.stats.map { "\($0.currentWeek)" } ?? "-", "Current week")
+                    IntentDivider(.vertical)
+                    heroStat("\(model.recentPrCount)", "PRs this week")
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 16)
+            } else {
+                Color.clear.frame(height: 8)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 16)
 
             Group {
                 if model.program == nil {
@@ -179,6 +232,10 @@ struct DashboardScreen: View {
                             systemImage: "chevron.right")
                     }
                     .buttonStyle(DashboardSurfaceButtonStyle())
+                } else if model.todayPlan.isRestDay {
+                    DashboardRestDayRow(line: DashboardLogic.restDayLine(model.todayPlan),
+                                        nextLabel: model.todayPlan.nextSessionDay?.label,
+                                        anywayLabel: model.anywayDay?.label)
                 } else if let next = model.nextDay {
                     // To the program page, not straight into the logger: a session only
                     // starts from the day's Start workout button there.

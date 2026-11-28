@@ -121,13 +121,40 @@ final class DashboardModel {
         return DayColors.dayColorHex(label, order: order, custom: colorOverrides)
     }
 
-    /// The session the client is up to: the one after whatever they last finished.
+    /// What today holds by the schedule (fixed or rotating): training, or a rest day
+    /// and when the next session is.
+    var todayPlan: DashboardToday {
+        DashboardLogic.today(schedule: coreSchedule, programStartDate: program?.startDate,
+                             days: coreProgramDays, today: today)
+    }
+
+    /// The session the hero offers. A scheduled training day names the day the
+    /// schedule puts on today; without a schedule (or a slot naming a day the program
+    /// doesn't have) it's the one after whatever they last finished. Nil on a rest day:
+    /// the hero shows the rest state instead (see `anywayDay`).
     var nextDay: DashboardPlannedDay? {
+        let plan = todayPlan
+        if plan.isRestDay { return nil }
+        return plan.todayDay ?? sequenceNextDay
+    }
+
+    /// The session "Train anyway" would start on a rest day.
+    var anywayDay: DashboardPlannedDay? { sequenceNextDay }
+
+    private var sequenceNextDay: DashboardPlannedDay? {
         GreetingLines.nextSessionDay(coreProgramDays, lastCompletedDayNumber: workouts.first?.dayNumber)
     }
 
+    /// Nothing trained yet: the PR / progress stats would all read zero, so the
+    /// dashboard folds them into one quiet card.
+    var hasTrainingHistory: Bool {
+        !workouts.isEmpty || (stats?.totalLogged ?? 0) > 0 || !personalRecords.isEmpty
+    }
+
     var showCheckinBanner: Bool {
-        DashboardLogic.showCheckinBanner(
+        // Never during calibration (the gate already says so; kept explicit here).
+        if isCalibrationProgram { return false }
+        return DashboardLogic.showCheckinBanner(
             isIndependent: isIndependent, hasProgram: program != nil, programs: phaseRows,
             latestCheckinSubmittedAt: latestCheckin?.submittedAt,
             onboardingCompletedAt: profile?.onboardingCompletedAt)
