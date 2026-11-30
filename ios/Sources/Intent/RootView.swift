@@ -33,6 +33,7 @@ struct RootView: View {
         case .programNew: NavigationStack { ProgramScreen(debug: .newProgram) }
         case .programGenerating: NavigationStack { ProgramScreen(debug: .generating) }
         case .programDeck: NavigationStack { ProgramScreen(debug: .deck(page: 1)) }
+        case .programDeckLetter: NavigationStack { ProgramScreen(debug: .deck(page: 0)) }
         case .programJourney: NavigationStack { ProgramScreen(debug: .deck(page: 2)) }
         case .programFeedback: NavigationStack { ProgramScreen(debug: .feedback) }
 

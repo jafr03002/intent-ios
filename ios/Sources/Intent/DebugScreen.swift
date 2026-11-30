@@ -24,6 +24,7 @@ enum DebugScreen: String, CaseIterable {
     case programNew = "program-new"
     case programGenerating = "program-generating"
     case programDeck = "program-deck"
+    case programDeckLetter = "program-deck-letter"
     case programJourney = "program-journey"
     case programFeedback = "program-feedback"
 
