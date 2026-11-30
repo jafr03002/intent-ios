@@ -119,10 +119,10 @@ struct OnboardingDawnWash: View {
                                    center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
                     .frame(width: w * 1.3, height: h)
                     .position(x: w / 2, y: h * 0.1)
-                EllipticalGradient(colors: [Color.intent.sessionsCyan.opacity(0.07 + 0.15 * p), .clear],
+                EllipticalGradient(colors: [Color.intent.sessionsCyan.opacity(0.16 + 0.12 * p), .clear],
                                    center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                    .frame(width: w * 1.5, height: h * 1.1)
-                    .position(x: w * 0.62, y: 0)
+                    .frame(width: w * 1.6, height: h * 1.2)
+                    .position(x: w * 0.62, y: h * 0.02)
             }
             .frame(width: w, height: h)
             .clipped()
