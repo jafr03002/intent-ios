@@ -110,6 +110,8 @@ enum DebugScreen: String, CaseIterable {
     case styleguideComponents = "styleguide-components"
     case styleguideLists = "styleguide-lists"
     case genie
+    /// The launch splash on its own, animated in (it otherwise shows for 1.6s).
+    case splash
 
     // [api] / [auth] diagnostics
     case api
