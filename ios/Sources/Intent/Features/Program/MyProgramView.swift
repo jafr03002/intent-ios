@@ -63,7 +63,6 @@ struct MyProgramView: View {
                 ProgramWeekView(
                     program: program,
                     canStartWorkout: isIndependent,
-                    badge: IntentBadge("Custom"),
                     durationStats: durationStats,
                     onEdit: { editing = true },
                     onProgramChanged: { Task { await loadProgram() } },

@@ -12,7 +12,6 @@ struct ProgramWeekView: View {
     let program: Program
     /// Only the active mode's lineage can start a workout.
     let canStartWorkout: Bool
-    let badge: IntentBadge
     var durationStats: [DayDurationStat] = []
     var onEdit: (() -> Void)?
     /// Called after the start date was moved to today from the lock dialog.
@@ -69,15 +68,9 @@ struct ProgramWeekView: View {
     // MARK: Header
 
     private var header: some View {
-        IntentPageHeader(program.programName) {
-            HStack(spacing: 8) {
-                Text("\(SplitType.format(program.splitType)) · Week \(program.weekNumber)")
-                    .font(.intent(13.5, .regular))
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .lineLimit(1)
-                badge
-            }
-        } trailing: {
+        // A plain tab title, like Nutrition and Settings: the program's name, week
+        // and mode badge were noise here.
+        IntentPageHeader("Program", meta: { EmptyView() }) {
             HStack(spacing: 8) {
                 // Progress lives here since Nutrition took its tab-bar slot.
                 IntentIconButton("Progress", systemImage: "chart.xyaxis.line") { openProgress = true }
@@ -97,22 +90,11 @@ struct ProgramWeekView: View {
             // The glass and watermark are backgrounds so the (very wide) slogan
             // can't widen the layout; the card's own content sets the size.
             VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .top) {
-                        Image(systemName: "dumbbell")
-                            .font(.system(size: 24, weight: .light))
-                            .foregroundStyle(Color.intent.sessionsCyan)
-                            .frame(width: 60, height: 60)
-                            .background(Circle().fill(Color.black.opacity(0.35)))
-                        Spacer(minLength: 12)
-                        Label {
-                            Text("\(lifts.count) \(lifts.count == 1 ? "exercise" : "exercises")")
-                        } icon: {
-                            Image(systemName: "square.3.layers.3d").font(.system(size: 12, weight: .light))
-                        }
-                        .font(.intent(11.5, .regular))
-                        .foregroundStyle(Color.white.opacity(0.85))
-                        .labelStyle(.titleAndIcon)
-                    }
+                    Image(systemName: "dumbbell")
+                        .font(.system(size: 24, weight: .light))
+                        .foregroundStyle(Color.intent.sessionsCyan)
+                        .frame(width: 60, height: 60)
+                        .background(Circle().fill(Color.black.opacity(0.35)))
                     Spacer(minLength: 0)
                     Text("Day \(day.dayNumber)")
                         .font(.intent(12, .regular))
@@ -146,18 +128,12 @@ struct ProgramWeekView: View {
 
             Button(action: handleStartWorkout) {
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Start workout")
-                            .font(.intent(14, .medium))
-                            .tracking(14 * 0.06)
-                            .textCase(.uppercase)
-                            .foregroundStyle(Color.intent.foreground)
-                        Text("\(day.label) · \(day.focus)")
-                            .font(.intent(12, .regular))
-                            .foregroundStyle(Color.intent.mutedForeground)
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Start workout")
+                        .font(.intent(14, .medium))
+                        .tracking(14 * 0.06)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Color.intent.foreground)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "play.fill")
                         .font(.system(size: 18))
                         .foregroundStyle(Color.black)
