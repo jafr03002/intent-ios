@@ -48,12 +48,15 @@ struct OnboardingErrorText: View {
 // MARK: Choice card
 
 /// `optionCardClass`: grey at rest, white with black text once picked; optional
-/// icon disc above the title and extra content under the sub line.
+/// icon disc above the title and extra content under the sub line. `accentIcon`
+/// gives the disc the AI badge's cyan tint while the card is unpicked (the coach's
+/// option); picked, it goes black like everything else on white.
 struct OnboardingChoiceCard<Extra: View>: View {
     let title: String
     let sub: String
     let selected: Bool
     var systemImage: String?
+    var accentIcon = false
     let action: () -> Void
     @ViewBuilder var extra: () -> Extra
 
@@ -63,8 +66,9 @@ struct OnboardingChoiceCard<Extra: View>: View {
                 if let systemImage {
                     Image(systemName: systemImage)
                         .font(.system(size: 19, weight: .light))
+                        .foregroundStyle(iconTint)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(selected ? Color.black.opacity(0.07) : Color.intent.secondary))
+                        .background(Circle().fill(iconFill))
                         .padding(.bottom, 14)
                 }
                 Text(title).font(.intent(16, .medium))
@@ -87,11 +91,23 @@ struct OnboardingChoiceCard<Extra: View>: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
+
+    private var iconTint: Color {
+        if selected { return .black }
+        return accentIcon ? Color.intent.sessionsCyan : Color.intent.foreground
+    }
+
+    private var iconFill: Color {
+        if selected { return Color.black.opacity(0.07) }
+        return accentIcon ? Color.intent.sessionsCyan.opacity(0.12) : Color.intent.secondary
+    }
 }
 
 extension OnboardingChoiceCard where Extra == EmptyView {
-    init(title: String, sub: String, selected: Bool, systemImage: String? = nil, action: @escaping () -> Void) {
-        self.init(title: title, sub: sub, selected: selected, systemImage: systemImage, action: action, extra: { EmptyView() })
+    init(title: String, sub: String, selected: Bool, systemImage: String? = nil, accentIcon: Bool = false,
+         action: @escaping () -> Void) {
+        self.init(title: title, sub: sub, selected: selected, systemImage: systemImage, accentIcon: accentIcon,
+                  action: action, extra: { EmptyView() })
     }
 }
 
@@ -178,7 +194,7 @@ struct OnboardingWrap: Layout {
 // MARK: Inputs
 
 /// `inputClass`: a 52pt pill field on `bg-card` (or `fill`), a 1pt ring when invalid
-/// or focused.
+/// (red) or focused (cyan: focus is the coach listening, not a selection).
 struct OnboardingPillField: View {
     let placeholder: String
     @Binding var text: String
@@ -218,7 +234,7 @@ struct OnboardingPillField: View {
 
     private var ring: Color {
         if invalid { return Color.intent.destructive }
-        return focused ? Color.intent.foreground.opacity(0.4) : .clear
+        return focused ? Color.intent.sessionsCyan.opacity(0.75) : .clear
     }
 }
 
@@ -254,12 +270,13 @@ struct OnboardingUnitToggle: View {
     }
 }
 
-/// The info notice (`Notice`): `rounded-[22px] bg-card`, info icon, 12.5pt muted.
+/// The info notice (`Notice`): `rounded-[22px] bg-card`, a cyan info icon, 12.5pt muted.
 struct OnboardingNotice: View {
     let text: String
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "info.circle").font(.system(size: 15, weight: .light)).padding(.top, 1)
+                .foregroundStyle(Color.intent.sessionsCyan)
             Text(text).intentText(.caption).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(Color.intent.mutedForeground)
