@@ -9,6 +9,12 @@ import SwiftUI
 struct OnboardingFormView: View {
     @Bindable var model: OnboardingModel
 
+    /// True while the injuries note is still being typed: Continue waits a beat after
+    /// the last keystroke so the severity cards that appear under it get seen before
+    /// the user can skip past them.
+    @State private var injuryHold = false
+    private static let injuryHoldDelay: Duration = .milliseconds(1200)
+
     var body: some View {
         VStack(spacing: 0) {
             progressBar
@@ -73,7 +79,7 @@ struct OnboardingFormView: View {
     private var dock: some View {
         OnboardingLetterDock(
             label: dockLabel,
-            disabled: !model.isLastStep && !model.canAdvance,
+            disabled: !model.isLastStep && (!model.canAdvance || (injuryHold && model.currentStep == .details)),
             onNext: {
                 if model.isLastStep {
                     Task { await model.finish(generateNow: isAI) }
@@ -304,6 +310,12 @@ struct OnboardingFormView: View {
                         .font(.intent(16))
                         .padding(.horizontal, 20).padding(.vertical, 16)
                         .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
+                        .onChange(of: f.injuries) { _, text in injuryHold = !text.isEmpty }
+                        // Restarts on every keystroke, so the hold lifts only once typing pauses.
+                        .task(id: f.injuries) {
+                            try? await Task.sleep(for: Self.injuryHoldDelay)
+                            if !Task.isCancelled { injuryHold = false }
+                        }
                 }
                 if !f.injuries.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
