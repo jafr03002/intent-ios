@@ -71,6 +71,7 @@ struct RootView: View {
         case .styleguideComponents: StyleguideView(part: .components)
         case .styleguideLists: StyleguideView(part: .lists)
         case .genie: GenieGallery()
+        case .splash: IntentSplashView(animated: true)
         case .api: ApiDebugView()
         case .signIn: SignInDebugView()
         }

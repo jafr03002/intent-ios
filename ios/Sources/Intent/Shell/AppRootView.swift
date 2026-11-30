@@ -10,6 +10,8 @@ struct AppRootView: View {
     @State private var onboarding: OnboardingGate = .checking
     /// Bumped by "Try again" to re-run the profile check.
     @State private var attempt = 0
+    /// The cold-launch splash stays up for a beat even when the gates resolve at once.
+    @State private var splashDone = false
 
     enum OnboardingGate: Equatable { case checking, needed, done, failed(String) }
 
@@ -40,13 +42,22 @@ struct AppRootView: View {
             guard services.isMock || services.auth.state.isSignedIn else { return }
             onboarding = await checkOnboarding()
         }
+        .overlay {
+            if !splashDone {
+                IntentSplashView(animated: true)
+                    .transition(.opacity)
+                    .task {
+                        try? await Task.sleep(for: .seconds(1.6))
+                        withAnimation(.easeOut(duration: 0.4)) { splashDone = true }
+                    }
+            }
+        }
     }
 
+    /// Still checking sign-in or the profile: the splash, static, so the launch
+    /// overlay fades out onto the same screen when the checks run long.
     private var loading: some View {
-        ZStack {
-            Color.intent.background.ignoresSafeArea()
-            ProgressView().tint(Color.intent.mutedForeground)
-        }
+        IntentSplashView()
     }
 
     /// The profile check failed, so we can't tell a new user (onboarding) from an
