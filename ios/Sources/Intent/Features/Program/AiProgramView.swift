@@ -97,7 +97,6 @@ struct AiProgramView: View {
                     ProgramWeekView(
                         program: program,
                         canStartWorkout: isAiModeActive,
-                        badge: IntentBadge("AI Coach", tint: .accent),
                         durationStats: durationStats,
                         onProgramChanged: { Task { await loadProgram() } },
                         initialDay: debug == .day ? 1 : 0

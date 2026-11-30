@@ -44,16 +44,21 @@ public struct IntentPageHeader<Meta: View, Trailing: View>: View {
         self.trailing = trailing()
     }
 
+    /// Without a meta line the title sits level with the icon buttons.
+    private var hasMeta: Bool { Meta.self != EmptyView.self }
+
     public var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: hasMeta ? .top : .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title)
                     .intentText(.screenTitle)
                     .foregroundStyle(Color.intent.foreground)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) { meta }
-                    .font(.intent(13.5))
-                    .foregroundStyle(Color.intent.mutedForeground)
+                if hasMeta {
+                    HStack(spacing: 8) { meta }
+                        .font(.intent(13.5))
+                        .foregroundStyle(Color.intent.mutedForeground)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) { trailing }
