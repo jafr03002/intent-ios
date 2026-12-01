@@ -31,8 +31,15 @@ struct OnboardingFormView: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
         }
-        .background(Color.intent.background.ignoresSafeArea())
+        .background {
+            ZStack(alignment: .top) {
+                Color.intent.background
+                OnboardingDawnWash(progress: model.progress)
+            }
+            .ignoresSafeArea()
+        }
         .foregroundStyle(Color.intent.foreground)
+        .tint(Color.intent.sessionsCyan) // the text caret
         .animation(.easeOut(duration: 0.2), value: model.step)
         .safeAreaInset(edge: .bottom, spacing: 0) { dock }
         .sheet(isPresented: $model.showGoalWeight) {
@@ -43,8 +50,8 @@ struct OnboardingFormView: View {
     private var progressBar: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.intent.secondary)
-                Capsule().fill(Color.white).frame(width: geo.size.width * model.progress)
+                Capsule().fill(Color.white.opacity(0.1))
+                Capsule().fill(Color.intent.sessionsCyan).frame(width: geo.size.width * model.progress)
             }
         }
         .frame(height: 3)
@@ -126,7 +133,8 @@ struct OnboardingFormView: View {
             VStack(spacing: IntentSpacing.stack) {
                 ForEach(OnboardingOptions.modes, id: \.value) { option in
                     OnboardingChoiceCard(title: option.label, sub: option.sub, selected: model.form.mode == option.value,
-                                         systemImage: option.value == "ai" ? "brain" : "person") {
+                                         systemImage: option.value == "ai" ? "brain" : "person",
+                                         accentIcon: option.value == "ai") {
                         model.form.mode = option.value
                     }
                 }
@@ -474,6 +482,7 @@ struct OnboardingGoalWeightSheet: View {
             .padding(.top, 24)
         }
         .foregroundStyle(Color.intent.foreground)
+        .tint(Color.intent.sessionsCyan)
         .padding(.horizontal, 24)
         .padding(.top, 32)
         .padding(.bottom, 16)

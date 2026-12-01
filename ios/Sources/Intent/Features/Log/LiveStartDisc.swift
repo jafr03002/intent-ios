@@ -56,7 +56,7 @@ struct LiveStartDiscOverlay: View {
 
 /// `border-2 border-sessions-cyan border-r-transparent animate-spin 3s`: a ring
 /// with one quarter missing, turning once every three seconds.
-private struct SpinningArc: View {
+struct SpinningArc: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var turning = false
 

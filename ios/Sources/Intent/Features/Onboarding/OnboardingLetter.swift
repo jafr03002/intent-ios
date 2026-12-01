@@ -97,6 +97,43 @@ struct OnboardingLetterWash: View {
     }
 }
 
+/// The form's dawn: the colourless wash with the coach's cyan light rising from
+/// above the screen, brighter with every answer (`progress` 0...1) until the review,
+/// where it meets the storm wash the generating screen and the deck open on. Kept
+/// fainter than the bookend so the grey ledes under it still read.
+struct OnboardingDawnWash: View {
+    let progress: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let p = min(max(progress, 0), 1)
+            let h: CGFloat = 400 + 140 * p
+            ZStack {
+                LinearGradient(stops: [
+                    .init(color: Color(red: 0x17 / 255, green: 0x19 / 255, blue: 0x1b / 255), location: 0),
+                    .init(color: Color(red: 0x0b / 255, green: 0x0c / 255, blue: 0x0d / 255), location: 0.42),
+                    .init(color: .black, location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+                EllipticalGradient(colors: [Color.white.opacity(0.06), .clear],
+                                   center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                    .frame(width: w * 1.3, height: h)
+                    .position(x: w / 2, y: h * 0.1)
+                EllipticalGradient(colors: [Color.intent.sessionsCyan.opacity(0.16 + 0.12 * p), .clear],
+                                   center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                    .frame(width: w * 1.6, height: h * 1.2)
+                    .position(x: w * 0.62, y: h * 0.02)
+            }
+            .frame(width: w, height: h)
+            .clipped()
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .animation(.easeOut(duration: 0.6), value: progress)
+    }
+}
+
 /// `LetterDock`: one white pill in thumb reach, a round Back beside it when there
 /// is somewhere to go back to, over a fade to black. Every onboarding screen (form,
 /// deck, start day) pins it to the bottom so the controls never move; `footer`
@@ -177,17 +214,17 @@ struct OnboardingSun: View {
     }
 }
 
-/// The "Building your program" screen (GeneratingScreen.tsx): a turning disc with a
-/// dumbbell and a status line that steps through six messages, 1.8 s apart, and
-/// stays on the last. The one generating screen: onboarding and the AI program page
-/// (generate later, rebuilds) both show it.
+/// The "Building your program" screen (GeneratingScreen.tsx): the dumbbell disc
+/// ringed by the live cyan arc (the Start disc's "something is running" mark) under
+/// the storm wash the deck opens on, and a status line that steps through six
+/// messages, 1.8 s apart, and stays on the last. The one generating screen:
+/// onboarding and the AI program page (generate later, rebuilds) both show it.
 struct OnboardingGeneratingView: View {
     static let messages = [
         "Laying out your week…", "Setting up your workouts…", "Structuring your split…",
         "Balancing muscle groups…", "Dialing in sets and reps…", "Almost there…",
     ]
     @State private var index = 0
-    @State private var turning = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -196,9 +233,8 @@ struct OnboardingGeneratingView: View {
                 .foregroundStyle(Color.intent.foreground)
                 .frame(width: 72, height: 72)
                 .background(Circle().fill(Color.intent.secondary))
-                .rotationEffect(.degrees(turning ? 360 : 0))
-                .animation(.linear(duration: 2.4).repeatForever(autoreverses: false), value: turning)
-                .padding(.bottom, 32)
+                .overlay { SpinningArc().frame(width: 86, height: 86) }
+                .padding(.bottom, 36)
             Text("Building your program")
                 .font(.intent(28, .light)).tracking(-0.56)
                 .foregroundStyle(Color.intent.foreground)
@@ -215,8 +251,13 @@ struct OnboardingGeneratingView: View {
             .animation(.easeOut(duration: 0.25), value: index)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.intent.background.ignoresSafeArea())
-        .onAppear { turning = true }
+        .background {
+            ZStack(alignment: .top) {
+                Color.intent.background
+                OnboardingLetterWash(bookend: true)
+            }
+            .ignoresSafeArea()
+        }
         .task {
             while index < Self.messages.count - 1 {
                 try? await Task.sleep(for: .milliseconds(1800))
