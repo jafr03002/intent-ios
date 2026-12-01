@@ -11,14 +11,20 @@ import AppKit
 // White on transparent, so it sits straight on black or the dashboard wash.
 
 public enum IntentBrand {
-    /// The white sun as a template-free `Image` (it is already white). Nil only if
-    /// the resource is missing from the bundle.
-    @MainActor public static let sunImage: Image? = {
+    /// The white sun as a template-free `Image` (it is already white), 96px: the
+    /// dashboard mark and other small sizes. Nil only if the resource is missing.
+    @MainActor public static let sunImage: Image? = load("intent-sun")
+
+    /// The same sun at 768px, cut from the 1024px logo master, for the ~520pt half
+    /// sun behind "Your plan is ready" and the calibration cover.
+    @MainActor public static let sunImageHD: Image? = load("intent-sun-hd")
+
+    @MainActor private static func load(_ name: String) -> Image? {
         let bundle = Bundle.module
-        let url = bundle.url(forResource: "intent-sun", withExtension: "png")
-            ?? bundle.url(forResource: "intent-sun", withExtension: "png", subdirectory: "Images")
+        let url = bundle.url(forResource: name, withExtension: "png")
+            ?? bundle.url(forResource: name, withExtension: "png", subdirectory: "Images")
         guard let url, let data = try? Data(contentsOf: url) else {
-            IntentDesign.log.error("intent-sun.png missing from IntentDesign resources")
+            IntentDesign.log.error("\(name, privacy: .public).png missing from IntentDesign resources")
             return nil
         }
         #if canImport(UIKit)
@@ -28,7 +34,7 @@ public enum IntentBrand {
         #else
         return nil
         #endif
-    }()
+    }
 }
 
 /// The white Intent sun at `size` points.
@@ -49,67 +55,31 @@ public struct IntentSunMark: View {
     }
 }
 
-/// The sun's twelve rays as a vector, for sizes the 96px PNG can't hold (the half
-/// sun behind "Your plan is ready" is ~520pt across). Straight spikes every 60°
-/// from 12 o'clock, wavy flames between them; the ring is drawn by `IntentSunVector`.
-public struct IntentSunRays: Shape {
-    public init() {}
-
-    public func path(in rect: CGRect) -> Path {
-        let r = min(rect.width, rect.height) / 2
-        let base = CGAffineTransform(translationX: rect.midX, y: rect.midY).scaledBy(x: r, y: r)
-        var out = Path()
-        for i in 0..<12 {
-            let ray = i.isMultiple(of: 2) ? Self.spike : Self.flame
-            out.addPath(ray, transform: CGAffineTransform(rotationAngle: CGFloat(i) * .pi / 6).concatenating(base))
-        }
-        return out
-    }
-
-    /// Unit-radius rays pointing up (y down), from the ring out.
-    private static var spike: Path { Path { p in
-        p.move(to: CGPoint(x: -0.07, y: -0.44)); p.addLine(to: CGPoint(x: 0, y: -1)); p.addLine(to: CGPoint(x: 0.07, y: -0.44))
-        p.closeSubpath()
-    } }
-
-    private static var flame: Path { Path { p in
-        p.move(to: CGPoint(x: -0.085, y: -0.44))
-        p.addCurve(to: CGPoint(x: -0.085, y: -0.76), control1: CGPoint(x: -0.03, y: -0.54), control2: CGPoint(x: -0.15, y: -0.64))
-        p.addCurve(to: CGPoint(x: 0.01, y: -0.955), control1: CGPoint(x: -0.055, y: -0.82), control2: CGPoint(x: -0.02, y: -0.88))
-        p.addCurve(to: CGPoint(x: 0.065, y: -0.74), control1: CGPoint(x: 0.02, y: -0.88), control2: CGPoint(x: 0.075, y: -0.82))
-        p.addCurve(to: CGPoint(x: 0.085, y: -0.44), control1: CGPoint(x: 0.055, y: -0.63), control2: CGPoint(x: -0.005, y: -0.55))
-        p.closeSubpath()
-    } }
-}
-
-/// The Intent sun as a vector at any size: the ring and the rays, one flat colour.
-public struct IntentSunVector: View {
-    private let diameter: CGFloat
-    public init(diameter: CGFloat) { self.diameter = diameter }
-
-    public var body: some View {
-        ZStack {
-            Circle().stroke(Color.white, lineWidth: diameter * 0.035).frame(width: diameter * 0.425, height: diameter * 0.425)
-            IntentSunRays().fill(Color.white)
-        }
-        .frame(width: diameter, height: diameter)
-        .compositingGroup() // one layer, so a parent opacity doesn't double where rays meet the ring
-        .accessibilityHidden(true)
-    }
-}
-
-/// "Eclipse" (the Nov 2026 deck review): the Intent sun cut in half by the left
-/// edge, its core on the screen's vertical centre, a faint watermark with the teal
-/// light rising out of its hollow middle. Behind "Your plan is ready" and the
-/// calibration cover. Full screen; ignores the safe area.
+/// "Eclipse" (the Nov 2026 deck review): the Intent sun, the dashboard's own mark,
+/// cut in half by the left edge with its core on the screen's vertical centre, a
+/// faint watermark with the teal light rising out of its hollow middle. Behind
+/// "Your plan is ready" and the calibration cover. Full screen; ignores the safe area.
+///
+/// Motion (prototype `.lavish/eclipse-sun.html`, Nov 30 2026): on appear the sun
+/// ignites (fades in, settles 6°, the core light flares and eases back). Then on a
+/// 7.5 s cycle a sheen masked by the sun's own shape sweeps down its rays from the
+/// top ray to the bottom one, and the core light breathes. Reduce Motion: a plain
+/// fade, no loops. The loops pause while the app isn't active.
 public struct IntentEclipseBackdrop: View {
     public init() {}
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var ignited = false
+    @State private var flared = false
+    @State private var start = Date()
+
+    private static let cyan = Color(hue: 187 / 360, saturation: 0.83, brightness: 0.94)
 
     public var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             let radius = min(h * 0.31, w * 0.75)
-            let cyan = Color(hue: 187 / 360, saturation: 0.83, brightness: 0.94)
             ZStack {
                 LinearGradient(stops: [
                     .init(color: Color(red: 0x1d / 255, green: 0x22 / 255, blue: 0x24 / 255), location: 0),
@@ -120,15 +90,29 @@ public struct IntentEclipseBackdrop: View {
                                    center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
                     .frame(width: w * 1.6, height: h * 0.96)
                     .position(x: 0, y: h / 2)
-                EllipticalGradient(colors: [cyan.opacity(0.42), .clear], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                EllipticalGradient(colors: [Self.cyan.opacity(0.42), .clear], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
                     .frame(width: w * 0.84, height: h * 0.6)
                     .position(x: 0, y: h / 2)
-                RadialGradient(colors: [cyan.opacity(0.4), .clear], center: .center, startRadius: 0, endRadius: radius * 0.6)
-                    .frame(width: radius * 1.2, height: radius * 1.2)
+                    .opacity(ignited ? 1 : 0)
+                TimelineView(.animation(paused: reduceMotion || scenePhase != .active)) { context in
+                    let t = reduceMotion ? 0 : context.date.timeIntervalSince(start)
+                    let breath = EclipseMotion.breath(at: t)
+                    let sheen = EclipseMotion.sheen(at: t)
+                    ZStack {
+                        RadialGradient(colors: [Self.cyan.opacity(0.4), .clear], center: .center, startRadius: 0, endRadius: radius * 0.6)
+                            .frame(width: radius * 1.2, height: radius * 1.2)
+                            .scaleEffect(1 + 0.14 * breath)
+                            .opacity(1 - 0.28 * breath)
+                            .scaleEffect(flared || reduceMotion ? 1 : 0.6)
+                            .opacity(ignited ? 1 : 0)
+                        EclipseSun(diameter: radius * 2, rayOpacity: 0.16 + 0.06 * breath,
+                                   sheenAngle: sheen.angle, sheenOpacity: sheen.opacity, tint: Self.cyan)
+                            .opacity(ignited ? 1 : 0)
+                            .scaleEffect(ignited || reduceMotion ? 1 : 0.965)
+                            .rotationEffect(.degrees(ignited || reduceMotion ? 0 : -6))
+                    }
                     .position(x: 0, y: h / 2)
-                IntentSunVector(diameter: radius * 2)
-                    .opacity(0.14)
-                    .position(x: 0, y: h / 2)
+                }
             }
             .frame(width: w, height: h)
             .clipped()
@@ -136,6 +120,89 @@ public struct IntentEclipseBackdrop: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .onAppear {
+            guard !ignited else { return }
+            start = Date()
+            if reduceMotion {
+                withAnimation(.easeOut(duration: 0.4)) { ignited = true }
+                flared = true
+            } else {
+                // The sun and the light settle on the deck's arrival curve; the core
+                // rides a soft spring so it overshoots (the flare) and eases back.
+                withAnimation(.timingCurve(0.16, 1, 0.3, 1, duration: 1.1)) { ignited = true }
+                withAnimation(.spring(response: 0.9, dampingFraction: 0.55)) { flared = true }
+            }
+        }
+    }
+}
+
+/// The sun itself: a white fill and a sweeping sheen, both masked by the real mark,
+/// with a teal bloom around the lit shape.
+private struct EclipseSun: View {
+    let diameter: CGFloat
+    let rayOpacity: Double
+    let sheenAngle: Double
+    let sheenOpacity: Double
+    let tint: Color
+
+    var body: some View {
+        let r = diameter / 2
+        ZStack {
+            Color.white.opacity(rayOpacity)
+            // A narrow wedge: white at its leading edge fading to teal. AngularGradient's
+            // zero is 3 o'clock, so the angle (zero at 12, as in the prototype) shifts 90°.
+            AngularGradient(stops: [
+                .init(color: .clear, location: 0),
+                .init(color: .white.opacity(0), location: 4 / 360),
+                .init(color: .white.opacity(0.9), location: 16 / 360),
+                .init(color: tint.opacity(0.7), location: 22 / 360),
+                .init(color: .clear, location: 38 / 360),
+                .init(color: .clear, location: 1),
+            ], center: .center, angle: .degrees(sheenAngle - 90))
+            .opacity(sheenOpacity)
+        }
+        .frame(width: diameter, height: diameter)
+        .mask {
+            if let sun = IntentBrand.sunImageHD ?? IntentBrand.sunImage {
+                sun.resizable().interpolation(.high).scaledToFit()
+            }
+        }
+        .drawingGroup()
+        .shadow(color: tint.opacity(0.55), radius: r * 0.024)
+        .shadow(color: tint.opacity(0.25), radius: r * 0.075)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The Eclipse loops as pure functions of seconds since the page appeared.
+enum EclipseMotion {
+    static let cycle = 7.5
+    static let sheenDelay = 1.1
+    static let breathDelay = 1.6
+
+    /// 0 → 1 → 0 over each cycle (a cosine swell), 0 before it starts.
+    static func breath(at t: Double) -> Double {
+        guard t > breathDelay else { return 0 }
+        let p = (t - breathDelay).truncatingRemainder(dividingBy: cycle) / cycle
+        return (1 - cos(2 * .pi * p)) / 2
+    }
+
+    /// The sheen's leading angle (degrees, zero at 12 o'clock, clockwise) and opacity.
+    /// It travels from above the top ray (-60°) past the bottom one (185°) in the first
+    /// 34% of the cycle, fading in over 6% and out by 40%, then rests.
+    static func sheen(at t: Double) -> (angle: Double, opacity: Double) {
+        guard t > sheenDelay else { return (-60, 0) }
+        let p = (t - sheenDelay).truncatingRemainder(dividingBy: cycle) / cycle
+        let travel = min(p / 0.34, 1)
+        let eased = travel * travel * (3 - 2 * travel) // smoothstep, like the prototype's ease-in-out
+        let opacity: Double
+        switch p {
+        case ..<0.06: opacity = p / 0.06
+        case ..<0.34: opacity = 1
+        case ..<0.40: opacity = 1 - (p - 0.34) / 0.06
+        default: opacity = 0
+        }
+        return (-60 + 245 * eased, opacity)
     }
 }
 
