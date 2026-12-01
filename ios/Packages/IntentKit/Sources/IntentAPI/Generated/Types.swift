@@ -258,6 +258,34 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /daily-logs/week`.
     /// - Remark: Generated from `#/paths//daily-logs/week/get(getDailyLogsWeek)`.
     func getDailyLogsWeek(_ input: Operations.GetDailyLogsWeek.Input) async throws -> Operations.GetDailyLogsWeek.Output
+    /// One day of the Nutrition tab - targets, the meal options, what's logged, and yesterday's picks
+    ///
+    /// - Remark: HTTP `GET /nutrition/day`.
+    /// - Remark: Generated from `#/paths//nutrition/day/get(getNutritionDay)`.
+    func getNutritionDay(_ input: Operations.GetNutritionDay.Input) async throws -> Operations.GetNutritionDay.Output
+    /// Log one of a meal's options at the portion shown (replaces whatever that meal had)
+    ///
+    /// - Remark: HTTP `POST /nutrition/picks`.
+    /// - Remark: Generated from `#/paths//nutrition/picks/post(pickNutritionOption)`.
+    func pickNutritionOption(_ input: Operations.PickNutritionOption.Input) async throws -> Operations.PickNutritionOption.Output
+    /// Unlog a meal (unpick it, or remove a dictated meal and its changes)
+    ///
+    /// - Remark: HTTP `POST /nutrition/meals/clear`.
+    /// - Remark: Generated from `#/paths//nutrition/meals/clear/post(clearNutritionMeal)`.
+    func clearNutritionMeal(_ input: Operations.ClearNutritionMeal.Input) async throws -> Operations.ClearNutritionMeal.Output
+    /// Log a typed or spoken note against the meal on screen; the AI estimates it
+    ///
+    /// Nothing logged for the meal - the note becomes the meal. Something logged - the note changes it, or replaces it when it says "instead". Snacks and late extras land outside the meals.
+    ///
+    ///
+    /// - Remark: HTTP `POST /nutrition/dictation`.
+    /// - Remark: Generated from `#/paths//nutrition/dictation/post(dictateNutrition)`.
+    func dictateNutrition(_ input: Operations.DictateNutrition.Input) async throws -> Operations.DictateNutrition.Output
+    /// Reverse one op exactly (removes what it added, restores what it replaced)
+    ///
+    /// - Remark: HTTP `POST /nutrition/undo`.
+    /// - Remark: Generated from `#/paths//nutrition/undo/post(undoNutritionOp)`.
+    func undoNutritionOp(_ input: Operations.UndoNutritionOp.Input) async throws -> Operations.UndoNutritionOp.Output
     /// Get all calendar day-label colour mappings for the user
     ///
     /// - Remark: HTTP `GET /calendar/colors`.
@@ -762,6 +790,74 @@ extension APIProtocol {
         try await getDailyLogsWeek(Operations.GetDailyLogsWeek.Input(
             query: query,
             headers: headers
+        ))
+    }
+    /// One day of the Nutrition tab - targets, the meal options, what's logged, and yesterday's picks
+    ///
+    /// - Remark: HTTP `GET /nutrition/day`.
+    /// - Remark: Generated from `#/paths//nutrition/day/get(getNutritionDay)`.
+    public func getNutritionDay(
+        query: Operations.GetNutritionDay.Input.Query,
+        headers: Operations.GetNutritionDay.Input.Headers = .init()
+    ) async throws -> Operations.GetNutritionDay.Output {
+        try await getNutritionDay(Operations.GetNutritionDay.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Log one of a meal's options at the portion shown (replaces whatever that meal had)
+    ///
+    /// - Remark: HTTP `POST /nutrition/picks`.
+    /// - Remark: Generated from `#/paths//nutrition/picks/post(pickNutritionOption)`.
+    public func pickNutritionOption(
+        headers: Operations.PickNutritionOption.Input.Headers = .init(),
+        body: Operations.PickNutritionOption.Input.Body
+    ) async throws -> Operations.PickNutritionOption.Output {
+        try await pickNutritionOption(Operations.PickNutritionOption.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Unlog a meal (unpick it, or remove a dictated meal and its changes)
+    ///
+    /// - Remark: HTTP `POST /nutrition/meals/clear`.
+    /// - Remark: Generated from `#/paths//nutrition/meals/clear/post(clearNutritionMeal)`.
+    public func clearNutritionMeal(
+        headers: Operations.ClearNutritionMeal.Input.Headers = .init(),
+        body: Operations.ClearNutritionMeal.Input.Body
+    ) async throws -> Operations.ClearNutritionMeal.Output {
+        try await clearNutritionMeal(Operations.ClearNutritionMeal.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Log a typed or spoken note against the meal on screen; the AI estimates it
+    ///
+    /// Nothing logged for the meal - the note becomes the meal. Something logged - the note changes it, or replaces it when it says "instead". Snacks and late extras land outside the meals.
+    ///
+    ///
+    /// - Remark: HTTP `POST /nutrition/dictation`.
+    /// - Remark: Generated from `#/paths//nutrition/dictation/post(dictateNutrition)`.
+    public func dictateNutrition(
+        headers: Operations.DictateNutrition.Input.Headers = .init(),
+        body: Operations.DictateNutrition.Input.Body
+    ) async throws -> Operations.DictateNutrition.Output {
+        try await dictateNutrition(Operations.DictateNutrition.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Reverse one op exactly (removes what it added, restores what it replaced)
+    ///
+    /// - Remark: HTTP `POST /nutrition/undo`.
+    /// - Remark: Generated from `#/paths//nutrition/undo/post(undoNutritionOp)`.
+    public func undoNutritionOp(
+        headers: Operations.UndoNutritionOp.Input.Headers = .init(),
+        body: Operations.UndoNutritionOp.Input.Body
+    ) async throws -> Operations.UndoNutritionOp.Output {
+        try await undoNutritionOp(Operations.UndoNutritionOp.Input(
+            headers: headers,
+            body: body
         ))
     }
     /// Get all calendar day-label colour mappings for the user

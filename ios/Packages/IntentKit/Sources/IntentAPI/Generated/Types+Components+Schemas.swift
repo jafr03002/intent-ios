@@ -3444,5 +3444,581 @@ extension Components {
                 case url
             }
         }
+        /// - Remark: Generated from `#/components/schemas/NutritionMacros`.
+        public struct NutritionMacros: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionMacros/kcal`.
+            public var kcal: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionMacros/protein`.
+            public var protein: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionMacros/carbs`.
+            public var carbs: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionMacros/fat`.
+            public var fat: Swift.Double
+            /// Creates a new `NutritionMacros`.
+            ///
+            /// - Parameters:
+            ///   - kcal:
+            ///   - protein:
+            ///   - carbs:
+            ///   - fat:
+            public init(
+                kcal: Swift.Double,
+                protein: Swift.Double,
+                carbs: Swift.Double,
+                fat: Swift.Double
+            ) {
+                self.kcal = kcal
+                self.protein = protein
+                self.carbs = carbs
+                self.fat = fat
+            }
+            public enum CodingKeys: String, CodingKey {
+                case kcal
+                case protein
+                case carbs
+                case fat
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionPer100`.
+        public struct NutritionPer100: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionPer100/protein`.
+            public var protein: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionPer100/carbs`.
+            public var carbs: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionPer100/fat`.
+            public var fat: Swift.Double
+            /// Creates a new `NutritionPer100`.
+            ///
+            /// - Parameters:
+            ///   - protein:
+            ///   - carbs:
+            ///   - fat:
+            public init(
+                protein: Swift.Double,
+                carbs: Swift.Double,
+                fat: Swift.Double
+            ) {
+                self.protein = protein
+                self.carbs = carbs
+                self.fat = fat
+            }
+            public enum CodingKeys: String, CodingKey {
+                case protein
+                case carbs
+                case fat
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionLibraryFood`.
+        public struct NutritionLibraryFood: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionLibraryFood/ingredientId`.
+            public var ingredientId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionLibraryFood/name`.
+            public var name: Swift.String
+            /// The option's planned portion
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionLibraryFood/grams`.
+            public var grams: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionLibraryFood/unit`.
+            @frozen public enum UnitPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case g = "g"
+                case ml = "ml"
+            }
+            /// - Remark: Generated from `#/components/schemas/NutritionLibraryFood/unit`.
+            public var unit: Components.Schemas.NutritionLibraryFood.UnitPayload
+            /// - Remark: Generated from `#/components/schemas/NutritionLibraryFood/per100`.
+            public var per100: Components.Schemas.NutritionPer100
+            /// Creates a new `NutritionLibraryFood`.
+            ///
+            /// - Parameters:
+            ///   - ingredientId:
+            ///   - name:
+            ///   - grams: The option's planned portion
+            ///   - unit:
+            ///   - per100:
+            public init(
+                ingredientId: Swift.String,
+                name: Swift.String,
+                grams: Swift.Double,
+                unit: Components.Schemas.NutritionLibraryFood.UnitPayload,
+                per100: Components.Schemas.NutritionPer100
+            ) {
+                self.ingredientId = ingredientId
+                self.name = name
+                self.grams = grams
+                self.unit = unit
+                self.per100 = per100
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ingredientId
+                case name
+                case grams
+                case unit
+                case per100
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionOption`.
+        public struct NutritionOption: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionOption/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionOption/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionOption/foods`.
+            public var foods: [Components.Schemas.NutritionLibraryFood]
+            /// Creates a new `NutritionOption`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            ///   - foods:
+            public init(
+                id: Swift.String,
+                name: Swift.String,
+                foods: [Components.Schemas.NutritionLibraryFood]
+            ) {
+                self.id = id
+                self.name = name
+                self.foods = foods
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case name
+                case foods
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionMeal`.
+        public struct NutritionMeal: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionMeal/index`.
+            public var index: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/NutritionMeal/label`.
+            public var label: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionMeal/icon`.
+            @frozen public enum IconPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case breakfast = "breakfast"
+                case lunch = "lunch"
+                case snack = "snack"
+                case dinner = "dinner"
+            }
+            /// - Remark: Generated from `#/components/schemas/NutritionMeal/icon`.
+            public var icon: Components.Schemas.NutritionMeal.IconPayload
+            /// - Remark: Generated from `#/components/schemas/NutritionMeal/options`.
+            public var options: [Components.Schemas.NutritionOption]
+            /// Creates a new `NutritionMeal`.
+            ///
+            /// - Parameters:
+            ///   - index:
+            ///   - label:
+            ///   - icon:
+            ///   - options:
+            public init(
+                index: Swift.Int,
+                label: Swift.String,
+                icon: Components.Schemas.NutritionMeal.IconPayload,
+                options: [Components.Schemas.NutritionOption]
+            ) {
+                self.index = index
+                self.label = label
+                self.icon = icon
+                self.options = options
+            }
+            public enum CodingKeys: String, CodingKey {
+                case index
+                case label
+                case icon
+                case options
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionEntryFood`.
+        public struct NutritionEntryFood: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionEntryFood/ingredientId`.
+            public var ingredientId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NutritionEntryFood/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionEntryFood/grams`.
+            public var grams: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/NutritionEntryFood/unit`.
+            public var unit: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NutritionEntryFood/kcal`.
+            public var kcal: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionEntryFood/protein`.
+            public var protein: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionEntryFood/carbs`.
+            public var carbs: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionEntryFood/fat`.
+            public var fat: Swift.Double
+            /// Creates a new `NutritionEntryFood`.
+            ///
+            /// - Parameters:
+            ///   - ingredientId:
+            ///   - name:
+            ///   - grams:
+            ///   - unit:
+            ///   - kcal:
+            ///   - protein:
+            ///   - carbs:
+            ///   - fat:
+            public init(
+                ingredientId: Swift.String? = nil,
+                name: Swift.String,
+                grams: Swift.Double? = nil,
+                unit: Swift.String? = nil,
+                kcal: Swift.Double,
+                protein: Swift.Double,
+                carbs: Swift.Double,
+                fat: Swift.Double
+            ) {
+                self.ingredientId = ingredientId
+                self.name = name
+                self.grams = grams
+                self.unit = unit
+                self.kcal = kcal
+                self.protein = protein
+                self.carbs = carbs
+                self.fat = fat
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ingredientId
+                case name
+                case grams
+                case unit
+                case kcal
+                case protein
+                case carbs
+                case fat
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionEntry`.
+        public struct NutritionEntry: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/id`.
+            public var id: Swift.Int
+            /// null for an extra outside the meals
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/mealIndex`.
+            public var mealIndex: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/kind`.
+            @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case pick = "pick"
+                case custom = "custom"
+                case adjustment = "adjustment"
+                case extra = "extra"
+            }
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/kind`.
+            public var kind: Components.Schemas.NutritionEntry.KindPayload
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/optionId`.
+            public var optionId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/label`.
+            public var label: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/foods`.
+            public var foods: [Components.Schemas.NutritionEntryFood]
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/kcal`.
+            public var kcal: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/protein`.
+            public var protein: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/carbs`.
+            public var carbs: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/fat`.
+            public var fat: Swift.Double
+            /// An AI estimate (dictation) rather than computed from the ingredient table
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/estimated`.
+            public var estimated: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/opId`.
+            public var opId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionEntry/createdAt`.
+            public var createdAt: Swift.String
+            /// Creates a new `NutritionEntry`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - mealIndex: null for an extra outside the meals
+            ///   - kind:
+            ///   - optionId:
+            ///   - label:
+            ///   - foods:
+            ///   - kcal:
+            ///   - protein:
+            ///   - carbs:
+            ///   - fat:
+            ///   - estimated: An AI estimate (dictation) rather than computed from the ingredient table
+            ///   - opId:
+            ///   - createdAt:
+            public init(
+                id: Swift.Int,
+                mealIndex: Swift.Int? = nil,
+                kind: Components.Schemas.NutritionEntry.KindPayload,
+                optionId: Swift.String? = nil,
+                label: Swift.String,
+                foods: [Components.Schemas.NutritionEntryFood],
+                kcal: Swift.Double,
+                protein: Swift.Double,
+                carbs: Swift.Double,
+                fat: Swift.Double,
+                estimated: Swift.Bool,
+                opId: Swift.String,
+                createdAt: Swift.String
+            ) {
+                self.id = id
+                self.mealIndex = mealIndex
+                self.kind = kind
+                self.optionId = optionId
+                self.label = label
+                self.foods = foods
+                self.kcal = kcal
+                self.protein = protein
+                self.carbs = carbs
+                self.fat = fat
+                self.estimated = estimated
+                self.opId = opId
+                self.createdAt = createdAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case mealIndex
+                case kind
+                case optionId
+                case label
+                case foods
+                case kcal
+                case protein
+                case carbs
+                case fat
+                case estimated
+                case opId
+                case createdAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionYesterdayPick`.
+        public struct NutritionYesterdayPick: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionYesterdayPick/mealIndex`.
+            public var mealIndex: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/NutritionYesterdayPick/optionId`.
+            public var optionId: Swift.String
+            /// Creates a new `NutritionYesterdayPick`.
+            ///
+            /// - Parameters:
+            ///   - mealIndex:
+            ///   - optionId:
+            public init(
+                mealIndex: Swift.Int,
+                optionId: Swift.String
+            ) {
+                self.mealIndex = mealIndex
+                self.optionId = optionId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case mealIndex
+                case optionId
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionDay`.
+        public struct NutritionDay: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionDay/date`.
+            public var date: Swift.String
+            /// null when the user has no calorie target yet
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionDay/targets`.
+            public var targets: Components.Schemas.NutritionMacros?
+            /// - Remark: Generated from `#/components/schemas/NutritionDay/meals`.
+            public var meals: [Components.Schemas.NutritionMeal]
+            /// - Remark: Generated from `#/components/schemas/NutritionDay/entries`.
+            public var entries: [Components.Schemas.NutritionEntry]
+            /// - Remark: Generated from `#/components/schemas/NutritionDay/yesterdayPicks`.
+            public var yesterdayPicks: [Components.Schemas.NutritionYesterdayPick]
+            /// - Remark: Generated from `#/components/schemas/NutritionDay/totals`.
+            public var totals: Components.Schemas.NutritionMacros
+            /// Creates a new `NutritionDay`.
+            ///
+            /// - Parameters:
+            ///   - date:
+            ///   - targets: null when the user has no calorie target yet
+            ///   - meals:
+            ///   - entries:
+            ///   - yesterdayPicks:
+            ///   - totals:
+            public init(
+                date: Swift.String,
+                targets: Components.Schemas.NutritionMacros? = nil,
+                meals: [Components.Schemas.NutritionMeal],
+                entries: [Components.Schemas.NutritionEntry],
+                yesterdayPicks: [Components.Schemas.NutritionYesterdayPick],
+                totals: Components.Schemas.NutritionMacros
+            ) {
+                self.date = date
+                self.targets = targets
+                self.meals = meals
+                self.entries = entries
+                self.yesterdayPicks = yesterdayPicks
+                self.totals = totals
+            }
+            public enum CodingKeys: String, CodingKey {
+                case date
+                case targets
+                case meals
+                case entries
+                case yesterdayPicks
+                case totals
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionOpResult`.
+        public struct NutritionOpResult: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionOpResult/day`.
+            public var day: Components.Schemas.NutritionDay
+            /// Pass to /nutrition/undo
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionOpResult/opId`.
+            public var opId: Swift.String
+            /// One-line confirmation for the toast
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionOpResult/summary`.
+            public var summary: Swift.String
+            /// Creates a new `NutritionOpResult`.
+            ///
+            /// - Parameters:
+            ///   - day:
+            ///   - opId: Pass to /nutrition/undo
+            ///   - summary: One-line confirmation for the toast
+            public init(
+                day: Components.Schemas.NutritionDay,
+                opId: Swift.String,
+                summary: Swift.String
+            ) {
+                self.day = day
+                self.opId = opId
+                self.summary = summary
+            }
+            public enum CodingKeys: String, CodingKey {
+                case day
+                case opId
+                case summary
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionPickFood`.
+        public struct NutritionPickFood: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionPickFood/ingredientId`.
+            public var ingredientId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionPickFood/grams`.
+            public var grams: Swift.Double
+            /// Creates a new `NutritionPickFood`.
+            ///
+            /// - Parameters:
+            ///   - ingredientId:
+            ///   - grams:
+            public init(
+                ingredientId: Swift.String,
+                grams: Swift.Double
+            ) {
+                self.ingredientId = ingredientId
+                self.grams = grams
+            }
+            public enum CodingKeys: String, CodingKey {
+                case ingredientId
+                case grams
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionPickInput`.
+        public struct NutritionPickInput: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionPickInput/date`.
+            public var date: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionPickInput/mealIndex`.
+            public var mealIndex: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/NutritionPickInput/optionId`.
+            public var optionId: Swift.String
+            /// The option's foods at the grams the app showed (its scaled portion)
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionPickInput/foods`.
+            public var foods: [Components.Schemas.NutritionPickFood]
+            /// Creates a new `NutritionPickInput`.
+            ///
+            /// - Parameters:
+            ///   - date:
+            ///   - mealIndex:
+            ///   - optionId:
+            ///   - foods: The option's foods at the grams the app showed (its scaled portion)
+            public init(
+                date: Swift.String,
+                mealIndex: Swift.Int,
+                optionId: Swift.String,
+                foods: [Components.Schemas.NutritionPickFood]
+            ) {
+                self.date = date
+                self.mealIndex = mealIndex
+                self.optionId = optionId
+                self.foods = foods
+            }
+            public enum CodingKeys: String, CodingKey {
+                case date
+                case mealIndex
+                case optionId
+                case foods
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionClearMealInput`.
+        public struct NutritionClearMealInput: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionClearMealInput/date`.
+            public var date: Swift.String
+            /// - Remark: Generated from `#/components/schemas/NutritionClearMealInput/mealIndex`.
+            public var mealIndex: Swift.Int
+            /// Creates a new `NutritionClearMealInput`.
+            ///
+            /// - Parameters:
+            ///   - date:
+            ///   - mealIndex:
+            public init(
+                date: Swift.String,
+                mealIndex: Swift.Int
+            ) {
+                self.date = date
+                self.mealIndex = mealIndex
+            }
+            public enum CodingKeys: String, CodingKey {
+                case date
+                case mealIndex
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionDictationInput`.
+        public struct NutritionDictationInput: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionDictationInput/date`.
+            public var date: Swift.String
+            /// The meal on screen
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionDictationInput/mealIndex`.
+            public var mealIndex: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/NutritionDictationInput/text`.
+            public var text: Swift.String
+            /// Creates a new `NutritionDictationInput`.
+            ///
+            /// - Parameters:
+            ///   - date:
+            ///   - mealIndex: The meal on screen
+            ///   - text:
+            public init(
+                date: Swift.String,
+                mealIndex: Swift.Int,
+                text: Swift.String
+            ) {
+                self.date = date
+                self.mealIndex = mealIndex
+                self.text = text
+            }
+            public enum CodingKeys: String, CodingKey {
+                case date
+                case mealIndex
+                case text
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NutritionUndoInput`.
+        public struct NutritionUndoInput: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/NutritionUndoInput/opId`.
+            public var opId: Swift.String
+            /// Creates a new `NutritionUndoInput`.
+            ///
+            /// - Parameters:
+            ///   - opId:
+            public init(opId: Swift.String) {
+                self.opId = opId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case opId
+            }
+        }
     }
 }

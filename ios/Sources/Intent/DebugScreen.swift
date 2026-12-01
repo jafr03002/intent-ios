@@ -101,6 +101,10 @@ enum DebugScreen: String, CaseIterable {
     case onboardingCommitOther = "onboarding-commit-other"
     // [nutrition] / [settings] states worth seeing
     case nutritionOpen = "nutrition-open"
+    case nutritionLogged = "nutrition-logged"
+    case nutritionCustom = "nutrition-custom"
+    case nutritionToast = "nutrition-toast"
+    case nutritionCalendar = "nutrition-calendar"
     case settingsColors = "settings-colors"
     case settingsBottom = "settings-bottom"
     case settingsDelete = "settings-delete"
