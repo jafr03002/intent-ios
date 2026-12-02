@@ -6,6 +6,11 @@ import Speech
 /// Tap once to start (asks for mic + speech permission the first time), tap again to
 /// stop; the screen then sends what was heard. Uses the device's language, falling
 /// back to English when the device language has no recognizer.
+///
+/// Every callback the system makes (authorization, the audio tap, recognition results)
+/// arrives on a background thread. Under Swift 6 a closure written inside this
+/// @MainActor class is main-actor isolated, and calling it off the main thread traps,
+/// so those closures are built in the nonisolated helpers at the bottom instead.
 @MainActor
 @Observable
 final class NutritionSpeech {
@@ -18,15 +23,13 @@ final class NutritionSpeech {
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
+    private var tapInstalled = false
     private let recognizer = SFSpeechRecognizer() ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
 
     func start() async {
         problem = nil
         transcript = ""
-        let speech = await withCheckedContinuation { (cont: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in
-            SFSpeechRecognizer.requestAuthorization { cont.resume(returning: $0) }
-        }
-        guard speech == .authorized else {
+        guard await Self.requestSpeechAuthorization() == .authorized else {
             problem = "Turn on Speech Recognition for Intent in Settings to dictate."
             return
         }
@@ -46,19 +49,22 @@ final class NutritionSpeech {
             let request = SFSpeechAudioBufferRecognitionRequest()
             request.shouldReportPartialResults = true
             self.request = request
-            // The tap runs on the audio thread; the request is only appended to there.
-            nonisolated(unsafe) let tapRequest = request
+
             let input = engine.inputNode
-            input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buffer, _ in
-                tapRequest.append(buffer)
+            let format = input.outputFormat(forBus: 0)
+            // No input (0 Hz / 0 channels) would make installTap throw an ObjC exception.
+            guard format.sampleRate > 0, format.channelCount > 0 else {
+                stop()
+                problem = "Couldn't start the microphone. Type it instead."
+                return
             }
+            Self.installTap(on: input, format: format, feeding: request)
+            tapInstalled = true
             engine.prepare()
             try engine.start()
             isRecording = true
 
-            task = recognizer.recognitionTask(with: request) { [weak self] result, error in
-                let text = result?.bestTranscription.formattedString
-                let done = error != nil || (result?.isFinal ?? false)
+            task = Self.recognitionTask(recognizer: recognizer, request: request) { [weak self] text, done in
                 Task { @MainActor [weak self] in
                     guard let self else { return }
                     if let text { self.transcript = text }
@@ -72,14 +78,47 @@ final class NutritionSpeech {
     }
 
     func stop() {
-        guard isRecording || task != nil else { return }
+        guard isRecording || task != nil || tapInstalled else { return }
         if engine.isRunning { engine.stop() }
-        engine.inputNode.removeTap(onBus: 0)
+        if tapInstalled {
+            engine.inputNode.removeTap(onBus: 0)
+            tapInstalled = false
+        }
         request?.endAudio()
         task?.finish()
         request = nil
         task = nil
         isRecording = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    // MARK: - Nonisolated callbacks (called by the system off the main thread)
+
+    nonisolated private static func requestSpeechAuthorization() async -> SFSpeechRecognizerAuthorizationStatus {
+        await withCheckedContinuation { cont in
+            SFSpeechRecognizer.requestAuthorization { cont.resume(returning: $0) }
+        }
+    }
+
+    nonisolated private static func installTap(
+        on input: AVAudioInputNode,
+        format: AVAudioFormat,
+        feeding request: SFSpeechAudioBufferRecognitionRequest
+    ) {
+        // The request is only appended to here, on the audio thread.
+        nonisolated(unsafe) let request = request
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+            request.append(buffer)
+        }
+    }
+
+    nonisolated private static func recognitionTask(
+        recognizer: SFSpeechRecognizer,
+        request: SFSpeechAudioBufferRecognitionRequest,
+        onUpdate: @escaping @Sendable (String?, Bool) -> Void
+    ) -> SFSpeechRecognitionTask {
+        recognizer.recognitionTask(with: request) { result, error in
+            onUpdate(result?.bestTranscription.formattedString, error != nil || (result?.isFinal ?? false))
+        }
     }
 }
