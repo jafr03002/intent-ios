@@ -63,6 +63,10 @@ struct RootView: View {
         case .checkinLocked: NavigationStack { CheckinScreen(debug: .locked) }
         // [nutrition] / [settings] (standalone: the tab shell takes no debug state)
         case .nutritionOpen: NavigationStack { NutritionScreen(debug: .open) }
+        case .nutritionLogged: NavigationStack { NutritionScreen(debug: .logged) }
+        case .nutritionCustom: NavigationStack { NutritionScreen(debug: .custom) }
+        case .nutritionToast: NavigationStack { NutritionScreen(debug: .toast) }
+        case .nutritionCalendar: NavigationStack { NutritionScreen(debug: .calendar) }
         case .settingsColors: NavigationStack { SettingsScreen(debug: .colors) }
         case .settingsBottom: NavigationStack { SettingsScreen(debug: .bottom) }
         case .settingsDelete: NavigationStack { SettingsScreen(debug: .deleteConfirm) }

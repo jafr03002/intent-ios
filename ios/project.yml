@@ -33,6 +33,9 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        # The Nutrition tab's dictation box (NutritionSpeech).
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Intent listens while you dictate what you ate."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Intent turns what you say into a food log."
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
