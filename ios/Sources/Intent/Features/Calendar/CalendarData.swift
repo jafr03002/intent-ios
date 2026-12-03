@@ -35,7 +35,7 @@ final class CalendarData {
         async let profileReq = Self.fetchProfile(api)
 
         let fetchedWorkouts = await workoutsReq
-        workouts = fetchedWorkouts?.compactMap { CalendarAPIMapping.convert($0, to: WorkoutLog.self) } ?? []
+        workouts = fetchedWorkouts ?? []
         loadFailed = fetchedWorkouts == nil
 
         var colors: [String: String] = [:]
@@ -67,7 +67,7 @@ final class CalendarData {
     /// Workouts only (after a delete), as the web invalidates listWorkouts.
     func reloadWorkouts(_ client: IntentAPIClient) async {
         if let fetched = await Self.fetchWorkouts(client.api) {
-            workouts = fetched.compactMap { CalendarAPIMapping.convert($0, to: WorkoutLog.self) }
+            workouts = fetched
         }
     }
 
@@ -81,8 +81,12 @@ final class CalendarData {
 
     // MARK: Requests (nil = failed or absent)
 
-    nonisolated private static func fetchWorkouts(_ api: Client) async -> [IntentSchemas.WorkoutLog]? {
-        do { return try await api.listWorkouts(query: .init(limit: 200)).ok.body.json } catch {
+    /// Mapped to IntentCore here, off the main actor: up to 200 JSON round trips.
+    nonisolated private static func fetchWorkouts(_ api: Client) async -> [WorkoutLog]? {
+        do {
+            let rows = try await api.listWorkouts(query: .init(limit: 200)).ok.body.json
+            return rows.compactMap { CalendarAPIMapping.convert($0, to: WorkoutLog.self) }
+        } catch {
             appLog.error("calendar: listWorkouts failed: \(String(describing: error), privacy: .public)")
             return nil
         }

@@ -33,9 +33,23 @@ struct ProgramScreen: View {
         .toolbar(.hidden, for: .navigationBar)
         .task {
             guard !loaded else { return }
+            warmPageReads()
             await loadProfile()
             loaded = true
         }
+    }
+
+    /// The page under this one can only start its reads once the profile says which
+    /// lineage it is, a second round trip. Start them alongside the profile instead:
+    /// the API client's response cache hands the page these answers (or joins it onto
+    /// the request still in flight). Unstructured, so leaving the tab doesn't cancel a
+    /// read another view is waiting on. Costs one small read of the unused lineage.
+    private func warmPageReads() {
+        let api = services.api
+        Task { _ = try? await ProgramAPI.currentProgram(api, lineage: .ai) }
+        Task { _ = try? await ProgramAPI.currentProgram(api, lineage: .manual) }
+        Task { _ = await ProgramAPI.durationStats(api) }
+        Task { _ = await ProgramAPI.calendarColors(api) }
     }
 
     private func loadProfile() async {

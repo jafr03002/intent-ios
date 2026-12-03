@@ -20,6 +20,8 @@ public typealias IntentSchemas = Components.Schemas
 public struct IntentAPIClient: Sendable {
     public let environment: IntentEnvironment
     public let api: Client
+    /// Short-lived memory of read answers, shared by every screen (see ResponseCache).
+    private let cache: ResponseCache
 
     public var baseURL: URL { environment.baseURL }
 
@@ -28,19 +30,41 @@ public struct IntentAPIClient: Sendable {
     ///   - transport: override for tests (a mock `ClientTransport`); defaults to URLSession.
     ///   - timeout: per-request timeout in seconds. AI generation runs as polled jobs, so
     ///     no single request should take long.
+    ///   - cacheTTL: how long a read's answer is reused (see ResponseCache). `.zero` turns
+    ///     reuse off; identical reads in flight are shared either way. Any write through
+    ///     `api` clears the cache.
     public init(
         environment: IntentEnvironment = .production,
         tokenProvider: @escaping IntentTokenProvider = { nil },
         transport: (any ClientTransport)? = nil,
-        timeout: TimeInterval = 30
+        timeout: TimeInterval = 30,
+        cacheTTL: Duration = .seconds(60)
     ) {
         self.environment = environment
+        let cache = ResponseCache(ttl: cacheTTL)
+        self.cache = cache
         self.api = Client(
             serverURL: environment.baseURL,
             configuration: Configuration(dateTranscoder: ServerDateTranscoder()),
             transport: transport ?? Self.urlSessionTransport(timeout: timeout),
-            middlewares: [BearerTokenMiddleware(tokenProvider: tokenProvider)]
+            // The cache first, so a hit skips the token lookup as well as the network.
+            middlewares: [ResponseCacheMiddleware(cache: cache), BearerTokenMiddleware(tokenProvider: tokenProvider)]
         )
+    }
+
+    /// Drops every cached read, so the next ones go to the server. Writes through `api`
+    /// do this themselves; call it after a write made outside the generated client, when
+    /// the signed-in user changes, and for an explicit pull-to-refresh.
+    public func invalidateCache() async {
+        await cache.invalidate()
+    }
+
+    /// Changes with every write through this client (and every `invalidateCache`).
+    /// A screen that keeps its data across visits compares it with the value from its
+    /// last load: unchanged means nothing was written since, so what it shows is still
+    /// current enough to show at once while it refreshes.
+    public func writeGeneration() async -> Int {
+        await cache.generation
     }
 
     private static func urlSessionTransport(timeout: TimeInterval) -> URLSessionTransport {

@@ -71,7 +71,11 @@ struct CalendarScreen: View {
                 .padding(IntentSpacing.gutter)
             }
             .scrollIndicators(.hidden)
-            .refreshable { await data.load(services.api) }
+            .refreshable {
+                // A pull asks for the server's answer, not the client's cached reads.
+                await services.api.invalidateCache()
+                await data.load(services.api)
+            }
             .background(alignment: .top) {
                 ZStack(alignment: .top) {
                     Color.black

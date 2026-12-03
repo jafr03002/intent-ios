@@ -96,7 +96,59 @@ final class WashRenderer {
     /// nil when there is no Metal device or the shader fails to compile.
     static let shared: WashRenderer? = WashRenderer()
 
+    /// Starts compiling the shader on a background queue, so the first dashboard
+    /// frame (drawn under the launch splash) doesn't compile it on the main thread.
+    /// Call once at launch; `shared` picks up the result, or waits for a build
+    /// that is still running rather than starting a second one.
+    nonisolated static func prewarm() {
+        WashPipelineBuild.shared.prewarm()
+    }
+
     private init?() {
+        guard let parts = WashPipelineBuild.shared.parts() else { return nil }
+        device = parts.device
+        queue = parts.queue
+        pipeline = parts.pipeline
+    }
+}
+
+/// The Metal objects behind `WashRenderer`, built at most once per process on a
+/// serial queue. Metal devices, queues and pipeline states are thread-safe, so they
+/// can be made off the main thread and used on it.
+private final class WashPipelineBuild: @unchecked Sendable {
+    struct Parts {
+        let device: MTLDevice
+        let queue: MTLCommandQueue
+        let pipeline: MTLRenderPipelineState
+    }
+
+    static let shared = WashPipelineBuild()
+
+    /// Serialises the build: `parts()` from the main thread waits for an in-flight
+    /// `prewarm()` instead of compiling the shader a second time.
+    private let serial = DispatchQueue(label: "com.jakobfreij.Intent.wash-build", qos: .userInitiated)
+    /// Only touched on `serial`.
+    private var attempted = false
+    private var built: Parts?
+
+    func prewarm() {
+        serial.async { self.buildIfNeeded() }
+    }
+
+    func parts() -> Parts? {
+        serial.sync {
+            buildIfNeeded()
+            return built
+        }
+    }
+
+    private func buildIfNeeded() {
+        guard !attempted else { return }
+        attempted = true
+        built = Self.make()
+    }
+
+    private static func make() -> Parts? {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else {
             appLog.error("wash: no Metal device")
             return nil
@@ -107,13 +159,12 @@ final class WashRenderer {
             desc.vertexFunction = library.makeFunction(name: "wash_vertex")
             desc.fragmentFunction = library.makeFunction(name: "wash_fragment")
             desc.colorAttachments[0].pixelFormat = .bgra8Unorm
-            pipeline = try device.makeRenderPipelineState(descriptor: desc)
+            let pipeline = try device.makeRenderPipelineState(descriptor: desc)
+            return Parts(device: device, queue: queue, pipeline: pipeline)
         } catch {
             appLog.error("wash: shader build failed: \(String(describing: error), privacy: .public)")
             return nil
         }
-        self.device = device
-        self.queue = queue
     }
 }
 

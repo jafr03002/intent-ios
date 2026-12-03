@@ -12,6 +12,9 @@ struct IntentApp: App {
     init() {
         let screen = DebugScreen.fromLaunchArguments()
         launchScreen = screen
+        // Compile the dashboard wash's shader off the main thread while the rest of
+        // launch runs, instead of on the first dashboard frame.
+        WashRenderer.prewarm()
         IntentDesign.registerFonts()
         _services = State(initialValue: AppServices())
         appLog.info("Intent launched, screen=\(screen.rawValue, privacy: .public)")
