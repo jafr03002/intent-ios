@@ -28,17 +28,27 @@ final class DashboardModel {
     /// stateless, so the refetched profile can't be trusted to carry it).
     var walkthroughFinished = false
 
-    let weekStart: String
-    let today: String
+    /// The client's write generation when the shown data was read (see `canRefreshInPlace`).
+    @ObservationIgnored private var loadedGeneration: Int?
+
+    /// Re-read on every load: the tab shell keeps this model across tab switches, so
+    /// it can outlive the day it was made on.
+    private(set) var weekStart: String
+    private(set) var today: String
 
     init(now: Date = Date()) {
         weekStart = DashboardLogic.startOfWeekDateString(now: now)
         today = DashboardLogic.todayDateString(now: now)
     }
 
+    /// The first load fills the page; later ones (the Home tab shown again) refresh it
+    /// in place while the last answer stays on screen.
     func load(_ client: IntentAPIClient) async {
+        let generation = await client.writeGeneration()
+        let now = Date()
+        let weekStart = DashboardLogic.startOfWeekDateString(now: now)
+        let today = DashboardLogic.todayDateString(now: now)
         let api = client.api
-        let weekStart = self.weekStart
         async let profile = try? await api.getProfile().ok.body.json
         async let program = try? await api.getCurrentProgram().ok.body.json
         async let programs = try? await api.listPrograms().ok.body.json
@@ -50,19 +60,46 @@ final class DashboardModel {
         async let goal = try? await api.getGoalProgress().ok.body.json
         async let colors = try? await api.getCalendarColors().ok.body.json
 
-        self.profile = await profile
-        self.program = await program
-        self.programs = await programs ?? []
-        self.stats = await stats
-        self.latestCheckin = await latest
-        self.personalRecords = await prs ?? []
-        self.workouts = await workouts ?? []
-        self.week = await week
-        self.goal = await goal
+        let fetchedProfile = await profile
+        let fetchedProgram = await program
+        let fetchedPrograms = await programs
+        let fetchedStats = await stats
+        let fetchedLatest = await latest
+        let fetchedPrs = await prs
+        let fetchedWorkouts = await workouts
+        let fetchedWeek = await week
+        let fetchedGoal = await goal
+        let fetchedColors = await colors
+
+        // Left mid-way (the tab switched): the reads came back cancelled, not empty.
+        if Task.isCancelled { return }
+        // A refresh that couldn't even read the profile (offline) keeps what's shown.
+        if isLoaded, fetchedProfile == nil { return }
+
+        self.weekStart = weekStart
+        self.today = today
+        self.profile = fetchedProfile
+        self.program = fetchedProgram
+        self.programs = fetchedPrograms ?? []
+        self.stats = fetchedStats
+        self.latestCheckin = fetchedLatest
+        self.personalRecords = fetchedPrs ?? []
+        self.workouts = fetchedWorkouts ?? []
+        self.week = fetchedWeek
+        self.goal = fetchedGoal
         var overrides: [String: String] = [:]
-        for c in await colors ?? [] { overrides[c.dayLabel] = c.hexColor }
+        for c in fetchedColors ?? [] { overrides[c.dayLabel] = c.hexColor }
         self.colorOverrides = overrides
+        loadedGeneration = generation
         isLoaded = true
+    }
+
+    /// Whether the page on screen can stay up while `load` refreshes it: loaded, and
+    /// nothing written through the client since (a logged workout, a check-in, a mode
+    /// switch, a program change would otherwise flash the old page before the new one).
+    func canRefreshInPlace(_ client: IntentAPIClient) async -> Bool {
+        guard isLoaded, let loadedGeneration else { return false }
+        return await client.writeGeneration() == loadedGeneration
     }
 
     func reloadGoalAndProfile(_ client: IntentAPIClient) async {

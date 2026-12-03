@@ -18,6 +18,9 @@ struct MainTabView: View {
     @State private var launcher: WorkoutLauncher
     @State private var hideTabBar = false
     @State private var tour = DashboardTourController()
+    /// Outlives the Home tab's view (rebuilt on every tab switch), so going back to
+    /// Home shows the last dashboard at once while it refreshes.
+    @State private var dashboard = DashboardModel()
 
     init(initialTab: IntentTabBar.Tab = .home, startOpen: Bool = false, launcher: WorkoutLauncher? = nil) {
         _tab = State(initialValue: initialTab)
@@ -85,7 +88,7 @@ struct MainTabView: View {
 
     @ViewBuilder private var content: some View {
         switch tab {
-        case .home: NavigationStack { DashboardScreen() }
+        case .home: NavigationStack { DashboardScreen(model: dashboard) }
         case .program: NavigationStack { ProgramScreen() }
         case .nutrition: NavigationStack { NutritionScreen() }
         case .you: NavigationStack { SettingsScreen() }

@@ -116,6 +116,49 @@ final class MockTransport: ClientTransport, @unchecked Sendable {
         #expect(probe.error == .http(statusCode: 500, message: "Internal server error"))
     }
 
+    // MARK: Response cache
+
+    private static let statsJSON = #"{"currentWeek":3,"totalLogged":12,"lastSessionDate":null,"streakDays":0}"#
+
+    @Test func repeatedReadsComeFromTheCache() async throws {
+        let transport = MockTransport { _ in (200, Self.statsJSON) }
+        let client = IntentAPIClient(tokenProvider: { "tok" }, transport: transport)
+
+        let first = try await client.api.getWorkoutStats().ok.body.json
+        let second = try await client.api.getWorkoutStats().ok.body.json
+
+        #expect(first == second)
+        #expect(transport.recorded.count == 1)
+    }
+
+    @Test func aWriteClearsTheCache() async throws {
+        let transport = MockTransport { _ in (200, Self.statsJSON) }
+        let client = IntentAPIClient(tokenProvider: { "tok" }, transport: transport)
+
+        _ = try await client.api.getWorkoutStats().ok.body.json
+        let before = await client.writeGeneration()
+        // The body doesn't decode as a profile; only the request matters here.
+        _ = try? await client.api.updateProfile(body: .json(.init(name: "A")))
+        _ = try await client.api.getWorkoutStats().ok.body.json
+
+        #expect(transport.recorded.map(\.operationID) == ["getWorkoutStats", "updateProfile", "getWorkoutStats"])
+        #expect(await client.writeGeneration() != before)
+    }
+
+    @Test func zeroTTLAndErrorsAreNotReused() async throws {
+        let transport = MockTransport { _ in (200, Self.statsJSON) }
+        let uncached = IntentAPIClient(transport: transport, cacheTTL: .zero)
+        _ = try await uncached.api.getWorkoutStats()
+        _ = try await uncached.api.getWorkoutStats()
+        #expect(transport.recorded.count == 2)
+
+        let failing = MockTransport { _ in (500, #"{"error":"boom"}"#) }
+        let client = IntentAPIClient(transport: failing)
+        _ = try await client.api.getWorkoutStats()
+        _ = try await client.api.getWorkoutStats()
+        #expect(failing.recorded.count == 2)
+    }
+
     // MARK: Environment + dates
 
     @Test func environmentBaseURLs() {

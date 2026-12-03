@@ -27,7 +27,10 @@ struct AppRootView: View {
             if services.isMock || services.auth.state.isSignedIn {
                 switch onboarding {
                 case .checking: loading
-                case .needed: OnboardingScreen(onFinished: { onboarding = .done })
+                case .needed: OnboardingScreen(onFinished: {
+                    if !services.isMock, let id = services.auth.state.user?.id { OnboardingGateCache.markOnboarded(id) }
+                    onboarding = .done
+                })
                 case .done: MainTabView()
                 case .failed(let detail): failed(detail)
                 }
@@ -38,9 +41,34 @@ struct AppRootView: View {
             }
         }
         .task(id: CheckKey(user: services.isMock ? "mock" : services.auth.state.user?.id, attempt: attempt)) {
-            onboarding = .checking
-            guard services.isMock || services.auth.state.isSignedIn else { return }
-            onboarding = await checkOnboarding()
+            // A different (or no) account: nothing read for the last one may be reused.
+            await services.api.invalidateCache()
+            guard services.isMock || services.auth.state.isSignedIn else {
+                onboarding = .checking
+                if case .signedOut = services.auth.state { OnboardingGateCache.clear() }
+                return
+            }
+            // A returning user this device has already seen through onboarding: open
+            // the app at once, so its screens start loading under the launch splash
+            // instead of after a profile round trip, and confirm the answer below.
+            let userId = services.isMock ? nil : services.auth.state.user?.id
+            let assumedDone = userId.map(OnboardingGateCache.isOnboarded) ?? false
+            onboarding = assumedDone ? .done : .checking
+            let checked = await checkOnboarding()
+            guard !Task.isCancelled else { return }
+            switch checked {
+            case .done:
+                if let userId { OnboardingGateCache.markOnboarded(userId) }
+            case .needed:
+                OnboardingGateCache.clear()
+            case .failed:
+                // Known to be onboarded: keep the app up (its screens show their own
+                // load state) rather than block it on this check.
+                if assumedDone { return }
+            case .checking:
+                break
+            }
+            if onboarding != checked { onboarding = checked }
         }
         .overlay {
             if !splashDone {
@@ -109,5 +137,26 @@ struct AppRootView: View {
             appLog.error("profile check failed: \(String(describing: error), privacy: .public)")
             return .failed(mapped.localizedDescription)
         }
+    }
+}
+
+/// Remembers the account this device last saw finish onboarding, so a cold launch
+/// can skip waiting on the profile check for it. Only "onboarded" is remembered: the
+/// server never un-completes a profile, and the check still runs on every launch, so
+/// a deleted profile (404) clears this and routes back to onboarding.
+private enum OnboardingGateCache {
+    private static let key = "intent.onboardedUserId"
+
+    static func isOnboarded(_ userId: String) -> Bool {
+        UserDefaults.standard.string(forKey: key) == userId
+    }
+
+    static func markOnboarded(_ userId: String) {
+        guard !isOnboarded(userId) else { return }
+        UserDefaults.standard.set(userId, forKey: key)
+    }
+
+    static func clear() {
+        UserDefaults.standard.removeObject(forKey: key)
     }
 }

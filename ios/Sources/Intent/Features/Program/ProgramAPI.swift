@@ -127,7 +127,16 @@ enum ProgramAPI {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         request.httpBody = try JSONEncoder().encode(input)
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let result: (Data, URLResponse)
+        do {
+            result = try await URLSession.shared.data(for: request)
+        } catch {
+            await services.api.invalidateCache()
+            throw error
+        }
+        // A write outside the generated client: clear its read cache by hand.
+        await services.api.invalidateCache()
+        let (data, response) = result
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else {
             let message = (try? JSONDecoder().decode([String: String].self, from: data))?["error"]

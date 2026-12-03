@@ -18,10 +18,17 @@ struct DashboardScreen: View {
     @Environment(AppServices.self) private var services
     /// Nil outside MainTabView (standalone debug hosts): no tour then.
     @Environment(DashboardTourController.self) private var tour: DashboardTourController?
-    @State private var model = DashboardModel()
+    @State private var model: DashboardModel
     @State private var openDate: String?
     @State private var showCalendar = false
     private let debug = DashboardDebugOptions.fromLaunchArguments()
+
+    /// - Parameter model: the tab shell's, kept across tab switches so coming back to
+    ///   Home shows the last dashboard at once and refreshes it in place. Nil makes a
+    ///   fresh one (standalone hosts).
+    init(model: DashboardModel? = nil) {
+        _model = State(initialValue: model ?? DashboardModel())
+    }
 
     var body: some View {
         content
@@ -29,9 +36,15 @@ struct DashboardScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showCalendar) { CalendarScreen() }
             .task {
-                guard !model.isLoaded else { return }
+                // Back on Home with nothing written since: keep the page up and refresh it
+                // in place. After a write, load afresh as a first visit would.
+                if model.isLoaded {
+                    let inPlace = await model.canRefreshInPlace(client)
+                    if !inPlace { model.isLoaded = false }
+                }
+                let first = !model.isLoaded
                 await model.load(client)
-                if debug.openTodaySheet { openDate = model.today }
+                if first, debug.openTodaySheet { openDate = model.today }
             }
     }
 
