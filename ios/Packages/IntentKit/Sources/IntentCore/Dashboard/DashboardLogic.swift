@@ -143,12 +143,6 @@ public enum DashboardLogic {
         return ProgramScheduleReader.dateString(JSDate.addDays(t, diffToMonday, timeZone), timeZone)
     }
 
-    /// The week strip's first day: three days before today, so today always sits in
-    /// the middle of the seven (the arc's front), whatever weekday it is.
-    public static func weekStripStartDateString(now: Date = Date(), timeZone: TimeZone = .current) -> String {
-        ProgramScheduleReader.dateString(JSDate.addDays(JSDate.ms(now), -3, timeZone), timeZone)
-    }
-
     /// `daysSince(dateStr)`: whole days since `new Date(dateStr)`, floored; infinity
     /// for a missing date.
     ///
@@ -212,7 +206,7 @@ public enum DashboardLogic {
         public static func opacity(offset: Int) -> Double { 1 - 0.06 * Double(abs(offset)) }
     }
 
-    /// Seven days from `weekStart` (three days before today). The schedule (fixed by weekday, or a
+    /// Seven days from `weekStart` (a Monday). The schedule (fixed by weekday, or a
     /// rotating cycle anchored on the start date) pencils in what a day holds; a logged
     /// session shows either way. (The web's WeekStrip only reads fixed schedules; the
     /// app reads both so the strip agrees with the hero's rest-day state.)
@@ -230,13 +224,10 @@ public enum DashboardLogic {
             let plannedNumber = ProgramScheduleReader.resolveDayForDate(
                 schedule, startDate: programStartDate, date: date, timeZone: timeZone)
             let planned = plannedNumber.flatMap { n in days.first { $0.dayNumber == n } }
-            let parts = dateValue.flatMap { JSDate.localParts(JSDate.ms($0), timeZone) }
-            let dom = parts?.day ?? 0
-            // weekday: 0 = Sunday; the labels are Monday-first.
-            let weekdayIndex = parts.map { ($0.weekday + 6) % 7 } ?? i
+            let dom = dateValue.flatMap { JSDate.localParts(JSDate.ms($0), timeZone)?.day } ?? 0
             return WeekStripDay(
                 date: date,
-                weekday: ProgramScheduleReader.weekdayLabels[weekdayIndex],
+                weekday: ProgramScheduleReader.weekdayLabels[i],
                 dayOfMonth: dom,
                 isToday: date == today,
                 logged: logged,

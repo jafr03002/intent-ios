@@ -263,7 +263,8 @@ struct NutritionScreen: View {
 
                 Button {
                     withAnimation(.easeOut(duration: 0.2)) {
-                        if open { model.expanded.remove(option.id) } else { model.expanded.insert(option.id) }
+                        // One option open at a time, so the other two stay on screen to compare.
+                        model.expanded = open ? [] : [option.id]
                     }
                 } label: {
                     Image(systemName: "chevron.down")
@@ -281,34 +282,47 @@ struct NutritionScreen: View {
             .frame(minHeight: 66)
 
             if open {
-                Rectangle().fill(rule).frame(height: IntentMetrics.hairline)
-                NutritionMacroRow(cells: [
-                    ("Kcal", total.kcal, nil, ""),
-                    ("Protein", total.protein, nil, " g"),
-                    ("Carbs", total.carbs, nil, " g"),
-                    ("Fat", total.fat, nil, " g"),
-                ], ink: ink, muted: muted, rule: rule, estimated: !adjustments.isEmpty)
-                ForEach(foods) { food in
-                    Rectangle().fill(rule).frame(height: IntentMetrics.hairline)
-                    HStack(alignment: .top, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(food.name).font(.intent(14)).lineLimit(1)
-                            Text("P \(NutritionFormat.grouped(food.macros.protein)) · C \(NutritionFormat.grouped(food.macros.carbs)) · F \(NutritionFormat.grouped(food.macros.fat))")
-                                .font(.intent(11.5))
-                                .foregroundStyle(muted)
-                        }
-                        Spacer(minLength: 0)
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text("\(NutritionFormat.grouped(food.macros.kcal)) kcal").font(.intent(14)).monospacedDigit()
-                            Text("\(NutritionFormat.grouped(food.grams)) \(food.unit)")
-                                .font(.intent(12.5))
-                                .foregroundStyle(muted)
-                                .monospacedDigit()
-                        }
-                    }
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 10)
+                // The totals as one caption line under the name (lined up with it, past the
+                // 40pt icon), then one line per food: name, portion, kcal. Per-food macros
+                // live in the total, so the open card stays short enough to keep the other
+                // options on screen.
+                let estimated = !adjustments.isEmpty
+                HStack(spacing: 12) {
+                    Text("\(estimated ? "~" : "")\(NutritionFormat.grouped(total.kcal)) kcal").foregroundStyle(ink)
+                    Text("P \(NutritionFormat.grouped(total.protein))")
+                    Text("C \(NutritionFormat.grouped(total.carbs))")
+                    Text("F \(NutritionFormat.grouped(total.fat))")
+                    Spacer(minLength: 0)
                 }
+                .font(.intent(12.5))
+                .foregroundStyle(muted)
+                .monospacedDigit()
+                .lineLimit(1)
+                .padding(.leading, 66)
+                .padding(.trailing, 18)
+                .padding(.bottom, 12)
+                .transition(.opacity)
+                .accessibilityElement(children: .combine)
+
+                Rectangle().fill(rule).frame(height: IntentMetrics.hairline)
+                VStack(spacing: 8) {
+                    ForEach(foods) { food in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text(food.name).lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text("\(NutritionFormat.grouped(food.grams)) \(food.unit)")
+                                .foregroundStyle(muted)
+                            Text(NutritionFormat.grouped(food.macros.kcal))
+                                .frame(minWidth: 40, alignment: .trailing)
+                        }
+                        .font(.intent(14))
+                        .monospacedDigit()
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 10)
+                .padding(.bottom, 14)
                 .transition(.opacity)
             }
 

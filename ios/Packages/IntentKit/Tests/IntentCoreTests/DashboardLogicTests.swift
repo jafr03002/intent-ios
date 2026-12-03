@@ -84,19 +84,6 @@ struct DashboardLogicTests {
         #expect(DashboardLogic.accessibilityLabel(rotatingRest[2]) == "Wed 4 - rest day, today, open details")
     }
 
-    @Test func weekStripCentresToday() {
-        // Sun 2026-11-08 -> the strip runs Thu 11-05 .. Wed 11-11 with Sunday in the middle.
-        let start = DashboardLogic.weekStripStartDateString(now: at(2026, 11, 8), timeZone: tz)
-        #expect(start == "2026-11-05")
-        let week = DashboardLogic.weekStripDays(
-            weekStart: start, today: "2026-11-08", schedule: nil, programStartDate: nil,
-            days: [], sessions: [], timeZone: tz)
-        #expect(week.map(\.weekday) == ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"])
-        #expect(week[3].isToday && week[3].date == "2026-11-08")
-        // Across a month end: Mon 2026-11-02 -> Fri 10-30.
-        #expect(DashboardLogic.weekStripStartDateString(now: at(2026, 11, 2), timeZone: tz) == "2026-10-30")
-    }
-
     let days = [DashboardPlannedDay(dayNumber: 1, label: "Upper A"), DashboardPlannedDay(dayNumber: 2, label: "Lower A"),
                 DashboardPlannedDay(dayNumber: 3, label: "Upper B"), DashboardPlannedDay(dayNumber: 4, label: "Lower B")]
 

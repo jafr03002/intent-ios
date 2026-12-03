@@ -37,7 +37,7 @@ final class DashboardModel {
     private(set) var today: String
 
     init(now: Date = Date()) {
-        weekStart = DashboardLogic.weekStripStartDateString(now: now)
+        weekStart = DashboardLogic.startOfWeekDateString(now: now)
         today = DashboardLogic.todayDateString(now: now)
     }
 
@@ -46,7 +46,7 @@ final class DashboardModel {
     func load(_ client: IntentAPIClient) async {
         let generation = await client.writeGeneration()
         let now = Date()
-        let weekStart = DashboardLogic.weekStripStartDateString(now: now)
+        let weekStart = DashboardLogic.startOfWeekDateString(now: now)
         let today = DashboardLogic.todayDateString(now: now)
         let api = client.api
         async let profile = try? await api.getProfile().ok.body.json
