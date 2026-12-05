@@ -248,7 +248,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /progress/goal`.
     /// - Remark: Generated from `#/paths//progress/goal/get(getGoalProgress)`.
     func getGoalProgress(_ input: Operations.GetGoalProgress.Input) async throws -> Operations.GetGoalProgress.Output
-    /// Log (upsert) today's calories/steps/cardio, and optionally bodyweight, in one call
+    /// Log (upsert) today's steps/cardio, and optionally bodyweight, in one call (calories come from the Nutrition page)
     ///
     /// - Remark: HTTP `POST /daily-checkin`.
     /// - Remark: Generated from `#/paths//daily-checkin/post(submitDailyCheckin)`.
@@ -766,7 +766,7 @@ extension APIProtocol {
     public func getGoalProgress(headers: Operations.GetGoalProgress.Input.Headers = .init()) async throws -> Operations.GetGoalProgress.Output {
         try await getGoalProgress(Operations.GetGoalProgress.Input(headers: headers))
     }
-    /// Log (upsert) today's calories/steps/cardio, and optionally bodyweight, in one call
+    /// Log (upsert) today's steps/cardio, and optionally bodyweight, in one call (calories come from the Nutrition page)
     ///
     /// - Remark: HTTP `POST /daily-checkin`.
     /// - Remark: Generated from `#/paths//daily-checkin/post(submitDailyCheckin)`.

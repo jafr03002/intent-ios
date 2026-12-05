@@ -192,9 +192,13 @@ public enum DashboardLogic {
         goalWeight.map { abs(trendWeight - $0) }
     }
 
-    /// "N/4 logged" on today's check-in.
-    public static func loggedCount(weight: Double?, calories: Int?, steps: Int?, cardioType: String?) -> Int {
-        [weight != nil, calories != nil, steps != nil, cardioType != nil].filter { $0 }.count
+    /// "N/3 logged" on today's check-in:
+    /// Weight, steps and cardio. Calories aren't a daily check-in field: the
+    /// Nutrition page logs them.
+    public static let dailyCheckinFields = 3
+
+    public static func loggedCount(weight: Double?, steps: Int?, cardioType: String?) -> Int {
+        [weight != nil, steps != nil, cardioType != nil].filter { $0 }.count
     }
 
     // MARK: Week strip

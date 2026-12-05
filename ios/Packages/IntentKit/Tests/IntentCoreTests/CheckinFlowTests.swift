@@ -21,12 +21,12 @@ private func row(_ phase: String?, _ generated: Date, ai: Bool = true, start: St
 
 @Suite("Check-in flow (checkin.tsx)")
 struct CheckinFlowTests {
-    @Test func twelveStepsOnAFullWeekThirteenOnAShortOne() {
+    @Test func elevenStepsOnAFullWeekTwelveOnAShortOne() {
         let full = CheckinFlow.steps(loggedSessions: 4, plannedSessions: 4)
-        #expect(full.count == 12)
+        #expect(full.count == 11)
         #expect(!full.contains(.missedReason))
         let short = CheckinFlow.steps(loggedSessions: 3, plannedSessions: 4)
-        #expect(short.count == 13)
+        #expect(short.count == 12)
         #expect(short[5] == .missedReason)
         #expect(short[4] == .sessions)
         // Adherence loading or unavailable: no missed step.
@@ -35,8 +35,8 @@ struct CheckinFlowTests {
     }
 
     @Test func clampKeepsTheStepInRange() {
-        #expect(CheckinFlow.clampedStep(12, count: 12) == 11)
-        #expect(CheckinFlow.clampedStep(3, count: 12) == 3)
+        #expect(CheckinFlow.clampedStep(11, count: 11) == 10)
+        #expect(CheckinFlow.clampedStep(3, count: 11) == 3)
     }
 
     @Test func requiredAnswersGateContinue() {
@@ -46,12 +46,10 @@ struct CheckinFlowTests {
         #expect(!CheckinFlow.canAdvance(.soreness, a))
         #expect(!CheckinFlow.canAdvance(.missedReason, a))
         #expect(!CheckinFlow.canAdvance(.hunger, a))
-        #expect(!CheckinFlow.canAdvance(.offDay, a))
         for free in [CheckinStep.sleepDecline, .sessions, .exerciseIssues, .digestion, .wentWell, .didntGoWell, .notes] {
             #expect(CheckinFlow.canAdvance(free, a))
         }
         a.energy = 1; a.sleep = 5; a.soreness = "low"; a.missedReason = "time"; a.hungerAppetite = 3
-        a.offDayDeviation = false // "No" is an answer
         for step in CheckinStep.allCases { #expect(CheckinFlow.canAdvance(step, a)) }
     }
 

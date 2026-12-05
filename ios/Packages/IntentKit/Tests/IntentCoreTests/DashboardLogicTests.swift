@@ -166,7 +166,7 @@ struct DashboardLogicTests {
     @Test func arcAndCounts() {
         #expect(DashboardLogic.Arc.y(offset: 0) == 38)
         #expect(abs(DashboardLogic.Arc.y(offset: -3) - 52.4) < 1e-9)
-        #expect(DashboardLogic.loggedCount(weight: 80, calories: nil, steps: 0, cardioType: nil) == 2)
+        #expect(DashboardLogic.loggedCount(weight: 80, steps: 0, cardioType: nil) == 2)
         #expect(DashboardLogic.toGo(trendWeight: 78.4, goalWeight: 84).map { abs($0 - 5.6) < 1e-9 } == true)
         let start = at(2026, 11, 2, 0)
         #expect(DashboardLogic.calibrationDayNumber(start: start, now: at(2026, 11, 4, 15), timeZone: tz) == 3)

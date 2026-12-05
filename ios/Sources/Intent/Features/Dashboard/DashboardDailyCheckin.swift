@@ -3,14 +3,14 @@ import IntentCore
 import IntentDesign
 import SwiftUI
 
-/// "Today's check-in" (pages/dashboard.tsx): weight (bodyweight logging), calories,
-/// steps and cardio in four tiles, one Save. Pre-filled from today's saved entry.
+/// "Today's check-in" (pages/dashboard.tsx): weight (bodyweight logging), steps and
+/// cardio in three tiles, one Save. Pre-filled from today's saved entry. Calories
+/// aren't here: the Nutrition page logs them.
 struct DashboardDailyCheckin: View {
     let model: DashboardModel
     let client: IntentAPIClient
 
     @State private var weight = ""
-    @State private var calories = ""
     @State private var steps = ""
     @State private var cardioType = ""
     @State private var cardioMinutes = ""
@@ -26,14 +26,13 @@ struct DashboardDailyCheckin: View {
     private var weightUnit: String { model.profile?.weightUnit ?? "kg" }
 
     private var weightError: String? { FieldLimits.rangeError(weight, FieldLimits.weight) }
-    private var caloriesError: String? { FieldLimits.rangeError(calories, FieldLimits.calories) }
     private var stepsError: String? { FieldLimits.rangeError(steps, FieldLimits.steps) }
     private var cardioMinutesError: String? { FieldLimits.rangeError(cardioMinutes, FieldLimits.cardioMinutes) }
-    private var firstError: String? { weightError ?? caloriesError ?? stepsError ?? cardioMinutesError }
+    private var firstError: String? { weightError ?? stepsError ?? cardioMinutesError }
 
     private var loggedCount: Int {
-        DashboardLogic.loggedCount(weight: todayEntry?.weight, calories: todayEntry?.calories,
-                                   steps: todayEntry?.steps, cardioType: todayEntry?.cardioType)
+        DashboardLogic.loggedCount(weight: todayEntry?.weight, steps: todayEntry?.steps,
+                                   cardioType: todayEntry?.cardioType)
     }
 
     var body: some View {
@@ -41,13 +40,13 @@ struct DashboardDailyCheckin: View {
             HStack(spacing: 12) {
                 Text("Today's check-in").intentText(.sectionTitle).foregroundStyle(Color.intent.foreground)
                 Spacer(minLength: 0)
-                Text("\(loggedCount)/4 logged")
+                Text("\(loggedCount)/\(DashboardLogic.dailyCheckinFields) logged")
                     .intentText(.badge)
                     .lineLimit(1)
-                    .foregroundStyle(loggedCount == 4 ? Color.black : Color.intent.mutedForeground)
+                    .foregroundStyle(loggedCount == DashboardLogic.dailyCheckinFields ? Color.black : Color.intent.mutedForeground)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .background(Capsule().fill(loggedCount == 4 ? Color.white : Color.intent.secondary))
+                    .background(Capsule().fill(loggedCount == DashboardLogic.dailyCheckinFields ? Color.white : Color.intent.secondary))
             }
             .padding(.bottom, IntentSpacing.sectionTitle)
 
@@ -66,15 +65,11 @@ struct DashboardDailyCheckin: View {
                             numberField("0.0", text: $weight, decimal: true)
                             unit(weightUnit)
                         }
-                        tile("Calories", done: todayEntry?.calories != nil, error: caloriesError != nil) {
-                            numberField("0", text: $calories)
-                            unit("kcal")
-                        }
-                    }
-                    GridRow {
                         tile("Steps", done: todayEntry?.steps != nil, error: stepsError != nil) {
                             numberField("0", text: $steps)
                         }
+                    }
+                    GridRow {
                         tile("Cardio", done: todayEntry?.cardioType != nil, error: cardioMinutesError != nil) {
                             cardioPicker
                             TextField("", text: $cardioMinutes, prompt: Text("min").foregroundColor(Color.intent.mutedForeground))
@@ -85,6 +80,7 @@ struct DashboardDailyCheckin: View {
                                 .frame(width: 44)
                                 .disabled(locked)
                         }
+                        .gridCellColumns(2)
                     }
                 }
                 .opacity(locked ? 0.5 : 1)
@@ -121,7 +117,6 @@ struct DashboardDailyCheckin: View {
         guard !prefilled, let e = todayEntry else { return }
         prefilled = true
         weight = e.weight.map(DashboardFormat.js) ?? ""
-        calories = e.calories.map(String.init) ?? ""
         steps = e.steps.map(String.init) ?? ""
         cardioType = e.cardioType ?? ""
         cardioMinutes = e.cardioMinutes.map(String.init) ?? ""
@@ -198,13 +193,12 @@ struct DashboardDailyCheckin: View {
     private func save() async {
         guard firstError == nil, !locked else { return }
         let w = Double(weight.trimmingCharacters(in: .whitespaces))
-        let c = Int(calories.trimmingCharacters(in: .whitespaces))
         let s = Int(steps.trimmingCharacters(in: .whitespaces))
         let m = Int(cardioMinutes.trimmingCharacters(in: .whitespaces))
         let input = IntentSchemas.DailyCheckinInput(
             date: model.today,
             weight: w.flatMap { $0.isFinite ? $0 : nil },
-            calories: c, steps: s,
+            steps: s,
             cardioType: cardioType.isEmpty ? nil : cardioType,
             cardioMinutes: m)
         isSaving = true
@@ -221,7 +215,6 @@ struct DashboardDailyCheckin: View {
         var week = model.week ?? IntentSchemas.DailyLogsWeekResult(days: [])
         var entry = model.todayEntry ?? IntentSchemas.DailyLogWeekEntry(date: model.today)
         if let v = input.weight { entry.weight = v; entry.weightUnit = weightUnit }
-        if let v = input.calories { entry.calories = v }
         if let v = input.steps { entry.steps = v }
         if let v = input.cardioType { entry.cardioType = v }
         if let v = input.cardioMinutes { entry.cardioMinutes = v }

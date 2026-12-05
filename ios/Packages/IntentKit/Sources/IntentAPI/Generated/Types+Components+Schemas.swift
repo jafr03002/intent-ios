@@ -1495,6 +1495,10 @@ extension Components {
             public var hungerAppetite: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/Checkin/offDayDeviation`.
             public var offDayDeviation: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/Checkin/calorieAdherencePct`.
+            public var calorieAdherencePct: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/Checkin/nutritionDaysLogged`.
+            public var nutritionDaysLogged: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/Checkin/exerciseIssues`.
             public var exerciseIssues: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Checkin/wentWell`.
@@ -1525,6 +1529,8 @@ extension Components {
             ///   - ratingScaleMax:
             ///   - hungerAppetite:
             ///   - offDayDeviation:
+            ///   - calorieAdherencePct:
+            ///   - nutritionDaysLogged:
             ///   - exerciseIssues:
             ///   - wentWell:
             ///   - didntGoWell:
@@ -1546,6 +1552,8 @@ extension Components {
                 ratingScaleMax: Swift.Int? = nil,
                 hungerAppetite: Swift.Int? = nil,
                 offDayDeviation: Swift.Bool? = nil,
+                calorieAdherencePct: Swift.Int? = nil,
+                nutritionDaysLogged: Swift.Int? = nil,
                 exerciseIssues: Swift.String? = nil,
                 wentWell: Swift.String? = nil,
                 didntGoWell: Swift.String? = nil,
@@ -1567,6 +1575,8 @@ extension Components {
                 self.ratingScaleMax = ratingScaleMax
                 self.hungerAppetite = hungerAppetite
                 self.offDayDeviation = offDayDeviation
+                self.calorieAdherencePct = calorieAdherencePct
+                self.nutritionDaysLogged = nutritionDaysLogged
                 self.exerciseIssues = exerciseIssues
                 self.wentWell = wentWell
                 self.didntGoWell = didntGoWell
@@ -1589,6 +1599,8 @@ extension Components {
                 case ratingScaleMax
                 case hungerAppetite
                 case offDayDeviation
+                case calorieAdherencePct
+                case nutritionDaysLogged
                 case exerciseIssues
                 case wentWell
                 case didntGoWell
@@ -1608,8 +1620,6 @@ extension Components {
             public var soreness: Swift.String
             /// - Remark: Generated from `#/components/schemas/CheckinInput/hungerAppetite`.
             public var hungerAppetite: Swift.Int
-            /// - Remark: Generated from `#/components/schemas/CheckinInput/offDayDeviation`.
-            public var offDayDeviation: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/CheckinInput/missedSessionReason`.
             @frozen public enum MissedSessionReasonPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case forgotToLog = "forgot_to_log"
@@ -1640,7 +1650,6 @@ extension Components {
             ///   - sleep:
             ///   - soreness:
             ///   - hungerAppetite:
-            ///   - offDayDeviation:
             ///   - missedSessionReason:
             ///   - exerciseIssues:
             ///   - wentWell:
@@ -1653,7 +1662,6 @@ extension Components {
                 sleep: Swift.Int,
                 soreness: Swift.String,
                 hungerAppetite: Swift.Int,
-                offDayDeviation: Swift.Bool,
                 missedSessionReason: Components.Schemas.CheckinInput.MissedSessionReasonPayload? = nil,
                 exerciseIssues: Swift.String? = nil,
                 wentWell: Swift.String? = nil,
@@ -1666,7 +1674,6 @@ extension Components {
                 self.sleep = sleep
                 self.soreness = soreness
                 self.hungerAppetite = hungerAppetite
-                self.offDayDeviation = offDayDeviation
                 self.missedSessionReason = missedSessionReason
                 self.exerciseIssues = exerciseIssues
                 self.wentWell = wentWell
@@ -1680,7 +1687,6 @@ extension Components {
                 case sleep
                 case soreness
                 case hungerAppetite
-                case offDayDeviation
                 case missedSessionReason
                 case exerciseIssues
                 case wentWell
@@ -3081,8 +3087,6 @@ extension Components {
             public var date: Swift.String
             /// - Remark: Generated from `#/components/schemas/DailyCheckinInput/weight`.
             public var weight: Swift.Double?
-            /// - Remark: Generated from `#/components/schemas/DailyCheckinInput/calories`.
-            public var calories: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/DailyCheckinInput/steps`.
             public var steps: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/DailyCheckinInput/cardioType`.
@@ -3094,21 +3098,18 @@ extension Components {
             /// - Parameters:
             ///   - date:
             ///   - weight:
-            ///   - calories:
             ///   - steps:
             ///   - cardioType:
             ///   - cardioMinutes:
             public init(
                 date: Swift.String,
                 weight: Swift.Double? = nil,
-                calories: Swift.Int? = nil,
                 steps: Swift.Int? = nil,
                 cardioType: Swift.String? = nil,
                 cardioMinutes: Swift.Int? = nil
             ) {
                 self.date = date
                 self.weight = weight
-                self.calories = calories
                 self.steps = steps
                 self.cardioType = cardioType
                 self.cardioMinutes = cardioMinutes
@@ -3116,7 +3117,6 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case date
                 case weight
-                case calories
                 case steps
                 case cardioType
                 case cardioMinutes

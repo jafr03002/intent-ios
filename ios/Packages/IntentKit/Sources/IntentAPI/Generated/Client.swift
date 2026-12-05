@@ -2744,7 +2744,7 @@ public struct Client: APIProtocol {
             }
         )
     }
-    /// Log (upsert) today's calories/steps/cardio, and optionally bodyweight, in one call
+    /// Log (upsert) today's steps/cardio, and optionally bodyweight, in one call (calories come from the Nutrition page)
     ///
     /// - Remark: HTTP `POST /daily-checkin`.
     /// - Remark: Generated from `#/paths//daily-checkin/post(submitDailyCheckin)`.

@@ -30,7 +30,7 @@ import Testing
         #expect(adherence.loggedDays.allSatisfy { $0.date?.count == 10 })
 
         let input = IntentSchemas.CheckinInput(energy: 4, sleep: 3, soreness: "moderate", hungerAppetite: 4,
-                                               offDayDeviation: false, missedSessionReason: .forgotToLog)
+                                               missedSessionReason: .forgotToLog)
         let blocking = try await client.api.submitCheckin(body: .json(input)).created.body.json
         #expect(!blocking.aiMessage.isEmpty)
         let accepted = try await client.api.startCheckinJob(body: .json(input)).accepted.body.json
