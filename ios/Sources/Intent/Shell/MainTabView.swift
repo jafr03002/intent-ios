@@ -33,7 +33,7 @@ struct MainTabView: View {
         VStack(spacing: 0) {
             ZStack {
                 if let route = launcher.route {
-                    NavigationStack { LogScreen(request: route.request, debugShowCalibrationFinish: route.debugShowCalibrationFinish) }
+                    NavigationStack { LogScreen(request: route.request, debugShowFinish: route.debugShowFinish) }
                         .id(route.id)
                 } else {
                     content

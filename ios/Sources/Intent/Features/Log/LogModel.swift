@@ -46,7 +46,7 @@ final class LogModel {
     var saving = false
     var showIncompleteConfirm = false
     var showCancelConfirm = false
-    var showCalibrationFinish = false
+    var showFinishSheet = false
     var startingToday = false
     /// Bumped to ask the view to scroll to `scrollTarget`.
     private(set) var scrollTick = 0
@@ -59,13 +59,13 @@ final class LogModel {
     @ObservationIgnored private var localToast: (LogToast) -> Void = { _ in }
 
     init(client: Client, store: WorkoutSessionStore, request: LogRequest, launcher: WorkoutLauncher?,
-         showCalibrationFinish: Bool = false, toast: @escaping (LogToast) -> Void) {
+         showFinishSheet: Bool = false, toast: @escaping (LogToast) -> Void) {
         self.client = client
         self.store = store
         self.request = request
         self.launcher = launcher
         self.controller = WorkoutSessionController(sessions: store)
-        self.showCalibrationFinish = showCalibrationFinish
+        self.showFinishSheet = showFinishSheet
         self.localToast = toast
     }
 
@@ -186,22 +186,34 @@ final class LogModel {
 
     // MARK: Finish / cancel
 
+    /// Finish never saves straight away: the "Nice work" sheet (session note, and
+    /// the new PRs outside calibration) is the one step before saving. Calibration
+    /// skips the "not every set is logged" gate - ticks there are optional.
     func handleFinishTap() {
-        // Calibration skips the "not every set is logged" gate: the finish sheet is
-        // the one step before saving.
-        if isCalibration {
-            showCalibrationFinish = true
-            return
-        }
-        if LogScreenRules.allItemsComplete(logs) {
-            Task { await finishWorkout(note: nil) }
+        if isCalibration || LogScreenRules.allItemsComplete(logs) {
+            showFinishSheet = true
         } else {
             showIncompleteConfirm = true
         }
     }
 
-    /// `note` is the calibration finish sheet's session note; the regular logger
-    /// always sends nil.
+    /// "Finish anyway" on the incomplete warning: on to the finish sheet. SwiftUI
+    /// drops a sheet presented while another is still dismissing, so wait it out.
+    func confirmIncompleteFinish() {
+        showIncompleteConfirm = false
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            showFinishSheet = true
+        }
+    }
+
+    /// The new PRs the finish sheet lists (none in calibration: no numbers that week).
+    var sessionPrs: [SessionPr] {
+        isCalibration ? [] : LogScreenRules.sessionPrs(logs, weightUnit: weightUnit)
+    }
+
+    /// `note` is the finish sheet's session note (nil when left empty); it's saved
+    /// as workout_logs.notes, which the calibration review reads.
     func finishWorkout(note: String?) async {
         guard !saving else { return }
         saving = true
@@ -223,9 +235,10 @@ final class LogModel {
         let logged = LogScreenRules.loggedCount(logs)
         let calibration = isCalibration
         controller.endSession(userId: userId)
-        showCalibrationFinish = false
+        showFinishSheet = false
         let saved = LogScreenRules.savedToast(isCalibration: calibration, prCount: prs, loggedCount: logged)
-        ended(toast: LogToast(title: saved.title, description: saved.description), goTo: .home)
+        ended(toast: LogToast(title: saved.title, description: saved.description, prLine: saved.prLine, celebrate: true),
+              goTo: .home)
     }
 
     func cancelWorkout() {

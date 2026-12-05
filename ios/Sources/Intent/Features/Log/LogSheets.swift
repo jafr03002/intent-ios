@@ -56,30 +56,53 @@ struct LogConfirmSheet: View {
     }
 }
 
-/// "Nice work" + a free-form note when a calibration session is finished. The note
-/// goes to workout_logs.notes: with the exercise notes it's what the coach reads at
-/// the calibration review.
-struct CalibrationFinishSheet: View {
+/// "Nice work" + a free-form note when a session is finished, in every phase. The
+/// Intent sun on top, a small cheering Genie beside the title; outside calibration
+/// the session's new PRs are listed, one trophy row each. The note goes to
+/// workout_logs.notes: in calibration, with the exercise notes, it's what the coach
+/// reads at the review. Dragging the sheet down closes it without saving (the
+/// session stays open); it can't be dragged away mid-save.
+struct WorkoutFinishSheet: View {
     let saving: Bool
+    let prs: [SessionPr]
+    let footnote: String?
     let onFinish: (String?) -> Void
     @State private var note = ""
+
+    /// Fits the content: the base sheet, plus the PR block (capped - it scrolls
+    /// past four rows), less the footnote line when there isn't one.
+    static func height(prCount: Int, hasFootnote: Bool) -> CGFloat {
+        let base: CGFloat = hasFootnote ? 520 : 500
+        return prCount == 0 ? base : base + 16 + CGFloat(min(prCount, 4)) * prRowHeight
+    }
+
+    private static let prRowHeight: CGFloat = 48
 
     var body: some View {
         VStack(spacing: 0) {
             IntentSunMark(size: 40)
                 .padding(.top, 28)
                 .accessibilityHidden(true)
-            Text("Nice work").font(.intent(24, .light)).tracking(-0.24).padding(.top, 16)
+            HStack(spacing: 8) {
+                GenieView(size: 22, mood: .cheer).accessibilityHidden(true)
+                Text("Nice work").font(.intent(24, .light)).tracking(-0.24)
+            }
+            .padding(.top, 14)
             Text("Anything I should know about this session?")
                 .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                 .multilineTextAlignment(.center).padding(.top, 6)
+            if !prs.isEmpty {
+                prList.padding(.top, 16)
+            }
             LogNotesField(text: note,
                           placeholder: "The gym was busy, a machine was missing, it ran long...",
                           lines: 4...6) { note = String($0.prefix(2000)) }
                 .padding(.top, 16)
-            Text("I'll read it when I put your review together.")
-                .font(.intent(11.5)).foregroundStyle(Color.intent.mutedForeground)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+            if let footnote {
+                Text(footnote)
+                    .font(.intent(11.5)).foregroundStyle(Color.intent.mutedForeground)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+            }
             Button {
                 let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
                 onFinish(trimmed.isEmpty ? nil : trimmed)
@@ -107,6 +130,35 @@ struct CalibrationFinishSheet: View {
         .padding(.horizontal, 20)
         .frame(maxHeight: .infinity, alignment: .top)
         .interactiveDismissDisabled(saving)
+    }
+
+    /// One row per new PR: teal trophy disc, exercise, the set in teal.
+    private var prList: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(Array(prs.enumerated()), id: \.element.id) { index, pr in
+                    HStack(spacing: 10) {
+                        Image(systemName: "trophy")
+                            .font(.system(size: 13, weight: .regular))
+                            .foregroundStyle(Color.intent.sessionsCyan)
+                            .frame(width: 28, height: 28)
+                            .background(Circle().fill(Color.intent.sessionsCyan.opacity(0.12)))
+                        Text(pr.name).font(.intent(13.5)).foregroundStyle(Color.intent.foreground).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(pr.detail).font(.intent(13.5, .medium)).monospacedDigit()
+                            .foregroundStyle(Color.intent.sessionsCyan).lineLimit(1).fixedSize()
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(height: Self.prRowHeight)
+                    .overlay(alignment: .top) { if index > 0 { IntentDivider() } }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("New personal record: \(pr.name), \(pr.detail)")
+                }
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: CGFloat(min(prs.count, 4)) * Self.prRowHeight)
+        .background(Color.intent.secondary, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 

@@ -56,6 +56,7 @@ enum DebugScreen: String, CaseIterable {
     case logMidsession = "log-midsession"
     case logCalibration = "log-calibration"
     case logCalibrationFinish = "log-calibration-finish"
+    case logFinish = "log-finish"
     case logEmpty = "log-empty"
     case briefing = "calibration-briefing"
     case calendar

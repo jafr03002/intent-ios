@@ -23,6 +23,7 @@ struct RootView: View {
         case .logMidsession: LogDebugHost(variant: .midsession)
         case .logCalibration: LogDebugHost(variant: .calibration)
         case .logCalibrationFinish: LogDebugHost(variant: .calibrationFinish)
+        case .logFinish: LogDebugHost(variant: .finish)
         case .logEmpty: LogDebugHost(variant: .empty)
         case .briefing: LogDebugHost(variant: .briefing)
         case .startLive: LogDebugHost(variant: .startLive)
