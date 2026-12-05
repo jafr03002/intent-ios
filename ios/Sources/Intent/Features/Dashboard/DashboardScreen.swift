@@ -6,8 +6,8 @@ import SwiftUI
 /// The Home tab: port of pages/dashboard.tsx (Sessions). Top to bottom: the week on
 /// an arc over the wash, the greeting, the hero (current week, PRs this week, and
 /// Start workout - or the rest-day state when the schedule keeps today clear), the
-/// weekly check-in banner (AI, never in calibration), today's check-in (bodyweight,
-/// calories, steps, cardio), this week's targets (AI narrative or Independent's
+/// weekly check-in banner (AI, never in calibration), daily tracking (bodyweight and
+/// steps, each saving on its own), this week's targets (AI narrative or Independent's
 /// editable card) and progress toward goal (one quiet card until there's history).
 /// Two takeovers replace it: the pre-calibration lock and the one-time calibration
 /// walkthrough. The first visit opens the navigation tour (DashboardTour.swift).
@@ -21,6 +21,9 @@ struct DashboardScreen: View {
     @State private var model: DashboardModel
     @State private var openDate: String?
     @State private var showCalendar = false
+    /// "Weight saved" / "Steps saved", shown briefly at the top after a daily-tracking save.
+    @State private var savedPill: String?
+    @State private var savedPillToken = 0
     private let debug = DashboardDebugOptions.fromLaunchArguments()
 
     /// - Parameter model: the tab shell's, kept across tab switches so coming back to
@@ -33,6 +36,7 @@ struct DashboardScreen: View {
     var body: some View {
         content
             .background(Color.intent.background.ignoresSafeArea())
+            .overlay(alignment: .top) { DashboardSavedPill(text: savedPill) }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showCalendar) { CalendarScreen() }
             .task {
@@ -46,6 +50,17 @@ struct DashboardScreen: View {
                 await model.load(client)
                 if first, debug.openTodaySheet { openDate = model.today }
             }
+    }
+
+    private func showSaved(_ text: String) {
+        savedPillToken += 1
+        let token = savedPillToken
+        savedPill = text
+        UIAccessibility.post(notification: .announcement, argument: text)
+        Task {
+            try? await Task.sleep(for: .seconds(1.8))
+            if token == savedPillToken { savedPill = nil }
+        }
     }
 
     /// The services' client, or (debug variants in mock mode) another fixture scenario.
@@ -104,6 +119,7 @@ struct DashboardScreen: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(debug.scrollAnchor == .bottom && model.isLoaded ? .bottom : .top)
             .foregroundStyle(Color.intent.foreground)
             .task {
@@ -124,7 +140,7 @@ struct DashboardScreen: View {
 
     // MARK: The dashboard
 
-    /// Today first: the hero (train or rest), then today's check-in, then the week's
+    /// Today first: the hero (train or rest), then daily tracking, then the week's
     /// targets and the longer view. Stats that would all read zero for a newcomer fold
     /// into one quiet card at the bottom.
     private var dashboard: some View {
@@ -136,7 +152,7 @@ struct DashboardScreen: View {
             hero
                 .tourAnchor(.todayHero)
             if model.showCheckinBanner { checkinBanner }
-            DashboardDailyCheckin(model: model, client: client)
+            DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
                 .tourAnchor(.dailyCheckin)
                 .id(DashboardAnchor.checkin.id)
             if !model.isIndependent, let program = model.program, program.aiGenerated,
