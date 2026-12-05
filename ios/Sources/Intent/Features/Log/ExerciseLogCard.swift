@@ -18,6 +18,8 @@ struct ExerciseLogCard: View {
     let calibration: Bool
     let prevSets: [LoggedSet]?
     let prevNote: LastNote?
+    /// Suggested warm-ups, shown above set 1; they're never logged.
+    var warmUps: [WarmUpSet] = []
     var focus: FocusState<LogFieldID?>.Binding
     let onUpdateSet: (Int, SetField, Double) -> Void
     let onToggleSet: (Int) -> Void
@@ -28,6 +30,11 @@ struct ExerciseLogCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
+            ForEach(Array(warmUps.enumerated()), id: \.offset) { i, warmUp in
+                LogWarmUpRow(index: i + 1,
+                             text: WarmUpSets.label(warmUp, unit: weightUnit, isUnilateral: ex.isUnilateral),
+                             dashedTop: i > 0)
+            }
             ForEach(Array(ex.sets.enumerated()), id: \.element.setNumber) { setIdx, set in
                 Group {
                     if calibration {
@@ -159,6 +166,53 @@ struct LogNotesField: View {
 }
 
 // MARK: - Set rows
+
+/// A suggested warm-up above the working sets: a slim muted row, about a third of a
+/// set row's height, with nothing to tick or type - it's a hint, not a logged set.
+struct LogWarmUpRow: View {
+    let index: Int
+    let text: String
+    /// Rows after the first are split by a dashed hairline, so they read as secondary.
+    let dashedTop: Bool
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text("Warm-up \(index)")
+                .font(.intent(10)).tracking(1).textCase(.uppercase)
+                .lineLimit(1)
+                .frame(width: 72, alignment: .leading)
+            Text(text)
+                .font(.intent(12).monospacedDigit())
+                .lineLimit(1)
+                .padding(.leading, 14)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .overlay(alignment: .leading) { IntentDivider(.vertical) }
+        }
+        .foregroundStyle(Color.intent.mutedForeground)
+        .frame(height: 32)
+        .padding(.horizontal, 20)
+        .overlay(alignment: .top) {
+            if dashedTop {
+                Line()
+                    .stroke(Color.intent.border, style: StrokeStyle(lineWidth: IntentMetrics.hairline, dash: [3, 3]))
+                    .frame(height: IntentMetrics.hairline)
+            } else {
+                IntentDivider()
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Suggested warm-up \(index): \(text)")
+    }
+
+    private struct Line: Shape {
+        func path(in rect: CGRect) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+            return p
+        }
+    }
+}
 
 /// The faint cyan wash from the left on a logged (or PR) set, and its rail.
 private struct LoggedRowBackground: View {

@@ -276,6 +276,7 @@ private struct LogContent: View {
                 showProgressionTargets: !model.isIndependent && model.showTargets && !model.isCalibration,
                 calibration: model.isCalibration,
                 prevSets: model.prevSets(for: ex), prevNote: model.prevNote(for: ex),
+                warmUps: model.warmUps(at: exIdx),
                 focus: $focus,
                 onUpdateSet: { setIdx, field, value in model.updateSet(exIdx: exIdx, setIdx: setIdx, field: field, value: value) },
                 onToggleSet: { setIdx in model.toggleSetDone(exIdx: exIdx, setIdx: setIdx) },
