@@ -8,8 +8,8 @@ import SwiftUI
 struct LogRoute: Identifiable, Equatable {
     let id = UUID()
     var request: LogRequest
-    /// Debug only: open with the calibration finish sheet up.
-    var debugShowCalibrationFinish = false
+    /// Debug only: open with the finish sheet up.
+    var debugShowFinish = false
 }
 
 /// A toast at the top of the screen (the web's `toast()`).
@@ -18,6 +18,10 @@ struct LogToast: Identifiable, Equatable {
     var title: String
     var description: String
     var isError = false
+    /// "2 new PRs." - shown first with a trophy, in teal.
+    var prLine: String?
+    /// A saved session: Genie cheers at the toast's left.
+    var celebrate = false
 }
 
 /// The workout-session hub the tab shell owns: the one draft store, the session in
@@ -164,7 +168,7 @@ final class WorkoutLauncher {
         self.toast = toast
         let id = toast.id
         Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(4))
+            try? await Task.sleep(for: .seconds(LogToast.displaySeconds))
             if self?.toast?.id == id { self?.toast = nil }
         }
     }
@@ -232,20 +236,31 @@ private struct WorkoutLauncherChrome: ViewModifier {
     }
 }
 
-/// The toast pill at the top: the web's shadcn toast, in Sessions grey.
+extension LogToast {
+    /// How long a toast stays up (was 4 s; a saved session deserves a beat longer).
+    static let displaySeconds: Double = 6
+}
+
+/// The toast pill at the top: the web's shadcn toast, in Sessions grey. A saved
+/// session gets a small cheering Genie at the left; the pill keeps its size.
 struct LogToastStack: View {
     let toast: LogToast?
 
     var body: some View {
         VStack {
             if let toast {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(toast.title)
-                        .font(.intent(14, .medium))
-                        .foregroundStyle(toast.isError ? Color.intent.destructive : Color.intent.foreground)
-                    Text(toast.description)
-                        .intentText(.caption)
-                        .foregroundStyle(Color.intent.mutedForeground)
+                HStack(spacing: 10) {
+                    if toast.celebrate {
+                        GenieView(size: 18, mood: .cheer).accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(toast.title)
+                            .font(.intent(14, .medium))
+                            .foregroundStyle(toast.isError ? Color.intent.destructive : Color.intent.foreground)
+                        description(toast)
+                            .intentText(.caption)
+                            .foregroundStyle(Color.intent.mutedForeground)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 18)
@@ -259,5 +274,12 @@ struct LogToastStack: View {
         }
         .animation(.easeOut(duration: 0.2), value: toast?.id)
         .allowsHitTesting(false)
+    }
+
+    /// "🏆 2 new PRs. Nice work." with the PR part in teal.
+    private func description(_ toast: LogToast) -> Text {
+        guard let pr = toast.prLine else { return Text(toast.description) }
+        return Text("\(Image(systemName: "trophy")) \(pr) ").foregroundStyle(Color.intent.sessionsCyan)
+            + Text(toast.description)
     }
 }

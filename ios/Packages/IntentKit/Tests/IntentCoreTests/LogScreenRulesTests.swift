@@ -39,11 +39,33 @@ import Testing
 
     @Test func savedToastCopy() {
         #expect(LogScreenRules.savedToast(isCalibration: true, prCount: 2, loggedCount: 5).title == "Session saved")
-        #expect(LogScreenRules.savedToast(isCalibration: false, prCount: 2, loggedCount: 5).description == "2 new PRs! Nice work.")
+        #expect(LogScreenRules.savedToast(isCalibration: true, prCount: 2, loggedCount: 5).prLine == nil)
+        let prs = LogScreenRules.savedToast(isCalibration: false, prCount: 2, loggedCount: 5)
+        #expect(prs.title == "Workout saved")
+        #expect(prs.prLine == "2 new PRs.")
+        #expect(prs.description == "Nice work.")
+        #expect(LogScreenRules.savedToast(isCalibration: false, prCount: 1, loggedCount: 5).prLine == "1 new PR.")
+        #expect(LogScreenRules.savedToast(isCalibration: false, prCount: 0, loggedCount: 1).prLine == nil)
         #expect(LogScreenRules.savedToast(isCalibration: false, prCount: 0, loggedCount: 1).description == "1 exercise logged.")
         #expect(LogScreenRules.savedToast(isCalibration: false, prCount: 0, loggedCount: 6).description == "6 exercises logged.")
         let blank = [DraftExercise(name: "  ", muscle: ""), lift("Row", sets: [])]
         #expect(LogScreenRules.loggedCount(blank) == 1)
+    }
+
+    @Test func finishSheetPrRows() {
+        let pr = DraftSet(setNumber: 2, weight: 62.5, reps: 8, completed: true, isNewPr: true)
+        let plain = DraftSet(setNumber: 1, weight: 60, reps: 10, completed: true)
+        let uni = DraftSet(setNumber: 1, weight: 20, repsLeft: 8, repsRight: 7, completed: true, isNewPr: true)
+        let bodyweight = DraftSet(setNumber: 3, reps: 12, completed: true, isNewPr: true)
+        let logs = [lift(" Row ", sets: [plain, pr]), lift("Split Squat", sets: [uni], unilateral: true),
+                    lift("Pull-up", sets: [bodyweight]), checklist("Mobility", done: 1, of: 1)]
+        let rows = LogScreenRules.sessionPrs(logs, weightUnit: "kg")
+        #expect(rows.map(\.name) == ["Row", "Split Squat", "Pull-up"])
+        #expect(rows.map(\.detail) == ["62.5 kg × 8", "20 kg × 8 / 7", "12 reps"])
+        #expect(rows.count == LogScreenRules.sessionPrCount(logs))
+        #expect(LogScreenRules.sessionPrs(logs, weightUnit: "lb")[0].detail == "62.5 lb × 8")
+        #expect(LogScreenRules.finishSheetFootnote(isCalibration: true) != nil)
+        #expect(LogScreenRules.finishSheetFootnote(isCalibration: false) == nil)
     }
 
     @Test func targetsHideForFirstTimers() {

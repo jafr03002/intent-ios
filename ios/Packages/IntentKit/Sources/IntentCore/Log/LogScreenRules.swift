@@ -38,6 +38,17 @@ public struct StartMenuRow: Sendable, Equatable {
 public struct SavedToast: Sendable, Equatable {
     public var title: String
     public var description: String
+    /// "2 new PRs." - shown before the description with a trophy, in teal. Nil
+    /// without PRs (and always in calibration).
+    public var prLine: String?
+}
+
+/// One new PR on the finish sheet: "Seated cable row" / "62.5 kg × 8".
+public struct SessionPr: Sendable, Equatable, Identifiable {
+    public var id: String { "\(name)-\(setNumber)" }
+    public var name: String
+    public var setNumber: Int
+    public var detail: String
 }
 
 public enum LogScreenRules {
@@ -77,15 +88,40 @@ public enum LogScreenRules {
     /// The header badge: "1 PR" / "3 PRs".
     public static func prBadge(_ prCount: Int) -> String { "\(prCount) PR\(prCount > 1 ? "s" : "")" }
 
-    /// The toast after a successful save.
+    /// The toast after a successful save. Genie cheers beside it, so no emoji.
     public static func savedToast(isCalibration: Bool, prCount: Int, loggedCount: Int) -> SavedToast {
         if isCalibration {
             return SavedToast(title: "Session saved", description: "Your notes go to your coach for the review.")
         }
-        let description = prCount > 0
-            ? "\(prCount) new PR\(prCount > 1 ? "s" : "")! Nice work."
-            : "\(loggedCount) exercise\(loggedCount == 1 ? "" : "s") logged."
-        return SavedToast(title: "Workout saved 🎉", description: description)
+        if prCount > 0 {
+            return SavedToast(title: "Workout saved", description: "Nice work.",
+                              prLine: "\(prCount) new PR\(prCount > 1 ? "s" : "").")
+        }
+        return SavedToast(title: "Workout saved",
+                          description: "\(loggedCount) exercise\(loggedCount == 1 ? "" : "s") logged.")
+    }
+
+    /// Every set flagged as a PR this session, in logger order, for the finish
+    /// sheet's trophy rows. Count matches `sessionPrCount`.
+    public static func sessionPrs(_ logs: [DraftExercise], weightUnit: String) -> [SessionPr] {
+        logs.flatMap { ex in
+            ex.sets.filter(\.isNewPr).map { set in
+                SessionPr(name: JS.trim(ex.name), setNumber: set.setNumber,
+                          detail: prDetail(set, isUnilateral: ex.isUnilateral, weightUnit: weightUnit))
+            }
+        }
+    }
+
+    /// "62.5 kg × 8", "20 kg × 8 / 7" (unilateral L / R), "12 reps" (no weight).
+    static func prDetail(_ set: DraftSet, isUnilateral: Bool, weightUnit: String) -> String {
+        let reps = isUnilateral ? "\(set.repsLeft) / \(set.repsRight)" : "\(set.reps)"
+        guard set.weight > 0 else { return "\(reps) reps" }
+        return "\(formatNumber(set.weight)) \(weightUnit) × \(reps)"
+    }
+
+    /// The finish sheet's footnote: calibration notes feed the review.
+    public static func finishSheetFootnote(isCalibration: Bool) -> String? {
+        isCalibration ? "I'll read it when I put your review together." : nil
     }
 
     /// The web's `showTargets`: a target is a comparison, so it stays hidden until

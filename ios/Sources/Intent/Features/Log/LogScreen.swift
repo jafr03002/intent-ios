@@ -8,7 +8,7 @@ import SwiftUI
 /// `WorkoutLauncher` (see MainTabView), or standalone.
 struct LogScreen: View {
     var request: LogRequest = LogRequest()
-    var debugShowCalibrationFinish = false
+    var debugShowFinish = false
 
     @Environment(AppServices.self) private var services
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
@@ -17,9 +17,9 @@ struct LogScreen: View {
 
     init() {}
 
-    init(request: LogRequest, debugShowCalibrationFinish: Bool = false) {
+    init(request: LogRequest, debugShowFinish: Bool = false) {
         self.request = request
-        self.debugShowCalibrationFinish = debugShowCalibrationFinish
+        self.debugShowFinish = debugShowFinish
     }
 
     var body: some View {
@@ -37,7 +37,7 @@ struct LogScreen: View {
             let client = launcher?.client ?? services.api.api
             let store = launcher?.store ?? WorkoutSessionStore(store: LogUserDefaultsStore())
             let m = LogModel(client: client, store: store, request: request, launcher: launcher,
-                             showCalibrationFinish: debugShowCalibrationFinish,
+                             showFinishSheet: debugShowFinish,
                              toast: { localToast = $0 })
             model = m
             await m.load()
@@ -169,10 +169,7 @@ private struct LogContent: View {
                 message: "Looks like some sets are still missing a weight or rep count. Finish anyway, or go back and fill them in?",
                 cancelLabel: "Keep logging", confirmLabel: "Finish anyway", destructive: false,
                 onCancel: { model.showIncompleteConfirm = false },
-                onConfirm: {
-                    model.showIncompleteConfirm = false
-                    Task { await model.finishWorkout(note: nil) }
-                })
+                onConfirm: { model.confirmIncompleteFinish() })
                 .logSheetChrome(height: 250)
         }
         .sheet(isPresented: $model.showCancelConfirm) {
@@ -184,11 +181,13 @@ private struct LogContent: View {
                 onConfirm: { model.cancelWorkout() })
                 .logSheetChrome(height: 230)
         }
-        .sheet(isPresented: $model.showCalibrationFinish) {
-            CalibrationFinishSheet(saving: model.saving) { note in
+        .sheet(isPresented: $model.showFinishSheet) {
+            let prs = model.sessionPrs
+            WorkoutFinishSheet(saving: model.saving, prs: prs,
+                               footnote: LogScreenRules.finishSheetFootnote(isCalibration: model.isCalibration)) { note in
                 Task { await model.finishWorkout(note: note) }
             }
-            .logSheetChrome(height: 520)
+            .logSheetChrome(height: WorkoutFinishSheet.height(prCount: prs.count, hasFootnote: model.isCalibration))
         }
         .sheet(item: $howTo) { item in
             LogHowToSheet(name: item.name, muscle: item.muscle, cue: item.cue)

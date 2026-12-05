@@ -17,8 +17,10 @@ struct LogDebugHost: View {
         case midsession
         /// A calibration session (tick mode) with a few sets ticked and a note.
         case calibration
-        /// The same, with the "Good job" finish sheet up.
+        /// The same, with the "Nice work" finish sheet up.
         case calibrationFinish
+        /// The mid-session state (with its PR) and the "Nice work" finish sheet up.
+        case finish
         /// Nothing in progress: the idle screen.
         case empty
         /// A session running, logger closed: the live Start disc on the dashboard.
@@ -79,7 +81,7 @@ struct LogDebugHost: View {
         switch variant {
         case .fresh:
             seedDay(1, minutesAgo: 2) { _, _ in }
-        case .midsession, .startLive:
+        case .midsession, .startLive, .finish:
             seedDay(2, minutesAgo: 23) { logs, pr in
                 func enter(_ ex: Int, _ set: Int, _ field: SetField, _ value: Double) {
                     logs = SetEditing.updateSet(logs, exIdx: ex, setIdx: set, field: field, value: value, prDetector: &pr).logs
@@ -107,7 +109,7 @@ struct LogDebugHost: View {
         switch variant {
         case .fresh: launcher.open(LogRequest(targetDayNumber: 1))
         case .midsession, .calibration: launcher.open(LogRequest(targetDayNumber: 2))
-        case .calibrationFinish: launcher.route = LogRoute(request: LogRequest(targetDayNumber: 2), debugShowCalibrationFinish: true)
+        case .calibrationFinish, .finish: launcher.route = LogRoute(request: LogRequest(targetDayNumber: 2), debugShowFinish: true)
         case .empty: launcher.open(LogRequest())
         case .briefing: launcher.briefingDay = 2
         case .startLive: break
