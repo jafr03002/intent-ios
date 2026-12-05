@@ -17,7 +17,7 @@ import Testing
         #expect(week.shortTermPhase == .bulk)
         #expect(try await api.getTodaysBodyweight(query: .init(date: "2026-11-02")).ok.body.json.weight == 78.6)
         _ = try await api.logBodyweight(body: .json(.init(date: "2026-11-02", weight: 78.6))).ok.body.json
-        let saved = try await api.submitDailyCheckin(body: .json(.init(date: "2026-11-02", calories: 1420))).ok.body.json
+        let saved = try await api.submitDailyCheckin(body: .json(.init(date: "2026-11-02", steps: 9000))).ok.body.json
         #expect(saved.bodyweightLog?.weight == 78.6)
         #expect(try await api.getLatestCheckin().ok.body.json.ratingScaleMax == 5)
         #expect(try await api.getCheckinAdherence().ok.body.json.plannedSessions == 4)
