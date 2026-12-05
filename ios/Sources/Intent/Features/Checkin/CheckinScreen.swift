@@ -225,18 +225,6 @@ private struct CheckinContent: View {
             CheckinQuestion("How was your hunger and appetite?") {
                 CheckinScale(value: $model.answers.hungerAppetite, labels: CheckinFlow.hungerLabels)
             }
-        case .offDay:
-            CheckinQuestion("Any off days where you deviated from your calories and didn't log it?",
-                            hint: "Be honest - if the data isn't reliable, your coach won't change your calories off it.") {
-                HStack(spacing: IntentSpacing.stack) {
-                    ForEach([false, true], id: \.self) { value in
-                        CheckinChoiceCard(value ? "Yes" : "No", isSelected: model.answers.offDayDeviation == value,
-                                          font: .intent(16, .medium), centered: true) {
-                            model.answers.offDayDeviation = value
-                        }
-                    }
-                }
-            }
         case .digestion:
             CheckinQuestion("Any issues with digestion?") {
                 CheckinTextArea(text: $model.answers.digestionIssues, placeholder: "Bloating, discomfort...")

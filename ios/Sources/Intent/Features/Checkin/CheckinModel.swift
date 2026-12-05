@@ -65,8 +65,6 @@ final class CheckinModel {
             sleep: a.sleep,
             soreness: a.soreness,
             hungerAppetite: a.hungerAppetite,
-            // Continue is disabled until it's answered (the web's `offDayDeviation!`).
-            offDayDeviation: a.offDayDeviation ?? false,
             // Only meaningful when the missed-session step was shown.
             // (`missedReason || null`: "" must go out as null, not the generated `_empty_` case.)
             missedSessionReason: a.missedReason.isEmpty

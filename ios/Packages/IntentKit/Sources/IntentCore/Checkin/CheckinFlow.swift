@@ -4,12 +4,12 @@ import Foundation
 // dashboard's showCheckinBanner rule (pages/dashboard.tsx) and the polling policy
 // of hooks/useAiJob.ts. The check-in gate itself is `Calibration.checkinGate`.
 //
-// One question per screen, as in onboarding: 12 steps on a full week, 13 when the
+// One question per screen, as in onboarding: 11 steps on a full week, 12 when the
 // client logged fewer sessions than planned (the missed-session step).
 
 public enum CheckinStep: String, CaseIterable, Sendable {
     case energy, sleep, sleepDecline, soreness, sessions, missedReason, exerciseIssues
-    case hunger, offDay, digestion, wentWell, didntGoWell, notes
+    case hunger, digestion, wentWell, didntGoWell, notes
 }
 
 /// A missed-session answer (`CheckinInput.missedSessionReason`).
@@ -27,7 +27,6 @@ public struct CheckinAnswers: Sendable, Equatable {
     public var missedReason = ""
     public var exerciseIssues = ""
     public var hungerAppetite = 0
-    public var offDayDeviation: Bool?
     public var digestionIssues = ""
     public var wentWell = ""
     public var didntGoWell = ""
@@ -59,7 +58,7 @@ public enum CheckinFlow {
         if let logged = loggedSessions, let planned = plannedSessions, logged < planned {
             steps.append(.missedReason)
         }
-        steps += [.exerciseIssues, .hunger, .offDay, .digestion, .wentWell, .didntGoWell, .notes]
+        steps += [.exerciseIssues, .hunger, .digestion, .wentWell, .didntGoWell, .notes]
         return steps
     }
 
@@ -78,7 +77,6 @@ public enum CheckinFlow {
         case .soreness: !a.soreness.isEmpty
         case .missedReason: !a.missedReason.isEmpty
         case .hunger: a.hungerAppetite > 0
-        case .offDay: a.offDayDeviation != nil
         default: true
         }
     }
