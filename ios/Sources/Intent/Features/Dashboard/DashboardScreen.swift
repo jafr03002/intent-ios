@@ -267,9 +267,27 @@ struct DashboardScreen: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.bottom, 8)
+            .padding(.bottom, cardioHint == nil ? 8 : 0)
+
+            if let cardioHint {
+                Label(cardioHint, systemImage: "heart.fill")
+                    .labelStyle(DashboardCardioHintLabelStyle())
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 28)
+                    .padding(.top, 2)
+                    .padding(.bottom, 14)
+            }
         }
         .intentSurface(radius: IntentRadius.hero)
+    }
+
+    /// "Cardio today · 30 min" under Start workout (or the rest-day row) on the user's
+    /// cardio days, until it's logged.
+    private var cardioHint: String? {
+        guard model.program != nil, let profile = model.profile else { return nil }
+        return DashboardLogic.cardioTodayHint(
+            cardioDays: profile.cardioDays ?? [], minutes: profile.cardioMinutes,
+            today: model.today, alreadyLogged: model.todayEntry?.cardioType != nil)
     }
 
     private func heroStat(_ value: String, _ label: String) -> some View {

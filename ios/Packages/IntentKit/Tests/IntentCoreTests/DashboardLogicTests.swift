@@ -167,6 +167,17 @@ struct DashboardLogicTests {
         #expect(DashboardLogic.Arc.y(offset: 0) == 38)
         #expect(abs(DashboardLogic.Arc.y(offset: -3) - 52.4) < 1e-9)
         #expect(DashboardLogic.loggedCount(weight: 80, calories: nil, steps: 0, cardioType: nil) == 2)
+        // 2026-11-04 is a Wednesday, 2026-11-08 a Sunday.
+        #expect(DashboardLogic.weekdayLabel(of: "2026-11-04") == "Wed")
+        #expect(DashboardLogic.weekdayLabel(of: "2026-11-08") == "Sun")
+        #expect(DashboardLogic.cardioTodayHint(cardioDays: ["Mon", "Wed"], minutes: 30, today: "2026-11-04",
+                                               alreadyLogged: false) == "Cardio today · 30 min")
+        #expect(DashboardLogic.cardioTodayHint(cardioDays: ["Wed"], minutes: nil, today: "2026-11-04",
+                                               alreadyLogged: false) == "Cardio today")
+        #expect(DashboardLogic.cardioTodayHint(cardioDays: ["Mon"], minutes: 30, today: "2026-11-04",
+                                               alreadyLogged: false) == nil)
+        #expect(DashboardLogic.cardioTodayHint(cardioDays: ["Wed"], minutes: 30, today: "2026-11-04",
+                                               alreadyLogged: true) == nil)
         #expect(DashboardLogic.toGo(trendWeight: 78.4, goalWeight: 84).map { abs($0 - 5.6) < 1e-9 } == true)
         let start = at(2026, 11, 2, 0)
         #expect(DashboardLogic.calibrationDayNumber(start: start, now: at(2026, 11, 4, 15), timeZone: tz) == 3)

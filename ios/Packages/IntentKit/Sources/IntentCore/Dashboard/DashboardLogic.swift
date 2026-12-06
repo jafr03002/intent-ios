@@ -192,6 +192,31 @@ public enum DashboardLogic {
         goalWeight.map { abs(trendWeight - $0) }
     }
 
+    /// The hero's quiet line under Start workout (or the rest-day row) when today is one
+    /// of the user's cardio days: "Cardio today · 30 min". Nil on other days, with no
+    /// cardio days set, or once today's cardio is logged.
+    /// - Parameters:
+    ///   - cardioDays: the profile's "Mon".."Sun" labels.
+    ///   - today: local YYYY-MM-DD.
+    public static func cardioTodayHint(cardioDays: [String], minutes: Int?, today: String,
+                                       alreadyLogged: Bool) -> String? {
+        guard !alreadyLogged, let weekday = weekdayLabel(of: today), cardioDays.contains(weekday) else { return nil }
+        if let minutes, minutes > 0 { return "Cardio today · \(minutes) min" }
+        return "Cardio today"
+    }
+
+    /// "Mon".."Sun" for a YYYY-MM-DD calendar date (the date itself, no time zone).
+    public static func weekdayLabel(of date: String) -> String? {
+        let parts = date.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        guard let d = cal.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return nil }
+        // Calendar weekday: 1 = Sunday; the labels are Monday-first.
+        let index = (cal.component(.weekday, from: d) + 5) % 7
+        return ProgramScheduleReader.weekdayLabels[index]
+    }
+
     /// "N/4 logged" on today's check-in.
     public static func loggedCount(weight: Double?, calories: Int?, steps: Int?, cardioType: String?) -> Int {
         [weight != nil, calories != nil, steps != nil, cardioType != nil].filter { $0 }.count

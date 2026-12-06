@@ -114,6 +114,20 @@ struct DashboardHeroActionLabel: View {
     }
 }
 
+/// The hero's quiet cardio line: a small heart and grey caption text, no card.
+struct DashboardCardioHintLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.icon
+                .font(.system(size: 10, weight: .semibold))
+            configuration.title
+                .intentText(.caption)
+                .lineLimit(1)
+        }
+        .foregroundStyle(Color.intent.mutedForeground)
+    }
+}
+
 /// The hero's bottom row on a rest day: calm, no big white play disc. Genie naps,
 /// the line says when the next session is, and "Train anyway" stays one tap away
 /// (to the program page, as Start workout does) - a rest day never blocks training.
