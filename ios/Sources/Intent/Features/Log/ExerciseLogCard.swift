@@ -132,6 +132,9 @@ struct ExerciseLogCard: View {
 }
 
 /// The note textarea: `bg-secondary rounded-[20px]`, a hairline once focused.
+/// It grows to several lines as text wraps, but Return closes the keyboard rather
+/// than starting a new line. A vertical-axis TextField never calls `onSubmit`
+/// (Return just inserts "\n"), so the typed newline is caught in `onChange`.
 struct LogNotesField: View {
     let text: String
     let placeholder: String
@@ -147,14 +150,39 @@ struct LogNotesField: View {
             .font(.intent(13.5))
             .foregroundStyle(Color.intent.foreground)
             .focused($focused)
+            .submitLabel(.done)
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .background(Color.intent.secondary, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(focused ? Color.intent.foreground.opacity(0.35) : .clear, lineWidth: 1))
             .onAppear { draft = text }
-            .onChange(of: draft) { _, new in if new != text { onChange(new) } }
+            .onChange(of: draft) { old, new in
+                // Return typed: a newline appeared. Drop it and put the keyboard away.
+                // Usually it's the only change; when Return also accepted an
+                // autocorrection the edit is bigger, so the newlines are taken out
+                // instead (a note that already had some keeps them).
+                if focused, newlines(in: new) > newlines(in: old) {
+                    focused = false
+                    if new.count == old.count + 1 {
+                        draft = old
+                        return
+                    }
+                    if newlines(in: old) == 0 {
+                        draft = new.split(whereSeparator: \.isNewline)
+                            .map { $0.trimmingCharacters(in: .whitespaces) }
+                            .filter { !$0.isEmpty }
+                            .joined(separator: " ")
+                        return
+                    }
+                }
+                if new != text { onChange(new) }
+            }
             .onChange(of: text) { _, new in if new != draft { draft = new } }
+    }
+
+    private func newlines(in s: String) -> Int {
+        s.reduce(0) { $0 + ($1.isNewline ? 1 : 0) }
     }
 }
 
