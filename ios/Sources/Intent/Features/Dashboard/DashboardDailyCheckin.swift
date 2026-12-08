@@ -5,7 +5,7 @@ import SwiftUI
 
 /// "Daily tracking": today's weight and steps, each a label with a short hairline
 /// under the number on the right. No card and no Save button: a field saves on its
-/// own when it loses focus (or on return), and the screen shows a small
+/// own when it loses focus (Done above the keyboard, or a tap elsewhere), and the screen shows a small
 /// "✓ Weight saved" pill at the top (`onSaved`). With Apple Health connected the
 /// steps row is left out, since steps come from Health. Calories live on the
 /// Nutrition page.
@@ -71,19 +71,11 @@ struct DashboardDailyCheckin: View {
         }
         .onAppear(perform: prefill)
         .onChange(of: model.week) { _, _ in prefill() }
+        // Leaving a field saves it. The number pads have no return key, so the page
+        // (DashboardScreen) supplies the ways out: a Done bar above the keyboard and
+        // a tap anywhere outside the fields.
         .onChange(of: focus) { old, _ in
             if let old { Task { await save(old) } }
-        }
-        // The number pads have no return key: Done is how a field is left (as is
-        // scrolling the page), and leaving it saves.
-        .toolbar {
-            if focus != nil {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { focus = nil }
-                        .font(.intent(15, .medium))
-                }
-            }
         }
     }
 
@@ -102,8 +94,6 @@ struct DashboardDailyCheckin: View {
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(Color.intent.foreground)
                     .focused($focus, equals: field)
-                    .submitLabel(.done)
-                    .onSubmit { focus = nil }
                     .disabled(locked)
                     // A Swedish decimal pad types "82,5"; the API wants 82.5.
                     .onChange(of: text.wrappedValue) { _, v in

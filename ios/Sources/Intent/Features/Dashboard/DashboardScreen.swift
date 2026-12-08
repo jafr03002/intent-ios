@@ -114,12 +114,28 @@ struct DashboardScreen: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(IntentSpacing.gutter)
+                // A tap on anything that isn't itself tappable (text, gaps, the
+                // margins) puts the keyboard away. Rows, buttons and the fields keep
+                // their own taps: a child's gesture wins over this one.
+                .contentShape(Rectangle())
+                .onTapGesture { Self.dismissKeyboard() }
                 .background(alignment: .top) {
                     DashboardWash().frame(height: 420 + 120).offset(y: -120)
                 }
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
+            // The weight, steps and target fields use number pads, which have no
+            // return key. This sits on the page, unconditionally: a keyboard toolbar
+            // inside the field's own view and gated on its focus never showed, since
+            // the bar is built as the field takes focus, before the gate opens.
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { Self.dismissKeyboard() }
+                        .font(.intent(15, .medium))
+                }
+            }
             .defaultScrollAnchor(debug.scrollAnchor == .bottom && model.isLoaded ? .bottom : .top)
             .foregroundStyle(Color.intent.foreground)
             .task {
@@ -129,6 +145,12 @@ struct DashboardScreen: View {
                 proxy.scrollTo(anchor.id, anchor: anchor.unitPoint)
             }
         }
+    }
+
+    /// Ends editing in whichever field has focus; its `@FocusState` follows, so the
+    /// field's leave-to-save still runs.
+    private static func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     private var loadingTop: some View {
