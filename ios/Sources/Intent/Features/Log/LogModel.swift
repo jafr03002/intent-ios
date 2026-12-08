@@ -282,6 +282,14 @@ final class LogModel {
     // MARK: Hints
 
     func prevSets(for ex: DraftExercise) -> [LoggedSet]? { lookup.lastSetsByExercise[ex.name.lowercased()] }
+
+    /// Suggested warm-ups above a lift's sets (shown only, never logged).
+    func warmUps(at exIdx: Int) -> [WarmUpSet] {
+        guard logs.indices.contains(exIdx) else { return [] }
+        return WarmUpSets.suggestions(logs, at: exIdx, prevSets: prevSets(for: logs[exIdx]),
+                                      useTargets: !isIndependent && showTargets, calibration: isCalibration,
+                                      unit: weightUnit)
+    }
     func prevNote(for ex: DraftExercise) -> LastNote? { lookup.lastNoteByExercise[ex.name.lowercased()] }
 }
 
