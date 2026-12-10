@@ -3,7 +3,7 @@ import IntentCore
 import IntentDesign
 import SwiftUI
 
-/// The first check-in: the check-in that ends calibration (ai-skills/
+/// The first check-in: the check-in after week one (ai-skills/
 /// i-first-check-in-engine.md). One question per screen in the weekly check-in's
 /// form (onboarding's stacked cards), opening on what the week measured, then the
 /// coach's answer and what it changed. Full screen with its own close button.
@@ -525,8 +525,8 @@ private struct FirstCheckinResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: IntentSpacing.section) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(outcome.paused ? "Rest up" : "Week one, done").intentText(.screenTitle)
-                    Text(outcome.paused ? "Nothing changes for now. Your check-in stays on the dashboard for when you can train again."
+                    Text(outcome.ill ? "Rest up" : "Week one, done").intentText(.screenTitle)
+                    Text(outcome.ill ? "Nothing changes for now. Your check-in stays on the dashboard for when you can train again."
                                         : "Your coach has tuned your program from your first week.")
                         .intentText(.lede)
                         .foregroundStyle(Color.intent.mutedForeground)
@@ -579,7 +579,7 @@ private struct FirstCheckinResultView: View {
                     }
                 }
 
-                if outcome.paused {
+                if outcome.ill {
                     Button("Back to home", action: close).buttonStyle(.intentPrimary)
                 } else {
                     Button(action: seeProgram) {

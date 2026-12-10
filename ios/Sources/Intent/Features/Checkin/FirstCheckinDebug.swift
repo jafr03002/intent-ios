@@ -9,14 +9,15 @@ enum FirstCheckinDebug: Equatable {
     /// "Yes, I'm ill": the two-step form ending in "Let my coach know".
     case ill
     case result
-    case paused
+    /// "Ill" sent: the coach's rest message, nothing changed.
+    case illResult
 
     /// In mock mode every variant but `.none` reads its own fixture scenario;
     /// `.none` follows the run's `-IntentMockScenario`.
     var pinnedScenario: String? {
         switch self {
         case .none: nil
-        case .paused, .ill: "first-checkin-paused"
+        case .illResult, .ill: "first-checkin-ill"
         default: "first-checkin"
         }
     }
@@ -58,7 +59,7 @@ enum FirstCheckinDebug: Equatable {
             model.answers.mealOrder = [1, 0, 2, 3]
             model.answers.problems = [ProgramExerciseRef(dayNumber: 2, name: "Leg Press"): .some(.noEquipment)]
             await model.submit()
-        case .paused:
+        case .illResult:
             model.answers.illOrInjured = true
             await model.submit()
         }

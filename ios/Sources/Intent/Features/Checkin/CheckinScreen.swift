@@ -9,7 +9,7 @@ import SwiftUI
 ///
 /// Closed during calibration and until a week after the calibration review
 /// (`Calibration.checkinGate`); the server refuses a submission then too. The
-/// first check-in that ends calibration is FirstCheckinScreen.
+/// first check-in after week one is FirstCheckinScreen.
 struct CheckinScreen: View {
     private let debug: CheckinDebug
 

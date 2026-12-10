@@ -156,53 +156,31 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /checkins/jobs/{jobId}`.
     /// - Remark: Generated from `#/paths//checkins/jobs/{jobId}/get(getCheckinJob)`.
     func getCheckinJob(_ input: Operations.GetCheckinJob.Input) async throws -> Operations.GetCheckinJob.Output
-    /// Where the client is in calibration, what the first check-in form needs, and their session feedback so far
+    /// Whether the first check-in is available, and everything its form needs
     ///
-    /// - Remark: HTTP `GET /calibration/status`.
-    /// - Remark: Generated from `#/paths//calibration/status/get(getCalibrationStatus)`.
-    func getCalibrationStatus(_ input: Operations.GetCalibrationStatus.Input) async throws -> Operations.GetCalibrationStatus.Output
+    /// - Remark: HTTP `GET /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/get(getFirstCheckInStatus)`.
+    func getFirstCheckInStatus(_ input: Operations.GetFirstCheckInStatus.Input) async throws -> Operations.GetFirstCheckInStatus.Output
     /// Submit the first check-in and get the coach's answer (blocking)
     ///
-    /// illOrInjured=true pauses calibration with no AI call. Otherwise the AI reads the answers, the session notes and the measured logs, and the client always moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't open (before day 8, after the last day, paused, or not in calibration).
+    /// illOrInjured=true records it with no AI call and changes nothing; the check-in stays available. Otherwise the AI reads the answers, the session notes and the measured logs, and the client moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't available (before day 7, already done, or Independent mode).
     ///
     ///
-    /// - Remark: HTTP `POST /calibration/reviews`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/post(submitCalibrationReview)`.
-    func submitCalibrationReview(_ input: Operations.SubmitCalibrationReview.Input) async throws -> Operations.SubmitCalibrationReview.Output
+    /// - Remark: HTTP `POST /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/post(submitFirstCheckIn)`.
+    func submitFirstCheckIn(_ input: Operations.SubmitFirstCheckIn.Input) async throws -> Operations.SubmitFirstCheckIn.Output
     /// Submit the first check-in and run the AI as a background job
     ///
-    /// Same input and the same 400s as POST /calibration/reviews, answered immediately. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
+    /// Same input and the same 400s as POST /first-check-in, answered immediately. Otherwise 202 with a job id to poll at GET /first-check-in/jobs/{jobId}.
     ///
-    /// - Remark: HTTP `POST /calibration/reviews/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/jobs/post(startCalibrationReviewJob)`.
-    func startCalibrationReviewJob(_ input: Operations.StartCalibrationReviewJob.Input) async throws -> Operations.StartCalibrationReviewJob.Output
-    /// End calibration automatically once the last review day has passed (blocking)
+    /// - Remark: HTTP `POST /first-check-in/jobs`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/post(startFirstCheckInJob)`.
+    func startFirstCheckInJob(_ input: Operations.StartFirstCheckInJob.Input) async throws -> Operations.StartFirstCheckInJob.Output
+    /// Poll a first check-in job
     ///
-    /// Only allowed when GET /calibration/status reports autoExitDue (day 22 or later, not paused) - the client never took the first check-in. The AI writes a summary from the session notes and logs. The client moves into the next phase with any exercise swaps applied. The verdict is always pass_with_notes.
-    ///
-    ///
-    /// - Remark: HTTP `POST /calibration/exit`.
-    /// - Remark: Generated from `#/paths//calibration/exit/post(finishCalibration)`.
-    func finishCalibration(_ input: Operations.FinishCalibration.Input) async throws -> Operations.FinishCalibration.Output
-    /// End calibration automatically, as a background job
-    ///
-    /// Same 400s as POST /calibration/exit. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
-    ///
-    /// - Remark: HTTP `POST /calibration/exit/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/exit/jobs/post(startCalibrationExitJob)`.
-    func startCalibrationExitJob(_ input: Operations.StartCalibrationExitJob.Input) async throws -> Operations.StartCalibrationExitJob.Output
-    /// Poll a first check-in or exit job
-    ///
-    /// - Remark: HTTP `GET /calibration/jobs/{jobId}`.
-    /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)`.
-    func getCalibrationJob(_ input: Operations.GetCalibrationJob.Input) async throws -> Operations.GetCalibrationJob.Output
-    /// End a pause - the client has recovered from illness or injury
-    ///
-    /// Opens a fresh window. The first check-in can be taken straight away, and the automatic exit moves to 7 days after today at the earliest.
-    ///
-    /// - Remark: HTTP `POST /calibration/recovered`.
-    /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)`.
-    func resumeCalibration(_ input: Operations.ResumeCalibration.Input) async throws -> Operations.ResumeCalibration.Output
+    /// - Remark: HTTP `GET /first-check-in/jobs/{jobId}`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/{jobId}/get(getFirstCheckInJob)`.
+    func getFirstCheckInJob(_ input: Operations.GetFirstCheckInJob.Input) async throws -> Operations.GetFirstCheckInJob.Output
     /// Weekly total volume over time (for line chart)
     ///
     /// - Remark: HTTP `GET /progress/volume`.
@@ -606,84 +584,56 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Where the client is in calibration, what the first check-in form needs, and their session feedback so far
+    /// Whether the first check-in is available, and everything its form needs
     ///
-    /// - Remark: HTTP `GET /calibration/status`.
-    /// - Remark: Generated from `#/paths//calibration/status/get(getCalibrationStatus)`.
-    public func getCalibrationStatus(headers: Operations.GetCalibrationStatus.Input.Headers = .init()) async throws -> Operations.GetCalibrationStatus.Output {
-        try await getCalibrationStatus(Operations.GetCalibrationStatus.Input(headers: headers))
+    /// - Remark: HTTP `GET /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/get(getFirstCheckInStatus)`.
+    public func getFirstCheckInStatus(headers: Operations.GetFirstCheckInStatus.Input.Headers = .init()) async throws -> Operations.GetFirstCheckInStatus.Output {
+        try await getFirstCheckInStatus(Operations.GetFirstCheckInStatus.Input(headers: headers))
     }
     /// Submit the first check-in and get the coach's answer (blocking)
     ///
-    /// illOrInjured=true pauses calibration with no AI call. Otherwise the AI reads the answers, the session notes and the measured logs, and the client always moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't open (before day 8, after the last day, paused, or not in calibration).
+    /// illOrInjured=true records it with no AI call and changes nothing; the check-in stays available. Otherwise the AI reads the answers, the session notes and the measured logs, and the client moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't available (before day 7, already done, or Independent mode).
     ///
     ///
-    /// - Remark: HTTP `POST /calibration/reviews`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/post(submitCalibrationReview)`.
-    public func submitCalibrationReview(
-        headers: Operations.SubmitCalibrationReview.Input.Headers = .init(),
-        body: Operations.SubmitCalibrationReview.Input.Body
-    ) async throws -> Operations.SubmitCalibrationReview.Output {
-        try await submitCalibrationReview(Operations.SubmitCalibrationReview.Input(
+    /// - Remark: HTTP `POST /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/post(submitFirstCheckIn)`.
+    public func submitFirstCheckIn(
+        headers: Operations.SubmitFirstCheckIn.Input.Headers = .init(),
+        body: Operations.SubmitFirstCheckIn.Input.Body
+    ) async throws -> Operations.SubmitFirstCheckIn.Output {
+        try await submitFirstCheckIn(Operations.SubmitFirstCheckIn.Input(
             headers: headers,
             body: body
         ))
     }
     /// Submit the first check-in and run the AI as a background job
     ///
-    /// Same input and the same 400s as POST /calibration/reviews, answered immediately. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
+    /// Same input and the same 400s as POST /first-check-in, answered immediately. Otherwise 202 with a job id to poll at GET /first-check-in/jobs/{jobId}.
     ///
-    /// - Remark: HTTP `POST /calibration/reviews/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/jobs/post(startCalibrationReviewJob)`.
-    public func startCalibrationReviewJob(
-        headers: Operations.StartCalibrationReviewJob.Input.Headers = .init(),
-        body: Operations.StartCalibrationReviewJob.Input.Body
-    ) async throws -> Operations.StartCalibrationReviewJob.Output {
-        try await startCalibrationReviewJob(Operations.StartCalibrationReviewJob.Input(
+    /// - Remark: HTTP `POST /first-check-in/jobs`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/post(startFirstCheckInJob)`.
+    public func startFirstCheckInJob(
+        headers: Operations.StartFirstCheckInJob.Input.Headers = .init(),
+        body: Operations.StartFirstCheckInJob.Input.Body
+    ) async throws -> Operations.StartFirstCheckInJob.Output {
+        try await startFirstCheckInJob(Operations.StartFirstCheckInJob.Input(
             headers: headers,
             body: body
         ))
     }
-    /// End calibration automatically once the last review day has passed (blocking)
+    /// Poll a first check-in job
     ///
-    /// Only allowed when GET /calibration/status reports autoExitDue (day 22 or later, not paused) - the client never took the first check-in. The AI writes a summary from the session notes and logs. The client moves into the next phase with any exercise swaps applied. The verdict is always pass_with_notes.
-    ///
-    ///
-    /// - Remark: HTTP `POST /calibration/exit`.
-    /// - Remark: Generated from `#/paths//calibration/exit/post(finishCalibration)`.
-    public func finishCalibration(headers: Operations.FinishCalibration.Input.Headers = .init()) async throws -> Operations.FinishCalibration.Output {
-        try await finishCalibration(Operations.FinishCalibration.Input(headers: headers))
-    }
-    /// End calibration automatically, as a background job
-    ///
-    /// Same 400s as POST /calibration/exit. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
-    ///
-    /// - Remark: HTTP `POST /calibration/exit/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/exit/jobs/post(startCalibrationExitJob)`.
-    public func startCalibrationExitJob(headers: Operations.StartCalibrationExitJob.Input.Headers = .init()) async throws -> Operations.StartCalibrationExitJob.Output {
-        try await startCalibrationExitJob(Operations.StartCalibrationExitJob.Input(headers: headers))
-    }
-    /// Poll a first check-in or exit job
-    ///
-    /// - Remark: HTTP `GET /calibration/jobs/{jobId}`.
-    /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)`.
-    public func getCalibrationJob(
-        path: Operations.GetCalibrationJob.Input.Path,
-        headers: Operations.GetCalibrationJob.Input.Headers = .init()
-    ) async throws -> Operations.GetCalibrationJob.Output {
-        try await getCalibrationJob(Operations.GetCalibrationJob.Input(
+    /// - Remark: HTTP `GET /first-check-in/jobs/{jobId}`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/{jobId}/get(getFirstCheckInJob)`.
+    public func getFirstCheckInJob(
+        path: Operations.GetFirstCheckInJob.Input.Path,
+        headers: Operations.GetFirstCheckInJob.Input.Headers = .init()
+    ) async throws -> Operations.GetFirstCheckInJob.Output {
+        try await getFirstCheckInJob(Operations.GetFirstCheckInJob.Input(
             path: path,
             headers: headers
         ))
-    }
-    /// End a pause - the client has recovered from illness or injury
-    ///
-    /// Opens a fresh window. The first check-in can be taken straight away, and the automatic exit moves to 7 days after today at the earliest.
-    ///
-    /// - Remark: HTTP `POST /calibration/recovered`.
-    /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)`.
-    public func resumeCalibration(headers: Operations.ResumeCalibration.Input.Headers = .init()) async throws -> Operations.ResumeCalibration.Output {
-        try await resumeCalibration(Operations.ResumeCalibration.Input(headers: headers))
     }
     /// Weekly total volume over time (for line chart)
     ///

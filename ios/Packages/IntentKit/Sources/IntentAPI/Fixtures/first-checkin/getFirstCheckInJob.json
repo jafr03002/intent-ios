@@ -4,11 +4,9 @@
     "jobId": "job_mock_first_checkin",
     "status": "succeeded",
     "result": {
-      "review": {
+      "checkIn": {
         "id": 12,
         "programId": 41,
-        "kind": "review",
-        "calibrationDay": 8,
         "illOrInjured": false,
         "painDescription": "Front of my left shoulder on the incline press, at the bottom.",
         "problemExercises": [
@@ -28,7 +26,6 @@
         ],
         "sessionLengthFits": false,
         "minutesToCut": 10,
-        "nutritionFitsSchedule": "no",
         "mealOrder": [
           1,
           0,
@@ -40,8 +37,6 @@
         "trackingEase": 4,
         "hunger": 3,
         "notes": null,
-        "nutritionSustainable": null,
-        "anythingChanged": null,
         "measured": {
           "windowStart": "{{date:-7}}",
           "windowEnd": "{{date:-1}}",
@@ -57,30 +52,6 @@
             "Lower B"
           ]
         },
-        "checks": {
-          "allMet": false,
-          "windowStart": "{{date:-7}}",
-          "windowEnd": "{{date:-1}}",
-          "fullRotation": {
-            "met": false,
-            "logged": 3,
-            "planned": 4,
-            "missingDays": [
-              "Lower B"
-            ]
-          },
-          "weighIns": {
-            "met": true,
-            "count": 5,
-            "required": 3
-          },
-          "nutritionLogs": {
-            "met": true,
-            "count": 6,
-            "required": 3
-          }
-        },
-        "verdict": "pass",
         "reasons": [
           "Three of four sessions logged",
           "Five weigh-ins",
@@ -176,8 +147,10 @@
         },
         "messageToUser": "Solid first week, Alex. You got three of four sessions in and weighed in five times, which gives me a clean starting point. I've swapped the leg press since your gym doesn't have one, moved you to Tuesday, Thursday, Saturday and Sunday, and trimmed every session by ten minutes. Keep logging your meals the way you did this week.",
         "nextProgramId": 42,
-        "resumedAt": null,
-        "submittedAt": "{{datetime:0}}"
+        "submittedAt": "{{datetime:0}}",
+        "dayOfProgram": 7,
+        "outcome": "completed",
+        "nutritionFitsSchedule": false
       },
       "updatedProgram": null
     },

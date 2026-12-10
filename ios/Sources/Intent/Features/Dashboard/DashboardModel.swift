@@ -21,9 +21,9 @@ final class DashboardModel {
     var workouts: [IntentSchemas.WorkoutLog] = []
     var week: IntentSchemas.DailyLogsWeekResult?
     var goal: IntentSchemas.GoalProgress?
-    /// Where the client is in calibration: drives the first check-in banner and the
-    /// paused card. nil outside AI mode or when the call fails.
-    var calibration: IntentSchemas.CalibrationStatus?
+    /// The first check-in (GET /first-check-in): drives its dashboard banner. nil
+    /// when the call fails.
+    var firstCheckIn: IntentSchemas.FirstCheckInStatus?
     /// Settings' calendar colour overrides, by day label.
     var colorOverrides: [String: String] = [:]
 
@@ -62,7 +62,7 @@ final class DashboardModel {
         async let week = try? await api.getDailyLogsWeek(query: .init(startDate: weekStart)).ok.body.json
         async let goal = try? await api.getGoalProgress().ok.body.json
         async let colors = try? await api.getCalendarColors().ok.body.json
-        async let calibration = try? await api.getCalibrationStatus().ok.body.json
+        async let firstCheckIn = try? await api.getFirstCheckInStatus().ok.body.json
 
         let fetchedProfile = await profile
         let fetchedProgram = await program
@@ -74,7 +74,7 @@ final class DashboardModel {
         let fetchedWeek = await week
         let fetchedGoal = await goal
         let fetchedColors = await colors
-        let fetchedCalibration = await calibration
+        let fetchedFirstCheckIn = await firstCheckIn
 
         // Left mid-way (the tab switched): the reads came back cancelled, not empty.
         if Task.isCancelled { return }
@@ -92,7 +92,7 @@ final class DashboardModel {
         self.workouts = fetchedWorkouts ?? []
         self.week = fetchedWeek
         self.goal = fetchedGoal
-        self.calibration = fetchedCalibration
+        self.firstCheckIn = fetchedFirstCheckIn
         var overrides: [String: String] = [:]
         for c in fetchedColors ?? [] { overrides[c.dayLabel] = c.hexColor }
         self.colorOverrides = overrides
@@ -203,9 +203,9 @@ final class DashboardModel {
             onboardingCompletedAt: profile?.onboardingCompletedAt)
     }
 
-    /// The first check-in (the one that ends calibration) is open.
+    /// The first check-in is open (from day 7, and again after an "ill" answer).
     var showFirstCheckinBanner: Bool {
-        !isIndependent && calibration?.inCalibration == true && calibration?.reviewOpen == true
+        !isIndependent && firstCheckIn?.available == true
     }
 
     var recentPrCount: Int { DashboardLogic.recentPrCount(personalRecords.map(\.date)) }

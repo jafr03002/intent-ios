@@ -2,9 +2,9 @@ import Foundation
 import IntentAPI
 import IntentCore
 
-/// The first check-in against the API: GET /calibration/status for the form
-/// (`formContext`), POST /calibration/reviews/jobs to submit, then GET
-/// /calibration/jobs/{id} every 2.5 s until the coach has answered.
+/// The first check-in against the API: GET /first-check-in for the form
+/// (`formContext`), POST /first-check-in/jobs to submit, then GET
+/// /first-check-in/jobs/{id} every 2.5 s until the coach has answered.
 @MainActor
 struct LiveFirstCheckinService: FirstCheckinService {
     let client: IntentAPIClient
@@ -13,14 +13,14 @@ struct LiveFirstCheckinService: FirstCheckinService {
     struct Failure: Error { let message: String }
 
     func load() async throws -> FirstCheckinContext {
-        let status = try await client.api.getCalibrationStatus().ok.body.json
+        let status = try await client.api.getFirstCheckInStatus().ok.body.json
         guard let form = status.formContext else { throw Failure(message: "Not in calibration") }
         return Self.context(form)
     }
 
     func submit(_ s: FirstCheckinSubmission, context: FirstCheckinContext) async throws -> FirstCheckinOutcome {
         let jobId: String
-        switch try await client.api.startCalibrationReviewJob(body: .json(Self.input(s))) {
+        switch try await client.api.startFirstCheckInJob(body: .json(Self.input(s))) {
         case .accepted(let ok): jobId = try ok.body.json.jobId
         case .badRequest: throw Failure(message: "Your check-in isn't open right now. Close and try again.")
         case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
@@ -28,9 +28,9 @@ struct LiveFirstCheckinService: FirstCheckinService {
         let started = Date()
         while true {
             try await Task.sleep(for: pollInterval)
-            let job: IntentSchemas.CalibrationJob
+            let job: IntentSchemas.FirstCheckInJob
             do {
-                switch try await client.api.getCalibrationJob(path: .init(jobId: jobId)) {
+                switch try await client.api.getFirstCheckInJob(path: .init(jobId: jobId)) {
                 case .ok(let ok): job = try ok.body.json
                 case .notFound: throw Failure(message: AiJobPolicy.checkinFailureMessage)
                 case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
@@ -43,14 +43,14 @@ struct LiveFirstCheckinService: FirstCheckinService {
                 if AiJobPolicy.hasGivenUp(startedAt: started) { throw Failure(message: AiJobPolicy.checkinFailureMessage) }
                 continue
             }
-            if job.status == .succeeded, let result = job.result { return Self.outcome(result.review, meals: context.meals) }
+            if job.status == .succeeded, let result = job.result { return Self.outcome(result.checkIn, meals: context.meals) }
             if job.status == .failed { throw Failure(message: job.error ?? AiJobPolicy.checkinFailureMessage) }
         }
     }
 
     // MARK: Mapping
 
-    static func context(_ f: IntentSchemas.CalibrationFormContext) -> FirstCheckinContext {
+    static func context(_ f: IntentSchemas.FirstCheckInFormContext) -> FirstCheckinContext {
         FirstCheckinContext(
             programDays: f.programDays.map {
                 .init(dayNumber: $0.dayNumber, label: $0.label ?? "Day \($0.dayNumber)",
@@ -69,19 +69,19 @@ struct LiveFirstCheckinService: FirstCheckinService {
         )
     }
 
-    static func input(_ s: FirstCheckinSubmission) -> IntentSchemas.CalibrationReviewInput {
-        IntentSchemas.CalibrationReviewInput(
+    static func input(_ s: FirstCheckinSubmission) -> IntentSchemas.FirstCheckInInput {
+        IntentSchemas.FirstCheckInInput(
             illOrInjured: s.illOrInjured,
             painDescription: s.painDescription,
             problemExercises: s.problemExercises.compactMap { p in
-                IntentSchemas.CalibrationProblemExercise.ReasonPayload(rawValue: p.reason.rawValue).map {
-                    IntentSchemas.CalibrationProblemExercise(dayNumber: p.dayNumber, exercise: p.exercise, reason: $0)
+                IntentSchemas.FirstCheckInProblemExercise.ReasonPayload(rawValue: p.reason.rawValue).map {
+                    IntentSchemas.FirstCheckInProblemExercise(dayNumber: p.dayNumber, exercise: p.exercise, reason: $0)
                 }
             },
             techniqueConfidence: s.techniqueConfidence,
             scheduleFits: s.scheduleFits,
             trainingWeekdays: s.trainingWeekdays?.compactMap {
-                IntentSchemas.CalibrationReviewInput.TrainingWeekdaysPayloadPayload(rawValue: $0)
+                IntentSchemas.FirstCheckInInput.TrainingWeekdaysPayloadPayload(rawValue: $0)
             },
             sessionLengthFits: s.sessionLengthFits,
             minutesToCut: s.minutesToCut,
@@ -95,14 +95,14 @@ struct LiveFirstCheckinService: FirstCheckinService {
         )
     }
 
-    static func outcome(_ r: IntentSchemas.CalibrationReview, meals: [FirstCheckinContext.Meal]) -> FirstCheckinOutcome {
+    static func outcome(_ r: IntentSchemas.FirstCheckIn, meals: [FirstCheckinContext.Meal]) -> FirstCheckinOutcome {
         let changes = r.appliedChanges
         let mealLabels = Dictionary(meals.map { ($0.mealIndex, $0.label) },
                                     uniquingKeysWith: { a, _ in a })
         let trimBefore = average(changes.sessionTrim?.days.compactMap(\.beforeMinutes) ?? [])
         let trimAfter = average(changes.sessionTrim?.days.compactMap(\.afterMinutes) ?? [])
         return FirstCheckinOutcome(
-            paused: r.verdict == .paused,
+            ill: r.outcome == .ill,
             message: r.messageToUser,
             workOn: r.workOn,
             swaps: r.exerciseSwaps.map {

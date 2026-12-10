@@ -2,13 +2,14 @@ import Foundation
 import IntentCore
 import Observation
 
-/// What the coach changed after the first check-in (CalibrationReviewResult, read
+/// What the coach changed after the first check-in (FirstCheckInResult, read
 /// into plain values for the result screen).
 struct FirstCheckinOutcome: Equatable {
     struct Swap: Equatable { var dayLabel: String; var replaced: String; var replacement: String; var why: String }
     struct MealChange: Equatable { var mealLabel: String; var from: String; var to: String; var why: String }
 
-    var paused: Bool
+    /// Ill or injured: nothing changed and the check-in stays open.
+    var ill: Bool
     var message: String
     var workOn: [String] = []
     var swaps: [Swap] = []
@@ -21,7 +22,7 @@ struct FirstCheckinOutcome: Equatable {
     var declinedPreference: String?
 
     static func == (l: Self, r: Self) -> Bool {
-        l.paused == r.paused && l.message == r.message && l.workOn == r.workOn && l.swaps == r.swaps
+        l.ill == r.ill && l.message == r.message && l.workOn == r.workOn && l.swaps == r.swaps
             && l.schedule?.after == r.schedule?.after && l.sessionTrim?.requested == r.sessionTrim?.requested
             && l.mealOrder == r.mealOrder && l.mealChanges == r.mealChanges && l.declinedPreference == r.declinedPreference
     }

@@ -72,7 +72,7 @@ struct RootView: View {
         case .firstCheckinMeals: NavigationStack { FirstCheckinScreen(debug: .step(.mealSchedule)) }
         case .firstCheckinFood: NavigationStack { FirstCheckinScreen(debug: .step(.foodPreferences)) }
         case .firstCheckinResult: NavigationStack { FirstCheckinScreen(debug: .result) }
-        case .firstCheckinPaused: NavigationStack { FirstCheckinScreen(debug: .paused) }
+        case .firstCheckinRest: NavigationStack { FirstCheckinScreen(debug: .illResult) }
         // [nutrition] / [settings] (standalone: the tab shell takes no debug state)
         case .nutritionOpen: NavigationStack { NutritionScreen(debug: .open) }
         case .nutritionLogged: NavigationStack { NutritionScreen(debug: .logged) }

@@ -3368,44 +3368,44 @@ public enum Operations {
             }
         }
     }
-    /// Where the client is in calibration, what the first check-in form needs, and their session feedback so far
+    /// Whether the first check-in is available, and everything its form needs
     ///
-    /// - Remark: HTTP `GET /calibration/status`.
-    /// - Remark: Generated from `#/paths//calibration/status/get(getCalibrationStatus)`.
-    public enum GetCalibrationStatus {
-        public static let id: Swift.String = "getCalibrationStatus"
+    /// - Remark: HTTP `GET /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/get(getFirstCheckInStatus)`.
+    public enum GetFirstCheckInStatus {
+        public static let id: Swift.String = "getFirstCheckInStatus"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/calibration/status/GET/header`.
+            /// - Remark: Generated from `#/paths/first-check-in/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCalibrationStatus.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFirstCheckInStatus.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCalibrationStatus.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFirstCheckInStatus.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.GetCalibrationStatus.Input.Headers
+            public var headers: Operations.GetFirstCheckInStatus.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
-            public init(headers: Operations.GetCalibrationStatus.Input.Headers = .init()) {
+            public init(headers: Operations.GetFirstCheckInStatus.Input.Headers = .init()) {
                 self.headers = headers
             }
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/status/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/first-check-in/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/calibration/status/GET/responses/200/content/application\/json`.
-                    case json(Components.Schemas.CalibrationStatus)
+                    /// - Remark: Generated from `#/paths/first-check-in/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FirstCheckInStatus)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: Components.Schemas.CalibrationStatus {
+                    public var json: Components.Schemas.FirstCheckInStatus {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -3415,26 +3415,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.GetCalibrationStatus.Output.Ok.Body
+                public var body: Operations.GetFirstCheckInStatus.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.GetCalibrationStatus.Output.Ok.Body) {
+                public init(body: Operations.GetFirstCheckInStatus.Output.Ok.Body) {
                     self.body = body
                 }
             }
-            /// Calibration status. `inCalibration` is false outside calibration and every other field is then empty.
+            /// Status. `inFirstWeek` is false once the first check-in is done (or outside the AI lineage's first week), and the other fields are then empty.
             ///
-            /// - Remark: Generated from `#/paths//calibration/status/get(getCalibrationStatus)/responses/200`.
+            /// - Remark: Generated from `#/paths//first-check-in/get(getFirstCheckInStatus)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.GetCalibrationStatus.Output.Ok)
+            case ok(Operations.GetFirstCheckInStatus.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.GetCalibrationStatus.Output.Ok {
+            public var ok: Operations.GetFirstCheckInStatus.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -3480,40 +3480,40 @@ public enum Operations {
     }
     /// Submit the first check-in and get the coach's answer (blocking)
     ///
-    /// illOrInjured=true pauses calibration with no AI call. Otherwise the AI reads the answers, the session notes and the measured logs, and the client always moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't open (before day 8, after the last day, paused, or not in calibration).
+    /// illOrInjured=true records it with no AI call and changes nothing; the check-in stays available. Otherwise the AI reads the answers, the session notes and the measured logs, and the client moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't available (before day 7, already done, or Independent mode).
     ///
     ///
-    /// - Remark: HTTP `POST /calibration/reviews`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/post(submitCalibrationReview)`.
-    public enum SubmitCalibrationReview {
-        public static let id: Swift.String = "submitCalibrationReview"
+    /// - Remark: HTTP `POST /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/post(submitFirstCheckIn)`.
+    public enum SubmitFirstCheckIn {
+        public static let id: Swift.String = "submitFirstCheckIn"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/calibration/reviews/POST/header`.
+            /// - Remark: Generated from `#/paths/first-check-in/POST/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SubmitCalibrationReview.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SubmitFirstCheckIn.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SubmitCalibrationReview.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SubmitFirstCheckIn.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.SubmitCalibrationReview.Input.Headers
-            /// - Remark: Generated from `#/paths/calibration/reviews/POST/requestBody`.
+            public var headers: Operations.SubmitFirstCheckIn.Input.Headers
+            /// - Remark: Generated from `#/paths/first-check-in/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/reviews/POST/requestBody/content/application\/json`.
-                case json(Components.Schemas.CalibrationReviewInput)
+                /// - Remark: Generated from `#/paths/first-check-in/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.FirstCheckInInput)
             }
-            public var body: Operations.SubmitCalibrationReview.Input.Body
+            public var body: Operations.SubmitFirstCheckIn.Input.Body
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
             ///   - body:
             public init(
-                headers: Operations.SubmitCalibrationReview.Input.Headers = .init(),
-                body: Operations.SubmitCalibrationReview.Input.Body
+                headers: Operations.SubmitFirstCheckIn.Input.Headers = .init(),
+                body: Operations.SubmitFirstCheckIn.Input.Body
             ) {
                 self.headers = headers
                 self.body = body
@@ -3521,15 +3521,15 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/reviews/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/first-check-in/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/calibration/reviews/POST/responses/201/content/application\/json`.
-                    case json(Components.Schemas.CalibrationReviewResult)
+                    /// - Remark: Generated from `#/paths/first-check-in/POST/responses/201/content/application\/json`.
+                    case json(Components.Schemas.FirstCheckInResult)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: Components.Schemas.CalibrationReviewResult {
+                    public var json: Components.Schemas.FirstCheckInResult {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -3539,26 +3539,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.SubmitCalibrationReview.Output.Created.Body
+                public var body: Operations.SubmitFirstCheckIn.Output.Created.Body
                 /// Creates a new `Created`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.SubmitCalibrationReview.Output.Created.Body) {
+                public init(body: Operations.SubmitFirstCheckIn.Output.Created.Body) {
                     self.body = body
                 }
             }
-            /// Review recorded
+            /// First check-in recorded
             ///
-            /// - Remark: Generated from `#/paths//calibration/reviews/post(submitCalibrationReview)/responses/201`.
+            /// - Remark: Generated from `#/paths//first-check-in/post(submitFirstCheckIn)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
-            case created(Operations.SubmitCalibrationReview.Output.Created)
+            case created(Operations.SubmitFirstCheckIn.Output.Created)
             /// The associated value of the enum case if `self` is `.created`.
             ///
             /// - Throws: An error if `self` is not `.created`.
             /// - SeeAlso: `.created`.
-            public var created: Operations.SubmitCalibrationReview.Output.Created {
+            public var created: Operations.SubmitFirstCheckIn.Output.Created {
                 get throws {
                     switch self {
                     case let .created(response):
@@ -3575,15 +3575,15 @@ public enum Operations {
                 /// Creates a new `BadRequest`.
                 public init() {}
             }
-            /// Invalid input, or the review isn't open
+            /// Invalid input, or the first check-in isn't available
             ///
-            /// - Remark: Generated from `#/paths//calibration/reviews/post(submitCalibrationReview)/responses/400`.
+            /// - Remark: Generated from `#/paths//first-check-in/post(submitFirstCheckIn)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.SubmitCalibrationReview.Output.BadRequest)
-            /// Invalid input, or the review isn't open
+            case badRequest(Operations.SubmitFirstCheckIn.Output.BadRequest)
+            /// Invalid input, or the first check-in isn't available
             ///
-            /// - Remark: Generated from `#/paths//calibration/reviews/post(submitCalibrationReview)/responses/400`.
+            /// - Remark: Generated from `#/paths//first-check-in/post(submitFirstCheckIn)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
             public static var badRequest: Self {
@@ -3593,7 +3593,7 @@ public enum Operations {
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.SubmitCalibrationReview.Output.BadRequest {
+            public var badRequest: Operations.SubmitFirstCheckIn.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -3639,39 +3639,39 @@ public enum Operations {
     }
     /// Submit the first check-in and run the AI as a background job
     ///
-    /// Same input and the same 400s as POST /calibration/reviews, answered immediately. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
+    /// Same input and the same 400s as POST /first-check-in, answered immediately. Otherwise 202 with a job id to poll at GET /first-check-in/jobs/{jobId}.
     ///
-    /// - Remark: HTTP `POST /calibration/reviews/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/jobs/post(startCalibrationReviewJob)`.
-    public enum StartCalibrationReviewJob {
-        public static let id: Swift.String = "startCalibrationReviewJob"
+    /// - Remark: HTTP `POST /first-check-in/jobs`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/post(startFirstCheckInJob)`.
+    public enum StartFirstCheckInJob {
+        public static let id: Swift.String = "startFirstCheckInJob"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/calibration/reviews/jobs/POST/header`.
+            /// - Remark: Generated from `#/paths/first-check-in/jobs/POST/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartCalibrationReviewJob.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartFirstCheckInJob.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartCalibrationReviewJob.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartFirstCheckInJob.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.StartCalibrationReviewJob.Input.Headers
-            /// - Remark: Generated from `#/paths/calibration/reviews/jobs/POST/requestBody`.
+            public var headers: Operations.StartFirstCheckInJob.Input.Headers
+            /// - Remark: Generated from `#/paths/first-check-in/jobs/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/reviews/jobs/POST/requestBody/content/application\/json`.
-                case json(Components.Schemas.CalibrationReviewInput)
+                /// - Remark: Generated from `#/paths/first-check-in/jobs/POST/requestBody/content/application\/json`.
+                case json(Components.Schemas.FirstCheckInInput)
             }
-            public var body: Operations.StartCalibrationReviewJob.Input.Body
+            public var body: Operations.StartFirstCheckInJob.Input.Body
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - headers:
             ///   - body:
             public init(
-                headers: Operations.StartCalibrationReviewJob.Input.Headers = .init(),
-                body: Operations.StartCalibrationReviewJob.Input.Body
+                headers: Operations.StartFirstCheckInJob.Input.Headers = .init(),
+                body: Operations.StartFirstCheckInJob.Input.Body
             ) {
                 self.headers = headers
                 self.body = body
@@ -3679,9 +3679,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Accepted: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/reviews/jobs/POST/responses/202/content`.
+                /// - Remark: Generated from `#/paths/first-check-in/jobs/POST/responses/202/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/calibration/reviews/jobs/POST/responses/202/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/first-check-in/jobs/POST/responses/202/content/application\/json`.
                     case json(Components.Schemas.AiJobAccepted)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3697,26 +3697,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.StartCalibrationReviewJob.Output.Accepted.Body
+                public var body: Operations.StartFirstCheckInJob.Output.Accepted.Body
                 /// Creates a new `Accepted`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.StartCalibrationReviewJob.Output.Accepted.Body) {
+                public init(body: Operations.StartFirstCheckInJob.Output.Accepted.Body) {
                     self.body = body
                 }
             }
             /// Job accepted
             ///
-            /// - Remark: Generated from `#/paths//calibration/reviews/jobs/post(startCalibrationReviewJob)/responses/202`.
+            /// - Remark: Generated from `#/paths//first-check-in/jobs/post(startFirstCheckInJob)/responses/202`.
             ///
             /// HTTP response code: `202 accepted`.
-            case accepted(Operations.StartCalibrationReviewJob.Output.Accepted)
+            case accepted(Operations.StartFirstCheckInJob.Output.Accepted)
             /// The associated value of the enum case if `self` is `.accepted`.
             ///
             /// - Throws: An error if `self` is not `.accepted`.
             /// - SeeAlso: `.accepted`.
-            public var accepted: Operations.StartCalibrationReviewJob.Output.Accepted {
+            public var accepted: Operations.StartFirstCheckInJob.Output.Accepted {
                 get throws {
                     switch self {
                     case let .accepted(response):
@@ -3733,15 +3733,15 @@ public enum Operations {
                 /// Creates a new `BadRequest`.
                 public init() {}
             }
-            /// Invalid input, or the review isn't open
+            /// Invalid input, or the first check-in isn't available
             ///
-            /// - Remark: Generated from `#/paths//calibration/reviews/jobs/post(startCalibrationReviewJob)/responses/400`.
+            /// - Remark: Generated from `#/paths//first-check-in/jobs/post(startFirstCheckInJob)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.StartCalibrationReviewJob.Output.BadRequest)
-            /// Invalid input, or the review isn't open
+            case badRequest(Operations.StartFirstCheckInJob.Output.BadRequest)
+            /// Invalid input, or the first check-in isn't available
             ///
-            /// - Remark: Generated from `#/paths//calibration/reviews/jobs/post(startCalibrationReviewJob)/responses/400`.
+            /// - Remark: Generated from `#/paths//first-check-in/jobs/post(startFirstCheckInJob)/responses/400`.
             ///
             /// HTTP response code: `400 badRequest`.
             public static var badRequest: Self {
@@ -3751,7 +3751,7 @@ public enum Operations {
             ///
             /// - Throws: An error if `self` is not `.badRequest`.
             /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.StartCalibrationReviewJob.Output.BadRequest {
+            public var badRequest: Operations.StartFirstCheckInJob.Output.BadRequest {
                 get throws {
                     switch self {
                     case let .badRequest(response):
@@ -3795,311 +3795,16 @@ public enum Operations {
             }
         }
     }
-    /// End calibration automatically once the last review day has passed (blocking)
+    /// Poll a first check-in job
     ///
-    /// Only allowed when GET /calibration/status reports autoExitDue (day 22 or later, not paused) - the client never took the first check-in. The AI writes a summary from the session notes and logs. The client moves into the next phase with any exercise swaps applied. The verdict is always pass_with_notes.
-    ///
-    ///
-    /// - Remark: HTTP `POST /calibration/exit`.
-    /// - Remark: Generated from `#/paths//calibration/exit/post(finishCalibration)`.
-    public enum FinishCalibration {
-        public static let id: Swift.String = "finishCalibration"
+    /// - Remark: HTTP `GET /first-check-in/jobs/{jobId}`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/{jobId}/get(getFirstCheckInJob)`.
+    public enum GetFirstCheckInJob {
+        public static let id: Swift.String = "getFirstCheckInJob"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/calibration/exit/POST/header`.
-            public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.FinishCalibration.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.FinishCalibration.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            public var headers: Operations.FinishCalibration.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - headers:
-            public init(headers: Operations.FinishCalibration.Input.Headers = .init()) {
-                self.headers = headers
-            }
-        }
-        @frozen public enum Output: Sendable, Hashable {
-            public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/exit/POST/responses/201/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/calibration/exit/POST/responses/201/content/application\/json`.
-                    case json(Components.Schemas.CalibrationReviewResult)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    public var json: Components.Schemas.CalibrationReviewResult {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.FinishCalibration.Output.Created.Body
-                /// Creates a new `Created`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.FinishCalibration.Output.Created.Body) {
-                    self.body = body
-                }
-            }
-            /// Calibration ended
-            ///
-            /// - Remark: Generated from `#/paths//calibration/exit/post(finishCalibration)/responses/201`.
-            ///
-            /// HTTP response code: `201 created`.
-            case created(Operations.FinishCalibration.Output.Created)
-            /// The associated value of the enum case if `self` is `.created`.
-            ///
-            /// - Throws: An error if `self` is not `.created`.
-            /// - SeeAlso: `.created`.
-            public var created: Operations.FinishCalibration.Output.Created {
-                get throws {
-                    switch self {
-                    case let .created(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "created",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadRequest: Sendable, Hashable {
-                /// Creates a new `BadRequest`.
-                public init() {}
-            }
-            /// Calibration isn't due to end yet
-            ///
-            /// - Remark: Generated from `#/paths//calibration/exit/post(finishCalibration)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.FinishCalibration.Output.BadRequest)
-            /// Calibration isn't due to end yet
-            ///
-            /// - Remark: Generated from `#/paths//calibration/exit/post(finishCalibration)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            public static var badRequest: Self {
-                .badRequest(.init())
-            }
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.FinishCalibration.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen public enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            public init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            public var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            public static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// End calibration automatically, as a background job
-    ///
-    /// Same 400s as POST /calibration/exit. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
-    ///
-    /// - Remark: HTTP `POST /calibration/exit/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/exit/jobs/post(startCalibrationExitJob)`.
-    public enum StartCalibrationExitJob {
-        public static let id: Swift.String = "startCalibrationExitJob"
-        public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/calibration/exit/jobs/POST/header`.
-            public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartCalibrationExitJob.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StartCalibrationExitJob.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            public var headers: Operations.StartCalibrationExitJob.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - headers:
-            public init(headers: Operations.StartCalibrationExitJob.Input.Headers = .init()) {
-                self.headers = headers
-            }
-        }
-        @frozen public enum Output: Sendable, Hashable {
-            public struct Accepted: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/exit/jobs/POST/responses/202/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/calibration/exit/jobs/POST/responses/202/content/application\/json`.
-                    case json(Components.Schemas.AiJobAccepted)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    public var json: Components.Schemas.AiJobAccepted {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.StartCalibrationExitJob.Output.Accepted.Body
-                /// Creates a new `Accepted`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.StartCalibrationExitJob.Output.Accepted.Body) {
-                    self.body = body
-                }
-            }
-            /// Job accepted
-            ///
-            /// - Remark: Generated from `#/paths//calibration/exit/jobs/post(startCalibrationExitJob)/responses/202`.
-            ///
-            /// HTTP response code: `202 accepted`.
-            case accepted(Operations.StartCalibrationExitJob.Output.Accepted)
-            /// The associated value of the enum case if `self` is `.accepted`.
-            ///
-            /// - Throws: An error if `self` is not `.accepted`.
-            /// - SeeAlso: `.accepted`.
-            public var accepted: Operations.StartCalibrationExitJob.Output.Accepted {
-                get throws {
-                    switch self {
-                    case let .accepted(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "accepted",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadRequest: Sendable, Hashable {
-                /// Creates a new `BadRequest`.
-                public init() {}
-            }
-            /// Calibration isn't due to end yet
-            ///
-            /// - Remark: Generated from `#/paths//calibration/exit/jobs/post(startCalibrationExitJob)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.StartCalibrationExitJob.Output.BadRequest)
-            /// Calibration isn't due to end yet
-            ///
-            /// - Remark: Generated from `#/paths//calibration/exit/jobs/post(startCalibrationExitJob)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            public static var badRequest: Self {
-                .badRequest(.init())
-            }
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.StartCalibrationExitJob.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen public enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            public init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            public var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            public static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// Poll a first check-in or exit job
-    ///
-    /// - Remark: HTTP `GET /calibration/jobs/{jobId}`.
-    /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)`.
-    public enum GetCalibrationJob {
-        public static let id: Swift.String = "getCalibrationJob"
-        public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/calibration/jobs/{jobId}/GET/path`.
+            /// - Remark: Generated from `#/paths/first-check-in/jobs/{jobId}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/jobs/{jobId}/GET/path/jobId`.
+                /// - Remark: Generated from `#/paths/first-check-in/jobs/{jobId}/GET/path/jobId`.
                 public var jobId: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -4109,27 +3814,27 @@ public enum Operations {
                     self.jobId = jobId
                 }
             }
-            public var path: Operations.GetCalibrationJob.Input.Path
-            /// - Remark: Generated from `#/paths/calibration/jobs/{jobId}/GET/header`.
+            public var path: Operations.GetFirstCheckInJob.Input.Path
+            /// - Remark: Generated from `#/paths/first-check-in/jobs/{jobId}/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCalibrationJob.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFirstCheckInJob.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCalibrationJob.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFirstCheckInJob.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.GetCalibrationJob.Input.Headers
+            public var headers: Operations.GetFirstCheckInJob.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - path:
             ///   - headers:
             public init(
-                path: Operations.GetCalibrationJob.Input.Path,
-                headers: Operations.GetCalibrationJob.Input.Headers = .init()
+                path: Operations.GetFirstCheckInJob.Input.Path,
+                headers: Operations.GetFirstCheckInJob.Input.Headers = .init()
             ) {
                 self.path = path
                 self.headers = headers
@@ -4137,15 +3842,15 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/jobs/{jobId}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/first-check-in/jobs/{jobId}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/calibration/jobs/{jobId}/GET/responses/200/content/application\/json`.
-                    case json(Components.Schemas.CalibrationJob)
+                    /// - Remark: Generated from `#/paths/first-check-in/jobs/{jobId}/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FirstCheckInJob)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: Components.Schemas.CalibrationJob {
+                    public var json: Components.Schemas.FirstCheckInJob {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -4155,26 +3860,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.GetCalibrationJob.Output.Ok.Body
+                public var body: Operations.GetFirstCheckInJob.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.GetCalibrationJob.Output.Ok.Body) {
+                public init(body: Operations.GetFirstCheckInJob.Output.Ok.Body) {
                     self.body = body
                 }
             }
-            /// Job state; `result` is the CalibrationReviewResult once status is succeeded
+            /// Job state; `result` is the FirstCheckInResult once status is succeeded
             ///
-            /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)/responses/200`.
+            /// - Remark: Generated from `#/paths//first-check-in/jobs/{jobId}/get(getFirstCheckInJob)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.GetCalibrationJob.Output.Ok)
+            case ok(Operations.GetFirstCheckInJob.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.GetCalibrationJob.Output.Ok {
+            public var ok: Operations.GetFirstCheckInJob.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -4193,13 +3898,13 @@ public enum Operations {
             }
             /// No such job for this user
             ///
-            /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)/responses/404`.
+            /// - Remark: Generated from `#/paths//first-check-in/jobs/{jobId}/get(getFirstCheckInJob)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
-            case notFound(Operations.GetCalibrationJob.Output.NotFound)
+            case notFound(Operations.GetFirstCheckInJob.Output.NotFound)
             /// No such job for this user
             ///
-            /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)/responses/404`.
+            /// - Remark: Generated from `#/paths//first-check-in/jobs/{jobId}/get(getFirstCheckInJob)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             public static var notFound: Self {
@@ -4209,7 +3914,7 @@ public enum Operations {
             ///
             /// - Throws: An error if `self` is not `.notFound`.
             /// - SeeAlso: `.notFound`.
-            public var notFound: Operations.GetCalibrationJob.Output.NotFound {
+            public var notFound: Operations.GetFirstCheckInJob.Output.NotFound {
                 get throws {
                     switch self {
                     case let .notFound(response):
@@ -4217,153 +3922,6 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen public enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            public init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            public var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            public static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// End a pause - the client has recovered from illness or injury
-    ///
-    /// Opens a fresh window. The first check-in can be taken straight away, and the automatic exit moves to 7 days after today at the earliest.
-    ///
-    /// - Remark: HTTP `POST /calibration/recovered`.
-    /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)`.
-    public enum ResumeCalibration {
-        public static let id: Swift.String = "resumeCalibration"
-        public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/calibration/recovered/POST/header`.
-            public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ResumeCalibration.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ResumeCalibration.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            public var headers: Operations.ResumeCalibration.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - headers:
-            public init(headers: Operations.ResumeCalibration.Input.Headers = .init()) {
-                self.headers = headers
-            }
-        }
-        @frozen public enum Output: Sendable, Hashable {
-            public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/calibration/recovered/POST/responses/200/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/calibration/recovered/POST/responses/200/content/application\/json`.
-                    case json(Components.Schemas.CalibrationStatus)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    public var json: Components.Schemas.CalibrationStatus {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.ResumeCalibration.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.ResumeCalibration.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            /// Updated calibration status
-            ///
-            /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.ResumeCalibration.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            public var ok: Operations.ResumeCalibration.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct BadRequest: Sendable, Hashable {
-                /// Creates a new `BadRequest`.
-                public init() {}
-            }
-            /// Calibration isn't paused
-            ///
-            /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.ResumeCalibration.Output.BadRequest)
-            /// Calibration isn't paused
-            ///
-            /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            public static var badRequest: Self {
-                .badRequest(.init())
-            }
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            public var badRequest: Operations.ResumeCalibration.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
                             response: self
                         )
                     }

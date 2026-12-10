@@ -35,7 +35,7 @@ actor ResponseCache {
         "listCheckins",
         "getLatestCheckin",
         "getCheckinAdherence",
-        "getCalibrationStatus",
+        "getFirstCheckInStatus",
         "getVolumeProgress",
         "getStrengthProgress",
         "getPersonalRecords",

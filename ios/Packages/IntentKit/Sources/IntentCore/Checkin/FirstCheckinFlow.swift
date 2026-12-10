@@ -1,10 +1,10 @@
 import Foundation
 
-// The first check-in: the check-in that ends calibration (the client's first
-// week), asked in onboarding's one-question-per-screen form. The questions are the
+// The first check-in: the check-in at the end of the client's first
+// week (from day 7), asked in onboarding's one-question-per-screen form. The questions are the
 // "Evidence you get" list of api-server's ai-skills/i-first-check-in-engine.md;
 // the measured half (weigh-ins, nutrition logs, missed days) is shown, not asked.
-// The server contract is CalibrationReviewInput / CalibrationStatus.formContext.
+// The server contract is FirstCheckInInput / FirstCheckInStatus.formContext.
 //
 // A yes/no question with a follow-up reveals it on the same screen once the
 // answer that needs it is picked, as onboarding does with injuries.
@@ -146,7 +146,7 @@ public struct FirstCheckinAnswers: Sendable, Equatable {
     }
 }
 
-/// The answers as CalibrationReviewInput sends them (generated-type free, so the
+/// The answers as FirstCheckInInput sends them (generated-type free, so the
 /// app maps it in one place).
 public struct FirstCheckinSubmission: Sendable, Equatable {
     public var illOrInjured: Bool

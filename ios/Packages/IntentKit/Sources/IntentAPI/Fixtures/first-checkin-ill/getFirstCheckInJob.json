@@ -4,11 +4,9 @@
     "jobId": "job_mock_first_checkin",
     "status": "succeeded",
     "result": {
-      "review": {
+      "checkIn": {
         "id": 12,
         "programId": 41,
-        "kind": "review",
-        "calibrationDay": 8,
         "illOrInjured": true,
         "painDescription": null,
         "problemExercises": [],
@@ -17,15 +15,12 @@
         "trainingWeekdays": null,
         "sessionLengthFits": null,
         "minutesToCut": null,
-        "nutritionFitsSchedule": null,
         "mealOrder": null,
         "hasNutritionPreferences": null,
         "nutritionPreferences": null,
         "trackingEase": null,
         "hunger": null,
         "notes": null,
-        "nutritionSustainable": null,
-        "anythingChanged": null,
         "measured": {
           "windowStart": "{{date:-7}}",
           "windowEnd": "{{date:-1}}",
@@ -41,30 +36,6 @@
             "Lower B"
           ]
         },
-        "checks": {
-          "allMet": false,
-          "windowStart": "{{date:-7}}",
-          "windowEnd": "{{date:-1}}",
-          "fullRotation": {
-            "met": false,
-            "logged": 3,
-            "planned": 4,
-            "missingDays": [
-              "Lower B"
-            ]
-          },
-          "weighIns": {
-            "met": true,
-            "count": 5,
-            "required": 3
-          },
-          "nutritionLogs": {
-            "met": true,
-            "count": 6,
-            "required": 3
-          }
-        },
-        "verdict": "paused",
         "reasons": [],
         "workOn": [],
         "exerciseSwaps": [],
@@ -75,10 +46,12 @@
           "mealOptionChanges": [],
           "declinedPreference": null
         },
-        "messageToUser": "Rest up. Your calibration is on hold, so nothing counts against you. Tell me when you're back and you'll get a fresh week.",
+        "messageToUser": "Rest up and get well first - nothing in your program changes while you're unwell. Your first check-in stays open, so take it again when you're ready to train.",
         "nextProgramId": null,
-        "resumedAt": null,
-        "submittedAt": "{{datetime:0}}"
+        "submittedAt": "{{datetime:0}}",
+        "dayOfProgram": 7,
+        "outcome": "ill",
+        "nutritionFitsSchedule": null
       },
       "updatedProgram": null
     },

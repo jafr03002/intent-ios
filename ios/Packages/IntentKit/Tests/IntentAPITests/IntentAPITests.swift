@@ -80,22 +80,20 @@ final class MockTransport: ClientTransport, @unchecked Sendable {
         #expect(stats == IntentSchemas.WorkoutStats(currentWeek: 3, totalLogged: 12, lastSessionDate: "2026-10-30", streakDays: 2))
     }
 
-    /// The server's exact "not in calibration" payload (calibrationReview.ts `empty`).
-    /// `checks`, `feedbackSummary` and `latestReview` are `oneOf [$ref, null]` in the spec,
-    /// which the generator only keeps thanks to ios/scripts/openapi-preprocess.py.
-    @Test func decodesCalibrationStatusWithNullableRefs() async throws {
+    /// The server's "not in the first week" payload. `feedbackSummary`, `latest` and
+    /// `formContext` are `oneOf [$ref, null]` in the spec, which the generator only
+    /// keeps thanks to ios/scripts/openapi-preprocess.py.
+    @Test func decodesFirstCheckInStatusWithNullableRefs() async throws {
         let json = """
-        {"calibrationDay":null,"startDate":null,"reviewOpensOn":null,"lastReviewDate":null,"autoExitOn":null,
-         "reviewOpen":false,"nextReviewAvailableOn":null,"paused":false,"autoExitDue":false,"checks":null,
-         "sessions":[],"feedbackSummary":null,"latestReview":null,"inCalibration":false,
-         "reviewBlockedReason":"not_in_calibration"}
+        {"inFirstWeek":false,"available":false,"blockedReason":"not_in_first_week","startDate":null,
+         "dayOfProgram":null,"opensOn":null,"sessions":[],"feedbackSummary":null,"latest":null,"formContext":null}
         """
         let transport = MockTransport { _ in (200, json) }
-        let status = try await IntentAPIClient(transport: transport).api.getCalibrationStatus().ok.body.json
-        #expect(status.inCalibration == false)
-        #expect(status.reviewBlockedReason == .notInCalibration)
-        #expect(status.checks == nil)
-        #expect(status.latestReview == nil)
+        let status = try await IntentAPIClient(transport: transport).api.getFirstCheckInStatus().ok.body.json
+        #expect(status.inFirstWeek == false)
+        #expect(status.blockedReason == .notInFirstWeek)
+        #expect(status.formContext == nil)
+        #expect(status.latest == nil)
         #expect(status.sessions.isEmpty)
     }
 

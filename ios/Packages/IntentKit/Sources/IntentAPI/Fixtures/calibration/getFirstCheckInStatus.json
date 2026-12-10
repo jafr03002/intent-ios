@@ -1,42 +1,12 @@
 {
   "status": 200,
   "body": {
-    "inCalibration": true,
-    "calibrationDay": 4,
+    "inFirstWeek": true,
+    "available": false,
+    "blockedReason": "too_early",
     "startDate": "{{date:-3}}",
-    "reviewOpensOn": "{{date:4}}",
-    "lastReviewDate": "{{date:17}}",
-    "autoExitOn": "{{date:18}}",
-    "reviewOpen": false,
-    "reviewBlockedReason": "too_early",
-    "nextReviewAvailableOn": "{{date:4}}",
-    "paused": false,
-    "autoExitDue": false,
-    "checks": {
-      "allMet": false,
-      "windowStart": "{{date:-6}}",
-      "windowEnd": "{{date:0}}",
-      "fullRotation": {
-        "met": false,
-        "logged": 1,
-        "planned": 4,
-        "missingDays": [
-          "Lower A",
-          "Upper B",
-          "Lower B"
-        ]
-      },
-      "weighIns": {
-        "met": false,
-        "count": 2,
-        "required": 3
-      },
-      "nutritionLogs": {
-        "met": false,
-        "count": 3,
-        "required": 5
-      }
-    },
+    "dayOfProgram": 4,
+    "opensOn": "{{date:3}}",
     "sessions": [
       {
         "workoutLogId": 401,
@@ -69,7 +39,7 @@
       },
       "painReports": []
     },
-    "latestReview": null,
+    "latest": null,
     "formContext": null
   }
 }

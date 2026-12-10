@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "body": {
+    "inFirstWeek": false,
+    "available": false,
+    "blockedReason": "not_in_first_week",
+    "startDate": null,
+    "dayOfProgram": null,
+    "opensOn": null,
+    "sessions": [],
+    "feedbackSummary": null,
+    "latest": null,
+    "formContext": null
+  }
+}

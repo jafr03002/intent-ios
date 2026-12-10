@@ -1,43 +1,15 @@
 {
   "status": 200,
   "body": {
-    "inCalibration": true,
-    "calibrationDay": 8,
-    "startDate": "{{date:-7}}",
-    "reviewOpensOn": "{{date:0}}",
-    "lastReviewDate": "{{date:13}}",
-    "autoExitOn": "{{date:14}}",
-    "reviewOpen": true,
-    "reviewBlockedReason": null,
-    "nextReviewAvailableOn": null,
-    "paused": false,
-    "autoExitDue": false,
-    "checks": {
-      "allMet": false,
-      "windowStart": "{{date:-7}}",
-      "windowEnd": "{{date:-1}}",
-      "fullRotation": {
-        "met": false,
-        "logged": 3,
-        "planned": 4,
-        "missingDays": [
-          "Lower B"
-        ]
-      },
-      "weighIns": {
-        "met": true,
-        "count": 5,
-        "required": 3
-      },
-      "nutritionLogs": {
-        "met": true,
-        "count": 6,
-        "required": 3
-      }
-    },
+    "inFirstWeek": true,
+    "available": true,
+    "blockedReason": null,
+    "startDate": "{{date:-6}}",
+    "dayOfProgram": 7,
+    "opensOn": "{{date:0}}",
     "sessions": [],
     "feedbackSummary": null,
-    "latestReview": null,
+    "latest": null,
     "formContext": {
       "programDays": [
         {
@@ -108,7 +80,7 @@
         },
         {
           "mealIndex": 2,
-          "label": "Snack",
+          "label": "Pre-workout",
           "preWorkout": true
         },
         {

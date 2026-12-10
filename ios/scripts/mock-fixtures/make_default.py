@@ -161,11 +161,10 @@ def workouts():
     return logs
 
 
-CALIBRATION_STATUS = {
-    "inCalibration": False, "calibrationDay": None, "startDate": "{{dow:mon:-5}}",
-    "reviewOpensOn": None, "lastReviewDate": None, "autoExitOn": None, "reviewOpen": False,
-    "reviewBlockedReason": "not_in_calibration", "nextReviewAvailableOn": None, "paused": False,
-    "autoExitDue": False, "checks": None, "sessions": [], "feedbackSummary": None, "latestReview": None, "formContext": None,
+FIRST_CHECK_IN_STATUS = {
+    "inFirstWeek": False, "available": False, "blockedReason": "not_in_first_week", "startDate": None,
+    "dayOfProgram": None, "opensOn": None, "sessions": [], "feedbackSummary": None, "latest": None,
+    "formContext": None,
 }
 
 SUBSCRIPTION = {"userId": USER, "plan": "pro", "status": "active", "stripeCustomerId": None,
@@ -183,7 +182,7 @@ SHARED = {
     "getProfile": {"status": 200, "body": PROFILE},
     "getCurrentProgram": {"status": 200, "body": PROGRAM},
     "listPrograms": {"status": 200, "body": [PROGRAM, INDEPENDENT_PROGRAM]},
-    "getCalibrationStatus": {"status": 200, "body": CALIBRATION_STATUS},
+    "getFirstCheckInStatus": {"status": 200, "body": FIRST_CHECK_IN_STATUS},
     "listWorkouts": {"status": 200, "body": workouts()},
     "getRecentWorkouts": {"status": 200, "body": workouts()[:3]},
     "getSubscription": {"status": 200, "body": SUBSCRIPTION},
