@@ -370,9 +370,21 @@ private struct FirstCheckinProblemPicker: View {
             if picked {
                 OnboardingWrap {
                     ForEach(ProblemReason.allCases, id: \.self) { r in
-                        OnboardingChip(title: r.label, selected: reason == r, onCard: true) {
-                            problems[ref] = .some(r)
+                        let on = reason == r
+                        // The row is white once picked, so its chips invert: black when
+                        // chosen, light grey otherwise.
+                        Button { problems[ref] = .some(r) } label: {
+                            Text(r.label)
+                                .font(.intent(14, on ? .medium : .regular))
+                                .lineLimit(1)
+                                .padding(.horizontal, 17)
+                                .padding(.vertical, 10)
+                                .foregroundStyle(on ? Color.white : Color.black.opacity(0.6))
+                                .background(Capsule().fill(on ? Color.black : Color.black.opacity(0.07)))
+                                .contentShape(Capsule())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
             }
@@ -494,7 +506,8 @@ private struct FirstCheckinMealOrder: View {
                             .frame(width: 32, height: 32)
                             Text(meal.label).font(.intent(16))
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            if meal.preWorkout {
+                            // The tag only where the name doesn't already say it.
+                            if meal.preWorkout && !meal.label.localizedCaseInsensitiveContains("workout") {
                                 Text("Pre-workout").intentText(.caption).foregroundStyle(Color.intent.mutedForeground)
                             }
                         }
@@ -526,7 +539,7 @@ private struct FirstCheckinResultView: View {
             VStack(alignment: .leading, spacing: IntentSpacing.section) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(outcome.ill ? "Rest up" : "Week one, done").intentText(.screenTitle)
-                    Text(outcome.ill ? "Nothing changes for now. Your check-in stays on the dashboard for when you can train again."
+                    Text(outcome.ill ? "Get well first."
                                         : "Your coach has tuned your program from your first week.")
                         .intentText(.lede)
                         .foregroundStyle(Color.intent.mutedForeground)
