@@ -62,6 +62,17 @@ struct RootView: View {
         case .checkinText: NavigationStack { CheckinScreen(debug: .text) }
         case .checkinResult: NavigationStack { CheckinScreen(debug: .result) }
         case .checkinLocked: NavigationStack { CheckinScreen(debug: .locked) }
+        case .firstCheckin: NavigationStack { FirstCheckinScreen() }
+        case .firstCheckinIll: NavigationStack { FirstCheckinScreen(debug: .ill) }
+        case .firstCheckinPain: NavigationStack { FirstCheckinScreen(debug: .step(.pain)) }
+        case .firstCheckinProblems: NavigationStack { FirstCheckinScreen(debug: .step(.problemExercises)) }
+        case .firstCheckinTechnique: NavigationStack { FirstCheckinScreen(debug: .step(.technique)) }
+        case .firstCheckinDays: NavigationStack { FirstCheckinScreen(debug: .step(.trainingDays)) }
+        case .firstCheckinLength: NavigationStack { FirstCheckinScreen(debug: .step(.sessionLength)) }
+        case .firstCheckinMeals: NavigationStack { FirstCheckinScreen(debug: .step(.mealSchedule)) }
+        case .firstCheckinFood: NavigationStack { FirstCheckinScreen(debug: .step(.foodPreferences)) }
+        case .firstCheckinResult: NavigationStack { FirstCheckinScreen(debug: .result) }
+        case .firstCheckinPaused: NavigationStack { FirstCheckinScreen(debug: .paused) }
         // [nutrition] / [settings] (standalone: the tab shell takes no debug state)
         case .nutritionOpen: NavigationStack { NutritionScreen(debug: .open) }
         case .nutritionLogged: NavigationStack { NutritionScreen(debug: .logged) }

@@ -80,6 +80,18 @@ enum DebugScreen: String, CaseIterable {
     case checkinText = "checkin-text"
     case checkinResult = "checkin-result"
     case checkinLocked = "checkin-locked"
+    // [first-checkin] the check-in that ends calibration (sample data, no backend yet)
+    case firstCheckin = "first-checkin"
+    case firstCheckinIll = "first-checkin-ill"
+    case firstCheckinPain = "first-checkin-pain"
+    case firstCheckinProblems = "first-checkin-problems"
+    case firstCheckinTechnique = "first-checkin-technique"
+    case firstCheckinDays = "first-checkin-days"
+    case firstCheckinLength = "first-checkin-length"
+    case firstCheckinMeals = "first-checkin-meals"
+    case firstCheckinFood = "first-checkin-food"
+    case firstCheckinResult = "first-checkin-result"
+    case firstCheckinPaused = "first-checkin-paused"
     // [onboarding] steps and phases, with sample answers (read the `onboarding` scenario)
     case onboardingGoal = "onboarding-goal"
     case onboardingGoalWeight = "onboarding-goal-weight"
