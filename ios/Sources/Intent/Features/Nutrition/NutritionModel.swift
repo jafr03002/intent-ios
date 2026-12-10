@@ -20,8 +20,10 @@ final class NutritionModel {
     struct Toast: Identifiable, Equatable {
         let id = UUID()
         let text: String
-        /// The op to reverse; nil for an error message.
+        /// The op to reverse; nil for an error message (or a plain confirmation).
         let opId: String?
+        /// A confirmation with nothing to undo (a check, no Undo).
+        var confirmation = false
     }
 
     /// One food as the screen shows it: name, portion, macros for that portion.
@@ -127,6 +129,8 @@ final class NutritionModel {
     // MARK: Writing
 
     func load(_ client: IntentAPIClient) async {
+        // Genie's example day is on screen: the real day comes back when it ends.
+        guard !demoActive else { return }
         do {
             day = try await client.api.getNutritionDay(query: .init(date: date)).ok.body.json
             loadFailed = false
@@ -172,6 +176,11 @@ final class NutritionModel {
 
     func undo(_ client: IntentAPIClient) async {
         guard let opId = toast?.opId else { return }
+        if demoActive {
+            toast = nil
+            demoUndoLast()
+            return
+        }
         toast = nil
         do {
             day = try await client.api.undoNutritionOp(body: .json(.init(opId: opId))).ok.body.json
@@ -193,5 +202,134 @@ final class NutritionModel {
             toast = Toast(text: "Couldn't log that. Try again.", opId: nil)
             return false
         }
+    }
+
+    // MARK: Tour demo (sandbox)
+    //
+    // The navigation tour's Nutrition chapter has Genie log an example day. It runs on
+    // a sample day (the bundled sample plan, with the user's own targets) held only
+    // here: nothing is sent to the server, and `endDemo()` puts the real day back
+    // exactly as it was.
+
+    private(set) var demoActive = false
+    private var realDay: Day?
+    private var realMeal = 0
+    private var demoSeq = 0
+
+    /// Swaps in the sample day: breakfast, lunch and dinner, nothing logged.
+    func beginDemo(sample: Day) {
+        guard !demoActive else { return }
+        realDay = day
+        realMeal = currentMeal
+        demoActive = true
+        demoSeq = 0
+        let keep: [IntentSchemas.NutritionMeal.IconPayload] = [.breakfast, .lunch, .dinner]
+        var meals = sample.meals.filter { keep.contains($0.icon) }
+        for i in meals.indices { meals[i].index = i }
+        day = Day(date: date, targets: day?.targets ?? sample.targets, meals: meals, entries: [],
+                  yesterdayPicks: [], totals: .init(kcal: 0, protein: 0, carbs: 0, fat: 0))
+        currentMeal = 0
+        expanded = []
+        toast = nil
+    }
+
+    /// The option of `meal` called `name` (else its first), for the demo's script.
+    func demoOption(meal index: Int, named name: String) -> Option? {
+        guard meals.indices.contains(index) else { return nil }
+        let meal = meals[index]
+        return meal.options.first { $0.name == name } ?? meal.options.first
+    }
+
+    /// Logs an option as a pick, sized as it is on screen.
+    func demoPick(meal index: Int, option: Option) {
+        let foods = shownFoods(meal: index, option: option)
+        let opId = nextDemoOp()
+        let entry = Entry(
+            id: -demoSeq, mealIndex: index, kind: .pick, optionId: option.id, label: option.name,
+            foods: foods.map { IntentSchemas.NutritionEntryFood(name: $0.name, grams: $0.grams, unit: $0.unit, kcal: $0.macros.kcal,
+                                     protein: $0.macros.protein, carbs: $0.macros.carbs, fat: $0.macros.fat) },
+            kcal: foods.map(\.macros.kcal).reduce(0, +), protein: foods.map(\.macros.protein).reduce(0, +),
+            carbs: foods.map(\.macros.carbs).reduce(0, +), fat: foods.map(\.macros.fat).reduce(0, +),
+            estimated: false, opId: opId, createdAt: "")
+        addDemo([entry], toast: "\(option.name) logged", opId: opId)
+    }
+
+    /// "Only had half the chicken and a Coke": the option picked, half its first
+    /// food taken off, a Coke added (as the dictation endpoint would answer).
+    func demoAdjust(meal index: Int, option: Option) {
+        let foods = shownFoods(meal: index, option: option)
+        let opId = nextDemoOp()
+        var entries: [Entry] = []
+        let pickKcal = foods.map(\.macros.kcal).reduce(0, +)
+        entries.append(Entry(
+            id: -demoSeq * 10, mealIndex: index, kind: .pick, optionId: option.id, label: option.name,
+            foods: foods.map { IntentSchemas.NutritionEntryFood(name: $0.name, grams: $0.grams, unit: $0.unit, kcal: $0.macros.kcal,
+                                     protein: $0.macros.protein, carbs: $0.macros.carbs, fat: $0.macros.fat) },
+            kcal: pickKcal, protein: foods.map(\.macros.protein).reduce(0, +),
+            carbs: foods.map(\.macros.carbs).reduce(0, +), fat: foods.map(\.macros.fat).reduce(0, +),
+            estimated: true, opId: opId, createdAt: ""))
+        if let main = foods.first {
+            let half = main.macros
+            entries.append(Entry(
+                id: -demoSeq * 10 - 1, mealIndex: index, kind: .adjustment, label: "Half the \(main.name.lowercased())",
+                foods: [], kcal: -half.kcal / 2, protein: -half.protein / 2, carbs: -half.carbs / 2, fat: -half.fat / 2,
+                estimated: true, opId: opId, createdAt: ""))
+        }
+        entries.append(Entry(
+            id: -demoSeq * 10 - 2, mealIndex: index, kind: .adjustment, label: "Coke, 330 ml",
+            foods: [], kcal: 139, protein: 0, carbs: 35, fat: 0, estimated: true, opId: opId, createdAt: ""))
+        addDemo(entries, toast: "Lunch updated: half the chicken, plus a Coke", opId: opId)
+    }
+
+    /// "Had a kebab and fries instead": a dictated meal in place of the options.
+    func demoCustom(meal index: Int) {
+        let opId = nextDemoOp()
+        let entry = Entry(
+            id: -demoSeq, mealIndex: index, kind: .custom, label: "Kebab & fries",
+            foods: [], kcal: 1050, protein: 45, carbs: 95, fat: 52, estimated: true, opId: opId, createdAt: "")
+        addDemo([entry], toast: "Kebab & fries logged", opId: opId)
+    }
+
+    /// Takes off the latest demo log (all its entries). Returns the meal it was on.
+    @discardableResult
+    func demoUndoLast() -> Int? {
+        guard demoActive, var current = day, let last = current.entries.last else { return nil }
+        current.entries.removeAll { $0.opId == last.opId }
+        current.totals = Self.sum(current.entries)
+        day = current
+        expanded = []
+        return last.mealIndex
+    }
+
+    /// Whether the example day still has logs on it.
+    var demoHasEntries: Bool { demoActive && !(day?.entries.isEmpty ?? true) }
+
+    /// Puts the real day back as it was. `announce` shows "Example cleared".
+    func endDemo(announce: Bool) {
+        guard demoActive else { return }
+        demoActive = false
+        day = realDay
+        realDay = nil
+        currentMeal = min(realMeal, max(0, meals.count - 1))
+        expanded = []
+        toast = announce ? Toast(text: "Example cleared", opId: nil, confirmation: true) : nil
+    }
+
+    private func nextDemoOp() -> String {
+        demoSeq += 1
+        return "tour-demo-\(demoSeq)"
+    }
+
+    private func addDemo(_ entries: [Entry], toast text: String, opId: String) {
+        guard demoActive, var current = day else { return }
+        current.entries.append(contentsOf: entries)
+        current.totals = Self.sum(current.entries)
+        day = current
+        toast = Toast(text: text, opId: opId)
+    }
+
+    private static func sum(_ entries: [Entry]) -> IntentSchemas.NutritionMacros {
+        .init(kcal: entries.map(\.kcal).reduce(0, +), protein: entries.map(\.protein).reduce(0, +),
+              carbs: entries.map(\.carbs).reduce(0, +), fat: entries.map(\.fat).reduce(0, +))
     }
 }

@@ -42,6 +42,13 @@ struct NutritionScreen: View {
     @State private var note = ""
     @State private var showCalendar = false
     @FocusState private var noteFocused: Bool
+    /// Nil outside the tab shell (standalone debug hosts): no tour then.
+    @Environment(DashboardTourController.self) private var tour: DashboardTourController?
+    /// Genie "speaking" into the dictation box during the tour's demo: the same
+    /// states a real dictation shows (Listening…, the stop button, the spinner).
+    @State private var demoListening = false
+    @State private var demoSending = false
+    @State private var demoSample: NutritionModel.Day?
     private let debug: NutritionDebug
 
     init(debug: NutritionDebug = .none) {
@@ -72,7 +79,10 @@ struct NutritionScreen: View {
         .task {
             await model.load(client)
             applyDebug()
+            await presentTourChapterIfPending()
         }
+        .onChange(of: tour?.actionToken ?? 0) { _, _ in handleTourAction() }
+        .task(id: tourStepID) { await runTourStep(tourStepID) }
         .sheet(isPresented: $showCalendar) { NutritionCalendarSheet(today: model.date) }
         .onChange(of: speech.transcript) { _, heard in note = heard }
         .navigationBarTitleDisplayMode(.inline)
@@ -172,6 +182,7 @@ struct NutritionScreen: View {
         }
         .foregroundStyle(Color.intent.foreground)
         .intentSurface(radius: IntentRadius.groupedList)
+        .tourAnchor(.caloriesCard)
     }
 
     // MARK: Meal
@@ -198,10 +209,12 @@ struct NutritionScreen: View {
                         ForEach(meal.options, id: \.id) { option in
                             optionCard(option, meal: meal, index: index)
                                 .opacity(hasPick && model.pick(meal: index)?.optionId != option.id ? 0.42 : 1)
+                                .modifier(NutritionTourAnchor(id: option.id == meal.options.first?.id ? .nutritionFirstOption : nil))
                         }
                     }
                 }
             }
+            .tourAnchor(.nutritionMeals)
         }
     }
 
@@ -221,6 +234,7 @@ struct NutritionScreen: View {
             NutritionPagerButton(systemImage: "chevron.right", label: "Next meal", enabled: index < model.meals.count - 1) {
                 withAnimation(.easeOut(duration: 0.2)) { model.currentMeal = index + 1 }
             }
+            .tourAnchor(.nutritionNextMeal)
         }
         .padding(.top, 4)
     }
@@ -470,9 +484,10 @@ struct NutritionScreen: View {
 
     private var dictationBox: some View {
         let hasText = !note.trimmingCharacters(in: .whitespaces).isEmpty
+        let recording = speech.isRecording || demoListening
         return HStack(spacing: 8) {
             TextField("", text: $note,
-                      prompt: Text(speech.isRecording ? "Listening…" : "Ate something different? Just tell me")
+                      prompt: Text(recording ? "Listening…" : "Ate something different? Just tell me")
                         .foregroundStyle(Color.intent.mutedForeground))
                 .font(.intent(15))
                 .foregroundStyle(Color.intent.foreground)
@@ -493,17 +508,17 @@ struct NutritionScreen: View {
             } label: {
                 ZStack {
                     Circle().fill(Color.intent.foreground)
-                    if model.sending {
+                    if model.sending || demoSending {
                         ProgressView().tint(.black)
                     } else {
-                        Image(systemName: speech.isRecording ? "stop.fill" : (hasText ? "arrow.up" : "mic"))
+                        Image(systemName: recording ? "stop.fill" : (hasText ? "arrow.up" : "mic"))
                             .font(.system(size: 16, weight: .medium))
                             .foregroundStyle(Color.black)
                     }
                 }
                 .frame(width: 40, height: 40)
                 .overlay {
-                    if speech.isRecording {
+                    if recording {
                         Circle().stroke(Color.intent.foreground.opacity(0.35), lineWidth: 6).scaleEffect(1.15)
                     }
                 }
@@ -517,6 +532,7 @@ struct NutritionScreen: View {
         .padding(.vertical, 6)
         .background(Capsule().fill(Color.intent.card))
         .overlay(Capsule().stroke(Color.intent.border, lineWidth: 1))
+        .tourAnchor(.nutritionDictation)
     }
 
     private func send() {
@@ -547,6 +563,175 @@ enum NutritionFormat {
 
 private extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
+}
+
+/// Tags one option card for the tour (the first of the meal on screen).
+private struct NutritionTourAnchor: ViewModifier {
+    let id: TourAnchorID?
+    @ViewBuilder func body(content: Content) -> some View {
+        if let id { content.tourAnchor(id) } else { content }
+    }
+}
+
+// MARK: - Navigation tour (Nutrition chapter)
+
+extension NutritionScreen {
+    typealias TourSteps = TourPlanner.NutritionStep
+
+    /// The step showing, while the tour's Nutrition chapter runs.
+    var tourStepID: String? {
+        guard let tour, tour.chapter == .nutrition, tour.isPresented else { return nil }
+        return tour.driver.currentStepID
+    }
+
+    /// Home → Program → Nutrition: the Program chapter's last step handed off here.
+    func presentTourChapterIfPending() async {
+        guard let tour, tour.pendingChapter == .nutrition, model.day != nil else { return }
+        try? await Task.sleep(for: .milliseconds(450))
+        guard !Task.isCancelled else { return }
+        tour.presentPendingChapter(.nutrition)
+    }
+
+    /// The calorie card was tapped through the spotlight: it's opening (or, if it was
+    /// open already, closing: open it again), then the macros step.
+    func handleTourAction() {
+        guard let tour, tour.chapter == .nutrition, tour.lastActionStepID == TourSteps.calories else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            if !model.bandOpen { withAnimation(.easeOut(duration: 0.2)) { model.bandOpen = true } }
+            try? await Task.sleep(for: .milliseconds(250))
+            if tour.driver.currentStepID == TourSteps.calories { tour.driver.advance() }
+        }
+    }
+
+    /// Genie's script for each step. Runs in a task tied to the step, so a step change
+    /// (Next, Skip) cancels whatever was still playing.
+    func runTourStep(_ stepID: String?) async {
+        guard let tour, let stepID else {
+            // The tour closed (finished or skipped): never leave the example day up.
+            demoListening = false
+            demoSending = false
+            if model.demoActive { model.endDemo(announce: false) }
+            return
+        }
+        let driver = tour.driver
+        func wait(_ ms: Int) async -> Bool {
+            try? await Task.sleep(for: .milliseconds(ms))
+            return !Task.isCancelled
+        }
+
+        switch stepID {
+        case TourSteps.intro, TourSteps.calories:
+            withAnimation(.easeOut(duration: 0.2)) { model.bandOpen = false }
+        case TourSteps.meals:
+            withAnimation(.easeOut(duration: 0.2)) {
+                model.bandOpen = false
+                model.expanded = []
+                if !model.demoActive { model.currentMeal = 0 }
+            }
+            if demoSample == nil { demoSample = await Self.loadSampleDay(date: model.date) }
+
+        case TourSteps.demoBreakfast:
+            if demoSample == nil { demoSample = await Self.loadSampleDay(date: model.date) }
+            guard let sample = demoSample else { driver.demoReady = true; return }
+            withAnimation(.easeOut(duration: 0.3)) { model.beginDemo(sample: sample) }
+            guard await wait(1000) else { return }
+            driver.tapMarker = .nutritionFirstOption
+            guard await wait(700) else { return }
+            if let oats = model.demoOption(meal: 0, named: "Oats and berries") {
+                withAnimation(.easeOut(duration: 0.25)) { model.demoPick(meal: 0, option: oats) }
+            }
+            guard await wait(450) else { return }
+            driver.tapMarker = nil
+            guard await wait(400) else { return }
+            driver.demoReady = true
+
+        case TourSteps.demoNextMeal:
+            guard await wait(500) else { return }
+            await tapNextMeal(driver)
+            guard await wait(900) else { return }
+            driver.advance()
+
+        case TourSteps.demoLunch:
+            guard await wait(700) else { return }
+            guard await speak("Only had half the chicken and a Coke") else { return }
+            if let option = model.demoOption(meal: 1, named: "Chicken and rice") {
+                withAnimation(.easeOut(duration: 0.25)) {
+                    model.demoAdjust(meal: 1, option: option)
+                    model.expanded = [option.id]
+                }
+            }
+            guard await wait(900) else { return }
+            driver.advance()
+
+        case TourSteps.demoDinner:
+            guard await wait(600) else { return }
+            await tapNextMeal(driver)
+            guard await wait(700) else { return }
+            guard await speak("Had a kebab and fries instead") else { return }
+            withAnimation(.easeOut(duration: 0.25)) { model.demoCustom(meal: model.currentMeal) }
+            guard await wait(900) else { return }
+            driver.advance()
+
+        case TourSteps.demoReset:
+            // Take Genie's logs off one by one, in reverse, where they were made, so
+            // the user sees every one go, then put the real day back.
+            guard await wait(900) else { return }
+            while model.demoHasEntries {
+                if let meal = model.day?.entries.last?.mealIndex, meal != model.currentMeal {
+                    withAnimation(.easeOut(duration: 0.25)) { model.currentMeal = meal }
+                    guard await wait(450) else { return }
+                }
+                withAnimation(.easeOut(duration: 0.3)) { _ = model.demoUndoLast() }
+                guard await wait(650) else { return }
+            }
+            withAnimation(.easeOut(duration: 0.3)) { model.endDemo(announce: true) }
+            guard await wait(500) else { return }
+            driver.demoReady = true
+
+        default:
+            break
+        }
+    }
+
+    /// Genie presses › itself: the tap marker lands on it and the next meal slides in.
+    private func tapNextMeal(_ driver: TourDriver) async {
+        driver.tapMarker = .nutritionNextMeal
+        try? await Task.sleep(for: .milliseconds(700))
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.2)) { model.currentMeal = min(model.currentMeal + 1, max(0, model.meals.count - 1)) }
+        try? await Task.sleep(for: .milliseconds(350))
+        driver.tapMarker = nil
+    }
+
+    /// Genie dictates through the real box: Listening…, the words arriving as speech
+    /// recognition writes them, stop, the spinner while it "sends". False if cancelled.
+    private func speak(_ sentence: String) async -> Bool {
+        noteFocused = false
+        note = ""
+        demoListening = true
+        defer { demoListening = false; demoSending = false }
+        try? await Task.sleep(for: .milliseconds(600))
+        for word in sentence.split(separator: " ") {
+            guard !Task.isCancelled else { note = ""; return false }
+            note += (note.isEmpty ? "" : " ") + word
+            try? await Task.sleep(for: .milliseconds(260))
+        }
+        try? await Task.sleep(for: .milliseconds(500))
+        guard !Task.isCancelled else { note = ""; return false }
+        demoListening = false
+        demoSending = true
+        try? await Task.sleep(for: .milliseconds(900))
+        note = ""
+        return !Task.isCancelled
+    }
+
+    /// The bundled sample plan's day (breakfast "Oats and berries", lunch "Chicken and
+    /// rice"), read from the app's own fixtures: no network, nothing stored.
+    static func loadSampleDay(date: String) async -> NutritionModel.Day? {
+        let sample = IntentAPIClient(environment: .production, transport: FixtureTransport(scenario: "default"))
+        return try? await sample.api.getNutritionDay(query: .init(date: date)).ok.body.json
+    }
 }
 
 private struct NutritionProgressBar: View {
@@ -693,7 +878,7 @@ private struct NutritionToast: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: toast.opId == nil ? "exclamationmark" : "checkmark")
+            Image(systemName: toast.opId == nil && !toast.confirmation ? "exclamationmark" : "checkmark")
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color.black)
                 .frame(width: 28, height: 28)

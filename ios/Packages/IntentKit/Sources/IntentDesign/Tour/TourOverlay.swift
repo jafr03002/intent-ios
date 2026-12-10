@@ -27,7 +27,8 @@ public enum TourOutcome: String, Sendable, Equatable {
 ///
 ///     extension TourStep: @retroactive TourStepRepresentable {}
 ///
-/// `kind.rawValue` is "info", "center" or "handOff" (anything else reads as info);
+/// `kind.rawValue` is "info", "center", "handOff", "action", "optionalAction" or
+/// "demo" (anything else reads as info);
 /// `anchor` is a `TourAnchorID` raw value, nil for a centred card.
 public protocol TourStepRepresentable: Identifiable where ID == String {
     associatedtype Kind: RawRepresentable where Kind.RawValue == String
@@ -38,7 +39,7 @@ public protocol TourStepRepresentable: Identifiable where ID == String {
 
 /// A ready-made step for callers (and previews) that don't come from `TourPlanner`.
 public struct TourOverlayStep: TourStepRepresentable, Equatable, Sendable {
-    public enum Kind: String, Sendable { case info, center, handOff }
+    public enum Kind: String, Sendable { case info, center, handOff, action, optionalAction, demo }
 
     public var id: String
     public var kind: Kind
@@ -64,21 +65,32 @@ public extension View {
     /// A `.handOff` step has no Next: its hole passes taps through to the real
     /// element. When the user taps it, `onHandOff(step)` runs and the tour finishes
     /// `.completed`. `isPresented` is set back to false before `onFinish` runs.
+    ///
+    /// `.action` and `.optionalAction` holes pass taps through too, but the tour stays
+    /// up: `onAction(step)` runs and the screen moves it on through `driver`
+    /// (`.optionalAction` also has Next). A `.demo` step shows Next only once
+    /// `driver.demoReady` is set. `numbering` counts steps across chapters.
     func navigationTour<Step: TourStepRepresentable>(
         steps: [Step],
         isPresented: Binding<Bool>,
         showsIntro: Bool = true,
         startAt: Int = 0,
+        numbering: TourNumbering? = nil,
+        driver: TourDriver? = nil,
         onFinish: @escaping (TourOutcome) -> Void,
-        onHandOff: @escaping (Step) -> Void = { _ in }
+        onHandOff: @escaping (Step) -> Void = { _ in },
+        onAction: @escaping (Step) -> Void = { _ in }
     ) -> some View {
         modifier(NavigationTourModifier(
             steps: steps,
             isPresented: isPresented,
             showsIntro: showsIntro,
             startAt: startAt,
+            numbering: numbering,
+            driver: driver,
             onFinish: onFinish,
-            onHandOff: onHandOff
+            onHandOff: onHandOff,
+            onAction: onAction
         ))
     }
 }
@@ -90,6 +102,8 @@ public extension View {
 private struct HandOffTarget: Equatable {
     var hole: CGRect
     var stepID: String
+    /// A tab hand-off (ends the tour) rather than an in-page action.
+    var endsTour: Bool
 }
 
 private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier {
@@ -97,8 +111,11 @@ private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier
     @Binding var isPresented: Bool
     let showsIntro: Bool
     let startAt: Int
+    let numbering: TourNumbering?
+    let driver: TourDriver?
     let onFinish: (TourOutcome) -> Void
     let onHandOff: (Step) -> Void
+    let onAction: (Step) -> Void
 
     @State private var handOff: HandOffTarget?
 
@@ -110,7 +127,7 @@ private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier
                 SpatialTapGesture(coordinateSpace: .global).onEnded { value in
                     guard let target = handOff, target.hole.contains(value.location),
                           let step = steps.first(where: { $0.id == target.stepID }) else { return }
-                    completeHandOff(step)
+                    if target.endsTour { completeHandOff(step) } else { onAction(step) }
                 },
                 including: handOff == nil ? .subviews : .all
             )
@@ -129,8 +146,11 @@ private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier
                                 globalOrigin: proxy.frame(in: .global).origin,
                                 showsIntro: showsIntro,
                                 startAt: startAt,
+                                numbering: numbering,
+                                driver: driver,
                                 finish: finish,
                                 handOff: completeHandOff,
+                                action: onAction,
                                 reportHandOff: { handOff = $0 }
                             )
                             .transition(.opacity)
@@ -140,7 +160,10 @@ private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier
                 }
             }
             .onChange(of: isPresented) { _, presented in
-                if !presented { handOff = nil }
+                if !presented {
+                    handOff = nil
+                    driver?.report(stepID: nil, anchor: nil)
+                }
             }
     }
 
@@ -165,15 +188,21 @@ private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier
 // MARK: - Layer
 
 private enum TourStepStyle {
-    case info, center, handOff
+    case info, center, handOff, action, optionalAction, demo
 
     init(_ raw: String) {
         switch raw {
         case "center": self = .center
         case "handOff": self = .handOff
+        case "action": self = .action
+        case "optionalAction": self = .optionalAction
+        case "demo": self = .demo
         default: self = .info
         }
     }
+
+    /// The hole lets taps through to the real element.
+    var passesTaps: Bool { self == .handOff || self == .action || self == .optionalAction }
 }
 
 private enum TourMetrics {
@@ -202,8 +231,11 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
     let showsIntro: Bool
     /// Index (into the kept steps) to open on; 0 normally, later for debug captures.
     let startAt: Int
+    let numbering: TourNumbering?
+    let driver: TourDriver?
     let finish: (TourOutcome) -> Void
     let handOff: (Step) -> Void
+    let action: (Step) -> Void
     let reportHandOff: (HandOffTarget?) -> Void
 
     /// The steps that survived the on-screen check, latched when the tour opens.
@@ -214,11 +246,19 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
+    private var paused: Bool { driver?.isPaused ?? false }
+
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if let resolved, resolved.indices.contains(index) {
+            if let resolved, resolved.indices.contains(index), !paused {
                 ZStack(alignment: .topLeading) {
                     stepView(resolved[index], in: resolved)
+                    if let marker = driver?.tapMarker, let rect = rects[marker] {
+                        TourTapMarker()
+                            .position(x: rect.midX, y: rect.midY)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
                 // Reduce Motion: swap whole steps with a crossfade instead of
@@ -229,7 +269,12 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .onAppear(perform: freeze)
-        .onChange(of: handOffTarget, initial: true) { _, target in reportHandOff(target) }
+        .onChange(of: handOffTarget, initial: true) { _, target in reportHandOff(paused ? nil : target) }
+        .onChange(of: paused) { _, isPaused in reportHandOff(isPaused ? nil : handOffTarget) }
+        .onChange(of: index) { _, _ in reportCurrent() }
+        .onChange(of: driver?.advanceRequests ?? 0) { _, _ in
+            if let resolved { advance(in: resolved) }
+        }
         .task(id: index) {
             // Let the card land before VoiceOver moves to it.
             try? await Task.sleep(for: .milliseconds(350))
@@ -241,14 +286,22 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
 
     private func freeze() {
         guard resolved == nil else { return }
-        let screen = CGRect(origin: .zero, size: size)
+        // Keep a step whose target is on the page at all: one below the fold is
+        // scrolled into view by its screen (it watches `driver`) when its turn comes.
         let kept = steps.filter { step in
             if TourStepStyle(step.kind.rawValue) == .center { return true }
             guard let rect = target(of: step) else { return false }
-            return rect.width > 0 && rect.height > 0 && screen.intersects(rect)
+            return rect.width > 0 && rect.height > 0
         }
         resolved = kept
         if kept.isEmpty { finish(.completed) } else { index = min(max(startAt, 0), kept.count - 1) }
+        reportCurrent()
+    }
+
+    private func reportCurrent() {
+        guard let resolved, resolved.indices.contains(index) else { return }
+        let step = resolved[index]
+        driver?.report(stepID: step.id, anchor: step.anchor.flatMap(TourAnchorID.init(rawValue:)))
     }
 
     private func target(of step: Step) -> CGRect? {
@@ -282,9 +335,11 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
     private var handOffTarget: HandOffTarget? {
         guard let resolved, resolved.indices.contains(index) else { return nil }
         let step = resolved[index]
-        guard TourStepStyle(step.kind.rawValue) == .handOff, let rect = target(of: step) else { return nil }
+        let style = TourStepStyle(step.kind.rawValue)
+        guard style.passesTaps, let rect = target(of: step) else { return nil }
         let hole = rect.insetBy(dx: -TourMetrics.holePadding, dy: -TourMetrics.holePadding)
-        return HandOffTarget(hole: hole.offsetBy(dx: globalOrigin.x, dy: globalOrigin.y), stepID: step.id)
+        return HandOffTarget(hole: hole.offsetBy(dx: globalOrigin.x, dy: globalOrigin.y), stepID: step.id,
+                             endsTour: style == .handOff)
     }
 
     // MARK: Step view
@@ -299,17 +354,17 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         let hasIntro = showsIntro && steps.first.map { TourStepStyle($0.kind.rawValue) == .center } == true
         let isIntro = hasIntro && index == 0
         let isLast = index == steps.count - 1
-        let counted = steps.count - (hasIntro ? 1 : 0)
-        let number = index + 1 - (hasIntro ? 1 : 0)
+        let counted = numbering?.total ?? steps.count - (hasIntro ? 1 : 0)
+        let number = index + 1 - (hasIntro ? 1 : 0) + (numbering?.offset ?? 0)
         let eyebrow = isIntro ? "Quick tour" : "Step \(number) of \(counted)"
-        let passThrough = style == .handOff && spot != nil
+        let passThrough = style.passesTaps && spot != nil
 
         let hole = spot.map { $0.insetBy(dx: -TourMetrics.holePadding, dy: -TourMetrics.holePadding) }
             ?? CGRect(x: size.width / 2, y: size.height / 2, width: 0, height: 0)
 
         // The dimming. Never hit-tested: taps are the catcher's business.
         TourScrimShape(hole: hole)
-            .fill(Color.black.opacity(0.6), style: FillStyle(eoFill: true))
+            .fill(Color.black.opacity(0.7), style: FillStyle(eoFill: true))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
 
@@ -350,10 +405,17 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
 
     private func primaryAction(style: TourStepStyle, step: Step, isIntro: Bool, isLast: Bool, steps: [Step]) -> (String, () -> Void)? {
         if isIntro { return ("Let's go", { advance(in: steps) }) }
-        if style == .handOff {
+        switch style {
+        case .handOff:
             // VoiceOver activates elements without a touch, so the pass-through tap
             // never registers; give it an explicit way through instead.
             return voiceOverEnabled ? ("Open", { handOff(step) }) : nil
+        case .action:
+            return voiceOverEnabled ? ("Next", { advance(in: steps) }) : nil
+        case .demo:
+            guard driver?.demoReady ?? true else { return nil }
+        default:
+            break
         }
         return (isLast ? "Done" : "Next", { advance(in: steps) })
     }
@@ -494,6 +556,28 @@ struct TourScrimShape: Shape {
             path.addRoundedRect(in: hole, cornerSize: CGSize(width: r, height: r), style: .continuous)
         }
         return path
+    }
+}
+
+/// Genie's "finger" while it taps something itself in a demo: a white dot with a
+/// ring that keeps rippling out.
+private struct TourTapMarker: View {
+    @State private var ripple = false
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.white.opacity(ripple ? 0 : 0.6), lineWidth: 2)
+                .frame(width: 30, height: 30)
+                .scaleEffect(ripple ? 1.9 : 0.9)
+            Circle()
+                .fill(Color.white.opacity(0.85))
+                .frame(width: 24, height: 24)
+                .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 1.1).repeatForever(autoreverses: false)) { ripple = true }
+        }
     }
 }
 

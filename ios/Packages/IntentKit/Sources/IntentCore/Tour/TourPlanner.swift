@@ -15,6 +15,10 @@ public struct TourContext: Equatable, Sendable {
     public var firstName: String?
     /// "Today", for telling a next session tomorrow from one later in the week.
     public var now: Date
+    /// Today's session ("Upper A") on a training day.
+    public var todayLabel: String?
+    /// The next session's name ("Lower A") on a rest day.
+    public var nextSessionLabel: String?
 
     public init(
         mode: Mode,
@@ -23,7 +27,9 @@ public struct TourContext: Equatable, Sendable {
         todayIsTraining: Bool,
         nextSessionDate: Date? = nil,
         firstName: String? = nil,
-        now: Date = Date()
+        now: Date = Date(),
+        todayLabel: String? = nil,
+        nextSessionLabel: String? = nil
     ) {
         self.mode = mode
         self.hasProgram = hasProgram
@@ -32,6 +38,8 @@ public struct TourContext: Equatable, Sendable {
         self.nextSessionDate = nextSessionDate
         self.firstName = firstName
         self.now = now
+        self.todayLabel = todayLabel
+        self.nextSessionLabel = nextSessionLabel
     }
 }
 
@@ -43,8 +51,17 @@ public struct TourStep: Equatable, Sendable, Identifiable {
         case info
         /// Centred card, no spotlight.
         case center
-        /// The user taps the real highlighted element to continue (ends the tour).
+        /// The user taps the highlighted tab to continue; the tour carries on in the
+        /// tab it opens (the next chapter), or ends if there is none.
         case handOff
+        /// The user taps the real highlighted element (no Next); the screen that owns
+        /// it moves the tour on once its change has happened.
+        case action
+        /// Next, or tap the highlighted element for a detour (the tour hides until the
+        /// user comes back).
+        case optionalAction
+        /// Genie is doing something on screen: no Next until the screen says it's done.
+        case demo
     }
 
     public var id: String
@@ -60,28 +77,50 @@ public struct TourStep: Equatable, Sendable, Identifiable {
     }
 }
 
-/// Builds the adaptive first-visit tour (at most 5 steps):
-///
-/// 1. `intro`        centred card; tone set by mode / calibration.
-/// 2. `today`        today's session, the rest day + next session, or the build shortcut.
-/// 3. `dailyCheckin` AI mode only.
-/// 4. `calibration`  calibration only: what this week is.
-/// 5. `programTab`   hand-off to the Program tab, only with a program.
-///
-/// Anchor strings are `TourAnchorID` raw values. The overlay drops any step
-/// whose anchor isn't on screen, so planning one here is never a dead end.
-public enum TourPlanner {
-    public static let maxSteps = 5
+/// The three chapters of the first-visit tour. Home runs first; its last step hands
+/// off to the Program tab, which runs the Program chapter, whose last step hands off
+/// to Nutrition. Skipping anywhere ends the whole tour.
+public enum TourChapter: String, Sendable, CaseIterable {
+    case home, program, nutrition
+}
 
+/// Builds the adaptive first-visit tour.
+///
+/// Home: `intro` → `today` → `dailyCheckin` (AI) → `goalProgress` → `programTab` (with a program).
+/// Program: `programOverview` → `dayPills` → `exerciseList` → `progressButton` → `nutritionTab`.
+/// Nutrition: its own intro, the calorie card, the meals, then Genie's demo day.
+///
+/// Anchor strings are `TourAnchorID` raw values. The overlay drops any info step
+/// whose anchor isn't on the page, so planning one here is never a dead end.
+public enum TourPlanner {
     /// `TourAnchorID` raw values (IntentCore can't import IntentDesign).
     public enum Anchor {
         public static let todayHero = "todayHero"
         public static let weekStrip = "weekStrip"
         public static let dailyCheckin = "dailyCheckin"
+        public static let goalProgress = "goalProgress"
         public static let programTab = "programTab"
+        public static let dayPills = "dayPills"
+        public static let exerciseList = "exerciseList"
+        public static let progressButton = "progressButton"
+        public static let nutritionTab = "nutritionTab"
+        public static let caloriesCard = "caloriesCard"
+        public static let nutritionMeals = "nutritionMeals"
+        public static let nutritionFirstOption = "nutritionFirstOption"
+        public static let nutritionDictation = "nutritionDictation"
     }
 
+    /// Home's longest chapter (intro + four).
+    public static let maxSteps = 5
+
+    // MARK: Home
+
+    /// The Home chapter (kept as `steps(for:)` for the existing callers).
     public static func steps(for context: TourContext, calendar: Calendar = .current) -> [TourStep] {
+        homeSteps(for: context, calendar: calendar)
+    }
+
+    public static func homeSteps(for context: TourContext, calendar: Calendar = .current) -> [TourStep] {
         var steps: [TourStep] = []
 
         steps.append(TourStep(id: "intro", kind: .center, anchor: nil, text: introText(context)))
@@ -90,25 +129,24 @@ public enum TourPlanner {
         if context.mode == .ai {
             steps.append(TourStep(
                 id: "dailyCheckin", kind: .info, anchor: Anchor.dailyCheckin,
-                text: "One tap a day keeps your plan tuned to you."
+                text: "Log your weight and steps here each day. I'll use them to fine-tune your plan."
             ))
         }
 
-        if context.isCalibrating {
-            steps.append(TourStep(
-                id: "calibration", kind: .center, anchor: nil,
-                text: "This week I'm just watching how you train. I'll prep a quick briefing before each session, and after a week you can ask me for your review."
-            ))
-        }
+        steps.append(TourStep(
+            id: "goalProgress", kind: .info, anchor: Anchor.goalProgress,
+            text: "Here you can see your progress toward your goal. Watch it fill up week by week."
+        ))
 
         if context.hasProgram {
             steps.append(TourStep(
                 id: "programTab", kind: .handOff, anchor: Anchor.programTab,
-                text: "Your whole week lives here. Tap to have a look."
+                text: context.mode == .ai
+                    ? "Here's the program I built for you. Start workouts and see your full plan here."
+                    : "Your program lives here. Tap to have a look."
             ))
         }
-
-        return Array(steps.prefix(maxSteps))
+        return steps
     }
 
     static func introText(_ context: TourContext) -> String {
@@ -121,15 +159,19 @@ public enum TourPlanner {
 
     static func todayStep(_ context: TourContext, calendar: Calendar) -> TourStep {
         if context.hasProgram && context.todayIsTraining {
-            return TourStep(
-                id: "today", kind: .info, anchor: Anchor.todayHero,
-                text: "Today's session is ready. Tap Start when you're at the gym."
-            )
+            var text = "Here's where you can start today's workout."
+            if let label = context.todayLabel?.trimmingCharacters(in: .whitespaces), !label.isEmpty {
+                text += " Today it's \(label)."
+            }
+            return TourStep(id: "today", kind: .info, anchor: Anchor.todayHero, text: text)
         }
         if context.hasProgram {
             var text = "Today's a rest day."
-            if let next = nextSessionPhrase(context, calendar: calendar) {
-                text += " Your next session is \(next)."
+            let when = nextSessionPhrase(context, calendar: calendar)
+            if let label = context.nextSessionLabel?.trimmingCharacters(in: .whitespaces), !label.isEmpty, let when {
+                text += " Next up: \(label), \(when)."
+            } else if let when {
+                text += " Your next session is \(when)."
             }
             return TourStep(id: "today", kind: .info, anchor: Anchor.weekStrip, text: text)
         }
@@ -153,5 +195,70 @@ public enum TourPlanner {
         let symbols = cal.weekdaySymbols
         guard (1...symbols.count).contains(weekday) else { return nil }
         return symbols[weekday - 1]
+    }
+
+    // MARK: Program
+
+    /// The Program chapter, run on the Program tab after Home's hand-off.
+    public static func programSteps(mode: TourContext.Mode) -> [TourStep] {
+        [
+            TourStep(id: "programOverview", kind: .center, anchor: nil,
+                     text: "This is your program page: your training days, every exercise, and your progress, all in one place."),
+            TourStep(id: "dayPills", kind: .action, anchor: Anchor.dayPills,
+                     text: "Each of these is a training day. Tap one to see its exercises."),
+            TourStep(id: "exerciseList", kind: .info, anchor: Anchor.exerciseList,
+                     text: "These are that day's exercises, with your sets and reps."),
+            TourStep(id: "progressButton", kind: .optionalAction, anchor: Anchor.progressButton,
+                     text: "Your progress charts live here. Have a peek, or carry on."),
+            TourStep(id: "nutritionTab", kind: .handOff, anchor: Anchor.nutritionTab,
+                     text: "Next up: your meals. Tap Nutrition."),
+        ]
+    }
+
+    // MARK: Nutrition
+
+    /// Step ids the Nutrition screen choreographs (Genie's demo day).
+    public enum NutritionStep {
+        public static let intro = "nutritionIntro"
+        public static let calories = "nutritionCalories"
+        public static let macros = "nutritionMacros"
+        public static let meals = "nutritionMeals"
+        public static let demoBreakfast = "demoBreakfast"
+        public static let demoNextMeal = "demoNextMeal"
+        public static let demoLunch = "demoLunch"
+        public static let demoLunchResult = "demoLunchResult"
+        public static let demoDinner = "demoDinner"
+        public static let demoDinnerResult = "demoDinnerResult"
+        public static let demoReset = "demoReset"
+    }
+
+    /// The Nutrition chapter: the calorie card, the meals, then Genie logs an example
+    /// day (in a sandbox, never the user's real log) and wipes it in front of them.
+    public static func nutritionSteps() -> [TourStep] {
+        typealias S = NutritionStep
+        return [
+            TourStep(id: S.intro, kind: .center, anchor: nil,
+                     text: "This is your food diary. Log what you eat and I'll keep your plan on track."),
+            TourStep(id: S.calories, kind: .action, anchor: Anchor.caloriesCard,
+                     text: "Here are today's calories: what you've eaten and what's left. Tap here to view the details."),
+            TourStep(id: S.macros, kind: .info, anchor: Anchor.caloriesCard,
+                     text: "Here you'll see your macros: protein, carbs and fat for the day."),
+            TourStep(id: S.meals, kind: .info, anchor: Anchor.nutritionMeals,
+                     text: "Log your meals here. Pick whichever option you like best."),
+            TourStep(id: S.demoBreakfast, kind: .demo, anchor: Anchor.nutritionFirstOption,
+                     text: "Let me show you how I'd log my day. Oats and berries, my favourite!"),
+            TourStep(id: S.demoNextMeal, kind: .demo, anchor: Anchor.nutritionMeals,
+                     text: "On to lunch."),
+            TourStep(id: S.demoLunch, kind: .demo, anchor: Anchor.nutritionDictation,
+                     text: "Lunch was chicken and rice, but I only had half the chicken, and a Coke."),
+            TourStep(id: S.demoLunchResult, kind: .info, anchor: Anchor.nutritionMeals,
+                     text: "See, here you can see the adjustments made to the meal."),
+            TourStep(id: S.demoDinner, kind: .demo, anchor: Anchor.nutritionDictation,
+                     text: "Sometimes life happens. Tonight I went off-plan with a kebab and fries."),
+            TourStep(id: S.demoDinnerResult, kind: .info, anchor: Anchor.nutritionMeals,
+                     text: "Done. Whatever you eat, just tell me."),
+            TourStep(id: S.demoReset, kind: .demo, anchor: Anchor.caloriesCard,
+                     text: "That was my example day. I've cleared it all, so your log starts fresh."),
+        ]
     }
 }
