@@ -1,0 +1,188 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "job_mock_first_checkin",
+    "status": "succeeded",
+    "result": {
+      "review": {
+        "id": 12,
+        "programId": 41,
+        "kind": "review",
+        "calibrationDay": 8,
+        "illOrInjured": false,
+        "painDescription": "Front of my left shoulder on the incline press, at the bottom.",
+        "problemExercises": [
+          {
+            "dayNumber": 2,
+            "exercise": "Leg Press",
+            "reason": "no_equipment"
+          }
+        ],
+        "techniqueConfidence": 3,
+        "scheduleFits": false,
+        "trainingWeekdays": [
+          "tue",
+          "thu",
+          "sat",
+          "sun"
+        ],
+        "sessionLengthFits": false,
+        "minutesToCut": 10,
+        "nutritionFitsSchedule": "no",
+        "mealOrder": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "hasNutritionPreferences": true,
+        "nutritionPreferences": "No fish please, and more rice at dinner.",
+        "trackingEase": 4,
+        "hunger": 3,
+        "notes": null,
+        "nutritionSustainable": null,
+        "anythingChanged": null,
+        "measured": {
+          "windowStart": "{{date:-7}}",
+          "windowEnd": "{{date:-1}}",
+          "averageWeight": 81.4,
+          "weightUnit": "kg",
+          "weighIns": 5,
+          "nutritionDaysLogged": 6,
+          "averageCalories": 2310,
+          "calorieTarget": 2400,
+          "loggedSessions": 3,
+          "plannedSessions": 4,
+          "missedDays": [
+            "Lower B"
+          ]
+        },
+        "checks": {
+          "allMet": false,
+          "windowStart": "{{date:-7}}",
+          "windowEnd": "{{date:-1}}",
+          "fullRotation": {
+            "met": false,
+            "logged": 3,
+            "planned": 4,
+            "missingDays": [
+              "Lower B"
+            ]
+          },
+          "weighIns": {
+            "met": true,
+            "count": 5,
+            "required": 3
+          },
+          "nutritionLogs": {
+            "met": true,
+            "count": 6,
+            "required": 3
+          }
+        },
+        "verdict": "pass",
+        "reasons": [
+          "Three of four sessions logged",
+          "Five weigh-ins",
+          "Leg press not available"
+        ],
+        "workOn": [
+          "Log Lower B even when it runs short",
+          "Keep the same setup on the hack squat"
+        ],
+        "exerciseSwaps": [
+          {
+            "dayNumber": 2,
+            "dayLabel": "Lower A",
+            "replaced": "Leg Press",
+            "replacement": {
+              "name": "Belt Squat",
+              "sets": 3,
+              "reps": "10-12",
+              "rpe": null,
+              "restSeconds": 120,
+              "cue": "Sit tall, drive through mid-foot",
+              "muscle": "quads",
+              "secondaryMuscle": "glutes",
+              "isUnilateral": false
+            },
+            "why": "No leg press at your gym - same quads, same pattern."
+          }
+        ],
+        "appliedChanges": {
+          "schedule": {
+            "before": [
+              "mon",
+              "tue",
+              "thu",
+              "fri"
+            ],
+            "after": [
+              "tue",
+              "thu",
+              "sat",
+              "sun"
+            ],
+            "restructured": false
+          },
+          "sessionTrim": {
+            "requestedMinutes": 10,
+            "days": [
+              {
+                "dayNumber": 1,
+                "label": "Upper A",
+                "beforeMinutes": 70,
+                "afterMinutes": 60
+              },
+              {
+                "dayNumber": 2,
+                "label": "Lower A",
+                "beforeMinutes": 65,
+                "afterMinutes": 55
+              },
+              {
+                "dayNumber": 3,
+                "label": "Upper B",
+                "beforeMinutes": 70,
+                "afterMinutes": 60
+              },
+              {
+                "dayNumber": 4,
+                "label": "Lower B",
+                "beforeMinutes": 60,
+                "afterMinutes": 50
+              }
+            ]
+          },
+          "mealOrder": [
+            1,
+            0,
+            2,
+            3
+          ],
+          "mealOptionChanges": [
+            {
+              "mealIndex": 3,
+              "mealLabel": "Dinner",
+              "replacedOptionName": "Salmon and potatoes",
+              "newOptionId": "d-chicken-stirfry",
+              "newOptionName": "Chicken stir-fry",
+              "kcalBefore": 640,
+              "kcalAfter": 655,
+              "why": "You asked for no fish."
+            }
+          ],
+          "declinedPreference": null
+        },
+        "messageToUser": "Solid first week, Alex. You got three of four sessions in and weighed in five times, which gives me a clean starting point. I've swapped the leg press since your gym doesn't have one, moved you to Tuesday, Thursday, Saturday and Sunday, and trimmed every session by ten minutes. Keep logging your meals the way you did this week.",
+        "nextProgramId": 42,
+        "resumedAt": null,
+        "submittedAt": "{{datetime:0}}"
+      },
+      "updatedProgram": null
+    },
+    "error": null,
+    "createdAt": "{{datetime:0}}",
+    "completedAt": "{{datetime:0}}"
+  }
+}

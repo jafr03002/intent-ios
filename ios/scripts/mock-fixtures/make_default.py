@@ -165,7 +165,7 @@ CALIBRATION_STATUS = {
     "inCalibration": False, "calibrationDay": None, "startDate": "{{dow:mon:-5}}",
     "reviewOpensOn": None, "lastReviewDate": None, "autoExitOn": None, "reviewOpen": False,
     "reviewBlockedReason": "not_in_calibration", "nextReviewAvailableOn": None, "paused": False,
-    "autoExitDue": False, "checks": None, "sessions": [], "feedbackSummary": None, "latestReview": None,
+    "autoExitDue": False, "checks": None, "sessions": [], "feedbackSummary": None, "latestReview": None, "formContext": None,
 }
 
 SUBSCRIPTION = {"userId": USER, "plan": "pro", "status": "active", "stripeCustomerId": None,

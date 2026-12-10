@@ -1992,7 +1992,46 @@ extension Components {
                 case overallFeel
             }
         }
-        /// The review form. The per-session feedback is already known, so the form shows its summary (GET /calibration/status) and asks what has changed. When illOrInjured is true the rest may be left out - calibration pauses and nothing else is evaluated. Otherwise both nutrition answers are required.
+        /// An exercise that was a problem, picked from the program (CalibrationFormContext.programDays).
+        ///
+        /// - Remark: Generated from `#/components/schemas/CalibrationProblemExercise`.
+        public struct CalibrationProblemExercise: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CalibrationProblemExercise/dayNumber`.
+            public var dayNumber: Swift.Int
+            /// The exercise name exactly as in the program.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationProblemExercise/exercise`.
+            public var exercise: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CalibrationProblemExercise/reason`.
+            @frozen public enum ReasonPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case noEquipment = "no_equipment"
+                case noSetup = "no_setup"
+                case didntFeelRight = "didnt_feel_right"
+            }
+            /// - Remark: Generated from `#/components/schemas/CalibrationProblemExercise/reason`.
+            public var reason: Components.Schemas.CalibrationProblemExercise.ReasonPayload
+            /// Creates a new `CalibrationProblemExercise`.
+            ///
+            /// - Parameters:
+            ///   - dayNumber:
+            ///   - exercise: The exercise name exactly as in the program.
+            ///   - reason:
+            public init(
+                dayNumber: Swift.Int,
+                exercise: Swift.String,
+                reason: Components.Schemas.CalibrationProblemExercise.ReasonPayload
+            ) {
+                self.dayNumber = dayNumber
+                self.exercise = exercise
+                self.reason = reason
+            }
+            public enum CodingKeys: String, CodingKey {
+                case dayNumber
+                case exercise
+                case reason
+            }
+        }
+        /// The first check-in form (ai-skills/i-first-check-in-engine.md). When illOrInjured is true the rest may be left out - calibration pauses and nothing else is evaluated. Otherwise techniqueConfidence, scheduleFits, sessionLengthFits, nutritionFitsSchedule, hasNutritionPreferences, trackingEase and hunger are required, plus each follow-up its answer opens: trainingWeekdays when scheduleFits is false, minutesToCut when sessionLengthFits is false, mealOrder when nutritionFitsSchedule is false, nutritionPreferences when hasNutritionPreferences is true.
         ///
         ///
         /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput`.
@@ -2001,27 +2040,72 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/illOrInjured`.
             public var illOrInjured: Swift.Bool
-            /// How sustainable does the nutrition plan feel long term?
+            /// Did any exercise cause pain, not just soreness? Which one, and where? Null or empty = no pain.
             ///
-            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/nutritionSustainable`.
-            public var nutritionSustainable: Swift.Int?
-            /// Does it fit your schedule?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/painDescription`.
+            public var painDescription: Swift.String?
+            /// Which exercises were a problem, with a reason. Empty = none.
             ///
-            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/nutritionFitsSchedule`.
-            @frozen public enum NutritionFitsSchedulePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case yes = "yes"
-                case mostly = "mostly"
-                case no = "no"
-                case _empty_ = ""
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/problemExercises`.
+            public var problemExercises: [Components.Schemas.CalibrationProblemExercise]?
+            /// How confident do you feel in your technique?
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/techniqueConfidence`.
+            public var techniqueConfidence: Swift.Int?
+            /// Did the training days fit your schedule?
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/scheduleFits`.
+            public var scheduleFits: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/TrainingWeekdaysPayload`.
+            @frozen public enum TrainingWeekdaysPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case mon = "mon"
+                case tue = "tue"
+                case wed = "wed"
+                case thu = "thu"
+                case fri = "fri"
+                case sat = "sat"
+                case sun = "sun"
             }
-            /// Does it fit your schedule?
+            /// When scheduleFits is false, the weekdays they can train (like onboarding). Any count; the program is restructured when it differs from the number of program days.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/trainingWeekdays`.
+            public typealias TrainingWeekdaysPayload = [Components.Schemas.CalibrationReviewInput.TrainingWeekdaysPayloadPayload]
+            /// When scheduleFits is false, the weekdays they can train (like onboarding). Any count; the program is restructured when it differs from the number of program days.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/trainingWeekdays`.
+            public var trainingWeekdays: Components.Schemas.CalibrationReviewInput.TrainingWeekdaysPayload?
+            /// Did the session length fit the time you have?
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/sessionLengthFits`.
+            public var sessionLengthFits: Swift.Bool?
+            /// When sessionLengthFits is false, minutes to shave off the sessions (slider bounds in CalibrationFormContext.sessionLength).
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/minutesToCut`.
+            public var minutesToCut: Swift.Int?
+            /// Does the nutrition fit your schedule?
             ///
             /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/nutritionFitsSchedule`.
-            public var nutritionFitsSchedule: Components.Schemas.CalibrationReviewInput.NutritionFitsSchedulePayload?
-            /// Has anything changed since your sessions? (shown under the session summary)
+            public var nutritionFitsSchedule: Swift.Bool?
+            /// When nutritionFitsSchedule is false, every meal's mealIndex (CalibrationFormContext.meals) in the order they want to eat them. Rejected with 400 if the pre-workout meal is last.
             ///
-            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/anythingChanged`.
-            public var anythingChanged: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/mealOrder`.
+            public var mealOrder: [Swift.Int]?
+            /// Do you have nutrition preferences?
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/hasNutritionPreferences`.
+            public var hasNutritionPreferences: Swift.Bool?
+            /// When hasNutritionPreferences is true, the changes they'd like to the diet.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/nutritionPreferences`.
+            public var nutritionPreferences: Swift.String?
+            /// How easy was it to track your food?
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/trackingEase`.
+            public var trackingEase: Swift.Int?
+            /// How was your hunger and appetite?
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/hunger`.
+            public var hunger: Swift.Int?
             /// Anything else your coach should know?
             ///
             /// - Remark: Generated from `#/components/schemas/CalibrationReviewInput/notes`.
@@ -2030,29 +2114,515 @@ extension Components {
             ///
             /// - Parameters:
             ///   - illOrInjured: Are you ill, or injured to the point where you can't train?
-            ///   - nutritionSustainable: How sustainable does the nutrition plan feel long term?
-            ///   - nutritionFitsSchedule: Does it fit your schedule?
-            ///   - anythingChanged: Has anything changed since your sessions? (shown under the session summary)
+            ///   - painDescription: Did any exercise cause pain, not just soreness? Which one, and where? Null or empty = no pain.
+            ///   - problemExercises: Which exercises were a problem, with a reason. Empty = none.
+            ///   - techniqueConfidence: How confident do you feel in your technique?
+            ///   - scheduleFits: Did the training days fit your schedule?
+            ///   - trainingWeekdays: When scheduleFits is false, the weekdays they can train (like onboarding). Any count; the program is restructured when it differs from the number of program days.
+            ///   - sessionLengthFits: Did the session length fit the time you have?
+            ///   - minutesToCut: When sessionLengthFits is false, minutes to shave off the sessions (slider bounds in CalibrationFormContext.sessionLength).
+            ///   - nutritionFitsSchedule: Does the nutrition fit your schedule?
+            ///   - mealOrder: When nutritionFitsSchedule is false, every meal's mealIndex (CalibrationFormContext.meals) in the order they want to eat them. Rejected with 400 if the pre-workout meal is last.
+            ///   - hasNutritionPreferences: Do you have nutrition preferences?
+            ///   - nutritionPreferences: When hasNutritionPreferences is true, the changes they'd like to the diet.
+            ///   - trackingEase: How easy was it to track your food?
+            ///   - hunger: How was your hunger and appetite?
             ///   - notes: Anything else your coach should know?
             public init(
                 illOrInjured: Swift.Bool,
-                nutritionSustainable: Swift.Int? = nil,
-                nutritionFitsSchedule: Components.Schemas.CalibrationReviewInput.NutritionFitsSchedulePayload? = nil,
-                anythingChanged: Swift.String? = nil,
+                painDescription: Swift.String? = nil,
+                problemExercises: [Components.Schemas.CalibrationProblemExercise]? = nil,
+                techniqueConfidence: Swift.Int? = nil,
+                scheduleFits: Swift.Bool? = nil,
+                trainingWeekdays: Components.Schemas.CalibrationReviewInput.TrainingWeekdaysPayload? = nil,
+                sessionLengthFits: Swift.Bool? = nil,
+                minutesToCut: Swift.Int? = nil,
+                nutritionFitsSchedule: Swift.Bool? = nil,
+                mealOrder: [Swift.Int]? = nil,
+                hasNutritionPreferences: Swift.Bool? = nil,
+                nutritionPreferences: Swift.String? = nil,
+                trackingEase: Swift.Int? = nil,
+                hunger: Swift.Int? = nil,
                 notes: Swift.String? = nil
             ) {
                 self.illOrInjured = illOrInjured
-                self.nutritionSustainable = nutritionSustainable
+                self.painDescription = painDescription
+                self.problemExercises = problemExercises
+                self.techniqueConfidence = techniqueConfidence
+                self.scheduleFits = scheduleFits
+                self.trainingWeekdays = trainingWeekdays
+                self.sessionLengthFits = sessionLengthFits
+                self.minutesToCut = minutesToCut
                 self.nutritionFitsSchedule = nutritionFitsSchedule
-                self.anythingChanged = anythingChanged
+                self.mealOrder = mealOrder
+                self.hasNutritionPreferences = hasNutritionPreferences
+                self.nutritionPreferences = nutritionPreferences
+                self.trackingEase = trackingEase
+                self.hunger = hunger
                 self.notes = notes
             }
             public enum CodingKeys: String, CodingKey {
                 case illOrInjured
-                case nutritionSustainable
+                case painDescription
+                case problemExercises
+                case techniqueConfidence
+                case scheduleFits
+                case trainingWeekdays
+                case sessionLengthFits
+                case minutesToCut
                 case nutritionFitsSchedule
-                case anythingChanged
+                case mealOrder
+                case hasNutritionPreferences
+                case nutritionPreferences
+                case trackingEase
+                case hunger
                 case notes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CalibrationFormProgramDay`.
+        public struct CalibrationFormProgramDay: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormProgramDay/dayNumber`.
+            public var dayNumber: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormProgramDay/label`.
+            public var label: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormProgramDay/estimatedDurationMinutes`.
+            public var estimatedDurationMinutes: Swift.Int?
+            /// Exercise names (checklist rows left out) - the problem-exercise picker.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormProgramDay/exercises`.
+            public var exercises: [Swift.String]
+            /// Creates a new `CalibrationFormProgramDay`.
+            ///
+            /// - Parameters:
+            ///   - dayNumber:
+            ///   - label:
+            ///   - estimatedDurationMinutes:
+            ///   - exercises: Exercise names (checklist rows left out) - the problem-exercise picker.
+            public init(
+                dayNumber: Swift.Int,
+                label: Swift.String? = nil,
+                estimatedDurationMinutes: Swift.Int? = nil,
+                exercises: [Swift.String]
+            ) {
+                self.dayNumber = dayNumber
+                self.label = label
+                self.estimatedDurationMinutes = estimatedDurationMinutes
+                self.exercises = exercises
+            }
+            public enum CodingKeys: String, CodingKey {
+                case dayNumber
+                case label
+                case estimatedDurationMinutes
+                case exercises
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CalibrationFormMeal`.
+        public struct CalibrationFormMeal: Codable, Hashable, Sendable {
+            /// Stable meal id to send back in mealOrder.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormMeal/mealIndex`.
+            public var mealIndex: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormMeal/label`.
+            public var label: Swift.String
+            /// This meal can't be placed last.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormMeal/preWorkout`.
+            public var preWorkout: Swift.Bool
+            /// Creates a new `CalibrationFormMeal`.
+            ///
+            /// - Parameters:
+            ///   - mealIndex: Stable meal id to send back in mealOrder.
+            ///   - label:
+            ///   - preWorkout: This meal can't be placed last.
+            public init(
+                mealIndex: Swift.Int,
+                label: Swift.String,
+                preWorkout: Swift.Bool
+            ) {
+                self.mealIndex = mealIndex
+                self.label = label
+                self.preWorkout = preWorkout
+            }
+            public enum CodingKeys: String, CodingKey {
+                case mealIndex
+                case label
+                case preWorkout
+            }
+        }
+        /// Measured, not asked - shown on the form and given to the coach.
+        ///
+        /// - Remark: Generated from `#/components/schemas/CalibrationMeasured`.
+        public struct CalibrationMeasured: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/windowStart`.
+            public var windowStart: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/windowEnd`.
+            public var windowEnd: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/averageWeight`.
+            public var averageWeight: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/weightUnit`.
+            public var weightUnit: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/weighIns`.
+            public var weighIns: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/nutritionDaysLogged`.
+            public var nutritionDaysLogged: Swift.Int
+            /// Average over the logged days only.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/averageCalories`.
+            public var averageCalories: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/calorieTarget`.
+            public var calorieTarget: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/loggedSessions`.
+            public var loggedSessions: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/plannedSessions`.
+            public var plannedSessions: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationMeasured/missedDays`.
+            public var missedDays: [Swift.String]
+            /// Creates a new `CalibrationMeasured`.
+            ///
+            /// - Parameters:
+            ///   - windowStart:
+            ///   - windowEnd:
+            ///   - averageWeight:
+            ///   - weightUnit:
+            ///   - weighIns:
+            ///   - nutritionDaysLogged:
+            ///   - averageCalories: Average over the logged days only.
+            ///   - calorieTarget:
+            ///   - loggedSessions:
+            ///   - plannedSessions:
+            ///   - missedDays:
+            public init(
+                windowStart: Swift.String,
+                windowEnd: Swift.String,
+                averageWeight: Swift.Double? = nil,
+                weightUnit: Swift.String,
+                weighIns: Swift.Int,
+                nutritionDaysLogged: Swift.Int,
+                averageCalories: Swift.Int? = nil,
+                calorieTarget: Swift.Int? = nil,
+                loggedSessions: Swift.Int,
+                plannedSessions: Swift.Int,
+                missedDays: [Swift.String]
+            ) {
+                self.windowStart = windowStart
+                self.windowEnd = windowEnd
+                self.averageWeight = averageWeight
+                self.weightUnit = weightUnit
+                self.weighIns = weighIns
+                self.nutritionDaysLogged = nutritionDaysLogged
+                self.averageCalories = averageCalories
+                self.calorieTarget = calorieTarget
+                self.loggedSessions = loggedSessions
+                self.plannedSessions = plannedSessions
+                self.missedDays = missedDays
+            }
+            public enum CodingKeys: String, CodingKey {
+                case windowStart
+                case windowEnd
+                case averageWeight
+                case weightUnit
+                case weighIns
+                case nutritionDaysLogged
+                case averageCalories
+                case calorieTarget
+                case loggedSessions
+                case plannedSessions
+                case missedDays
+            }
+        }
+        /// The minutes-to-cut slider.
+        ///
+        /// - Remark: Generated from `#/components/schemas/CalibrationSessionLength`.
+        public struct CalibrationSessionLength: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionLength/averageEstimatedMinutes`.
+            public var averageEstimatedMinutes: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionLength/minMinutesToCut`.
+            public var minMinutesToCut: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionLength/maxMinutesToCut`.
+            public var maxMinutesToCut: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionLength/step`.
+            public var step: Swift.Int
+            /// Creates a new `CalibrationSessionLength`.
+            ///
+            /// - Parameters:
+            ///   - averageEstimatedMinutes:
+            ///   - minMinutesToCut:
+            ///   - maxMinutesToCut:
+            ///   - step:
+            public init(
+                averageEstimatedMinutes: Swift.Int? = nil,
+                minMinutesToCut: Swift.Int,
+                maxMinutesToCut: Swift.Int,
+                step: Swift.Int
+            ) {
+                self.averageEstimatedMinutes = averageEstimatedMinutes
+                self.minMinutesToCut = minMinutesToCut
+                self.maxMinutesToCut = maxMinutesToCut
+                self.step = step
+            }
+            public enum CodingKeys: String, CodingKey {
+                case averageEstimatedMinutes
+                case minMinutesToCut
+                case maxMinutesToCut
+                case step
+            }
+        }
+        /// Everything the first check-in form needs to draw its pickers.
+        ///
+        /// - Remark: Generated from `#/components/schemas/CalibrationFormContext`.
+        public struct CalibrationFormContext: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormContext/programDays`.
+            public var programDays: [Components.Schemas.CalibrationFormProgramDay]
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormContext/TrainingWeekdaysPayload`.
+            @frozen public enum TrainingWeekdaysPayloadPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case mon = "mon"
+                case tue = "tue"
+                case wed = "wed"
+                case thu = "thu"
+                case fri = "fri"
+                case sat = "sat"
+                case sun = "sun"
+            }
+            /// The weekdays they train now (fixed schedule), to pre-select the day picker. Null for a rotating or unscheduled program.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormContext/trainingWeekdays`.
+            public typealias TrainingWeekdaysPayload = [Components.Schemas.CalibrationFormContext.TrainingWeekdaysPayloadPayload]
+            /// The weekdays they train now (fixed schedule), to pre-select the day picker. Null for a rotating or unscheduled program.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormContext/trainingWeekdays`.
+            public var trainingWeekdays: Components.Schemas.CalibrationFormContext.TrainingWeekdaysPayload?
+            /// The meals in their current order.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormContext/meals`.
+            public var meals: [Components.Schemas.CalibrationFormMeal]
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormContext/sessionLength`.
+            public var sessionLength: Components.Schemas.CalibrationSessionLength
+            /// - Remark: Generated from `#/components/schemas/CalibrationFormContext/measured`.
+            public var measured: Components.Schemas.CalibrationMeasured
+            /// Creates a new `CalibrationFormContext`.
+            ///
+            /// - Parameters:
+            ///   - programDays:
+            ///   - trainingWeekdays: The weekdays they train now (fixed schedule), to pre-select the day picker. Null for a rotating or unscheduled program.
+            ///   - meals: The meals in their current order.
+            ///   - sessionLength:
+            ///   - measured:
+            public init(
+                programDays: [Components.Schemas.CalibrationFormProgramDay],
+                trainingWeekdays: Components.Schemas.CalibrationFormContext.TrainingWeekdaysPayload? = nil,
+                meals: [Components.Schemas.CalibrationFormMeal],
+                sessionLength: Components.Schemas.CalibrationSessionLength,
+                measured: Components.Schemas.CalibrationMeasured
+            ) {
+                self.programDays = programDays
+                self.trainingWeekdays = trainingWeekdays
+                self.meals = meals
+                self.sessionLength = sessionLength
+                self.measured = measured
+            }
+            public enum CodingKeys: String, CodingKey {
+                case programDays
+                case trainingWeekdays
+                case meals
+                case sessionLength
+                case measured
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CalibrationScheduleChange`.
+        public struct CalibrationScheduleChange: Codable, Hashable, Sendable {
+            /// Weekdays before (null when it was rotating/unscheduled).
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationScheduleChange/before`.
+            public var before: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/CalibrationScheduleChange/after`.
+            public var after: [Swift.String]
+            /// The program was rebuilt for a different number of training days.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationScheduleChange/restructured`.
+            public var restructured: Swift.Bool
+            /// Creates a new `CalibrationScheduleChange`.
+            ///
+            /// - Parameters:
+            ///   - before: Weekdays before (null when it was rotating/unscheduled).
+            ///   - after:
+            ///   - restructured: The program was rebuilt for a different number of training days.
+            public init(
+                before: [Swift.String]? = nil,
+                after: [Swift.String],
+                restructured: Swift.Bool
+            ) {
+                self.before = before
+                self.after = after
+                self.restructured = restructured
+            }
+            public enum CodingKeys: String, CodingKey {
+                case before
+                case after
+                case restructured
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CalibrationSessionTrimDay`.
+        public struct CalibrationSessionTrimDay: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionTrimDay/dayNumber`.
+            public var dayNumber: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionTrimDay/label`.
+            public var label: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionTrimDay/beforeMinutes`.
+            public var beforeMinutes: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionTrimDay/afterMinutes`.
+            public var afterMinutes: Swift.Int?
+            /// Creates a new `CalibrationSessionTrimDay`.
+            ///
+            /// - Parameters:
+            ///   - dayNumber:
+            ///   - label:
+            ///   - beforeMinutes:
+            ///   - afterMinutes:
+            public init(
+                dayNumber: Swift.Int,
+                label: Swift.String? = nil,
+                beforeMinutes: Swift.Int? = nil,
+                afterMinutes: Swift.Int? = nil
+            ) {
+                self.dayNumber = dayNumber
+                self.label = label
+                self.beforeMinutes = beforeMinutes
+                self.afterMinutes = afterMinutes
+            }
+            public enum CodingKeys: String, CodingKey {
+                case dayNumber
+                case label
+                case beforeMinutes
+                case afterMinutes
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CalibrationSessionTrim`.
+        public struct CalibrationSessionTrim: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionTrim/requestedMinutes`.
+            public var requestedMinutes: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationSessionTrim/days`.
+            public var days: [Components.Schemas.CalibrationSessionTrimDay]
+            /// Creates a new `CalibrationSessionTrim`.
+            ///
+            /// - Parameters:
+            ///   - requestedMinutes:
+            ///   - days:
+            public init(
+                requestedMinutes: Swift.Int,
+                days: [Components.Schemas.CalibrationSessionTrimDay]
+            ) {
+                self.requestedMinutes = requestedMinutes
+                self.days = days
+            }
+            public enum CodingKeys: String, CodingKey {
+                case requestedMinutes
+                case days
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CalibrationMealOptionChange`.
+        public struct CalibrationMealOptionChange: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CalibrationMealOptionChange/mealIndex`.
+            public var mealIndex: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationMealOptionChange/mealLabel`.
+            public var mealLabel: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CalibrationMealOptionChange/replacedOptionName`.
+            public var replacedOptionName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CalibrationMealOptionChange/newOptionId`.
+            public var newOptionId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CalibrationMealOptionChange/newOptionName`.
+            public var newOptionName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CalibrationMealOptionChange/kcalBefore`.
+            public var kcalBefore: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationMealOptionChange/kcalAfter`.
+            public var kcalAfter: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CalibrationMealOptionChange/why`.
+            public var why: Swift.String
+            /// Creates a new `CalibrationMealOptionChange`.
+            ///
+            /// - Parameters:
+            ///   - mealIndex:
+            ///   - mealLabel:
+            ///   - replacedOptionName:
+            ///   - newOptionId:
+            ///   - newOptionName:
+            ///   - kcalBefore:
+            ///   - kcalAfter:
+            ///   - why:
+            public init(
+                mealIndex: Swift.Int,
+                mealLabel: Swift.String,
+                replacedOptionName: Swift.String,
+                newOptionId: Swift.String,
+                newOptionName: Swift.String,
+                kcalBefore: Swift.Int,
+                kcalAfter: Swift.Int,
+                why: Swift.String
+            ) {
+                self.mealIndex = mealIndex
+                self.mealLabel = mealLabel
+                self.replacedOptionName = replacedOptionName
+                self.newOptionId = newOptionId
+                self.newOptionName = newOptionName
+                self.kcalBefore = kcalBefore
+                self.kcalAfter = kcalAfter
+                self.why = why
+            }
+            public enum CodingKeys: String, CodingKey {
+                case mealIndex
+                case mealLabel
+                case replacedOptionName
+                case newOptionId
+                case newOptionName
+                case kcalBefore
+                case kcalAfter
+                case why
+            }
+        }
+        /// What the first check-in changed beyond exercise swaps. Every field is null/empty when nothing changed.
+        ///
+        /// - Remark: Generated from `#/components/schemas/CalibrationAppliedChanges`.
+        public struct CalibrationAppliedChanges: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CalibrationAppliedChanges/schedule`.
+            public var schedule: Components.Schemas.CalibrationScheduleChange?
+            /// - Remark: Generated from `#/components/schemas/CalibrationAppliedChanges/sessionTrim`.
+            public var sessionTrim: Components.Schemas.CalibrationSessionTrim?
+            /// The meal order now in use (mealIndex values).
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationAppliedChanges/mealOrder`.
+            public var mealOrder: [Swift.Int]?
+            /// - Remark: Generated from `#/components/schemas/CalibrationAppliedChanges/mealOptionChanges`.
+            public var mealOptionChanges: [Components.Schemas.CalibrationMealOptionChange]
+            /// Why a nutrition preference was not applied (it didn't fit the calories/macros).
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationAppliedChanges/declinedPreference`.
+            public var declinedPreference: Swift.String?
+            /// Creates a new `CalibrationAppliedChanges`.
+            ///
+            /// - Parameters:
+            ///   - schedule:
+            ///   - sessionTrim:
+            ///   - mealOrder: The meal order now in use (mealIndex values).
+            ///   - mealOptionChanges:
+            ///   - declinedPreference: Why a nutrition preference was not applied (it didn't fit the calories/macros).
+            public init(
+                schedule: Components.Schemas.CalibrationScheduleChange? = nil,
+                sessionTrim: Components.Schemas.CalibrationSessionTrim? = nil,
+                mealOrder: [Swift.Int]? = nil,
+                mealOptionChanges: [Components.Schemas.CalibrationMealOptionChange],
+                declinedPreference: Swift.String? = nil
+            ) {
+                self.schedule = schedule
+                self.sessionTrim = sessionTrim
+                self.mealOrder = mealOrder
+                self.mealOptionChanges = mealOptionChanges
+                self.declinedPreference = declinedPreference
+            }
+            public enum CodingKeys: String, CodingKey {
+                case schedule
+                case sessionTrim
+                case mealOrder
+                case mealOptionChanges
+                case declinedPreference
             }
         }
         /// - Remark: Generated from `#/components/schemas/CalibrationCheckRotation`.
@@ -2121,7 +2691,7 @@ extension Components {
                 case required
             }
         }
-        /// The hard checks, computed by the server over the 7 days ending today. Any one not met forces the verdict to extend.
+        /// Logging counts over the 7 days ending today (full rotation, weigh-ins, nutrition logs). Evidence for the coach only - they no longer gate anything.
         ///
         /// - Remark: Generated from `#/components/schemas/CalibrationChecks`.
         public struct CalibrationChecks: Codable, Hashable, Sendable {
@@ -2405,6 +2975,8 @@ extension Components {
                 case why
             }
         }
+        /// A first check-in (the table and paths keep the old "calibration review" name).
+        ///
         /// - Remark: Generated from `#/components/schemas/CalibrationReview`.
         public struct CalibrationReview: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/id`.
@@ -2422,16 +2994,50 @@ extension Components {
             public var calibrationDay: Swift.Int
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/illOrInjured`.
             public var illOrInjured: Swift.Bool?
-            /// - Remark: Generated from `#/components/schemas/CalibrationReview/nutritionSustainable`.
-            public var nutritionSustainable: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/painDescription`.
+            public var painDescription: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/problemExercises`.
+            public var problemExercises: [Components.Schemas.CalibrationProblemExercise]
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/techniqueConfidence`.
+            public var techniqueConfidence: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/scheduleFits`.
+            public var scheduleFits: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/trainingWeekdays`.
+            public var trainingWeekdays: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/sessionLengthFits`.
+            public var sessionLengthFits: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/minutesToCut`.
+            public var minutesToCut: Swift.Int?
+            /// "yes" / "no" ("mostly" on legacy rows).
+            ///
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/nutritionFitsSchedule`.
             public var nutritionFitsSchedule: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/CalibrationReview/anythingChanged`.
-            public var anythingChanged: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/mealOrder`.
+            public var mealOrder: [Swift.Int]?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/hasNutritionPreferences`.
+            public var hasNutritionPreferences: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/nutritionPreferences`.
+            public var nutritionPreferences: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/trackingEase`.
+            public var trackingEase: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/hunger`.
+            public var hunger: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/notes`.
             public var notes: Swift.String?
+            /// Legacy calibration-review answer, null on first check-ins.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/nutritionSustainable`.
+            public var nutritionSustainable: Swift.Int?
+            /// Legacy calibration-review answer, null on first check-ins.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/anythingChanged`.
+            public var anythingChanged: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/measured`.
+            public var measured: Components.Schemas.CalibrationMeasured?
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/checks`.
             public var checks: Components.Schemas.CalibrationChecks
+            /// A submitted first check-in is pass (or paused when ill). extend only appears on legacy rows.
+            ///
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/verdict`.
             @frozen public enum VerdictPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case pass = "pass"
@@ -2439,11 +3045,15 @@ extension Components {
                 case extend = "extend"
                 case paused = "paused"
             }
+            /// A submitted first check-in is pass (or paused when ill). extend only appears on legacy rows.
+            ///
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/verdict`.
             public var verdict: Components.Schemas.CalibrationReview.VerdictPayload
+            /// What the coach saw.
+            ///
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/reasons`.
             public var reasons: [Swift.String]
-            /// What to keep working on - in the next phase after a pass, or before retaking after extend.
+            /// What to keep working on in the next phase.
             ///
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/workOn`.
             public var workOn: [Swift.String]
@@ -2451,6 +3061,8 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/exerciseSwaps`.
             public var exerciseSwaps: [Components.Schemas.CalibrationExerciseSwap]
+            /// - Remark: Generated from `#/components/schemas/CalibrationReview/appliedChanges`.
+            public var appliedChanges: Components.Schemas.CalibrationAppliedChanges
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/messageToUser`.
             public var messageToUser: Swift.String
             /// - Remark: Generated from `#/components/schemas/CalibrationReview/nextProgramId`.
@@ -2469,15 +3081,29 @@ extension Components {
             ///   - kind:
             ///   - calibrationDay:
             ///   - illOrInjured:
-            ///   - nutritionSustainable:
-            ///   - nutritionFitsSchedule:
-            ///   - anythingChanged:
+            ///   - painDescription:
+            ///   - problemExercises:
+            ///   - techniqueConfidence:
+            ///   - scheduleFits:
+            ///   - trainingWeekdays:
+            ///   - sessionLengthFits:
+            ///   - minutesToCut:
+            ///   - nutritionFitsSchedule: "yes" / "no" ("mostly" on legacy rows).
+            ///   - mealOrder:
+            ///   - hasNutritionPreferences:
+            ///   - nutritionPreferences:
+            ///   - trackingEase:
+            ///   - hunger:
             ///   - notes:
+            ///   - nutritionSustainable: Legacy calibration-review answer, null on first check-ins.
+            ///   - anythingChanged: Legacy calibration-review answer, null on first check-ins.
+            ///   - measured:
             ///   - checks:
-            ///   - verdict:
-            ///   - reasons:
-            ///   - workOn: What to keep working on - in the next phase after a pass, or before retaking after extend.
+            ///   - verdict: A submitted first check-in is pass (or paused when ill). extend only appears on legacy rows.
+            ///   - reasons: What the coach saw.
+            ///   - workOn: What to keep working on in the next phase.
             ///   - exerciseSwaps: Swaps applied to the next phase's program (empty unless calibration ended).
+            ///   - appliedChanges:
             ///   - messageToUser:
             ///   - nextProgramId:
             ///   - resumedAt: Set on a paused review once the client said they've recovered.
@@ -2488,15 +3114,29 @@ extension Components {
                 kind: Components.Schemas.CalibrationReview.KindPayload,
                 calibrationDay: Swift.Int,
                 illOrInjured: Swift.Bool? = nil,
-                nutritionSustainable: Swift.Int? = nil,
+                painDescription: Swift.String? = nil,
+                problemExercises: [Components.Schemas.CalibrationProblemExercise],
+                techniqueConfidence: Swift.Int? = nil,
+                scheduleFits: Swift.Bool? = nil,
+                trainingWeekdays: [Swift.String]? = nil,
+                sessionLengthFits: Swift.Bool? = nil,
+                minutesToCut: Swift.Int? = nil,
                 nutritionFitsSchedule: Swift.String? = nil,
-                anythingChanged: Swift.String? = nil,
+                mealOrder: [Swift.Int]? = nil,
+                hasNutritionPreferences: Swift.Bool? = nil,
+                nutritionPreferences: Swift.String? = nil,
+                trackingEase: Swift.Int? = nil,
+                hunger: Swift.Int? = nil,
                 notes: Swift.String? = nil,
+                nutritionSustainable: Swift.Int? = nil,
+                anythingChanged: Swift.String? = nil,
+                measured: Components.Schemas.CalibrationMeasured? = nil,
                 checks: Components.Schemas.CalibrationChecks,
                 verdict: Components.Schemas.CalibrationReview.VerdictPayload,
                 reasons: [Swift.String],
                 workOn: [Swift.String],
                 exerciseSwaps: [Components.Schemas.CalibrationExerciseSwap],
+                appliedChanges: Components.Schemas.CalibrationAppliedChanges,
                 messageToUser: Swift.String,
                 nextProgramId: Swift.Int? = nil,
                 resumedAt: Swift.String? = nil,
@@ -2507,15 +3147,29 @@ extension Components {
                 self.kind = kind
                 self.calibrationDay = calibrationDay
                 self.illOrInjured = illOrInjured
-                self.nutritionSustainable = nutritionSustainable
+                self.painDescription = painDescription
+                self.problemExercises = problemExercises
+                self.techniqueConfidence = techniqueConfidence
+                self.scheduleFits = scheduleFits
+                self.trainingWeekdays = trainingWeekdays
+                self.sessionLengthFits = sessionLengthFits
+                self.minutesToCut = minutesToCut
                 self.nutritionFitsSchedule = nutritionFitsSchedule
-                self.anythingChanged = anythingChanged
+                self.mealOrder = mealOrder
+                self.hasNutritionPreferences = hasNutritionPreferences
+                self.nutritionPreferences = nutritionPreferences
+                self.trackingEase = trackingEase
+                self.hunger = hunger
                 self.notes = notes
+                self.nutritionSustainable = nutritionSustainable
+                self.anythingChanged = anythingChanged
+                self.measured = measured
                 self.checks = checks
                 self.verdict = verdict
                 self.reasons = reasons
                 self.workOn = workOn
                 self.exerciseSwaps = exerciseSwaps
+                self.appliedChanges = appliedChanges
                 self.messageToUser = messageToUser
                 self.nextProgramId = nextProgramId
                 self.resumedAt = resumedAt
@@ -2527,15 +3181,29 @@ extension Components {
                 case kind
                 case calibrationDay
                 case illOrInjured
-                case nutritionSustainable
+                case painDescription
+                case problemExercises
+                case techniqueConfidence
+                case scheduleFits
+                case trainingWeekdays
+                case sessionLengthFits
+                case minutesToCut
                 case nutritionFitsSchedule
-                case anythingChanged
+                case mealOrder
+                case hasNutritionPreferences
+                case nutritionPreferences
+                case trackingEase
+                case hunger
                 case notes
+                case nutritionSustainable
+                case anythingChanged
+                case measured
                 case checks
                 case verdict
                 case reasons
                 case workOn
                 case exerciseSwaps
+                case appliedChanges
                 case messageToUser
                 case nextProgramId
                 case resumedAt
@@ -2646,13 +3314,12 @@ extension Components {
                 case notAiMode = "not_ai_mode"
                 case tooEarly = "too_early"
                 case paused = "paused"
-                case retakeTomorrow = "retake_tomorrow"
                 case ended = "ended"
                 case _empty_ = ""
             }
             /// - Remark: Generated from `#/components/schemas/CalibrationStatus/reviewBlockedReason`.
             public var reviewBlockedReason: Components.Schemas.CalibrationStatus.ReviewBlockedReasonPayload?
-            /// When the review opens again (too_early, or retake_tomorrow after an extend).
+            /// When the first check-in opens (too_early).
             ///
             /// - Remark: Generated from `#/components/schemas/CalibrationStatus/nextReviewAvailableOn`.
             public var nextReviewAvailableOn: Swift.String?
@@ -2672,6 +3339,10 @@ extension Components {
             public var feedbackSummary: Components.Schemas.CalibrationFeedbackSummary?
             /// - Remark: Generated from `#/components/schemas/CalibrationStatus/latestReview`.
             public var latestReview: Components.Schemas.CalibrationReview?
+            /// What the first check-in form needs (pickers, slider, measured data). Null outside calibration.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CalibrationStatus/formContext`.
+            public var formContext: Components.Schemas.CalibrationFormContext?
             /// Creates a new `CalibrationStatus`.
             ///
             /// - Parameters:
@@ -2683,13 +3354,14 @@ extension Components {
             ///   - autoExitOn: The day after lastReviewDate.
             ///   - reviewOpen:
             ///   - reviewBlockedReason:
-            ///   - nextReviewAvailableOn: When the review opens again (too_early, or retake_tomorrow after an extend).
+            ///   - nextReviewAvailableOn: When the first check-in opens (too_early).
             ///   - paused:
             ///   - autoExitDue: Past the last review day and not paused - the client should call POST /calibration/exit(/jobs).
             ///   - checks:
             ///   - sessions: Calibration sessions logged since day 1, oldest first.
             ///   - feedbackSummary:
             ///   - latestReview:
+            ///   - formContext: What the first check-in form needs (pickers, slider, measured data). Null outside calibration.
             public init(
                 inCalibration: Swift.Bool,
                 calibrationDay: Swift.Int? = nil,
@@ -2705,7 +3377,8 @@ extension Components {
                 checks: Components.Schemas.CalibrationChecks? = nil,
                 sessions: [Components.Schemas.CalibrationSession],
                 feedbackSummary: Components.Schemas.CalibrationFeedbackSummary? = nil,
-                latestReview: Components.Schemas.CalibrationReview? = nil
+                latestReview: Components.Schemas.CalibrationReview? = nil,
+                formContext: Components.Schemas.CalibrationFormContext? = nil
             ) {
                 self.inCalibration = inCalibration
                 self.calibrationDay = calibrationDay
@@ -2722,6 +3395,7 @@ extension Components {
                 self.sessions = sessions
                 self.feedbackSummary = feedbackSummary
                 self.latestReview = latestReview
+                self.formContext = formContext
             }
             public enum CodingKeys: String, CodingKey {
                 case inCalibration
@@ -2739,6 +3413,7 @@ extension Components {
                 case sessions
                 case feedbackSummary
                 case latestReview
+                case formContext
             }
         }
         /// - Remark: Generated from `#/components/schemas/VolumePoint`.

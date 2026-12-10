@@ -80,7 +80,7 @@ enum DebugScreen: String, CaseIterable {
     case checkinText = "checkin-text"
     case checkinResult = "checkin-result"
     case checkinLocked = "checkin-locked"
-    // [first-checkin] the check-in that ends calibration (sample data, no backend yet)
+    // [first-checkin] the check-in that ends calibration (the "first-checkin" fixture scenarios)
     case firstCheckin = "first-checkin"
     case firstCheckinIll = "first-checkin-ill"
     case firstCheckinPain = "first-checkin-pain"

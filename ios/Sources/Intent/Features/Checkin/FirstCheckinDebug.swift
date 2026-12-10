@@ -11,6 +11,16 @@ enum FirstCheckinDebug: Equatable {
     case result
     case paused
 
+    /// In mock mode every variant but `.none` reads its own fixture scenario;
+    /// `.none` follows the run's `-IntentMockScenario`.
+    var pinnedScenario: String? {
+        switch self {
+        case .none: nil
+        case .paused, .ill: "first-checkin-paused"
+        default: "first-checkin"
+        }
+    }
+
     static func sampleAnswers(_ context: FirstCheckinContext) -> FirstCheckinAnswers {
         var a = FirstCheckinAnswers(context: context)
         a.illOrInjured = false

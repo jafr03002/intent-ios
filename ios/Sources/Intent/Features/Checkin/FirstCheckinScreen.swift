@@ -1,3 +1,4 @@
+import IntentAPI
 import IntentCore
 import IntentDesign
 import SwiftUI
@@ -11,6 +12,7 @@ struct FirstCheckinScreen: View {
 
     init(debug: FirstCheckinDebug = .none) { self.debug = debug }
 
+    @Environment(AppServices.self) private var services
     @Environment(\.dismiss) private var dismiss
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @State private var model: FirstCheckinModel?
@@ -36,7 +38,13 @@ struct FirstCheckinScreen: View {
 
     private func start() async {
         guard model == nil else { return }
-        let model = FirstCheckinModel(service: SampleFirstCheckinService(delay: debug == .none ? .milliseconds(600) : .zero))
+        var client = services.api
+        if services.isMock, let scenario = debug.pinnedScenario {
+            client = IntentAPIClient(environment: .production, transport: FixtureTransport(scenario: scenario))
+        }
+        let service = LiveFirstCheckinService(client: client,
+                                              pollInterval: debug == .none ? AiJobPolicy.pollInterval : .milliseconds(300))
+        let model = FirstCheckinModel(service: service)
         self.model = model
         await model.load()
         await debug.apply(to: model)

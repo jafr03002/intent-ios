@@ -1,0 +1,89 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "job_mock_first_checkin",
+    "status": "succeeded",
+    "result": {
+      "review": {
+        "id": 12,
+        "programId": 41,
+        "kind": "review",
+        "calibrationDay": 8,
+        "illOrInjured": true,
+        "painDescription": null,
+        "problemExercises": [],
+        "techniqueConfidence": null,
+        "scheduleFits": null,
+        "trainingWeekdays": null,
+        "sessionLengthFits": null,
+        "minutesToCut": null,
+        "nutritionFitsSchedule": null,
+        "mealOrder": null,
+        "hasNutritionPreferences": null,
+        "nutritionPreferences": null,
+        "trackingEase": null,
+        "hunger": null,
+        "notes": null,
+        "nutritionSustainable": null,
+        "anythingChanged": null,
+        "measured": {
+          "windowStart": "{{date:-7}}",
+          "windowEnd": "{{date:-1}}",
+          "averageWeight": 81.4,
+          "weightUnit": "kg",
+          "weighIns": 5,
+          "nutritionDaysLogged": 6,
+          "averageCalories": 2310,
+          "calorieTarget": 2400,
+          "loggedSessions": 3,
+          "plannedSessions": 4,
+          "missedDays": [
+            "Lower B"
+          ]
+        },
+        "checks": {
+          "allMet": false,
+          "windowStart": "{{date:-7}}",
+          "windowEnd": "{{date:-1}}",
+          "fullRotation": {
+            "met": false,
+            "logged": 3,
+            "planned": 4,
+            "missingDays": [
+              "Lower B"
+            ]
+          },
+          "weighIns": {
+            "met": true,
+            "count": 5,
+            "required": 3
+          },
+          "nutritionLogs": {
+            "met": true,
+            "count": 6,
+            "required": 3
+          }
+        },
+        "verdict": "paused",
+        "reasons": [],
+        "workOn": [],
+        "exerciseSwaps": [],
+        "appliedChanges": {
+          "schedule": null,
+          "sessionTrim": null,
+          "mealOrder": null,
+          "mealOptionChanges": [],
+          "declinedPreference": null
+        },
+        "messageToUser": "Rest up. Your calibration is on hold, so nothing counts against you. Tell me when you're back and you'll get a fresh week.",
+        "nextProgramId": null,
+        "resumedAt": null,
+        "submittedAt": "{{datetime:0}}"
+      },
+      "updatedProgram": null
+    },
+    "error": null,
+    "createdAt": "{{datetime:0}}",
+    "completedAt": "{{datetime:0}}"
+  }
+}

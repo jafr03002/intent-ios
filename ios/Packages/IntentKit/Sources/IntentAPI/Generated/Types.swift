@@ -156,20 +156,20 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /checkins/jobs/{jobId}`.
     /// - Remark: Generated from `#/paths//checkins/jobs/{jobId}/get(getCheckinJob)`.
     func getCheckinJob(_ input: Operations.GetCheckinJob.Input) async throws -> Operations.GetCheckinJob.Output
-    /// Where the client is in calibration, the hard checks, and their session feedback so far
+    /// Where the client is in calibration, what the first check-in form needs, and their session feedback so far
     ///
     /// - Remark: HTTP `GET /calibration/status`.
     /// - Remark: Generated from `#/paths//calibration/status/get(getCalibrationStatus)`.
     func getCalibrationStatus(_ input: Operations.GetCalibrationStatus.Input) async throws -> Operations.GetCalibrationStatus.Output
-    /// Submit the calibration review and get the verdict (blocking)
+    /// Submit the first check-in and get the coach's answer (blocking)
     ///
-    /// illOrInjured=true pauses calibration with no AI call. Otherwise the AI judges readiness. A failed hard check (rotation, weigh-ins, nutrition logs) still records the answers, but the verdict is always extend. On pass the next phase's program is written, with exercise swaps applied. 400 when the review isn't open (before day 8, after the last review day, paused, already extended today, or not in calibration).
+    /// illOrInjured=true pauses calibration with no AI call. Otherwise the AI reads the answers, the session notes and the measured logs, and the client always moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't open (before day 8, after the last day, paused, or not in calibration).
     ///
     ///
     /// - Remark: HTTP `POST /calibration/reviews`.
     /// - Remark: Generated from `#/paths//calibration/reviews/post(submitCalibrationReview)`.
     func submitCalibrationReview(_ input: Operations.SubmitCalibrationReview.Input) async throws -> Operations.SubmitCalibrationReview.Output
-    /// Submit the calibration review and run the AI judgement as a background job
+    /// Submit the first check-in and run the AI as a background job
     ///
     /// Same input and the same 400s as POST /calibration/reviews, answered immediately. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
     ///
@@ -178,7 +178,7 @@ public protocol APIProtocol: Sendable {
     func startCalibrationReviewJob(_ input: Operations.StartCalibrationReviewJob.Input) async throws -> Operations.StartCalibrationReviewJob.Output
     /// End calibration automatically once the last review day has passed (blocking)
     ///
-    /// Only allowed when GET /calibration/status reports autoExitDue (day 22 or later, not paused). The AI writes a summary from the session notes, logs and the last review. The client moves into the next phase with any exercise swaps applied. The verdict is always pass_with_notes.
+    /// Only allowed when GET /calibration/status reports autoExitDue (day 22 or later, not paused) - the client never took the first check-in. The AI writes a summary from the session notes and logs. The client moves into the next phase with any exercise swaps applied. The verdict is always pass_with_notes.
     ///
     ///
     /// - Remark: HTTP `POST /calibration/exit`.
@@ -191,14 +191,14 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /calibration/exit/jobs`.
     /// - Remark: Generated from `#/paths//calibration/exit/jobs/post(startCalibrationExitJob)`.
     func startCalibrationExitJob(_ input: Operations.StartCalibrationExitJob.Input) async throws -> Operations.StartCalibrationExitJob.Output
-    /// Poll a calibration review or exit job
+    /// Poll a first check-in or exit job
     ///
     /// - Remark: HTTP `GET /calibration/jobs/{jobId}`.
     /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)`.
     func getCalibrationJob(_ input: Operations.GetCalibrationJob.Input) async throws -> Operations.GetCalibrationJob.Output
     /// End a pause - the client has recovered from illness or injury
     ///
-    /// Opens a fresh window. The review can be taken straight away, and the automatic exit moves to 7 days after today at the earliest.
+    /// Opens a fresh window. The first check-in can be taken straight away, and the automatic exit moves to 7 days after today at the earliest.
     ///
     /// - Remark: HTTP `POST /calibration/recovered`.
     /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)`.
@@ -606,16 +606,16 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Where the client is in calibration, the hard checks, and their session feedback so far
+    /// Where the client is in calibration, what the first check-in form needs, and their session feedback so far
     ///
     /// - Remark: HTTP `GET /calibration/status`.
     /// - Remark: Generated from `#/paths//calibration/status/get(getCalibrationStatus)`.
     public func getCalibrationStatus(headers: Operations.GetCalibrationStatus.Input.Headers = .init()) async throws -> Operations.GetCalibrationStatus.Output {
         try await getCalibrationStatus(Operations.GetCalibrationStatus.Input(headers: headers))
     }
-    /// Submit the calibration review and get the verdict (blocking)
+    /// Submit the first check-in and get the coach's answer (blocking)
     ///
-    /// illOrInjured=true pauses calibration with no AI call. Otherwise the AI judges readiness. A failed hard check (rotation, weigh-ins, nutrition logs) still records the answers, but the verdict is always extend. On pass the next phase's program is written, with exercise swaps applied. 400 when the review isn't open (before day 8, after the last review day, paused, already extended today, or not in calibration).
+    /// illOrInjured=true pauses calibration with no AI call. Otherwise the AI reads the answers, the session notes and the measured logs, and the client always moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't open (before day 8, after the last day, paused, or not in calibration).
     ///
     ///
     /// - Remark: HTTP `POST /calibration/reviews`.
@@ -629,7 +629,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Submit the calibration review and run the AI judgement as a background job
+    /// Submit the first check-in and run the AI as a background job
     ///
     /// Same input and the same 400s as POST /calibration/reviews, answered immediately. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
     ///
@@ -646,7 +646,7 @@ extension APIProtocol {
     }
     /// End calibration automatically once the last review day has passed (blocking)
     ///
-    /// Only allowed when GET /calibration/status reports autoExitDue (day 22 or later, not paused). The AI writes a summary from the session notes, logs and the last review. The client moves into the next phase with any exercise swaps applied. The verdict is always pass_with_notes.
+    /// Only allowed when GET /calibration/status reports autoExitDue (day 22 or later, not paused) - the client never took the first check-in. The AI writes a summary from the session notes and logs. The client moves into the next phase with any exercise swaps applied. The verdict is always pass_with_notes.
     ///
     ///
     /// - Remark: HTTP `POST /calibration/exit`.
@@ -663,7 +663,7 @@ extension APIProtocol {
     public func startCalibrationExitJob(headers: Operations.StartCalibrationExitJob.Input.Headers = .init()) async throws -> Operations.StartCalibrationExitJob.Output {
         try await startCalibrationExitJob(Operations.StartCalibrationExitJob.Input(headers: headers))
     }
-    /// Poll a calibration review or exit job
+    /// Poll a first check-in or exit job
     ///
     /// - Remark: HTTP `GET /calibration/jobs/{jobId}`.
     /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)`.
@@ -678,7 +678,7 @@ extension APIProtocol {
     }
     /// End a pause - the client has recovered from illness or injury
     ///
-    /// Opens a fresh window. The review can be taken straight away, and the automatic exit moves to 7 days after today at the earliest.
+    /// Opens a fresh window. The first check-in can be taken straight away, and the automatic exit moves to 7 days after today at the earliest.
     ///
     /// - Remark: HTTP `POST /calibration/recovered`.
     /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)`.

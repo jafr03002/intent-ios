@@ -174,6 +174,8 @@ struct DashboardScreen: View {
             hero
                 .tourAnchor(.todayHero)
             if model.showCheckinBanner { checkinBanner }
+            if model.showFirstCheckinBanner { firstCheckinBanner }
+            if model.isCalibrationPaused { DashboardCalibrationPaused(model: model, client: client) }
             DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
                 .tourAnchor(.dailyCheckin)
                 .id(DashboardAnchor.checkin.id)
@@ -331,6 +333,26 @@ struct DashboardScreen: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             NavigationLink("Start") { CheckinScreen() }
+                .buttonStyle(DashboardSmallPillStyle(primary: true))
+        }
+        .padding(.vertical, 14)
+        .padding(.leading, 20)
+        .padding(.trailing, 14)
+        .intentSurface(radius: IntentRadius.notice)
+    }
+
+    // MARK: First check-in banner (end of calibration)
+
+    private var firstCheckinBanner: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Your first check-in").font(.intent(14, .medium)).foregroundStyle(Color.intent.foreground)
+                Text("Week one's done. A few minutes, and I'll tune your program to it.")
+                    .font(.intent(12.5)).lineSpacing(4).foregroundStyle(Color.intent.mutedForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            NavigationLink("Start") { FirstCheckinScreen() }
                 .buttonStyle(DashboardSmallPillStyle(primary: true))
         }
         .padding(.vertical, 14)

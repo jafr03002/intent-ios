@@ -310,3 +310,41 @@ struct DashboardPreCalibrationLock: View {
         }
     }
 }
+
+/// Calibration paused at the first check-in (ill or injured). "I'm back" opens a
+/// fresh week, and the first check-in can be taken again straight away.
+struct DashboardCalibrationPaused: View {
+    let model: DashboardModel
+    let client: IntentAPIClient
+
+    @State private var isSaving = false
+    @State private var failed = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Calibration paused").font(.intent(14, .medium)).foregroundStyle(Color.intent.foreground)
+                Text(failed ? "I couldn't restart it. Try again?" : "Rest up. Tell me when you can train again.")
+                    .font(.intent(12.5)).lineSpacing(4)
+                    .foregroundStyle(failed ? Color.intent.destructive : Color.intent.mutedForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                Task {
+                    isSaving = true
+                    failed = !(await model.resumeCalibration(client))
+                    isSaving = false
+                }
+            } label: {
+                if isSaving { ProgressView().controlSize(.small).tint(.black) } else { Text("I'm back") }
+            }
+            .buttonStyle(DashboardSmallPillStyle(primary: true))
+            .disabled(isSaving)
+        }
+        .padding(.vertical, 14)
+        .padding(.leading, 20)
+        .padding(.trailing, 14)
+        .intentSurface(radius: IntentRadius.notice)
+    }
+}

@@ -25,6 +25,29 @@ import Testing
         #expect(try await client.api.healthCheck().ok.body.json.status == "ok")
     }
 
+    /// The first check-in: its form context, the job start and the coach's answer
+    /// (passed and paused).
+    @Test func firstCheckinFixturesDecode() async throws {
+        let api = IntentAPIClient(environment: .production,
+                                  transport: FixtureTransport(scenario: "first-checkin", latency: .zero)).api
+        let status = try await api.getCalibrationStatus().ok.body.json
+        #expect(status.reviewOpen)
+        let form = try #require(status.formContext)
+        #expect(form.programDays.count == 4)
+        #expect(form.meals.filter(\.preWorkout).map(\.mealIndex) == [2])
+        let job = try await api.startCalibrationReviewJob(body: .json(.init(illOrInjured: false))).accepted.body.json
+        let done = try await api.getCalibrationJob(path: .init(jobId: job.jobId)).ok.body.json
+        let review = try #require(done.result?.review)
+        #expect(review.verdict == .pass)
+        #expect(review.appliedChanges.mealOptionChanges.count == 1)
+        #expect(review.exerciseSwaps.first?.replacement.name == "Belt Squat")
+
+        let paused = IntentAPIClient(environment: .production,
+                                     transport: FixtureTransport(scenario: "first-checkin-paused", latency: .zero)).api
+        let pausedJob = try await paused.getCalibrationJob(path: .init(jobId: "job_mock_first_checkin")).ok.body.json
+        #expect(pausedJob.result?.review.verdict == .paused)
+    }
+
     @Test func missingFixtureIs404() async throws {
         // A made-up operation, so features adding fixtures never break this.
         let (response, _) = try await FixtureTransport(latency: .zero).send(

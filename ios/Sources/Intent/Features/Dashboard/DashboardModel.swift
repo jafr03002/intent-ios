@@ -21,6 +21,9 @@ final class DashboardModel {
     var workouts: [IntentSchemas.WorkoutLog] = []
     var week: IntentSchemas.DailyLogsWeekResult?
     var goal: IntentSchemas.GoalProgress?
+    /// Where the client is in calibration: drives the first check-in banner and the
+    /// paused card. nil outside AI mode or when the call fails.
+    var calibration: IntentSchemas.CalibrationStatus?
     /// Settings' calendar colour overrides, by day label.
     var colorOverrides: [String: String] = [:]
 
@@ -59,6 +62,7 @@ final class DashboardModel {
         async let week = try? await api.getDailyLogsWeek(query: .init(startDate: weekStart)).ok.body.json
         async let goal = try? await api.getGoalProgress().ok.body.json
         async let colors = try? await api.getCalendarColors().ok.body.json
+        async let calibration = try? await api.getCalibrationStatus().ok.body.json
 
         let fetchedProfile = await profile
         let fetchedProgram = await program
@@ -70,6 +74,7 @@ final class DashboardModel {
         let fetchedWeek = await week
         let fetchedGoal = await goal
         let fetchedColors = await colors
+        let fetchedCalibration = await calibration
 
         // Left mid-way (the tab switched): the reads came back cancelled, not empty.
         if Task.isCancelled { return }
@@ -87,6 +92,7 @@ final class DashboardModel {
         self.workouts = fetchedWorkouts ?? []
         self.week = fetchedWeek
         self.goal = fetchedGoal
+        self.calibration = fetchedCalibration
         var overrides: [String: String] = [:]
         for c in fetchedColors ?? [] { overrides[c.dayLabel] = c.hexColor }
         self.colorOverrides = overrides
@@ -195,6 +201,23 @@ final class DashboardModel {
             isIndependent: isIndependent, hasProgram: program != nil, programs: phaseRows,
             latestCheckinSubmittedAt: latestCheckin?.submittedAt,
             onboardingCompletedAt: profile?.onboardingCompletedAt)
+    }
+
+    /// The first check-in (the one that ends calibration) is open.
+    var showFirstCheckinBanner: Bool {
+        !isIndependent && calibration?.inCalibration == true && calibration?.reviewOpen == true
+    }
+
+    /// Ill or injured at the first check-in: calibration waits for "I'm back".
+    var isCalibrationPaused: Bool {
+        !isIndependent && calibration?.inCalibration == true && calibration?.paused == true
+    }
+
+    /// POST /calibration/recovered: a fresh week, and the first check-in open again.
+    func resumeCalibration(_ client: IntentAPIClient) async -> Bool {
+        guard let status = try? await client.api.resumeCalibration().ok.body.json else { return false }
+        calibration = status
+        return true
     }
 
     var recentPrCount: Int { DashboardLogic.recentPrCount(personalRecords.map(\.date)) }

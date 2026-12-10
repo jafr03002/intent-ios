@@ -9,7 +9,7 @@ import SwiftUI
 ///
 /// Closed during calibration and until a week after the calibration review
 /// (`Calibration.checkinGate`); the server refuses a submission then too. The
-/// calibration review itself is a separate readiness check with no UI yet.
+/// first check-in that ends calibration is FirstCheckinScreen.
 struct CheckinScreen: View {
     private let debug: CheckinDebug
 
@@ -321,9 +321,9 @@ private struct CheckinClosedView: View {
             let f = DateFormatter()
             f.locale = Locale(identifier: "en_GB")
             f.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
-            return "Your first check-in opens on \(f.string(from: opensAt)), a week after your calibration review."
+            return "Your weekly check-ins start on \(f.string(from: opensAt)), a week after your first check-in."
         }
-        return "There are no check-ins during calibration. Your weekly check-ins start a week after your calibration review."
+        return "There are no weekly check-ins during calibration. They start a week after your first check-in."
     }
 }
 

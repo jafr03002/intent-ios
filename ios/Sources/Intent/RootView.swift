@@ -62,7 +62,7 @@ struct RootView: View {
         case .checkinText: NavigationStack { CheckinScreen(debug: .text) }
         case .checkinResult: NavigationStack { CheckinScreen(debug: .result) }
         case .checkinLocked: NavigationStack { CheckinScreen(debug: .locked) }
-        case .firstCheckin: NavigationStack { FirstCheckinScreen() }
+        case .firstCheckin: NavigationStack { FirstCheckinScreen(debug: .step(.week)) }
         case .firstCheckinIll: NavigationStack { FirstCheckinScreen(debug: .ill) }
         case .firstCheckinPain: NavigationStack { FirstCheckinScreen(debug: .step(.pain)) }
         case .firstCheckinProblems: NavigationStack { FirstCheckinScreen(debug: .step(.problemExercises)) }

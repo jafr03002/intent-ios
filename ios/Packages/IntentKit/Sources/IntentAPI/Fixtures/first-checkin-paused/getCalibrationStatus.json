@@ -1,0 +1,143 @@
+{
+  "status": 200,
+  "body": {
+    "inCalibration": true,
+    "calibrationDay": 8,
+    "startDate": "{{date:-7}}",
+    "reviewOpensOn": "{{date:0}}",
+    "lastReviewDate": "{{date:13}}",
+    "autoExitOn": "{{date:14}}",
+    "reviewOpen": true,
+    "reviewBlockedReason": null,
+    "nextReviewAvailableOn": null,
+    "paused": false,
+    "autoExitDue": false,
+    "checks": {
+      "allMet": false,
+      "windowStart": "{{date:-7}}",
+      "windowEnd": "{{date:-1}}",
+      "fullRotation": {
+        "met": false,
+        "logged": 3,
+        "planned": 4,
+        "missingDays": [
+          "Lower B"
+        ]
+      },
+      "weighIns": {
+        "met": true,
+        "count": 5,
+        "required": 3
+      },
+      "nutritionLogs": {
+        "met": true,
+        "count": 6,
+        "required": 3
+      }
+    },
+    "sessions": [],
+    "feedbackSummary": null,
+    "latestReview": null,
+    "formContext": {
+      "programDays": [
+        {
+          "dayNumber": 1,
+          "label": "Upper A",
+          "estimatedDurationMinutes": 70,
+          "exercises": [
+            "Barbell Bench Press",
+            "Chest-Supported Row",
+            "Seated Dumbbell Press",
+            "Lat Pulldown",
+            "Cable Lateral Raise"
+          ]
+        },
+        {
+          "dayNumber": 2,
+          "label": "Lower A",
+          "estimatedDurationMinutes": 65,
+          "exercises": [
+            "Back Squat",
+            "Romanian Deadlift",
+            "Leg Press",
+            "Seated Leg Curl",
+            "Standing Calf Raise"
+          ]
+        },
+        {
+          "dayNumber": 3,
+          "label": "Upper B",
+          "estimatedDurationMinutes": 70,
+          "exercises": [
+            "Incline Dumbbell Press",
+            "Pendlay Row",
+            "Machine Shoulder Press",
+            "Pec Deck",
+            "EZ-Bar Curl"
+          ]
+        },
+        {
+          "dayNumber": 4,
+          "label": "Lower B",
+          "estimatedDurationMinutes": 60,
+          "exercises": [
+            "Hack Squat",
+            "Hip Thrust",
+            "Walking Lunge",
+            "Lying Leg Curl",
+            "Hanging Leg Raise"
+          ]
+        }
+      ],
+      "trainingWeekdays": [
+        "mon",
+        "tue",
+        "thu",
+        "fri"
+      ],
+      "meals": [
+        {
+          "mealIndex": 0,
+          "label": "Breakfast",
+          "preWorkout": false
+        },
+        {
+          "mealIndex": 1,
+          "label": "Lunch",
+          "preWorkout": false
+        },
+        {
+          "mealIndex": 2,
+          "label": "Snack",
+          "preWorkout": true
+        },
+        {
+          "mealIndex": 3,
+          "label": "Dinner",
+          "preWorkout": false
+        }
+      ],
+      "sessionLength": {
+        "averageEstimatedMinutes": 66,
+        "minMinutesToCut": 5,
+        "maxMinutesToCut": 30,
+        "step": 5
+      },
+      "measured": {
+        "windowStart": "{{date:-7}}",
+        "windowEnd": "{{date:-1}}",
+        "averageWeight": 81.4,
+        "weightUnit": "kg",
+        "weighIns": 5,
+        "nutritionDaysLogged": 6,
+        "averageCalories": 2310,
+        "calorieTarget": 2400,
+        "loggedSessions": 3,
+        "plannedSessions": 4,
+        "missedDays": [
+          "Lower B"
+        ]
+      }
+    }
+  }
+}
