@@ -6,7 +6,7 @@ import IntentCore
 enum FirstCheckinDebug: Equatable {
     case none
     case step(FirstCheckinStep)
-    /// "Yes, I'm ill": the two-step form ending in "Pause calibration".
+    /// "Yes, I'm ill": the two-step form ending in "Let my coach know".
     case ill
     case result
     case paused
@@ -27,7 +27,7 @@ enum FirstCheckinDebug: Equatable {
         a.hadPain = true
         a.painDescription = "Front of my left shoulder on the incline press, at the bottom."
         a.problems = [ProgramExerciseRef(dayNumber: 2, name: "Leg Press"): .some(.noEquipment),
-                      ProgramExerciseRef(dayNumber: 3, name: "Pendlay Row"): .some(nil)]
+                      ProgramExerciseRef(dayNumber: 3, name: "Pendlay Row"): nil]
         a.techniqueConfidence = 3
         a.scheduleFits = false
         a.trainingWeekdays = ["tue", "thu", "sat", "sun"]

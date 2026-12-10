@@ -175,7 +175,6 @@ struct DashboardScreen: View {
                 .tourAnchor(.todayHero)
             if model.showCheckinBanner { checkinBanner }
             if model.showFirstCheckinBanner { firstCheckinBanner }
-            if model.isCalibrationPaused { DashboardCalibrationPaused(model: model, client: client) }
             DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
                 .tourAnchor(.dailyCheckin)
                 .id(DashboardAnchor.checkin.id)

@@ -208,18 +208,6 @@ final class DashboardModel {
         !isIndependent && calibration?.inCalibration == true && calibration?.reviewOpen == true
     }
 
-    /// Ill or injured at the first check-in: calibration waits for "I'm back".
-    var isCalibrationPaused: Bool {
-        !isIndependent && calibration?.inCalibration == true && calibration?.paused == true
-    }
-
-    /// POST /calibration/recovered: a fresh week, and the first check-in open again.
-    func resumeCalibration(_ client: IntentAPIClient) async -> Bool {
-        guard let status = try? await client.api.resumeCalibration().ok.body.json else { return false }
-        calibration = status
-        return true
-    }
-
     var recentPrCount: Int { DashboardLogic.recentPrCount(personalRecords.map(\.date)) }
 
     var isPreCalibrationLocked: Bool {

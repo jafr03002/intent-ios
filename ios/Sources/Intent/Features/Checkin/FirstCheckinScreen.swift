@@ -133,11 +133,11 @@ private struct FirstCheckinContent: View {
                     if model.isSubmitting {
                         HStack(spacing: 8) {
                             ProgressView().controlSize(.small).tint(Color.intent.mutedForeground)
-                            Text(model.answers.illOrInjured == true ? "Pausing..." : "Reviewing your week...")
+                            Text(model.answers.illOrInjured == true ? "Sending..." : "Reviewing your week...")
                                 .truncationMode(.tail)
                         }
                     } else {
-                        Text(model.answers.illOrInjured == true ? "Pause calibration" : "Submit check-in")
+                        Text(model.answers.illOrInjured == true ? "Let my coach know" : "Submit check-in")
                     }
                 }
                 .buttonStyle(.intentPrimary)
@@ -167,7 +167,7 @@ private struct FirstCheckinContent: View {
                 VStack(alignment: .leading, spacing: 16) {
                     CheckinYesNo(value: $model.answers.illOrInjured)
                     if model.answers.illOrInjured == true {
-                        OnboardingNotice(text: "I'll pause your calibration until you're back. Nothing else to answer, and nothing counts against you.")
+                        OnboardingNotice(text: "Then rest comes first. Your program stays as it is, and this check-in waits for you until you can train again.")
                             .transition(.opacity)
                     }
                 }
@@ -525,8 +525,8 @@ private struct FirstCheckinResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: IntentSpacing.section) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(outcome.paused ? "Calibration paused" : "Week one, done").intentText(.screenTitle)
-                    Text(outcome.paused ? "Get better first. Your week starts fresh when you're back."
+                    Text(outcome.paused ? "Rest up" : "Week one, done").intentText(.screenTitle)
+                    Text(outcome.paused ? "Nothing changes for now. Your check-in stays on the dashboard for when you can train again."
                                         : "Your coach has tuned your program from your first week.")
                         .intentText(.lede)
                         .foregroundStyle(Color.intent.mutedForeground)
