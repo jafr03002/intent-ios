@@ -1,24 +1,25 @@
 import Testing
 @testable import IntentCore
 
-// The daily water recommendation on the Nutrition tab: 35 ml/kg plus 0.5 L per
+// The daily water recommendation on the Nutrition tab: 55 ml/kg plus 0.5 L per
 // weekly session averaged over 7 days, 0.1 L steps, 1.5–5 L.
 
 @Suite("Water recommendation")
 struct WaterRecommendationTests {
     @Test func scalesWithWeightAndTraining() {
-        // 78.4 kg × 35 = 2744 ml + 4 × 500 / 7 ≈ 286 ml → 3.03 L → 3.0
-        #expect(WaterRecommendation.dailyLitres(weight: 78.4, unit: "kg", trainingDaysPerWeek: 4) == 3.0)
-        #expect(WaterRecommendation.dailyLitres(weight: 70, unit: "kg", trainingDaysPerWeek: 0) == 2.5)
+        // 78.4 kg × 55 = 4312 ml + 4 × 500 / 7 ≈ 286 ml → 4.60 L → 4.6
+        #expect(WaterRecommendation.dailyLitres(weight: 78.4, unit: "kg", trainingDaysPerWeek: 4) == 4.6)
+        // 70 × 55 = 3850 ml → 3.85 → 3.9
+        #expect(WaterRecommendation.dailyLitres(weight: 70, unit: "kg", trainingDaysPerWeek: 0) == 3.9)
     }
 
     @Test func convertsPounds() {
-        // 176 lb ≈ 79.8 kg × 35 ≈ 2794 ml + 3 × 500 / 7 ≈ 214 → 3.0
-        #expect(WaterRecommendation.dailyLitres(weight: 176, unit: "lbs", trainingDaysPerWeek: 3) == 3.0)
+        // 176 lb ≈ 79.8 kg × 55 ≈ 4391 ml + 3 × 500 / 7 ≈ 214 → 4.6
+        #expect(WaterRecommendation.dailyLitres(weight: 176, unit: "lbs", trainingDaysPerWeek: 3) == 4.6)
     }
 
     @Test func clampsToASaneRange() {
-        #expect(WaterRecommendation.dailyLitres(weight: 30, unit: "kg", trainingDaysPerWeek: 0) == 1.5)
+        #expect(WaterRecommendation.dailyLitres(weight: 20, unit: "kg", trainingDaysPerWeek: 0) == 1.5)
         #expect(WaterRecommendation.dailyLitres(weight: 200, unit: "kg", trainingDaysPerWeek: 7) == 5.0)
     }
 

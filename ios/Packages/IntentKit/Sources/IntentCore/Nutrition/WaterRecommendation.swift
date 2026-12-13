@@ -2,12 +2,12 @@ import Foundation
 
 /// How much water to drink in a day: a recommendation only, nothing is tracked.
 ///
-/// 35 ml per kg of body weight covers a normal day (the usual 30–40 ml/kg range),
-/// plus about 0.5 L for each training session, spread over the week since the
+/// 55 ml per kg of body weight (Jakob's pick, generous on purpose: shown as a rough
+/// "≈" guide, not a target to log against), plus about 0.5 L for each training session, spread over the week since the
 /// nutrition page doesn't know whether today is a training day. Rounded to 0.1 L
 /// and kept between 1.5 and 5 L so an odd weight can't give a silly number.
 public enum WaterRecommendation {
-    static let mlPerKg = 35.0
+    static let mlPerKg = 55.0
     static let mlPerSession = 500.0
     static let minLitres = 1.5
     static let maxLitres = 5.0

@@ -189,7 +189,7 @@ struct NutritionScreen: View {
                         .intentText(.caps)
                         .foregroundStyle(Color.intent.mutedForeground)
                     Spacer()
-                    Text("\(litres.formatted(.number.precision(.fractionLength(1)))) L a day")
+                    Text("≈ \(litres.formatted(.number.precision(.fractionLength(1)))) L a day")
                         .font(.intent(13))
                         .monospacedDigit()
                 }
