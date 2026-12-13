@@ -144,6 +144,18 @@ struct DashboardScreen: View {
                 try? await Task.sleep(for: .milliseconds(300))
                 proxy.scrollTo(anchor.id, anchor: anchor.unitPoint)
             }
+            // The tour's progress step sits below the fold: bring it up, and go back
+            // to the top for the steps around it.
+            .onChange(of: tour?.chapter == .home ? tour?.driver.currentStepID : nil) { _, stepID in
+                guard let stepID else { return }
+                withAnimation(.easeInOut(duration: 0.45)) {
+                    if stepID == "goalProgress" {
+                        proxy.scrollTo(DashboardAnchor.bottom.id, anchor: .bottom)
+                    } else if stepID == "today" || stepID == "dailyCheckin" || stepID == "programTab" {
+                        proxy.scrollTo(DashboardAnchor.top.id, anchor: .top)
+                    }
+                }
+            }
         }
     }
 
@@ -167,12 +179,22 @@ struct DashboardScreen: View {
     /// into one quiet card at the bottom.
     private var dashboard: some View {
         page {
-            DashboardWeekStrip(model: model, openDate: $openDate)
-                .tourAnchor(.weekStrip)
-                .id(DashboardAnchor.top.id)
-            greeting
-            hero
-                .tourAnchor(.todayHero)
+            // One block (same spacing as the page) so the tour's first step can light
+            // it all at once: "Full month" down to the bottom of today's hero.
+            VStack(alignment: .leading, spacing: IntentSpacing.section) {
+                DashboardWeekStrip(model: model, openDate: $openDate)
+                    .tourAnchor(.weekStrip)
+                    .id(DashboardAnchor.top.id)
+                greeting
+                hero
+                    .tourAnchor(.todayHero)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Merged, not `.tourAnchor`: an outer anchorPreference would replace the
+            // week strip's and hero's own anchors set inside it.
+            .transformAnchorPreference(key: TourAnchorKey.self, value: .bounds) { anchors, bounds in
+                anchors[.dashboardTop] = bounds
+            }
             if model.showCheckinBanner { checkinBanner }
             DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
                 .tourAnchor(.dailyCheckin)
@@ -193,6 +215,7 @@ struct DashboardScreen: View {
                     progressSection
                 }
             }
+            .tourAnchor(.goalProgress)
             .id(DashboardAnchor.bottom.id)
         }
         .sheet(item: Binding(get: { openDate.map(DashboardSheetDate.init) }, set: { openDate = $0?.date })) { item in
@@ -219,7 +242,7 @@ struct DashboardScreen: View {
         guard !Task.isCancelled, openDate == nil else { return }
         let context = DashboardTourController.context(for: model, firstName: firstName)
         tour.startAt = replay ? 0 : debug.tourStartAt
-        tour.present(TourPlanner.steps(for: context))
+        tour.present(TourPlanner.homeSteps(for: context), mode: context.mode)
         if !replay {
             await DashboardTourController.markSeen(client)
         }

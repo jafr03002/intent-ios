@@ -110,6 +110,7 @@ struct AiProgramView: View {
                         }
                     }
                 }
+                .modifier(ProgramTourScroll(proxy: proxy))
             }
         } else {
             IntentPage { emptyState }
