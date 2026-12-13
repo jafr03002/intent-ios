@@ -120,6 +120,10 @@ enum DebugScreen: String, CaseIterable {
     case splash
 
     // [api] / [auth] diagnostics
+    /// The exercise how-to page (FEAT-2): with no content yet, and filled with sample text.
+    case exerciseHowTo = "exercise-howto"
+    case exerciseHowToFilled = "exercise-howto-filled"
+
     case api
     case signIn
 

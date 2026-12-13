@@ -80,6 +80,8 @@ struct RootView: View {
         case .splash: IntentSplashView(animated: true)
         case .api: ApiDebugView()
         case .signIn: SignInDebugView()
+        case .exerciseHowTo: ExerciseHowToDebug(filled: false)
+        case .exerciseHowToFilled: ExerciseHowToDebug(filled: true)
         }
     }
 }

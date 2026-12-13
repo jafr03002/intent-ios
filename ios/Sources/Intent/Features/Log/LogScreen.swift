@@ -59,7 +59,7 @@ private struct LogContent: View {
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @FocusState private var focus: LogFieldID?
     @State private var focusEnteredCompleted = false
-    @State private var howTo: LogHowToItem?
+    @State private var howTo: ExerciseHowToItem?
 
     var body: some View {
         Group {
@@ -190,8 +190,7 @@ private struct LogContent: View {
             .logSheetChrome(height: WorkoutFinishSheet.height(prCount: prs.count, hasFootnote: model.isCalibration))
         }
         .sheet(item: $howTo) { item in
-            LogHowToSheet(name: item.name, muscle: item.muscle, cue: item.cue)
-                .logSheetChrome(height: 260)
+            ExerciseHowToSheet(item: item)
         }
     }
 
@@ -284,7 +283,7 @@ private struct LogContent: View {
                 onToggleNotes: { model.toggleNotes(exIdx) },
                 onHelp: {
                     let cue = model.activeDay?.exercises.first { $0.name == ex.name }?.cue
-                    howTo = LogHowToItem(name: ex.name, muscle: ex.muscle, cue: cue)
+                    howTo = ExerciseHowToItem(name: ex.name, muscle: ex.muscle, cue: cue)
                 })
         }
     }

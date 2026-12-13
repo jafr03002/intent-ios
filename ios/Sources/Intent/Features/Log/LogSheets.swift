@@ -197,31 +197,3 @@ struct LogEmptyState: View {
         .padding(.vertical, 80)
     }
 }
-
-/// Stand-in for the web's /exercises/how-to page (not ported yet): the exercise
-/// name and the program's cue.
-struct LogHowToSheet: View {
-    let name: String
-    let muscle: String
-    let cue: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(muscle).intentText(.caps).foregroundStyle(Color.intent.mutedForeground)
-            Text(name).font(.intent(24, .light)).foregroundStyle(Color.intent.foreground)
-            Text(cue ?? "A step-by-step guide for this exercise is coming soon.")
-                .intentText(.body).foregroundStyle(Color.intent.mutedForeground)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-}
-
-struct LogHowToItem: Identifiable {
-    let name: String
-    let muscle: String
-    let cue: String?
-    var id: String { name }
-}

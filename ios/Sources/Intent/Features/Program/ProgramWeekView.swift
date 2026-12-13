@@ -19,6 +19,7 @@ struct ProgramWeekView: View {
     var initialDay = 0
 
     @State private var activeDay = 0
+    @State private var howTo: ExerciseHowToItem?
     @State private var showLock = false
     @State private var lockFailed = false
     @State private var openLog = false
@@ -222,13 +223,25 @@ struct ProgramWeekView: View {
             IntentSectionTitle("Exercises")
             IntentGroupedSection {
                 ForEach(Array(day.exercises.enumerated()), id: \.offset) { _, ex in
-                    ProgramRosterRow(exercise: ex)
+                    if ex.kind == .checklist {
+                        ProgramRosterRow(exercise: ex)
+                    } else {
+                        // Tapping an exercise opens its how-to page (FEAT-2).
+                        Button {
+                            howTo = ExerciseHowToItem(name: ex.name, muscle: ex.muscle, cue: ex.cue)
+                        } label: {
+                            ProgramRosterRow(exercise: ex).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Shows how to do it")
+                    }
                 }
             }
             .id("roster-\(activeDay)")
             .transition(.opacity.combined(with: .offset(x: 10)))
         }
         .tourAnchor(.exerciseList)
+        .sheet(item: $howTo) { ExerciseHowToSheet(item: $0) }
     }
 
     // MARK: Tour
