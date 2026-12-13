@@ -15,6 +15,19 @@ public enum TourAnchorID: String, Hashable, Sendable, CaseIterable {
     case programTab
     case nutritionTab
     case youTab
+    /// Home: the "Progress toward goal" section.
+    case goalProgress
+    /// Program: the training-day pills, the exercise roster, the Progress button.
+    case dayPills
+    case exerciseList
+    case progressButton
+    /// Nutrition: the calorie card, the meal section, its first option, the next-meal
+    /// arrow and the dictation box.
+    case caloriesCard
+    case nutritionMeals
+    case nutritionFirstOption
+    case nutritionNextMeal
+    case nutritionDictation
 }
 
 /// Collects anchor bounds up the view tree. Read with
