@@ -179,6 +179,25 @@ struct NutritionScreen: View {
                 ])
                 .transition(.opacity)
             }
+            if let litres = model.waterLitres {
+                IntentDivider()
+                HStack(spacing: 8) {
+                    Image(systemName: "drop")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color.intent.mutedForeground)
+                    Text("Water")
+                        .intentText(.caps)
+                        .foregroundStyle(Color.intent.mutedForeground)
+                    Spacer()
+                    Text("≈ \(litres.formatted(.number.precision(.fractionLength(1)))) L a day")
+                        .font(.intent(13))
+                        .monospacedDigit()
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Drink about \(litres.formatted(.number.precision(.fractionLength(1)))) litres of water a day")
+            }
         }
         .foregroundStyle(Color.intent.foreground)
         .intentSurface(radius: IntentRadius.groupedList)
