@@ -48,6 +48,7 @@ struct MainTabView: View {
             if !hideTabBar {
                 IntentTabBar(
                     selection: showStart ? nil : (launcher.route != nil ? .program : tab),
+                    spotlit: tour.spotlitTab,
                     startTitle: live ? " " : (showStart ? "Close" : "Start"),
                     startSystemImage: live ? "dumbbell.fill" : (showStart ? "xmark" : "play.fill"),
                     onSelect: { tab = $0; showStart = false; launcher.closeLog() },
@@ -77,7 +78,8 @@ struct MainTabView: View {
         launcher.closeLog()
     }
 
-    /// The user tapped the highlighted tab or Start disc to leave the tour.
+    /// The user tapped the highlighted tab or Start disc: the chapter ends there (the
+    /// next one, if any, starts when that tab's screen is up).
     private func handOff(_ step: TourStep) {
         if let target = DashboardTourController.tab(forHandOff: step) {
             selectTab(target)
