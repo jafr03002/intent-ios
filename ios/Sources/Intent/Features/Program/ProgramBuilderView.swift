@@ -85,6 +85,7 @@ struct ProgramBuilderView: View {
                 .foregroundStyle(Color.intent.mutedForeground)
             TextField("", text: $state.programName,
                       prompt: Text("e.g. My PPL Program").foregroundStyle(Color.intent.mutedForeground))
+                .inputRule($state.programName, .text(max: FieldLimits.maxProgramName))
                 .font(.intent(15, .regular))
                 .foregroundStyle(Color.intent.foreground)
                 .padding(.horizontal, 16)
@@ -187,7 +188,7 @@ struct ProgramBuilderView: View {
                 .frame(width: 64)
                 VStack(spacing: 4) {
                     ProgramFieldLabel(text: "Reps", centered: true)
-                    TextField("", text: exerciseBinding(di, ei, \.reps),
+                    TextField("", text: exerciseBinding(di, ei, \.reps, limit: FieldLimits.maxReps),
                               prompt: Text("Reps").foregroundStyle(Color.intent.mutedForeground))
                         .font(.intent(14, .regular))
                         .multilineTextAlignment(.center)
@@ -266,7 +267,7 @@ struct ProgramBuilderView: View {
                         ProgramFieldLabel(text: "Amount", centered: true)
                         TextField("", text: Binding(
                             get: { ex.targetValue },
-                            set: { v in state.patchExercise(di, ei) { $0.targetValue = v.filter { $0.isNumber || $0 == "." } } }
+                            set: { v in state.patchExercise(di, ei) { $0.targetValue = InputRule.decimal(maxDigits: 6).clean(v) } }
                         ), prompt: Text(ex.targetType == .count ? "20" : "400").foregroundStyle(Color.intent.mutedForeground))
                             .keyboardType(.decimalPad)
                             .font(.intent(14, .regular))
@@ -409,6 +410,7 @@ struct ProgramBuilderView: View {
     private func numberField(_ text: Binding<String>, placeholder: String, invalid: Bool) -> some View {
         TextField("", text: text, prompt: Text(placeholder).foregroundStyle(Color.intent.mutedForeground))
             .keyboardType(.numberPad)
+            .inputRule(text, .number(FieldLimits.sets))
             .font(.intent(14, .regular))
             .multilineTextAlignment(.center)
             .foregroundStyle(Color.intent.foreground)

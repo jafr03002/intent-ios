@@ -95,10 +95,8 @@ struct DashboardDailyCheckin: View {
                     .foregroundStyle(Color.intent.foreground)
                     .focused($focus, equals: field)
                     .disabled(locked)
-                    // A Swedish decimal pad types "82,5"; the API wants 82.5.
-                    .onChange(of: text.wrappedValue) { _, v in
-                        if decimal, v.contains(",") { text.wrappedValue = v.replacingOccurrences(of: ",", with: ".") }
-                    }
+                    // Digits only, capped; a Swedish decimal pad's "82,5" becomes 82.5.
+                    .inputRule(text, InputRule.number(field == .weight ? FieldLimits.weight : FieldLimits.steps))
                 if let unit {
                     Text(unit).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground).fixedSize()
                 }

@@ -464,6 +464,7 @@ private struct CheckinTextArea: View {
                   axis: .vertical)
             .font(.intent(16))
             .lineLimit(4, reservesSpace: true)
+            .inputRule($text, .text(max: FieldLimits.maxCheckinText))
             .focused($focused)
             .tint(Color.intent.foreground)
             .padding(.horizontal, 20)

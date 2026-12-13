@@ -53,6 +53,18 @@ public enum FieldLimits {
     public static let maxExerciseName = 80
     public static let maxDayLabel = 60
     public static let maxProfileName = 80
+    // Free-text caps, the same maxLength as openapi.yaml (SEC-4).
+    public static let maxProgramName = 120
+    public static let maxReps = 50
+    public static let maxInjuries = 1000
+    public static let maxProgramFeedback = 1000
+    public static let maxCheckinText = 2000
+    public static let maxWorkoutNote = 2000
+    public static let maxDictation = 300
+
+    /// Typing rules for a logged set's load (kg/lb, 2 decimals) and reps.
+    public static let loggedSetWeightRule = InputRule.decimal(maxDigits: 4)
+    public static let loggedSetRepsRule = InputRule.integer(maxDigits: 4)
 
     public static func clampToBounds(_ value: Double, _ bounds: Bounds) -> Double {
         guard value.isFinite else { return bounds.min }

@@ -39,8 +39,6 @@ final class NutritionModel {
 
     private(set) var day: Day?
     private(set) var loadFailed = false
-    /// Recommended litres of water a day, from the profile (nil without a body weight).
-    private(set) var waterLitres: Double?
     private(set) var sending = false
     var currentMeal = 0
     var bandOpen = false
@@ -133,10 +131,6 @@ final class NutritionModel {
     func load(_ client: IntentAPIClient) async {
         // Genie's example day is on screen: the real day comes back when it ends.
         guard !demoActive else { return }
-        if waterLitres == nil, let profile = try? await client.api.getProfile().ok.body.json {
-            waterLitres = WaterRecommendation.dailyLitres(weight: profile.weight, unit: profile.weightUnit,
-                                                          trainingDaysPerWeek: profile.trainingDays)
-        }
         do {
             day = try await client.api.getNutritionDay(query: .init(date: date)).ok.body.json
             loadFailed = false

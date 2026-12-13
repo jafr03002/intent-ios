@@ -338,9 +338,9 @@ struct DashboardIndependentTargets: View {
                 .font(.intent(20, .light))
                 .monospacedDigit()
                 .foregroundStyle(Color.intent.foreground)
-                .onChange(of: text.wrappedValue) { _, v in
-                    if decimal, v.contains(",") { text.wrappedValue = v.replacingOccurrences(of: ",", with: ".") }
-                }
+                // Digits only, capped (6 fits the largest target, 100,000 steps; the
+                // range itself is checked by rangeError); "82,5" becomes 82.5.
+                .inputRule(text, decimal ? .decimal(maxDigits: 4) : .integer(maxDigits: 6))
             Text(unit).font(.intent(12)).foregroundStyle(Color.intent.mutedForeground).fixedSize()
         }
         .padding(.horizontal, 20)

@@ -268,8 +268,8 @@ public struct OnboardingForm: Sendable, Equatable {
 
     /// Clearing the injury text clears its severity too.
     public mutating func setInjuries(_ text: String) {
-        injuries = text
-        if text.isEmpty { injurySeverity = "" }
+        injuries = InputRule.text(max: FieldLimits.maxInjuries).clean(text)
+        if injuries.isEmpty { injurySeverity = "" }
     }
 
     public mutating func toggleInjurySeverity(_ value: String) {

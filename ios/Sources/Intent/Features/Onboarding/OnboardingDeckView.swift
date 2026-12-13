@@ -474,6 +474,7 @@ struct OnboardingFeedbackSheet: View {
                 TextField("", text: $note, prompt: Text("Anything specific? (optional)")
                     .foregroundStyle(Color.intent.mutedForeground.opacity(0.6)), axis: .vertical)
                     .lineLimit(3, reservesSpace: true)
+                    .inputRule($note, .text(max: FieldLimits.maxProgramFeedback))
                     .font(.intent(16))
                     .padding(.horizontal, 20).padding(.vertical, 16)
                     .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.secondary))

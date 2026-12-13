@@ -109,20 +109,20 @@ struct SettingsScreen: View {
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
                         .modifier(SettingsInputStyle())
-                        .onChange(of: name) { _, new in
-                            if new.count > FieldLimits.maxProfileName { name = String(new.prefix(FieldLimits.maxProfileName)) }
-                        }
+                        .inputRule($name, .text(max: FieldLimits.maxProfileName))
                         .accessibilityLabel("Display name")
                 }
                 SettingsFieldRow(label: "Age", error: errors.age) {
                     TextField("", text: $age, prompt: placeholder("-"))
                         .keyboardType(.numberPad)
+                        .inputRule($age, .number(FieldLimits.age))
                         .modifier(SettingsInputStyle())
                         .accessibilityLabel("Age")
                 }
                 SettingsFieldRow(label: "Weight", error: errors.weight) {
                     TextField("", text: $weight, prompt: placeholder("-"))
                         .keyboardType(.decimalPad)
+                        .inputRule($weight, .number(FieldLimits.weight))
                         .modifier(SettingsInputStyle())
                         .accessibilityLabel("Weight")
                     // The input gives up the space, not the toggle.
