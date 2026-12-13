@@ -35,7 +35,7 @@ struct AppRootView: View {
                 case .failed(let detail): failed(detail)
                 }
             } else if case .signedOut = services.auth.state {
-                SignInView(session: services.auth)
+                WelcomeView(session: services.auth)
             } else {
                 loading
             }

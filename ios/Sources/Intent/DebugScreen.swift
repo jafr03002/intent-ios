@@ -122,6 +122,8 @@ enum DebugScreen: String, CaseIterable {
     // [api] / [auth] diagnostics
     case api
     case signIn
+    /// The signed-out welcome screen (IOS-3); its buttons open Clerk's sign-in sheet.
+    case welcome
 
     static func fromLaunchArguments(_ arguments: [String] = ProcessInfo.processInfo.arguments) -> DebugScreen {
         guard let flag = arguments.firstIndex(of: "-IntentScreen"),

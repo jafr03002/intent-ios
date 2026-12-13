@@ -80,6 +80,7 @@ struct RootView: View {
         case .splash: IntentSplashView(animated: true)
         case .api: ApiDebugView()
         case .signIn: SignInDebugView()
+        case .welcome: WelcomeDebugView()
         }
     }
 }
