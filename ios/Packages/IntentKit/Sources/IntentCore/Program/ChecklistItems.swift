@@ -127,7 +127,7 @@ public enum ChecklistItems {
     /// at 1000 (a checklist "100 jumping jacks" is real, unlike a 100-rep set).
     public static func clampTargetValue(_ value: Double, targetType: TargetType) -> Double {
         if !value.isFinite || value < 0 { return 0 }
-        let maxValue = targetType == .count ? 1000 : 100_000
+        let maxValue: Double = targetType == .count ? 1000 : 100_000
         return Swift.min(value, maxValue)
     }
 }
