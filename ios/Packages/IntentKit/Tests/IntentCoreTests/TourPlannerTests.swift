@@ -154,8 +154,8 @@ struct TourPlannerTests {
         // Step 3 says what the place is for, not "log now".
         let meals = s.first { $0.id == N.meals }
         #expect(meals?.anchor == TourPlanner.Anchor.nutritionOptions)
-        #expect(meals?.text.contains("options I've put together for each meal") == true)
-        #expect(meals?.text.contains("Nothing to log right now") == true)
+        #expect(meals?.text.contains("a few options for each") == true)
+        #expect(meals?.text.contains("No need to do anything now") == true)
         // Then Genie offers to show it, on an example day.
         let demo = s.first { $0.id == N.demoIntro }
         #expect(demo?.text.hasPrefix("Let me show you how I'd log a meal") == true)
@@ -176,6 +176,21 @@ struct TourPlannerTests {
         #expect(s.first { $0.id == N.demoDinnerResult }?.text.contains("Kebab and fries") == true)
         // The reset closes the chapter and says the user's own log starts empty.
         #expect(s.last?.text.contains("your own log starts empty") == true)
+    }
+
+    @Test func nutritionDemoNamesTheDaysOwnOptions() {
+        typealias N = TourPlanner.NutritionStep
+        let names = TourPlanner.NutritionNames(firstOption: "Greek yogurt bowl", secondOption: "Salmon and potatoes",
+                                               secondFood: "Salmon")
+        let s = TourPlanner.nutritionSteps(names: names)
+        func text(_ id: String) -> String { s.first { $0.id == id }?.text ?? "" }
+        #expect(text(N.demoBreakfast).contains("Greek yogurt bowl for meal 1"))
+        #expect(text(N.demoNextMeal).hasPrefix("Done! On to meal 2"))
+        #expect(text(N.demoLunch).contains("Salmon and potatoes here too, but only half the salmon"))
+        #expect(text(N.demoLunchResult).contains("Salmon and potatoes, with half the salmon taken off"))
+        #expect(text(N.demoToDinner).hasPrefix("Done! On to meal 3"))
+        // Defaults: the app's sample day.
+        #expect(TourPlanner.nutritionSteps().first { $0.id == N.demoBreakfast }?.text.contains("Oats and berries") == true)
     }
 
     @Test func copyFollowsTheVoiceRules() {

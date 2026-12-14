@@ -245,8 +245,28 @@ public enum TourPlanner {
     ///
     /// `demo` steps show Next once Genie is done; the ones that end on a dictation
     /// move on by themselves to an `info` step that shows the result and waits.
-    public static func nutritionSteps() -> [TourStep] {
+    /// The example day's names Genie talks about, read off the meals on screen so the
+    /// lines match whatever options the day has (defaults: the app's sample day).
+    public struct NutritionNames: Equatable, Sendable {
+        /// Meal 1's first option, the one Genie logs as it is.
+        public var firstOption: String
+        /// Meal 2's first option, the one Genie logs with a change.
+        public var secondOption: String
+        /// The first food of `secondOption`, the one Genie only had half of.
+        public var secondFood: String
+
+        public init(firstOption: String = "Oats and berries", secondOption: String = "Chicken and rice",
+                    secondFood: String = "chicken") {
+            self.firstOption = firstOption
+            self.secondOption = secondOption
+            self.secondFood = secondFood
+        }
+    }
+
+    public static func nutritionSteps(names: NutritionNames = NutritionNames()) -> [TourStep] {
         typealias S = NutritionStep
+        let first = names.firstOption, second = names.secondOption
+        let food = names.secondFood.lowercased()
         return [
             TourStep(id: S.intro, kind: .center, anchor: nil,
                      text: "Here's the Nutrition page. This is where you'll keep track of what you eat."),
@@ -255,19 +275,19 @@ public enum TourPlanner {
             TourStep(id: S.macros, kind: .info, anchor: Anchor.caloriesCard,
                      text: "And here are your macros: protein, carbs and fat for the day."),
             TourStep(id: S.meals, kind: .info, anchor: Anchor.nutritionOptions,
-                     text: "Here you can see the options I've put together for each meal. Nothing to log right now: when you've eaten, come back and log it here."),
+                     text: "These are the meals I've lined up for you, with a few options for each. No need to do anything now. Just pop back here after you've eaten."),
             TourStep(id: S.demoIntro, kind: .info, anchor: Anchor.nutritionMeals,
                      text: "Let me show you how I'd log a meal, so you get the idea. I'll use an example day, so your own log stays untouched."),
             TourStep(id: S.demoBreakfast, kind: .demo, anchor: Anchor.nutritionMeals,
-                     text: "Breakfast first. I open an option to see what's in it, then tap it to log it."),
+                     text: "Say I'd like to have \(first) for meal 1. I'll open it to see what's in it, then tap it to log it."),
             TourStep(id: S.demoNextMeal, kind: .demo, anchor: Anchor.nutritionMeals,
-                     text: "The arrows move between meals. On to lunch."),
+                     text: "Done! On to meal 2."),
             TourStep(id: S.demoLunch, kind: .demo, anchor: Anchor.nutritionDictation,
-                     text: "Lunch was chicken and rice, but I only had half the chicken, plus a Coke. Instead of picking, I'll just tell you."),
+                     text: "I had \(second) here too, but only half the \(food). So I pick it, then tell you what was different down here."),
             TourStep(id: S.demoLunchResult, kind: .info, anchor: Anchor.nutritionMeals,
-                     text: "There it is: chicken and rice, with half the chicken taken off and the Coke added."),
+                     text: "There it is: \(second), with half the \(food) taken off."),
             TourStep(id: S.demoToDinner, kind: .demo, anchor: Anchor.nutritionMeals,
-                     text: "On to dinner. Sometimes life happens, and tonight I went off-plan."),
+                     text: "Done! On to meal 3. Sometimes life happens, and tonight I went off-plan."),
             TourStep(id: S.demoDinner, kind: .demo, anchor: Anchor.nutritionDictation,
                      text: "None of the options fit, so I'll just say what I had."),
             TourStep(id: S.demoDinnerResult, kind: .info, anchor: Anchor.nutritionMeals,

@@ -28,6 +28,9 @@ final class DashboardTourController {
     private(set) var numbering: TourNumbering?
     private(set) var showsIntro = true
     let driver = TourDriver()
+    /// The option names Genie's Nutrition lines use; the Nutrition screen sets them
+    /// from the example day just before it presents that chapter.
+    var nutritionNames = TourPlanner.NutritionNames()
     /// Settings' "Replay tour": the shell switches to Home, the dashboard presents.
     private(set) var replayRequested = false
     /// Auto-presented (or replayed) once in this shell already. The mock backend is
@@ -115,7 +118,7 @@ final class DashboardTourController {
             // Its own little tour: an intro card, then counted from 1.
             showsIntro = true
             numbering = nil
-            steps = TourPlanner.nutritionSteps()
+            steps = TourPlanner.nutritionSteps(names: nutritionNames)
         }
         isPresented = true
     }

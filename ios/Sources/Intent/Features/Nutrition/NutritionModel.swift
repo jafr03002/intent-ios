@@ -240,6 +240,28 @@ final class NutritionModel {
     /// the sample plan's meals, else (no sample) the real day's own meals with nothing
     /// logged, so the demo can always run. False if there are no meals at all.
     @discardableResult
+    /// The meals the example day shows: breakfast, lunch and dinner (else the first three).
+    static func demoMeals(from source: [Meal]) -> [Meal] {
+        let keep: [Meal.IconPayload] = [.breakfast, .lunch, .dinner]
+        let meals = source.filter { keep.contains($0.icon) }
+        return meals.count < 2 ? Array(source.prefix(3)) : meals
+    }
+
+    /// The names Genie's lines use, read off the example day `beginDemo` would put up:
+    /// meal 1's first option, meal 2's first option and that option's first food. So
+    /// the tour talks about the options actually on screen.
+    func demoNames(sample: Day?) -> TourPlanner.NutritionNames {
+        let source = (sample?.meals.isEmpty == false ? sample?.meals : day?.meals) ?? []
+        let meals = Self.demoMeals(from: source)
+        var names = TourPlanner.NutritionNames()
+        if let first = meals.first?.options.first { names.firstOption = first.name }
+        if meals.count > 1, let second = meals[1].options.first {
+            names.secondOption = second.name
+            if let food = second.foods.first { names.secondFood = food.name }
+        }
+        return names
+    }
+
     func beginDemo(sample: Day?) -> Bool {
         guard !demoActive else { return true }
         let source: [Meal]
@@ -248,9 +270,7 @@ final class NutritionModel {
         } else {
             source = day?.meals ?? []
         }
-        let keep: [Meal.IconPayload] = [.breakfast, .lunch, .dinner]
-        var demoMeals = source.filter { keep.contains($0.icon) }
-        if demoMeals.count < 2 { demoMeals = Array(source.prefix(3)) }
+        var demoMeals = Self.demoMeals(from: source)
         guard !demoMeals.isEmpty else { return false }
         for i in demoMeals.indices { demoMeals[i].index = i }
 
@@ -331,7 +351,7 @@ final class NutritionModel {
                 demoCustom(meal: index, label: Self.title(text), macros: .init(kcal: 600, protein: 35, carbs: 60, fat: 20))
                 return true
             }
-            demoAdjust(meal: index, option: option)
+            demoAdjust(meal: index, option: option, addsCoke: said.contains("coke"))
         } else {
             demoCustom(meal: index, label: Self.title(text), macros: .init(kcal: 600, protein: 35, carbs: 60, fat: 20))
         }
@@ -340,21 +360,26 @@ final class NutritionModel {
 
     /// "Only had half the chicken and a Coke": the option picked, half its first
     /// food taken off, a Coke added (as the dictation endpoint would answer).
-    func demoAdjust(meal index: Int, option: Option) {
+    func demoAdjust(meal index: Int, option: Option, addsCoke: Bool = false) {
         guard demoActive, meals.indices.contains(index) else { return }
         let opId = nextDemoOp()
         var entries = [pickEntry(meal: index, option: option, opId: opId, estimated: true)]
-        if let main = shownFoods(meal: index, option: option).first {
+        let main = shownFoods(meal: index, option: option).first
+        if let main {
             let half = main.macros
             entries.append(Entry(
                 id: nextEntryID(), mealIndex: index, kind: .adjustment, label: "Half the \(main.name.lowercased())",
                 foods: [], kcal: -half.kcal / 2, protein: -half.protein / 2, carbs: -half.carbs / 2, fat: -half.fat / 2,
                 estimated: true, opId: opId, createdAt: ""))
         }
-        entries.append(Entry(
-            id: nextEntryID(), mealIndex: index, kind: .adjustment, label: "Coke, 330 ml",
-            foods: [], kcal: 139, protein: 0, carbs: 35, fat: 0, estimated: true, opId: opId, createdAt: ""))
-        addDemo(entries, replacingMeal: index, toast: "\(meals[index].label) updated: half the chicken, plus a Coke", opId: opId)
+        if addsCoke {
+            entries.append(Entry(
+                id: nextEntryID(), mealIndex: index, kind: .adjustment, label: "Coke, 330 ml",
+                foods: [], kcal: 139, protein: 0, carbs: 35, fat: 0, estimated: true, opId: opId, createdAt: ""))
+        }
+        let half = main.map { "half the \($0.name.lowercased())" } ?? "a smaller portion"
+        addDemo(entries, replacingMeal: index,
+                toast: "\(meals[index].label) updated: \(half)\(addsCoke ? ", plus a Coke" : "")", opId: opId)
     }
 
     /// A dictated meal in place of the options, with the AI's estimate.

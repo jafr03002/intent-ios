@@ -657,6 +657,7 @@ extension NutritionScreen {
             wipeTourDemo()
             return
         }
+        tour.nutritionNames = model.demoNames(sample: demoSample)
         tour.presentPendingChapter(.nutrition)
     }
 
@@ -724,10 +725,11 @@ extension NutritionScreen {
             startTourDemo()
 
         case TourSteps.demoBreakfast:
-            // Open Oats and berries to see what's in it, then tap it to log it.
+            // "I'd like to have <meal 1's first option>": open it to see what's in it,
+            // then tap it to log it. Meal 1 is the example day's first page.
             guard startTourDemo() else { driver.demoReady = true; return }
-            let meal = model.demoMealIndex(.breakfast, fallback: 0)
-            guard let oats = model.demoOption(meal: meal, named: "Oats and berries") else { driver.demoReady = true; return }
+            let meal = 0
+            guard let oats = model.meals[safe: meal]?.options.first else { driver.demoReady = true; return }
             animate {
                 model.currentMeal = meal
                 model.expanded = []
@@ -748,18 +750,25 @@ extension NutritionScreen {
                 guard await genieTap(.nutritionOptionToggle, driver, { model.expanded = [] }) else { return }
                 guard await geniePause(GeniePace.between) else { return }
             }
-            let lunch = model.demoMealIndex(.lunch, fallback: 1)
-            guard await genieTurnPage(to: lunch, driver) else { return }
+            guard await genieTurnPage(to: min(1, max(0, model.meals.count - 1)), driver) else { return }
             guard await geniePause(GeniePace.result) else { return }
             driver.demoReady = true
 
         case TourSteps.demoLunch:
-            // Tell it instead of picking: mic, the words, stop. Lands on lunch.
+            // "I had <meal 2's first option>, but only half the <its first food>": pick
+            // it, then tell the box what was different. The change lands on that option.
             guard startTourDemo() else { driver.demoReady = true; return }
-            let lunch = model.demoMealIndex(.lunch, fallback: 1)
+            let lunch = min(1, max(0, model.meals.count - 1))
             if model.currentMeal != lunch { animate { model.currentMeal = lunch } }
+            guard let option = model.meals[safe: lunch]?.options.first else { driver.demoReady = true; return }
+            tourOptionID = option.id
             guard await geniePause(GeniePace.read) else { return }
-            guard await genieDictate("Only had half the chicken and a Coke", driver) else { return }
+            if model.pick(meal: lunch)?.optionId != option.id {
+                guard await genieTap(.nutritionOptionRow, driver, { model.demoTap(option: option, meal: lunch) }) else { return }
+                guard await geniePause(GeniePace.result) else { return }
+            }
+            let food = option.foods.first?.name.lowercased() ?? "portion"
+            guard await genieDictate("Only had half the \(food)", driver) else { return }
             guard await geniePause(GeniePace.result) else { return }
             handedOn = true
             driver.advance()
@@ -767,7 +776,7 @@ extension NutritionScreen {
         case TourSteps.demoLunchResult:
             // Genie opens the logged option so its foods and the two changes show.
             guard model.demoActive else { return }
-            let lunch = model.demoMealIndex(.lunch, fallback: 1)
+            let lunch = min(1, max(0, model.meals.count - 1))
             guard let picked = model.pick(meal: lunch)?.optionId else { return }
             tourOptionID = picked
             guard await geniePause(GeniePace.between) else { return }
