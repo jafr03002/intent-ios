@@ -17,6 +17,8 @@ enum SettingsDebug {
     case privacy
     /// The mode-switch confirm open.
     case modeConfirm
+    /// Scrolled to Notifications (FEAT-4).
+    case notifications
 }
 
 /// The "You" tab (port of pages/settings.tsx): Profile, Training mode, Calendar
@@ -25,6 +27,7 @@ enum SettingsDebug {
 struct SettingsScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @Environment(DashboardTourController.self) private var tour: DashboardTourController?
     @State private var data = SettingsData()
@@ -65,6 +68,7 @@ struct SettingsScreen: View {
                 header
                 profileSection
                 trainingSection.id("training")
+                notificationsSection.id("notifications")
                 colorsSection.id("colors")
                 subscriptionSection.id("subscription")
                 privacySection.id("privacy")
@@ -76,6 +80,11 @@ struct SettingsScreen: View {
                 fillFields()
                 await applyDebug(proxy)
             }
+        }
+        .task { await Reminders.shared.refreshPermission() }
+        // Back from iOS Settings, where notifications may have been switched on.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await Reminders.shared.refreshPermission() } }
         }
         .toolbar(.hidden, for: .navigationBar)
         // No nav bar: keep a black band under the status bar so scrolled content doesn't run behind the clock.
@@ -232,6 +241,62 @@ struct SettingsScreen: View {
                         .buttonStyle(SettingsSheetButtonStyle(kind: .primary))
                         .disabled(isSwitchingMode)
                 }
+            }
+        }
+    }
+
+    // MARK: Notifications (FEAT-4)
+
+    /// Local reminders: one toggle per type, how early, and the way back in when iOS
+    /// has them off. Kept on the phone (the reminders are scheduled there too).
+    private var notificationsSection: some View {
+        let reminders = Reminders.shared
+        return IntentGroupedSection("Notifications",
+                                    footer: "Reminders come at 17:00 until you've logged three sessions, then before your usual start time. Never at night.") {
+            switch reminders.permission {
+            case .denied:
+                SettingsActionRow(title: "Notifications are off",
+                                  subtitle: "Turn them on for Intent in iOS Settings.",
+                                  systemImage: "arrow.up.right") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+            case .notDetermined:
+                SettingsActionRow(title: "Turn on reminders",
+                                  subtitle: "Before your training and when your check-in opens. At most one a day.",
+                                  systemImage: "bell") {
+                    Task { await reminders.requestPermission() }
+                }
+            case .allowed, .unknown:
+                EmptyView()
+            }
+            IntentGroupedRow("Training reminders", subtitle: "On planned training days.") {
+                Toggle("Training reminders", isOn: Binding(
+                    get: { reminders.settings.training },
+                    set: { reminders.settings.training = $0 }))
+                    .labelsHidden()
+                    .tint(Color.intent.sessionsCyan)
+            }
+            if data.mode == "ai" {
+                IntentGroupedRow("Check-in", subtitle: "When your check-in opens.") {
+                    Toggle("Check-in reminders", isOn: Binding(
+                        get: { reminders.settings.checkin },
+                        set: { reminders.settings.checkin = $0 }))
+                        .labelsHidden()
+                        .tint(Color.intent.sessionsCyan)
+                }
+            }
+            IntentGroupedRow("Remind me") {
+                Picker("Remind me", selection: Binding(
+                    get: { reminders.settings.leadMinutes },
+                    set: { reminders.settings.leadMinutes = $0 })) {
+                    Text("On time").tag(0)
+                    Text("15 min before").tag(15)
+                    Text("30 min before").tag(30)
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .tint(Color.intent.mutedForeground)
+                .fixedSize()
             }
         }
     }
@@ -503,6 +568,9 @@ struct SettingsScreen: View {
             showDeleteConfirm = true
             try? await Task.sleep(for: .milliseconds(250))
             proxy.scrollTo("account", anchor: .bottom)
+        case .notifications:
+            try? await Task.sleep(for: .milliseconds(150))
+            proxy.scrollTo("notifications", anchor: .top)
         case .modeConfirm:
             pendingMode = data.mode == "ai" ? "independent" : "ai"
             showModeConfirm = true

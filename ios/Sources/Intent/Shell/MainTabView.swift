@@ -81,6 +81,15 @@ struct MainTabView: View {
             selectTab(.home)
         }
         .workoutLauncherChrome(launcher, selectTab: { tab = $0; showStart = false })
+        // FEAT-4: a tapped reminder. Training opens the session picker on Home (unless a
+        // session is already running); a check-in reminder lands on Home's banner.
+        .onChange(of: Reminders.shared.pendingRoute, initial: true) { _, route in
+            guard let route else { return }
+            Reminders.shared.pendingRoute = nil
+            tour.endIfPausedDetour()
+            selectTab(.home)
+            if route == "start", launcher.active == nil { showStart = true }
+        }
     }
 
     /// A tab-bar tap's switch (also closes an open logger), for the tour's hand-offs

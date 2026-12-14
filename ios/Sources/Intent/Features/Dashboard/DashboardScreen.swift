@@ -49,6 +49,9 @@ struct DashboardScreen: View {
                 let first = !model.isLoaded
                 await model.load(client)
                 if first, debug.openTodaySheet { openDate = model.today }
+                // FEAT-4: every Home load re-plans the local reminders (a logged
+                // session, a new program or a check-in all change them).
+                if model.isLoaded { await Reminders.shared.reschedule(from: model) }
             }
     }
 

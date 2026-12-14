@@ -73,6 +73,8 @@ struct RootView: View {
         case .settingsDelete: NavigationStack { SettingsScreen(debug: .deleteConfirm) }
         case .settingsMode: NavigationStack { SettingsScreen(debug: .modeConfirm) }
         case .settingsPrivacy: NavigationStack { SettingsScreen(debug: .privacy) }
+        case .settingsNotifications: NavigationStack { SettingsScreen(debug: .notifications) }
+        case .reminderAsk: ReminderAskView(startDate: Date().addingTimeInterval(3 * 86_400)) {}
         case .legalAccept: LegalFlowView(onDone: { _ in })
         case .legalScreening: LegalFlowView(onDone: { _ in }, initialStep: .screening, initialYes: [6])
         case .legalClearance: LegalFlowView(onDone: { _ in }, initialStep: .clearance, initialYes: [6, 8])

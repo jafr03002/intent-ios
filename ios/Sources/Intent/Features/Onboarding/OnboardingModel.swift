@@ -9,7 +9,8 @@ import Observation
 @MainActor
 @Observable
 final class OnboardingModel {
-    enum Phase: Equatable { case form, legal, generating, presentation, commitment }
+    /// `reminders`: FEAT-4's reminder ask, after the start day is saved.
+    enum Phase: Equatable { case form, legal, generating, presentation, commitment, reminders }
     enum FinishAction { case generate, later }
 
     var form = OnboardingForm()
@@ -298,8 +299,21 @@ final class OnboardingModel {
             commitError = "Couldn't save your start date. Please try again."
             return
         }
-        onFinished()
+        // FEAT-4: the start day is the moment to offer reminders (once, and only
+        // while iOS has no answer yet).
+        if await Reminders.shared.shouldAsk(.startDay) {
+            committedStartDate = startDate
+            phase = .reminders
+        } else {
+            onFinished()
+        }
     }
+
+    /// The start day just saved, for the reminder ask's "You start on Thursday".
+    private(set) var committedStartDate: Date?
+
+    /// The reminder ask answered: into the app.
+    func finishAfterReminders() { onFinished() }
 }
 
 /// What the "Tweak something" sheet sends back (SatisfactionGate's ProgramFeedback).
