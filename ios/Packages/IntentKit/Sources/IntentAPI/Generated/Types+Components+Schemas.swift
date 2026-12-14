@@ -18,6 +18,21 @@ public import struct Foundation.Date
 extension Components {
     /// Types generated from the `#/components/schemas` section of the OpenAPI document.
     public enum Schemas {
+        /// - Remark: Generated from `#/components/schemas/ErrorMessage`.
+        public struct ErrorMessage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ErrorMessage/error`.
+            public var error: Swift.String
+            /// Creates a new `ErrorMessage`.
+            ///
+            /// - Parameters:
+            ///   - error:
+            public init(error: Swift.String) {
+                self.error = error
+            }
+            public enum CodingKeys: String, CodingKey {
+                case error
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/HealthStatus`.
         public struct HealthStatus: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/HealthStatus/status`.
