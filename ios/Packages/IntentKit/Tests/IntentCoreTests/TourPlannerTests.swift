@@ -30,8 +30,8 @@ struct TourPlannerTests {
     @Test func trainingDay() {
         let s = plan(training: true, today: "Upper A")
         #expect(s.map(\.id) == ["intro", "today", "dailyCheckin", "goalProgress", "programTab"])
-        #expect(step(s, "today") == TourStep(id: "today", kind: .info, anchor: "todayHero",
-                                             text: "Here's where you can start today's workout. Today it's Upper A."))
+        #expect(step(s, "today") == TourStep(id: "today", kind: .info, anchor: "dashboardTop",
+                                             text: "Here's your dashboard with the general details. Today it's Upper A."))
         #expect(s.first?.kind == .center && s.first?.anchor == nil)
         #expect(step(s, "dailyCheckin")?.text == "Log your weight and steps here each day. I'll use them to fine-tune your plan.")
         #expect(step(s, "goalProgress")?.anchor == "goalProgress")
@@ -40,35 +40,36 @@ struct TourPlannerTests {
     }
 
     @Test func trainingDayWithoutALabel() {
-        #expect(step(plan(training: true), "today")?.text == "Here's where you can start today's workout.")
+        #expect(step(plan(training: true), "today")?.text == "Here's your dashboard with the general details.")
     }
 
     @Test func restDayNamesTheNextSession() {
-        #expect(step(plan(next: at(6, 7), nextLabel: "Lower A"), "today")?.text == "Today's a rest day. Next up: Lower A, Friday.")
-        #expect(step(plan(next: at(5, 7), nextLabel: "Lower A"), "today")?.text == "Today's a rest day. Next up: Lower A, tomorrow.")
+        #expect(step(plan(next: at(6, 7), nextLabel: "Lower A"), "today")?.text == "Here's your dashboard with the general details. Today's a rest day. Next up: Lower A, Friday.")
+        #expect(step(plan(next: at(5, 7), nextLabel: "Lower A"), "today")?.text == "Here's your dashboard with the general details. Today's a rest day. Next up: Lower A, tomorrow.")
     }
 
     @Test func restDayNamesTheWeekday() {
         let s = plan(next: at(6, 7)) // Friday
-        #expect(step(s, "today")?.anchor == "weekStrip")
-        #expect(step(s, "today")?.text == "Today's a rest day. Your next session is Friday.")
+        #expect(step(s, "today")?.anchor == "dashboardTop")
+        #expect(step(s, "today")?.text == "Here's your dashboard with the general details. Today's a rest day. Your next session is Friday.")
     }
 
     @Test func restDayWithSessionTomorrow() {
         // Calendar days, not 24h spans: late tomorrow and just past midnight both count.
-        #expect(step(plan(next: at(5, 22)), "today")?.text == "Today's a rest day. Your next session is tomorrow.")
-        #expect(step(plan(next: at(5, 0)), "today")?.text == "Today's a rest day. Your next session is tomorrow.")
+        #expect(step(plan(next: at(5, 22)), "today")?.text == "Here's your dashboard with the general details. Today's a rest day. Your next session is tomorrow.")
+        #expect(step(plan(next: at(5, 0)), "today")?.text == "Here's your dashboard with the general details. Today's a rest day. Your next session is tomorrow.")
     }
 
     @Test func restDayWithoutKnownNextSession() {
-        #expect(step(plan(next: nil), "today")?.text == "Today's a rest day.")
-        #expect(step(plan(next: at(4, 18)), "today")?.text == "Today's a rest day.")
+        #expect(step(plan(next: nil), "today")?.text == "Here's your dashboard with the general details. Today's a rest day.")
+        #expect(step(plan(next: at(4, 18)), "today")?.text == "Here's your dashboard with the general details. Today's a rest day.")
     }
 
     @Test func noProgramAI() {
         let s = plan(program: false)
         #expect(s.map(\.id) == ["intro", "today", "dailyCheckin", "goalProgress"])
-        #expect(step(s, "today")?.text == "Tap here and I'll build your program.")
+        #expect(step(s, "today")?.text == "Here's your dashboard with the general details. Your program shows up here once I've built it.")
+        #expect(step(s, "today")?.anchor == "dashboardTop")
         #expect(!s.contains { $0.kind == .handOff })
     }
 
@@ -80,7 +81,7 @@ struct TourPlannerTests {
 
         let none = plan(.independent, program: false)
         #expect(none.map(\.id) == ["intro", "today", "goalProgress"])
-        #expect(step(none, "today")?.text == "Your plan lives here once you set it up.")
+        #expect(step(none, "today")?.text == "Here's your dashboard with the general details. Your plan shows up here once you set it up.")
     }
 
     @Test func calibratingIntro() {
@@ -111,9 +112,11 @@ struct TourPlannerTests {
 
     @Test func programChapter() {
         let s = TourPlanner.programSteps(mode: .ai)
-        #expect(s.map(\.id) == ["programOverview", "dayPills", "exerciseList", "progressButton", "nutritionTab"])
-        #expect(s.map(\.kind) == [.center, .action, .info, .optionalAction, .handOff])
-        #expect(s.last?.anchor == "nutritionTab")
+        #expect(s.map(\.id) == ["programOverview", "exerciseList", "startWorkout", "progressButton", "nutritionTab"])
+        #expect(s.map(\.kind) == [.center, .info, .info, .optionalAction, .handOff])
+        #expect(s.map(\.anchor) == [nil, "exerciseList", "programHero", "progressButton", "nutritionTab"])
+        #expect(!s.contains { $0.kind == .action })
+        #expect(TourPlanner.programSteps(mode: .independent) == s)
     }
 
     @Test func nutritionChapter() {
@@ -123,6 +126,71 @@ struct TourPlannerTests {
         #expect(!s.contains { $0.kind == .handOff })
         #expect(s.dropFirst().allSatisfy { $0.anchor != nil })
         #expect(s.last?.id == TourPlanner.NutritionStep.demoReset)
+    }
+
+    @Test func nutritionChapterOrder() {
+        typealias N = TourPlanner.NutritionStep
+        let s = TourPlanner.nutritionSteps()
+        #expect(s.map(\.id) == [
+            N.intro, N.calories, N.macros, N.meals, N.demoIntro, N.demoBreakfast, N.demoNextMeal,
+            N.demoLunch, N.demoLunchResult, N.demoToDinner, N.demoDinner, N.demoDinnerResult,
+            N.demoDayTotal, N.demoReset,
+        ])
+        #expect(s.map(\.kind) == [
+            .center, .action, .info, .info, .info, .demo, .demo,
+            .demo, .info, .demo, .demo, .info,
+            .demo, .demo,
+        ])
+        #expect(s.map(\.anchor) == [
+            nil, "caloriesCard", "caloriesCard", "nutritionOptions", "nutritionMeals", "nutritionMeals", "nutritionMeals",
+            "nutritionDictation", "nutritionMeals", "nutritionMeals", "nutritionDictation", "nutritionMeals",
+            "caloriesCard", "nutritionMeals",
+        ])
+    }
+
+    @Test func nutritionMealsStepExplainsWithoutAskingToLog() {
+        typealias N = TourPlanner.NutritionStep
+        let s = TourPlanner.nutritionSteps()
+        // Step 3 says what the place is for, not "log now".
+        let meals = s.first { $0.id == N.meals }
+        #expect(meals?.anchor == TourPlanner.Anchor.nutritionOptions)
+        #expect(meals?.text.contains("a few options for each") == true)
+        #expect(meals?.text.contains("No need to do anything now") == true)
+        // Then Genie offers to show it, on an example day.
+        let demo = s.first { $0.id == N.demoIntro }
+        #expect(demo?.text.hasPrefix("Let me show you how I'd log a meal") == true)
+        #expect(demo?.text.contains("example day") == true)
+    }
+
+    @Test func nutritionResultsWaitForNext() {
+        typealias N = TourPlanner.NutritionStep
+        let s = TourPlanner.nutritionSteps()
+        // Every dictation is followed by an info step on the meal, which waits for Next.
+        for (said, shown) in [(N.demoLunch, N.demoLunchResult), (N.demoDinner, N.demoDinnerResult)] {
+            let found = s.firstIndex { $0.id == said }
+            #expect(found != nil, "missing \(said)")
+            guard let i = found, s.indices.contains(i + 1) else { continue }
+            #expect(s[i].kind == .demo && s[i].anchor == TourPlanner.Anchor.nutritionDictation)
+            #expect(s[i + 1].id == shown && s[i + 1].kind == .info && s[i + 1].anchor == TourPlanner.Anchor.nutritionMeals)
+        }
+        #expect(s.first { $0.id == N.demoDinnerResult }?.text.contains("Kebab and fries") == true)
+        // The reset closes the chapter and says the user's own log starts empty.
+        #expect(s.last?.text.contains("your own log starts empty") == true)
+    }
+
+    @Test func nutritionDemoNamesTheDaysOwnOptions() {
+        typealias N = TourPlanner.NutritionStep
+        let names = TourPlanner.NutritionNames(firstOption: "Greek yogurt bowl", secondOption: "Salmon and potatoes",
+                                               secondFood: "Salmon")
+        let s = TourPlanner.nutritionSteps(names: names)
+        func text(_ id: String) -> String { s.first { $0.id == id }?.text ?? "" }
+        #expect(text(N.demoBreakfast).contains("Greek yogurt bowl for meal 1"))
+        #expect(text(N.demoNextMeal).hasPrefix("Done! On to meal 2"))
+        #expect(text(N.demoLunch).contains("Salmon and potatoes here too, but only half the salmon"))
+        #expect(text(N.demoLunchResult).contains("Salmon and potatoes, with half the salmon taken off"))
+        #expect(text(N.demoToDinner).hasPrefix("Done! On to meal 3"))
+        // Defaults: the app's sample day.
+        #expect(TourPlanner.nutritionSteps().first { $0.id == N.demoBreakfast }?.text.contains("Oats and berries") == true)
     }
 
     @Test func copyFollowsTheVoiceRules() {

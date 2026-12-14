@@ -28,6 +28,20 @@ public enum TourAnchorID: String, Hashable, Sendable, CaseIterable {
     case nutritionFirstOption
     case nutritionNextMeal
     case nutritionDictation
+    /// Home: the whole top block, from the "Full month" row down to the bottom of
+    /// today's hero (week strip, greeting, hero).
+    case dashboardTop
+    /// Program: the day hero card with Start workout.
+    case programHero
+    /// Nutrition: the meal's option cards together; on the option Genie is about to
+    /// touch, its name row (tap logs it) and its open/close chevron; the previous-meal
+    /// arrow; the mic button; a dictated meal's "Back to the 3 options".
+    case nutritionOptions
+    case nutritionOptionRow
+    case nutritionOptionToggle
+    case nutritionPrevMeal
+    case nutritionMic
+    case nutritionCustomBack
 }
 
 /// Collects anchor bounds up the view tree. Read with

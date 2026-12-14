@@ -51,10 +51,23 @@ struct MainTabView: View {
                     spotlit: tour.spotlitTab,
                     startTitle: live ? " " : (showStart ? "Close" : "Start"),
                     startSystemImage: live ? "dumbbell.fill" : (showStart ? "xmark" : "play.fill"),
-                    onSelect: { tab = $0; showStart = false; launcher.closeLog() },
-                    onStart: { launcher.handleStart(pickerOpen: $showStart) }
+                    onSelect: { next in
+                        // Leaving a paused tour detour (Progress) for another tab: its
+                        // step can't come back, so the tour ends instead of hiding forever.
+                        if next != tab { tour.endIfPausedDetour() }
+                        tab = next; showStart = false; launcher.closeLog()
+                    },
+                    onStart: {
+                        tour.endIfPausedDetour()
+                        launcher.handleStart(pickerOpen: $showStart)
+                    }
                 )
-                .overlay { LiveStartDiscOverlay(launcher: launcher) { launcher.handleStart(pickerOpen: $showStart) } }
+                .overlay {
+                    LiveStartDiscOverlay(launcher: launcher) {
+                        tour.endIfPausedDetour()
+                        launcher.handleStart(pickerOpen: $showStart)
+                    }
+                }
             }
         }
         .background(Color.intent.background.ignoresSafeArea())
@@ -62,9 +75,9 @@ struct MainTabView: View {
         // The first-visit tour sits over content AND tab bar so it can spotlight both.
         .modifier(DashboardTourHost(controller: tour, onHandOff: handOff))
         .environment(tour)
-        .onChange(of: tour.replayRequested) { _, requested in
-            // Settings' "Replay tour": back to Home, where the dashboard presents it.
-            guard requested else { return }
+        .onChange(of: tour.replayToken) { _, _ in
+            // Settings' "Replay tour" (every tap, even if an earlier one is still
+            // pending): back to Home, where the dashboard presents it from step 0.
             selectTab(.home)
         }
         .workoutLauncherChrome(launcher, selectTab: { tab = $0; showStart = false })

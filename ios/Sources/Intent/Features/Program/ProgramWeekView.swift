@@ -36,6 +36,7 @@ struct ProgramWeekView: View {
             header.id(ProgramTourScroll.topID)
             if let day {
                 hero(day)
+                    .tourAnchor(.programHero)
                     .id("hero-\(activeDay)")
                     .transition(.opacity.combined(with: .offset(y: 8)))
             }
@@ -233,17 +234,12 @@ struct ProgramWeekView: View {
 
     // MARK: Tour
 
-    /// A tap the tour let through: a day pill (the day has switched by now, so move
-    /// on once it has landed), or the Progress button (it's opening: hide the tour
-    /// until the user comes back).
+    /// A tap the tour let through: the Progress button (it's opening: hide the tour
+    /// until the user comes back). The exercise list step uses whichever day is
+    /// already selected, so no day-pill tap is asked for.
     private func handleTourAction() {
         guard let tour, tour.chapter == .program else { return }
         switch tour.lastActionStepID {
-        case "dayPills":
-            Task {
-                try? await Task.sleep(for: .milliseconds(550))
-                if tour.driver.currentStepID == "dayPills" { tour.driver.advance() }
-            }
         case "progressButton":
             tour.driver.isPaused = true
         default:
@@ -343,7 +339,8 @@ struct ProgramStartRowStyle: ButtonStyle {
 }
 
 /// Scrolls the program page for the tour's Program chapter: down to the exercise
-/// roster for its step, back to the top for the Progress button. Applied by the two
+/// roster for its step, back up to the hero (Start workout) and the Progress button
+/// after it. Applied by the two
 /// pages that host `ProgramWeekView` (they own the scroll view and its proxy).
 struct ProgramTourScroll: ViewModifier {
     static let topID = "program-top"
@@ -356,7 +353,7 @@ struct ProgramTourScroll: ViewModifier {
             withAnimation(.easeInOut(duration: 0.45)) {
                 switch stepID {
                 case "exerciseList": proxy.scrollTo("program-roster", anchor: .bottom)
-                case "progressButton", "programOverview", "dayPills": proxy.scrollTo(Self.topID, anchor: .top)
+                case "startWorkout", "progressButton", "programOverview": proxy.scrollTo(Self.topID, anchor: .top)
                 default: break
                 }
             }
