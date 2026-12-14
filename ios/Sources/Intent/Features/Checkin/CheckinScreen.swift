@@ -274,6 +274,9 @@ private struct CheckinResultView: View {
                 .padding(20)
                 .intentSurface(radius: IntentRadius.groupedList)
 
+                // FEAT-4: the one later chance to turn reminders on.
+                ReminderCheckinCard()
+
                 Button(action: seeProgram) {
                     HStack(spacing: 8) {
                         Text("See updated program")

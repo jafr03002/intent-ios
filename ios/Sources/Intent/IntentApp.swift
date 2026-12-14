@@ -17,6 +17,8 @@ struct IntentApp: App {
         WashRenderer.prewarm()
         IntentDesign.registerFonts()
         _services = State(initialValue: AppServices())
+        // FEAT-4: before launch ends, so a tap that cold-launched the app is delivered.
+        Reminders.shared.install()
         appLog.info("Intent launched, screen=\(screen.rawValue, privacy: .public)")
     }
 

@@ -111,6 +111,9 @@ enum DebugScreen: String, CaseIterable {
     case settingsDelete = "settings-delete"
     case settingsMode = "settings-mode"
     case settingsPrivacy = "settings-privacy"
+    // [notifications] FEAT-4: Settings' Notifications section, and the start-day ask.
+    case settingsNotifications = "settings-notifications"
+    case reminderAsk = "reminder-ask"
 
     // [legal] LEGAL-1a: before you start, the health check (one Yes on Q6), the
     // doctor screen (Q6 + Q8, so the no-deficit line shows)

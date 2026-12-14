@@ -89,6 +89,8 @@ struct OnboardingScreen: View {
             } else {
                 OnboardingFormView(model: model)
             }
+        case .reminders:
+            ReminderAskView(startDate: model.committedStartDate ?? Date()) { model.finishAfterReminders() }
         }
     }
 }
