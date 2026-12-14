@@ -179,22 +179,12 @@ struct DashboardScreen: View {
     /// into one quiet card at the bottom.
     private var dashboard: some View {
         page {
-            // One block (same spacing as the page) so the tour's first step can light
-            // it all at once: "Full month" down to the bottom of today's hero.
-            VStack(alignment: .leading, spacing: IntentSpacing.section) {
-                DashboardWeekStrip(model: model, openDate: $openDate)
-                    .tourAnchor(.weekStrip)
-                    .id(DashboardAnchor.top.id)
-                greeting
-                hero
-                    .tourAnchor(.todayHero)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Merged, not `.tourAnchor`: an outer anchorPreference would replace the
-            // week strip's and hero's own anchors set inside it.
-            .transformAnchorPreference(key: TourAnchorKey.self, value: .bounds) { anchors, bounds in
-                anchors[.dashboardTop] = bounds
-            }
+            DashboardWeekStrip(model: model, openDate: $openDate)
+                .tourAnchor(.weekStrip)
+                .id(DashboardAnchor.top.id)
+            greeting
+            hero
+                .tourAnchor(.todayHero)
             if model.showCheckinBanner { checkinBanner }
             DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
                 .tourAnchor(.dailyCheckin)

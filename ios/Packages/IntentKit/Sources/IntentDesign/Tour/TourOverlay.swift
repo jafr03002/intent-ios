@@ -18,9 +18,7 @@ public enum TourOutcome: String, Sendable, Equatable {
     case completed
     /// "Skip tour" / "Not now".
     case skipped
-    /// Ended without a button: VoiceOver's escape gesture, or the owner closed it
-    /// (a replay restarting it, a tab switch during a paused detour). Tapping the
-    /// backdrop never ends the tour.
+    /// Tapped the dimmed backdrop (or VoiceOver escape).
     case dismissed
 }
 
@@ -72,12 +70,6 @@ public extension View {
     /// up: `onAction(step)` runs and the screen moves it on through `driver`
     /// (`.optionalAction` also has Next). A `.demo` step shows Next only once
     /// `driver.demoReady` is set. `numbering` counts steps across chapters.
-    ///
-    /// The overlay swallows every touch (taps and scrolls) outside the hole of a
-    /// pass-through step: only the card's buttons end the tour. A `.center` step (or
-    /// a step whose target is gone) docks its card above the tab bar over a lighter
-    /// scrim, so the page it introduces stays readable. The layer starts over from
-    /// `startAt` whenever `driver.session` changes, even if `isPresented` stays true.
     func navigationTour<Step: TourStepRepresentable>(
         steps: [Step],
         isPresented: Binding<Bool>,
@@ -161,10 +153,6 @@ private struct NavigationTourModifier<Step: TourStepRepresentable>: ViewModifier
                                 action: onAction,
                                 reportHandOff: { handOff = $0 }
                             )
-                            // A new session (replay, next chapter) gets a new layer even
-                            // when `isPresented` never went false in between, so no
-                            // frozen steps or index survive from the last run.
-                            .id(driver?.session ?? 0)
                             .transition(.opacity)
                         }
                     }
@@ -225,15 +213,13 @@ private enum TourMetrics {
     static let ringOutset: CGFloat = 4
     static let gutter: CGFloat = 16
     static let bubbleMaxWidth: CGFloat = 300
-    /// A docked card (a `.center` step) spans the screen above the tab bar.
-    static let dockMaxWidth: CGFloat = 420
+    static let centerMaxWidth: CGFloat = 340
+    /// Below the target unless there's less room than this under it.
+    static let minRoomBelow: CGFloat = 180
     static let gap: CGFloat = 12
     static let genieSize: CGFloat = 40
+    static let centerGenieSize: CGFloat = 64
     static let genieInset: CGFloat = 16
-    /// The scrim over a spotlight, and the lighter one under a docked card, which
-    /// introduces the page behind it and so lets it show through.
-    static let scrimOpacity: Double = 0.7
-    static let dockedScrimOpacity: Double = 0.35
 }
 
 private struct TourLayer<Step: TourStepRepresentable>: View {
@@ -267,30 +253,18 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
             if let resolved, resolved.indices.contains(index), !paused {
                 ZStack(alignment: .topLeading) {
                     stepView(resolved[index], in: resolved)
+                    if let marker = driver?.tapMarker, let rect = rects[marker] {
+                        TourTapMarker()
+                            .position(x: rect.midX, y: rect.midY)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
                 // Reduce Motion: swap whole steps with a crossfade instead of
                 // springing the hole, ring and card from one target to the next.
                 .id(reduceMotion ? index : 0)
                 .transition(.opacity)
-            }
-            // Genie's finger, above the scrim and the card. Outside the step's
-            // subtree, so a tap made just before `advance()` plays out in full.
-            if resolved != nil, !paused {
-                if let marker = driver?.tapMarker, let point = tapPoint(.anchor(marker, .center)) {
-                    TourTouchMarker(rests: true)
-                        .id(marker)
-                        .position(point)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-                if let tap = driver?.lastTap, let point = tapPoint(tap.target) {
-                    TourTouchMarker(rests: false)
-                        .id(tap.id)
-                        .position(point)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -345,23 +319,6 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
 
     private static var tabAnchors: [TourAnchorID] { [.programTab, .nutritionTab, .youTab, .startDisc] }
 
-    /// The top of the tab bar (the raised Start disc included), if it's on screen.
-    private var tabBarTop: CGFloat? {
-        Self.tabAnchors.compactMap { rects[$0] }.filter { $0.height > 0 }.map(\.minY).min()
-    }
-
-    /// Where Genie's finger lands for a tap target, in this layer's coordinates.
-    private func tapPoint(_ target: TourTap.Target) -> CGPoint? {
-        switch target {
-        case let .anchor(id, unit):
-            guard let rect = rects[id], rect.width > 0, rect.height > 0 else { return nil }
-            return CGPoint(x: rect.minX + rect.width * unit.x, y: rect.minY + rect.height * unit.y)
-        case let .frame(frame):
-            guard frame.width > 0 || frame.height > 0 else { return nil }
-            return CGPoint(x: frame.midX - globalOrigin.x, y: frame.midY - globalOrigin.y)
-        }
-    }
-
     private var stepAnimation: Animation {
         reduceMotion ? .easeInOut(duration: 0.25) : .spring(response: 0.45, dampingFraction: 0.86)
     }
@@ -391,11 +348,9 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
     private func stepView(_ step: Step, in steps: [Step]) -> some View {
         let style = TourStepStyle(step.kind.rawValue)
         // An info step whose target has gone (scrolled away, view swapped) falls
-        // back to a docked card rather than pointing at nothing.
+        // back to a centred card rather than pointing at nothing.
         let spot: CGRect? = style == .center ? nil : target(of: step)
-        // No target: the card introduces the page, so it docks above the tab bar
-        // over a lighter scrim instead of sitting in the middle of what it describes.
-        let docked = spot == nil
+        let centered = spot == nil
         let hasIntro = showsIntro && steps.first.map { TourStepStyle($0.kind.rawValue) == .center } == true
         let isIntro = hasIntro && index == 0
         let isLast = index == steps.count - 1
@@ -407,22 +362,17 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         let hole = spot.map { $0.insetBy(dx: -TourMetrics.holePadding, dy: -TourMetrics.holePadding) }
             ?? CGRect(x: size.width / 2, y: size.height / 2, width: 0, height: 0)
 
-        // The dimming. Never hit-tested: touches are the catcher's business.
+        // The dimming. Never hit-tested: taps are the catcher's business.
         TourScrimShape(hole: hole)
-            .fill(Color.black.opacity(docked ? TourMetrics.dockedScrimOpacity : TourMetrics.scrimOpacity),
-                  style: FillStyle(eoFill: true))
+            .fill(Color.black.opacity(0.7), style: FillStyle(eoFill: true))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
 
-        // Swallows every touch, taps and drags alike: the backdrop never ends the
-        // tour (only the card's buttons do), and the page can't be scrolled or
-        // tapped away from under the spotlight. Genie's demos drive the screen in
-        // code, so they're unaffected. On a pass-through step (hand-off, action) the
-        // catcher has the same hole as the scrim, so a touch there reaches the real
-        // element; everywhere else it stops here.
+        // Tapping the backdrop ends the tour. On a hand-off step the catcher has
+        // the same hole as the scrim, so a tap there reaches the real element.
         Color.clear
             .contentShape(TourScrimShape(hole: passThrough ? hole : .zero), eoFill: true)
-            .gesture(DragGesture(minimumDistance: 0))
+            .onTapGesture { finish(.dismissed) }
             .accessibilityHidden(true)
 
         if let spot {
@@ -442,6 +392,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         bubble(
             text: step.text,
             eyebrow: eyebrow,
+            centered: centered,
             width: placement.width,
             genieSide: placement.genieSide,
             mood: mood,
@@ -479,41 +430,25 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
 
     private func bubblePlacement(target: CGRect?) -> Placement {
         let gutter = TourMetrics.gutter
-        let lift = TourMetrics.genieSize / 2
-        // Keep the whole card (Genie's overhang included) on screen.
-        let minTop = safeInsets.top + gutter / 2 + lift
-
         guard let target else {
-            // Docked: compact, full width, just above the tab bar (or the bottom
-            // safe area when the bar is hidden), so the page stays in view.
-            let width = min(TourMetrics.dockMaxWidth, size.width - gutter * 2)
-            let dockBottom = tabBarTop ?? (size.height - safeInsets.bottom)
-            let top = max(minTop, dockBottom - TourMetrics.gap - bubbleHeight)
-            return Placement(origin: CGPoint(x: (size.width - width) / 2, y: top), width: width, genieSide: .leading)
+            let width = min(TourMetrics.centerMaxWidth, size.width - gutter * 2)
+            let y = max(safeInsets.top + TourMetrics.centerGenieSize / 2 + gutter, (size.height - bubbleHeight) / 2)
+            return Placement(origin: CGPoint(x: (size.width - width) / 2, y: y), width: width, genieSide: .leading)
         }
 
         let width = min(TourMetrics.bubbleMaxWidth, size.width - gutter * 2)
+        let lift = TourMetrics.genieSize / 2
         let ring = target.insetBy(dx: -TourMetrics.ringOutset, dy: -TourMetrics.ringOutset)
-        let maxTop = max(minTop, size.height - safeInsets.bottom - gutter / 2 - bubbleHeight)
 
-        // Right below the target, or right above it: take whichever side fits and has
-        // more room, so the card never sits on the spotlit element.
-        let belowTop = ring.maxY + TourMetrics.gap
-        let aboveTop = ring.minY - TourMetrics.gap - bubbleHeight
-        let fitsBelow = belowTop <= maxTop
-        let fitsAbove = aboveTop >= minTop
-        let top: CGFloat
-        if fitsBelow && (!fitsAbove || maxTop - belowTop >= aboveTop - minTop) {
-            top = belowTop
-        } else if fitsAbove {
-            top = aboveTop
-        } else {
-            // A target too tall for either side (a long list): pin the card to the
-            // screen edge on the roomier side, covering as little of it as possible.
-            let spaceBelow = size.height - safeInsets.bottom - ring.maxY
-            let spaceAbove = ring.minY - safeInsets.top
-            top = spaceBelow >= spaceAbove ? maxTop : minTop
-        }
+        let roomBelow = size.height - safeInsets.bottom - ring.maxY
+        let above = roomBelow < TourMetrics.minRoomBelow
+        let desiredTop = above
+            ? ring.minY - TourMetrics.gap - bubbleHeight
+            : ring.maxY + TourMetrics.gap
+        // Keep the whole card (Genie's overhang included) on screen.
+        let minTop = safeInsets.top + gutter / 2 + lift
+        let maxTop = size.height - safeInsets.bottom - gutter / 2 - bubbleHeight
+        let top = min(max(desiredTop, minTop), max(minTop, maxTop))
 
         let left = min(max(target.midX - width / 2, gutter), size.width - gutter - width)
 
@@ -536,6 +471,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
     private func bubble(
         text: String,
         eyebrow: String,
+        centered: Bool,
         width: CGFloat,
         genieSide: HorizontalEdge,
         mood: GenieMood,
@@ -543,10 +479,10 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         primary: (String, () -> Void)?,
         modal: Bool
     ) -> some View {
-        let genieSize = TourMetrics.genieSize
-        let genieAlignment: Alignment = genieSide == .leading ? .topLeading : .topTrailing
+        let genieSize = centered ? TourMetrics.centerGenieSize : TourMetrics.genieSize
+        let genieAlignment: Alignment = centered ? .top : (genieSide == .leading ? .topLeading : .topTrailing)
 
-        return VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: centered ? .center : .leading, spacing: 0) {
             Text(eyebrow)
                 .intentText(.eyebrow)
                 .foregroundStyle(Color.intent.mutedForeground)
@@ -554,7 +490,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
             Text(text)
                 .intentText(.body)
                 .foregroundStyle(Color.intent.foreground)
-                .multilineTextAlignment(.leading)
+                .multilineTextAlignment(centered ? .center : .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
                 .accessibilityLabel("\(eyebrow). \(text)")
@@ -575,7 +511,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         // so clear the part of him that sits inside it (his tail) plus a gap.
         .padding(.top, genieSize * 214 / 150 - genieSize / 2 + 12)
         .padding(.bottom, 14)
-        .frame(width: width, alignment: .leading)
+        .frame(width: width, alignment: centered ? .center : .leading)
         .background(Color.intent.card, in: RoundedRectangle(cornerRadius: IntentRadius.notice, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: IntentRadius.notice, style: .continuous)
@@ -583,7 +519,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         )
         .overlay(alignment: genieAlignment) {
             GenieView(size: genieSize, mood: mood)
-                .padding(.horizontal, TourMetrics.genieInset)
+                .padding(.horizontal, centered ? 0 : TourMetrics.genieInset)
                 .offset(y: -genieSize / 2)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -623,90 +559,25 @@ struct TourScrimShape: Shape {
     }
 }
 
-/// Genie's finger when it taps something itself in a demo: a glowing fingertip
-/// lands (in from slightly large), presses down (~0.22s in, `TourDriver.tapLandsAfter`),
-/// springs back up and sends two rings rippling out. A one-shot (`rests: false`,
-/// `TourDriver.tap(at:)`) then fades, ~1.1s in all; a resting one
-/// (`TourDriver.tapMarker`) stays and ripples again every 1.3s until removed.
-private struct TourTouchMarker: View {
-    let rests: Bool
-
-    @State private var landed = false
-    @State private var pressed = false
-    @State private var gone = false
-    /// Each pulse re-creates the rings, which ripple out as they appear.
-    @State private var pulses = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+/// Genie's "finger" while it taps something itself in a demo: a white dot with a
+/// ring that keeps rippling out.
+private struct TourTapMarker: View {
+    @State private var ripple = false
 
     var body: some View {
         ZStack {
-            // The shine: a soft white glow that swells as the finger presses.
             Circle()
-                .fill(RadialGradient(colors: [Color.white.opacity(0.5), Color.white.opacity(0)],
-                                     center: .center, startRadius: 2, endRadius: 36))
-                .frame(width: 72, height: 72)
-                .scaleEffect(pressed ? 1.2 : 1)
-            if pulses > 0, !reduceMotion {
-                Group {
-                    TourRippleRing(delay: 0, maxScale: 2.6, lineWidth: 2)
-                    TourRippleRing(delay: 0.14, maxScale: 1.9, lineWidth: 1.5)
-                }
-                .id(pulses)
-            }
-            // The fingertip.
+                .stroke(Color.white.opacity(ripple ? 0 : 0.6), lineWidth: 2)
+                .frame(width: 30, height: 30)
+                .scaleEffect(ripple ? 1.9 : 0.9)
             Circle()
-                .fill(Color.white.opacity(0.92))
-                .frame(width: 26, height: 26)
-                .shadow(color: Color.white.opacity(0.8), radius: 10)
-                .shadow(color: Color.black.opacity(0.35), radius: 6, y: 2)
-                .scaleEffect(pressed ? 0.78 : (landed ? 1 : 1.4))
+                .fill(Color.white.opacity(0.85))
+                .frame(width: 24, height: 24)
+                .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
         }
-        .frame(width: 80, height: 80)
-        .opacity(gone ? 0 : (landed ? 1 : 0))
-        .task { await play() }
-    }
-
-    @MainActor
-    private func play() async {
-        withAnimation(.easeOut(duration: 0.12)) { landed = true }
-        guard await pause(100) else { return }
-        withAnimation(.easeIn(duration: 0.12)) { pressed = true }
-        guard await pause(120) else { return }
-        pulses += 1
-        withAnimation(reduceMotion ? Animation.easeOut(duration: 0.2) : Animation.spring(response: 0.3, dampingFraction: 0.55)) {
-            pressed = false
+        .onAppear {
+            withAnimation(.easeOut(duration: 1.1).repeatForever(autoreverses: false)) { ripple = true }
         }
-        if rests {
-            while await pause(1300) { pulses += 1 }
-        } else {
-            guard await pause(560) else { return }
-            withAnimation(.easeOut(duration: 0.3)) { gone = true }
-        }
-    }
-
-    /// Sleeps; false once the marker is gone (the task was cancelled).
-    private func pause(_ ms: Int) async -> Bool {
-        try? await Task.sleep(for: .milliseconds(ms))
-        return !Task.isCancelled
-    }
-}
-
-/// One ring of the touch marker's ripple: grows and fades out as it appears.
-private struct TourRippleRing: View {
-    let delay: Double
-    let maxScale: CGFloat
-    let lineWidth: CGFloat
-    @State private var out = false
-
-    var body: some View {
-        Circle()
-            .stroke(Color.white, lineWidth: lineWidth)
-            .frame(width: 30, height: 30)
-            .scaleEffect(out ? maxScale : 0.8)
-            .opacity(out ? 0 : 0.85)
-            .onAppear {
-                withAnimation(.easeOut(duration: 0.85).delay(delay)) { out = true }
-            }
     }
 }
 

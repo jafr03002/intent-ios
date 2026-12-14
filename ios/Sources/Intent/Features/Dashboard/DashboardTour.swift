@@ -28,9 +28,6 @@ final class DashboardTourController {
     private(set) var numbering: TourNumbering?
     private(set) var showsIntro = true
     let driver = TourDriver()
-    /// The option names Genie's Nutrition lines use; the Nutrition screen sets them
-    /// from the example day just before it presents that chapter.
-    var nutritionNames = TourPlanner.NutritionNames()
     /// Settings' "Replay tour": the shell switches to Home, the dashboard presents.
     private(set) var replayRequested = false
     /// Auto-presented (or replayed) once in this shell already. The mock backend is
@@ -42,46 +39,14 @@ final class DashboardTourController {
     /// the step's id, and a counter that changes on every tap.
     private(set) var lastActionStepID: String?
     private(set) var actionToken = 0
-    /// Settings' "Replay tour" taps; the shell switches to Home on each one (a bool
-    /// alone wouldn't change if a previous request is still pending).
-    private(set) var replayToken = 0
-
-    // MARK: End hook
-    //
-    // Bumped every time the *whole* tour ends: Done, Skip tour / Not now, VoiceOver
-    // escape, a replay restarting it mid-run, or the user leaving a paused detour
-    // through the tab bar. Not bumped by a chapter hand-off (Home → Program →
-    // Nutrition), where the tour carries on. A screen that set something up for its
-    // chapter (Nutrition's demo sandbox) watches it:
-    //
-    //     .onChange(of: tour?.endToken ?? 0) { _, _ in
-    //         if tour?.endedChapter == .nutrition { wipeDemo() }
-    //     }
-    //
-    // `isPresented` and `chapter` stay observable too: `chapter == .nutrition &&
-    // isPresented` is true exactly while the Nutrition chapter is up.
-
-    /// Changes once per tour ending (see above).
-    private(set) var endToken = 0
-    /// How the tour last ended; nil until it has.
-    private(set) var lastOutcome: TourOutcome?
-    /// The chapter that was running when the tour last ended (or queued, if it ended
-    /// between a hand-off and the next chapter opening).
-    private(set) var endedChapter: TourChapter?
 
     /// Home's counted steps (intro excluded), to number the Program chapter after them.
     private var homeCounted = 0
     private var mode: TourContext.Mode = .ai
 
-    /// Opens the Home chapter, from a clean slate: a tour still running (a replay
-    /// mid-tour, a paused detour) is ended first and the driver is reset, so no pause,
-    /// demo flag, marker or queued chapter from the last run carries over.
+    /// Opens the Home chapter.
     func present(_ steps: [TourStep], mode: TourContext.Mode = .ai) {
         guard !steps.isEmpty else { return }
-        end(.dismissed)
-        driver.reset()
-        handedOff = false
-        lastActionStepID = nil
         self.mode = mode
         chapter = .home
         pendingChapter = nil
@@ -101,9 +66,6 @@ final class DashboardTourController {
     func presentPendingChapter(_ chapter: TourChapter) {
         guard pendingChapter == chapter, !isPresented else { return }
         pendingChapter = nil
-        driver.reset()
-        handedOff = false
-        lastActionStepID = nil
         self.chapter = chapter
         startAt = 0
         switch chapter {
@@ -118,62 +80,20 @@ final class DashboardTourController {
             // Its own little tour: an intro card, then counted from 1.
             showsIntro = true
             numbering = nil
-            steps = TourPlanner.nutritionSteps(names: nutritionNames)
+            steps = TourPlanner.nutritionSteps()
         }
         isPresented = true
     }
 
-    /// Settings' "Replay tour": ends whatever is still running (a paused detour) and
-    /// asks the shell to go Home, where the dashboard presents the tour from step 0.
-    func requestReplay() {
-        end(.dismissed)
-        startAt = 0
-        replayRequested = true
-        replayToken += 1
-    }
+    func requestReplay() { replayRequested = true }
 
     /// The overlay closed. A hand-off has already queued the next chapter; any other
-    /// ending (Done, Skip tour, Not now, VoiceOver escape) ends the whole tour.
+    /// ending (Skip, Not now, tapping the backdrop, Done) ends the whole tour.
     func finish(_ outcome: TourOutcome) {
         isPresented = false
-        driver.reset()
-        lastActionStepID = nil
-        let continues = handedOff && pendingChapter != nil
+        driver.isPaused = false
+        if !handedOff { pendingChapter = nil }
         handedOff = false
-        // A hand-off that queued the next chapter: the tour carries on there.
-        if continues { return }
-        pendingChapter = nil
-        startAt = 0
-        recordEnd(outcome, chapter: chapter)
-    }
-
-    /// Ends the tour from outside the overlay (a replay, the user leaving a paused
-    /// detour through the tab bar). No-op when nothing is running or queued.
-    func end(_ outcome: TourOutcome = .dismissed) {
-        guard isPresented || pendingChapter != nil else { return }
-        // Between a hand-off and the next chapter opening, that next chapter is the
-        // one being cut short.
-        let ended = isPresented ? chapter : (pendingChapter ?? chapter)
-        isPresented = false
-        driver.reset()
-        handedOff = false
-        lastActionStepID = nil
-        pendingChapter = nil
-        recordEnd(outcome, chapter: ended)
-    }
-
-    /// While the user is off on a detour (the overlay paused) and taps the tab bar
-    /// away from it, the paused step's target is gone for good: end the tour rather
-    /// than leave it invisible and stuck.
-    func endIfPausedDetour() {
-        guard isPresented, driver.isPaused else { return }
-        end(.dismissed)
-    }
-
-    private func recordEnd(_ outcome: TourOutcome, chapter ended: TourChapter) {
-        lastOutcome = outcome
-        endedChapter = ended
-        endToken += 1
     }
 
     /// Set by a tab hand-off just before the overlay finishes the chapter.
