@@ -191,7 +191,15 @@ final class NutritionModel {
         guard !note.isEmpty else { return false }
         if demoActive { return demoDictate(note, meal: currentMeal) }
         let input = IntentSchemas.NutritionDictationInput(date: date, mealIndex: currentMeal, text: String(note.prefix(300)))
-        return await run { try await client.api.dictateNutrition(body: .json(input)).ok.body.json }
+        return await run {
+            switch try await client.api.dictateNutrition(body: .json(input)) {
+            case .ok(let ok): return try ok.body.json
+            case .undocumented(let code, let payload):
+                // 429 = an AI limit (SEC-3); its message goes in the toast below.
+                throw await IntentAPIError.undocumented(statusCode: code, payload)
+            default: throw IntentAPIError.http(statusCode: 0, message: nil)
+            }
+        }
     }
 
     func undo(_ client: IntentAPIClient) async {
@@ -221,7 +229,8 @@ final class NutritionModel {
             toast = Toast(text: result.summary, opId: result.opId)
             return true
         } catch {
-            toast = Toast(text: "Couldn't log that. Try again.", opId: nil)
+            let limit = (error as? IntentAPIError)?.aiLimitMessage
+            toast = Toast(text: limit ?? "Couldn't log that. Try again.", opId: nil)
             return false
         }
     }
