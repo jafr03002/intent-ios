@@ -33,8 +33,8 @@ public enum SettingsLogic {
     }
 
     /// The age/weight errors the page shows under the fields; Save is off while any is set.
-    public static func profileErrors(age: String, weight: String) -> (age: String?, weight: String?) {
-        (FieldLimits.rangeError(age, FieldLimits.age), FieldLimits.rangeError(weight, FieldLimits.weight))
+    public static func profileErrors(age: String, weight: String, weightUnit: String = "kg") -> (age: String?, weight: String?) {
+        (FieldLimits.rangeError(age, FieldLimits.age), FieldLimits.rangeError(weight, FieldLimits.weight(unit: weightUnit)))
     }
 
     /// A program as the colours section sees it.

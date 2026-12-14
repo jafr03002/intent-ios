@@ -123,7 +123,7 @@
     "goal": "10",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -132,7 +132,7 @@
     "goal": "1001",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -159,7 +159,7 @@
     "goal": "-50",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -249,7 +249,7 @@
     "goal": "10",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -258,7 +258,7 @@
     "goal": "1001",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -285,7 +285,7 @@
     "goal": "-50",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -375,7 +375,7 @@
     "goal": "10",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -384,7 +384,7 @@
     "goal": "1001",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -411,7 +411,7 @@
     "goal": "-50",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -501,7 +501,7 @@
     "goal": "10",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -510,7 +510,7 @@
     "goal": "1001",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -537,7 +537,7 @@
     "goal": "-50",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1131,7 +1131,7 @@
     "goal": "10",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1140,7 +1140,7 @@
     "goal": "1001",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1167,7 +1167,7 @@
     "goal": "-50",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1257,7 +1257,7 @@
     "goal": "10",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1266,7 +1266,7 @@
     "goal": "1001",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1293,7 +1293,7 @@
     "goal": "-50",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1383,7 +1383,7 @@
     "goal": "10",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1392,7 +1392,7 @@
     "goal": "1001",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1419,7 +1419,7 @@
     "goal": "-50",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1509,7 +1509,7 @@
     "goal": "10",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1518,7 +1518,7 @@
     "goal": "1001",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {
@@ -1545,7 +1545,7 @@
     "goal": "-50",
     "unit": "kg"
    },
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
   },
   {
    "in": {

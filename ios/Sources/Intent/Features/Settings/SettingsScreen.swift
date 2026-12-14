@@ -100,7 +100,7 @@ struct SettingsScreen: View {
     // MARK: Profile
 
     private var profileSection: some View {
-        let errors = SettingsLogic.profileErrors(age: age, weight: weight)
+        let errors = SettingsLogic.profileErrors(age: age, weight: weight, weightUnit: weightUnit)
         return VStack(alignment: .leading, spacing: 0) {
             SettingsSectionHeader(title: "Profile")
             IntentGroupedSection {
@@ -122,7 +122,7 @@ struct SettingsScreen: View {
                 SettingsFieldRow(label: "Weight", error: errors.weight) {
                     TextField("", text: $weight, prompt: placeholder("-"))
                         .keyboardType(.decimalPad)
-                        .inputRule($weight, .number(FieldLimits.weight))
+                        .inputRule($weight, .number(FieldLimits.weight(unit: weightUnit)))
                         .modifier(SettingsInputStyle())
                         .accessibilityLabel("Weight")
                     // The input gives up the space, not the toggle.
@@ -159,7 +159,7 @@ struct SettingsScreen: View {
     }
 
     private func saveProfile() async {
-        let errors = SettingsLogic.profileErrors(age: age, weight: weight)
+        let errors = SettingsLogic.profileErrors(age: age, weight: weight, weightUnit: weightUnit)
         guard errors.age == nil, errors.weight == nil else { return }
         isSaving = true
         defer { isSaving = false }

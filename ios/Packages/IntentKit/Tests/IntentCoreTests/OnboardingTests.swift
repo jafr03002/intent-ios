@@ -34,7 +34,7 @@ struct OnboardingFormTests {
         #expect(conflict("gain_weight", "80", "") == nil)
         #expect(conflict("gain_weight", "", "90") == nil)
         #expect(conflict("gain_weight", "80", "90") == nil)
-        #expect(conflict("gain_weight", "80", "-50") == "Enter a goal weight between 20 and 1,000.")
+        #expect(conflict("gain_weight", "80", "-50") == "Enter a goal weight between 30 and 300 kg.")
         #expect(conflict("gain_weight", "80", "80") == "That's your current weight (80 kg), so there's nothing to reach. Enter a target above it, or pick General fitness instead.")
         #expect(conflict("gain_weight", "80", "75.5") == "You picked Gain weight, but 75.5 kg is below your current 80 kg - that's losing weight. Enter a target above 80 kg, or switch your goal to Lose weight.")
         #expect(conflict("lose_weight", "80", "85") == "You picked Lose weight, but 85 kg is above your current 80 kg - that's gaining weight. Enter a target below 80 kg, or switch your goal to Gain weight.")

@@ -7,17 +7,33 @@
    "article": "an",
    "integer": true
   },
-  "weight": {
-   "min": 20,
-   "max": 1000,
+  "weightKg": {
+   "min": 30,
+   "max": 300,
    "noun": "weight",
-   "article": "a"
+   "article": "a",
+   "unit": "kg"
   },
-  "goalWeight": {
-   "min": 20,
-   "max": 1000,
+  "weightLbs": {
+   "min": 66,
+   "max": 660,
+   "noun": "weight",
+   "article": "a",
+   "unit": "lbs"
+  },
+  "goalWeightKg": {
+   "min": 30,
+   "max": 300,
    "noun": "goal weight",
-   "article": "a"
+   "article": "a",
+   "unit": "kg"
+  },
+  "goalWeightLbs": {
+   "min": 66,
+   "max": 660,
+   "noun": "goal weight",
+   "article": "a",
+   "unit": "lbs"
   },
   "dailyCalorieTarget": {
    "min": 800,
@@ -74,7 +90,7 @@
   },
   "reps": {
    "min": 0,
-   "max": 1000
+   "max": 99
   }
  },
  "maxLengths": {
@@ -259,354 +275,704 @@
    "out": "Enter an age between 13 and 120."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "",
    "out": null
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "   ",
    "out": null
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "abc",
    "out": "Enter a valid weight."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "50",
    "out": null
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "13",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "12",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "120",
    "out": null
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "121",
    "out": null
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "12.5",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "80.5",
    "out": null
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "1e3",
-   "out": null
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "0x10",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "-5",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "1,000",
    "out": "Enter a valid weight."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "Infinity",
    "out": "Enter a valid weight."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "10000",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "10001",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "799",
-   "out": null
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "800",
-   "out": null
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": " 900 ",
-   "out": null
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "100000",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "100001",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "0",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "-0",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": ".5",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "20",
-   "out": null
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "19.99",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "1000",
-   "out": null
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "1000.01",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "200000",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "1440",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "1441",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "50",
    "out": null
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "51",
    "out": null
   },
   {
-   "key": "weight",
+   "key": "weightKg",
    "raw": "1",
-   "out": "Enter a weight between 20 and 1,000."
+   "out": "Enter a weight between 30 and 300 kg."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "",
    "out": null
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "   ",
    "out": null
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "abc",
-   "out": "Enter a valid goal weight."
+   "out": "Enter a valid weight."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "50",
-   "out": null
+   "out": "Enter a weight between 66 and 660 lbs."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "13",
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a weight between 66 and 660 lbs."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "12",
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a weight between 66 and 660 lbs."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "120",
    "out": null
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "121",
    "out": null
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "12.5",
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a weight between 66 and 660 lbs."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "80.5",
    "out": null
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "1e3",
-   "out": null
+   "out": "Enter a weight between 66 and 660 lbs."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "0x10",
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a weight between 66 and 660 lbs."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "-5",
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a weight between 66 and 660 lbs."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "1,000",
-   "out": "Enter a valid goal weight."
+   "out": "Enter a valid weight."
   },
   {
-   "key": "goalWeight",
+   "key": "weightLbs",
    "raw": "Infinity",
+   "out": "Enter a valid weight."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "10000",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "10001",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "799",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "800",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": " 900 ",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "100000",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "100001",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "0",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "-0",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": ".5",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "20",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "19.99",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "1000",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "1000.01",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "200000",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "1440",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "1441",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "50",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "51",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "weightLbs",
+   "raw": "1",
+   "out": "Enter a weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "",
+   "out": null
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "   ",
+   "out": null
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "abc",
    "out": "Enter a valid goal weight."
   },
   {
-   "key": "goalWeight",
-   "raw": "10000",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "10001",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "799",
-   "out": null
-  },
-  {
-   "key": "goalWeight",
-   "raw": "800",
-   "out": null
-  },
-  {
-   "key": "goalWeight",
-   "raw": " 900 ",
-   "out": null
-  },
-  {
-   "key": "goalWeight",
-   "raw": "100000",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "100001",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "0",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "-0",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": ".5",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "20",
-   "out": null
-  },
-  {
-   "key": "goalWeight",
-   "raw": "19.99",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "1000",
-   "out": null
-  },
-  {
-   "key": "goalWeight",
-   "raw": "1000.01",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "200000",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "1440",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
-   "raw": "1441",
-   "out": "Enter a goal weight between 20 and 1,000."
-  },
-  {
-   "key": "goalWeight",
+   "key": "goalWeightKg",
    "raw": "50",
    "out": null
   },
   {
-   "key": "goalWeight",
+   "key": "goalWeightKg",
+   "raw": "13",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "12",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "120",
+   "out": null
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "121",
+   "out": null
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "12.5",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "80.5",
+   "out": null
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "1e3",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "0x10",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "-5",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "1,000",
+   "out": "Enter a valid goal weight."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "Infinity",
+   "out": "Enter a valid goal weight."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "10000",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "10001",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "799",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "800",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": " 900 ",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "100000",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "100001",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "0",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "-0",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": ".5",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "20",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "19.99",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "1000",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "1000.01",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "200000",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "1440",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "1441",
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightKg",
+   "raw": "50",
+   "out": null
+  },
+  {
+   "key": "goalWeightKg",
    "raw": "51",
    "out": null
   },
   {
-   "key": "goalWeight",
+   "key": "goalWeightKg",
    "raw": "1",
-   "out": "Enter a goal weight between 20 and 1,000."
+   "out": "Enter a goal weight between 30 and 300 kg."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "",
+   "out": null
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "   ",
+   "out": null
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "abc",
+   "out": "Enter a valid goal weight."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "50",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "13",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "12",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "120",
+   "out": null
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "121",
+   "out": null
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "12.5",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "80.5",
+   "out": null
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "1e3",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "0x10",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "-5",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "1,000",
+   "out": "Enter a valid goal weight."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "Infinity",
+   "out": "Enter a valid goal weight."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "10000",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "10001",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "799",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "800",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": " 900 ",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "100000",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "100001",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "0",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "-0",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": ".5",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "20",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "19.99",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "1000",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "1000.01",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "200000",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "1440",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "1441",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "50",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "51",
+   "out": "Enter a goal weight between 66 and 660 lbs."
+  },
+  {
+   "key": "goalWeightLbs",
+   "raw": "1",
+   "out": "Enter a goal weight between 66 and 660 lbs."
   },
   {
    "key": "dailyCalorieTarget",
@@ -1739,7 +2105,7 @@
     ],
     [
      "5",
-     "weight"
+     "weightKg"
     ]
    ],
    "out": false

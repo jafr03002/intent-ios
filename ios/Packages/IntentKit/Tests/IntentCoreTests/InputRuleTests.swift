@@ -30,7 +30,9 @@ struct InputRuleTests {
 
     @Test func numberRuleFollowsTheLimit() {
         #expect(InputRule.number(FieldLimits.age) == .integer(maxDigits: 3))
-        #expect(InputRule.number(FieldLimits.weight) == .decimal(maxDigits: 4))
+        #expect(InputRule.number(FieldLimits.weight(unit: "kg")) == .decimal(maxDigits: 3))
+        #expect(InputRule.number(FieldLimits.weight(unit: "lbs")) == .decimal(maxDigits: 3))
+        #expect(FieldLimits.loggedSetRepsRule.clean("150") == "15")
         #expect(InputRule.number(FieldLimits.steps) == .integer(maxDigits: 6))
         #expect(InputRule.number(FieldLimits.dailyCalorieTarget) == .integer(maxDigits: 5))
     }

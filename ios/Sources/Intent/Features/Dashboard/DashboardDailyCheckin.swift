@@ -35,7 +35,7 @@ struct DashboardDailyCheckin: View {
     private var locked: Bool { model.program == nil }
     private var weightUnit: String { model.profile?.weightUnit ?? "kg" }
 
-    private var weightError: String? { FieldLimits.rangeError(weight, FieldLimits.weight) }
+    private var weightError: String? { FieldLimits.rangeError(weight, FieldLimits.weight(unit: weightUnit)) }
     private var stepsError: String? { healthConnected ? nil : FieldLimits.rangeError(steps, FieldLimits.steps) }
 
     var body: some View {
@@ -96,7 +96,7 @@ struct DashboardDailyCheckin: View {
                     .focused($focus, equals: field)
                     .disabled(locked)
                     // Digits only, capped; a Swedish decimal pad's "82,5" becomes 82.5.
-                    .inputRule(text, InputRule.number(field == .weight ? FieldLimits.weight : FieldLimits.steps))
+                    .inputRule(text, InputRule.number(field == .weight ? FieldLimits.weight(unit: weightUnit) : FieldLimits.steps))
                 if let unit {
                     Text(unit).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground).fixedSize()
                 }

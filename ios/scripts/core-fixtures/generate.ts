@@ -382,7 +382,7 @@ const DAY = {
     clampToBounds: [[-1, 0, 10], [5, 0, 10], [11, 0, 10], [NaN, 3, 10], [Infinity, 0, 10], [-Infinity, 2, 10], [2000.5, 0, 2000]].map(([v, min, max]) => ({ in: [Number.isNaN(v) ? "NaN" : !Number.isFinite(v) ? String(v) : v, min, max], out: fieldLimits.clampToBounds(v, { min, max }) })),
     allInRange: [
       { in: [["", "age"], ["30", "age"]], out: fieldLimits.allInRange([["", fieldLimits.FIELD_LIMITS.age], ["30", fieldLimits.FIELD_LIMITS.age]]) },
-      { in: [["30", "age"], ["5", "weight"]], out: fieldLimits.allInRange([["30", fieldLimits.FIELD_LIMITS.age], ["5", fieldLimits.FIELD_LIMITS.weight]]) },
+      { in: [["30", "age"], ["5", "weightKg"]], out: fieldLimits.allInRange([["30", fieldLimits.FIELD_LIMITS.age], ["5", fieldLimits.FIELD_LIMITS.weightKg]]) },
       { in: [], out: fieldLimits.allInRange([]) },
     ],
   });

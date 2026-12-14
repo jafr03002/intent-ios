@@ -420,7 +420,7 @@ struct LogNumberField: View {
                 Rectangle().fill(focused ? Color.intent.foreground.opacity(0.5) : .clear).frame(height: 1)
             }
             .accessibilityLabel(accessibilityLabel)
-            // Digits and one point only, at most 4 digits (2000 kg / 1000 reps).
+            // Load: digits and one point, 4 digits (2000 kg). Reps: 2 digits (99).
             .inputRule($text, decimal ? FieldLimits.loggedSetWeightRule : FieldLimits.loggedSetRepsRule)
             .onAppear { text = LogScreenRules.inputText(value) }
             .onChange(of: text) { _, new in

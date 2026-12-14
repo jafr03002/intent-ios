@@ -160,7 +160,7 @@ public struct OnboardingForm: Sendable, Equatable {
     /// direction; nil when there's no weight goal or either weight is blank.
     public static func goalWeightConflict(goal: String, weight: String, goalWeight: String, weightUnit: String) -> String? {
         guard OnboardingOptions.weightGoals.contains(goal) else { return nil }
-        if let outOfRange = FieldLimits.rangeError(goalWeight, FieldLimits.goalWeight) { return outOfRange }
+        if let outOfRange = FieldLimits.rangeError(goalWeight, FieldLimits.goalWeight(unit: weightUnit)) { return outOfRange }
         let current = JS.parseFloat(weight)
         let target = JS.parseFloat(goalWeight)
         guard current.isFinite, target.isFinite else { return nil }
@@ -182,7 +182,7 @@ public struct OnboardingForm: Sendable, Equatable {
         Self.goalWeightConflict(goal: goal, weight: weight, goalWeight: goalWeight, weightUnit: weightUnit)
     }
     public var ageError: String? { FieldLimits.rangeError(age, FieldLimits.age) }
-    public var weightError: String? { FieldLimits.rangeError(weight, FieldLimits.weight) }
+    public var weightError: String? { FieldLimits.rangeError(weight, FieldLimits.weight(unit: weightUnit)) }
     public var calorieTargetError: String? { FieldLimits.rangeError(dailyCalorieTarget, FieldLimits.dailyCalorieTarget) }
     public var stepTargetError: String? { FieldLimits.rangeError(dailyStepTarget, FieldLimits.dailyStepTarget) }
     public var cardioMinutesError: String? {
