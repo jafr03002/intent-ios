@@ -72,9 +72,10 @@ struct ReminderAskView: View {
 }
 
 /// The only second chance: under the first check-in result, for people who said
-/// "Not now" at the start day (or onboarded before reminders existed). Shown once.
+/// "Not now" at the start day (or onboarded before reminders existed). Shown once:
+/// the host decides with `Reminders.shouldAsk(.checkin)` and marks it asked.
 struct ReminderCheckinCard: View {
-    @State private var visible = false
+    @State private var visible = true
     @State private var isAsking = false
 
     var body: some View {
@@ -110,11 +111,6 @@ struct ReminderCheckinCard: View {
                 .intentSurface(radius: IntentRadius.groupedList)
                 .transition(.opacity)
             }
-        }
-        .task {
-            guard await Reminders.shared.shouldAsk(.checkin) else { return }
-            Reminders.shared.markAsked(.checkin)
-            withAnimation { visible = true }
         }
     }
 }

@@ -251,7 +251,8 @@ struct SettingsScreen: View {
     /// has them off. Kept on the phone (the reminders are scheduled there too).
     private var notificationsSection: some View {
         let reminders = Reminders.shared
-        return IntentGroupedSection("Notifications") {
+        return IntentGroupedSection("Notifications",
+                                    footer: "Reminders come at 17:00 until you've logged three sessions, then before your usual start time. Never at night.") {
             switch reminders.permission {
             case .denied:
                 SettingsActionRow(title: "Notifications are off",
@@ -268,7 +269,7 @@ struct SettingsScreen: View {
             case .allowed, .unknown:
                 EmptyView()
             }
-            IntentGroupedRow("Training reminders", subtitle: "On planned training days, never at night.") {
+            IntentGroupedRow("Training reminders", subtitle: "On planned training days.") {
                 Toggle("Training reminders", isOn: Binding(
                     get: { reminders.settings.training },
                     set: { reminders.settings.training = $0 }))
@@ -276,7 +277,7 @@ struct SettingsScreen: View {
                     .tint(Color.intent.sessionsCyan)
             }
             if data.mode == "ai" {
-                IntentGroupedRow("Check-in", subtitle: "When your weekly check-in opens.") {
+                IntentGroupedRow("Check-in", subtitle: "When your check-in opens.") {
                     Toggle("Check-in reminders", isOn: Binding(
                         get: { reminders.settings.checkin },
                         set: { reminders.settings.checkin = $0 }))
@@ -284,7 +285,7 @@ struct SettingsScreen: View {
                         .tint(Color.intent.sessionsCyan)
                 }
             }
-            IntentGroupedRow("Remind me", subtitle: "Before your usual start time, once you've logged three sessions. Until then, 17:00.") {
+            IntentGroupedRow("Remind me") {
                 Picker("Remind me", selection: Binding(
                     get: { reminders.settings.leadMinutes },
                     set: { reminders.settings.leadMinutes = $0 })) {

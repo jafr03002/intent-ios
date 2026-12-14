@@ -250,6 +250,7 @@ private struct CheckinContent: View {
 private struct CheckinResultView: View {
     let message: String
     let seeProgram: () -> Void
+    @State private var offerReminders = false
 
     var body: some View {
         ScrollView {
@@ -275,7 +276,7 @@ private struct CheckinResultView: View {
                 .intentSurface(radius: IntentRadius.groupedList)
 
                 // FEAT-4: the one later chance to turn reminders on.
-                ReminderCheckinCard()
+                if offerReminders { ReminderCheckinCard().transition(.opacity) }
 
                 Button(action: seeProgram) {
                     HStack(spacing: 8) {
@@ -290,6 +291,12 @@ private struct CheckinResultView: View {
         }
         .scrollIndicators(.hidden)
         .transition(.opacity.combined(with: .offset(y: 12)))
+        // A modifier on the (still empty) card would never run, so the result asks.
+        .task {
+            guard await Reminders.shared.shouldAsk(.checkin) else { return }
+            Reminders.shared.markAsked(.checkin)
+            withAnimation { offerReminders = true }
+        }
     }
 }
 
