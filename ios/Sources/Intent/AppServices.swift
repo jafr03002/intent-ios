@@ -17,6 +17,9 @@ final class AppServices {
     let api: IntentAPIClient
     let isMock: Bool
     let mockScenario: String
+    /// LEGAL-1a: set when consent is withdrawn (Settings); the root then shows the
+    /// accept + health-check screens again before the tabs.
+    var needsLegalAcceptance = false
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         let auth = AuthSession(instance: .production)

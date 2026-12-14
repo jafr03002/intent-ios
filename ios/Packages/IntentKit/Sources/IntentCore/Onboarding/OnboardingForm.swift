@@ -181,7 +181,7 @@ public struct OnboardingForm: Sendable, Equatable {
     public var goalWeightError: String? {
         Self.goalWeightConflict(goal: goal, weight: weight, goalWeight: goalWeight, weightUnit: weightUnit)
     }
-    public var ageError: String? { FieldLimits.rangeError(age, FieldLimits.age) }
+    public var ageError: String? { FieldLimits.ageError(age) }
     public var weightError: String? { FieldLimits.rangeError(weight, FieldLimits.weight(unit: weightUnit)) }
     public var calorieTargetError: String? { FieldLimits.rangeError(dailyCalorieTarget, FieldLimits.dailyCalorieTarget) }
     public var stepTargetError: String? { FieldLimits.rangeError(dailyStepTarget, FieldLimits.dailyStepTarget) }

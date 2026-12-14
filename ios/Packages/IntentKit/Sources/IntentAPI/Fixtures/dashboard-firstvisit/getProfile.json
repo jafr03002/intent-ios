@@ -44,6 +44,12 @@
     "weightLoggingTourSeenAt": "{{dowtime:mon:-5}}",
     "dashboardTourSeenAt": null,
     "calendarTourSeenAt": "{{dowtime:mon:-5}}",
+    "legalVersion": "1.0",
+    "legalAcceptedAt": "{{dowtime:mon:-5}}",
+    "healthScreeningAt": "{{dowtime:mon:-5}}",
+    "healthScreeningYes": [],
+    "doctorClearedAt": null,
+    "noDeficit": false,
     "createdAt": "{{datetime:0}}"
   }
 }

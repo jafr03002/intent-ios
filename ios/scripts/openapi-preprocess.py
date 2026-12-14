@@ -11,12 +11,6 @@ Workaround 1 - nullable references.
   `required` list, so Swift gets `X?` (decodes both null and a missing key).
   Side effect: an encoded nil is omitted instead of sent as `null`.
 
-Workaround 2 - 429s stay undocumented for Swift.
-  The AI routes document a 429 (an AI limit, SEC-3). The app reads every 429
-  the same way, through IntentAPIError.undocumented -> `aiLimitMessage`, so
-  the 429 responses are dropped here and the generated operations keep their
-  `.undocumented` case for it instead of gaining a per-operation one.
-
 Usage: openapi-preprocess.py <in.yaml> <out.yaml>   (needs PyYAML)
 """
 import sys
@@ -72,10 +66,6 @@ def main():
     with open(src, encoding="utf-8") as f:
         spec = yaml.safe_load(f)
     walk(spec, "#")
-    for path, item in (spec.get("paths") or {}).items():
-        for method, op in (item or {}).items():
-            if isinstance(op, dict) and isinstance(op.get("responses"), dict) and op["responses"].pop("429", None) is not None:
-                print(f"preprocess: dropped 429 (read as undocumented): {method.upper()} {path}", file=sys.stderr)
     with open(dst, "w", encoding="utf-8") as f:
         yaml.safe_dump(spec, f, sort_keys=False, allow_unicode=True)
     for p in rewritten:

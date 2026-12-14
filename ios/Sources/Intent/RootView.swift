@@ -72,6 +72,10 @@ struct RootView: View {
         case .settingsBottom: NavigationStack { SettingsScreen(debug: .bottom) }
         case .settingsDelete: NavigationStack { SettingsScreen(debug: .deleteConfirm) }
         case .settingsMode: NavigationStack { SettingsScreen(debug: .modeConfirm) }
+        case .settingsPrivacy: NavigationStack { SettingsScreen(debug: .privacy) }
+        case .legalAccept: LegalFlowView(onDone: { _ in })
+        case .legalScreening: LegalFlowView(onDone: { _ in }, initialStep: .screening, initialYes: [6])
+        case .legalClearance: LegalFlowView(onDone: { _ in }, initialStep: .clearance, initialYes: [6, 8])
 
         case .styleguide: StyleguideView(part: .tokens)
         case .styleguideComponents: StyleguideView(part: .components)

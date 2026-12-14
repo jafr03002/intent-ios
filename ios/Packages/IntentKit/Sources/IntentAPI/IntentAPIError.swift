@@ -23,14 +23,6 @@ public enum IntentAPIError: Error, Sendable, Equatable {
         return .http(statusCode: statusCode, message: message)
     }
 
-    /// The server's own message when it turned the call down for an AI limit (429:
-    /// a daily cap or the monthly AI allowance, SEC-3), else nil. Written for people,
-    /// so a screen shows it as-is instead of its generic error.
-    public var aiLimitMessage: String? {
-        if case .http(429, let message?) = self, !message.isEmpty { return message }
-        return nil
-    }
-
     /// Maps anything a generated client call throws into an `IntentAPIError`.
     public static func from(_ error: any Error) -> IntentAPIError {
         if let error = error as? IntentAPIError { return error }

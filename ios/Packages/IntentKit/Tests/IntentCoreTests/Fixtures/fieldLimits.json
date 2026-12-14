@@ -1,7 +1,7 @@
 {
  "limits": {
   "age": {
-   "min": 13,
+   "min": 18,
    "max": 120,
    "noun": "age",
    "article": "an",
@@ -122,12 +122,12 @@
   {
    "key": "age",
    "raw": "13",
-   "out": null
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "12",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
@@ -137,7 +137,7 @@
   {
    "key": "age",
    "raw": "121",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
@@ -152,17 +152,17 @@
   {
    "key": "age",
    "raw": "1e3",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "0x10",
-   "out": null
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "-5",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
@@ -177,47 +177,47 @@
   {
    "key": "age",
    "raw": "10000",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "10001",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "799",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "800",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": " 900 ",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "100000",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "100001",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "0",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "-0",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
@@ -237,7 +237,7 @@
   {
    "key": "age",
    "raw": "1000",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
@@ -247,17 +247,17 @@
   {
    "key": "age",
    "raw": "200000",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "1440",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
    "raw": "1441",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "age",
@@ -272,7 +272,7 @@
   {
    "key": "age",
    "raw": "1",
-   "out": "Enter an age between 13 and 120."
+   "out": "Enter an age between 18 and 120."
   },
   {
    "key": "weightKg",

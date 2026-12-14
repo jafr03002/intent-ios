@@ -170,10 +170,7 @@ extension ProgramAiJobPoller where Input == Components.Schemas.GenerateProgramIn
                     // ("Complete onboarding first") isn't readable here.
                     throw JobFailure(message: "Program generation failed. Please try again.")
                 case .undocumented(let code, let payload):
-                    let apiError = await IntentAPIError.undocumented(statusCode: code, payload)
-                    // An AI limit (429) says what happened and when it frees up: show that.
-                    if let limit = apiError.aiLimitMessage { throw JobFailure(message: limit) }
-                    throw apiError
+                    throw await IntentAPIError.undocumented(statusCode: code, payload)
                 }
             },
             read: { jobId in

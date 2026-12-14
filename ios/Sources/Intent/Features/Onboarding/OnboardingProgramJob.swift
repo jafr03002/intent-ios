@@ -52,7 +52,6 @@ final class OnboardingProgramJob {
             case .undocumented(let code, let payload):
                 let apiError = await IntentAPIError.undocumented(statusCode: code, payload)
                 if case .http(_, let message?) = apiError, code == 400 { throw Failure(message: message) }
-                if let limit = apiError.aiLimitMessage { throw Failure(message: limit) }
                 throw Failure(message: Self.failureMessage)
             }
         } catch let failure as Failure {

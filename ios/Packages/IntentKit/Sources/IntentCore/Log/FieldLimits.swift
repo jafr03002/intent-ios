@@ -28,7 +28,18 @@ public struct Bounds: Sendable, Equatable {
 }
 
 public enum FieldLimits {
-    public static let age = FieldLimit(min: 13, max: 120, noun: "age", article: .an, integer: true)
+    /// 18+ (LEGAL-1a): Intent is for adults. `ageError` words the under-18 case.
+    public static let age = FieldLimit(min: 18, max: 120, noun: "age", article: .an, integer: true)
+
+    /// The age field's message: under 18 gets "Intent is for adults", not a range
+    /// (lib/fieldLimits.ts ageError).
+    public static func ageError(_ raw: String) -> String? {
+        let value = JS.number(JS.trim(raw))
+        if !JS.trim(raw).isEmpty, value.isFinite, value == value.rounded(.towardZero), value > 0, value < age.min {
+            return "Intent is for adults. You need to be 18 or older to use it."
+        }
+        return rangeError(raw, age)
+    }
     /// Body weight has a band per unit (300 kg = 660 lbs); pick one with
     /// `weight(unit:)` / `goalWeight(unit:)`. The server checks the same ranges.
     public static let weightKg = FieldLimit(min: 30, max: 300, noun: "weight", article: .a, unit: "kg")

@@ -13,6 +13,8 @@ enum SettingsDebug {
     case bottom
     /// The delete-account confirm open, scrolled to it.
     case deleteConfirm
+    /// Scrolled to Privacy & data (LEGAL-1a/1b).
+    case privacy
     /// The mode-switch confirm open.
     case modeConfirm
 }
@@ -46,6 +48,10 @@ struct SettingsScreen: View {
     @State private var isDeleting = false
     @State private var isOpeningPortal = false
     @State private var alert: SettingsAlert?
+    @State private var isExporting = false
+    @State private var exportFile: SettingsExportFile?
+    @State private var showWithdrawConfirm = false
+    @State private var isWithdrawing = false
 
     private let debug: SettingsDebug
 
@@ -61,6 +67,7 @@ struct SettingsScreen: View {
                 trainingSection.id("training")
                 colorsSection.id("colors")
                 subscriptionSection.id("subscription")
+                privacySection.id("privacy")
                 accountSection.id("account")
             }
             .scrollDismissesKeyboard(.interactively)
@@ -74,6 +81,9 @@ struct SettingsScreen: View {
         // No nav bar: keep a black band under the status bar so scrolled content doesn't run behind the clock.
         .overlay(alignment: .top) {
             Color.intent.background.ignoresSafeArea(edges: .top).frame(height: 0)
+        }
+        .sheet(item: $exportFile) { file in
+            SettingsShareSheet(url: file.url).ignoresSafeArea()
         }
         .alert(alert?.title ?? "", isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } }), presenting: alert) { _ in
             Button("OK", role: .cancel) {}
@@ -343,6 +353,88 @@ struct SettingsScreen: View {
 
     // MARK: Account
 
+    // MARK: Privacy & data (LEGAL-1a/1b)
+
+    private var privacySection: some View {
+        IntentGroupedSection("Privacy & data") {
+            SettingsActionRow(title: "Export my data", subtitle: "Everything Intent stores about you, as a JSON file.",
+                              systemImage: "square.and.arrow.up", isPending: isExporting) {
+                Task { await exportData() }
+            }
+            SettingsActionRow(title: "Withdraw health-data consent", subtitle: consentSubtitle) {
+                showWithdrawConfirm = true
+            }
+            if showWithdrawConfirm {
+                SettingsConfirmSheet(
+                    title: "Withdraw consent?",
+                    message: "Your AI coach stops until you accept again. Your data stays until you delete your account: export it first if you want a copy.",
+                    onCancel: { showWithdrawConfirm = false }
+                ) {
+                    Button { Task { await withdrawConsent() } } label: {
+                        HStack(spacing: 8) {
+                            if isWithdrawing { ProgressView().controlSize(.small).tint(Color.intent.destructiveForeground) }
+                            Text("Withdraw")
+                        }
+                    }
+                    .buttonStyle(SettingsSheetButtonStyle(kind: .destructive))
+                    .disabled(isWithdrawing)
+                }
+            }
+        }
+    }
+
+    /// "Terms v1.0 accepted 14 Dec 2026", when known.
+    private var consentSubtitle: String {
+        guard let p = data.profile, let at = p.legalAcceptedAt,
+              let date = Self.parseISO(at) else {
+            return "Intent can't build or update plans without it."
+        }
+        return "Terms v\(p.legalVersion ?? "?") accepted \(date.formatted(date: .abbreviated, time: .omitted))."
+    }
+
+    private static func parseISO(_ s: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: s) { return d }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: s)
+    }
+
+    /// GDPR Art. 15/20: every row the account owns, shared as a JSON file.
+    private func exportData() async {
+        isExporting = true
+        defer { isExporting = false }
+        do {
+            let export = try await services.api.api.exportAccount().ok.body.json
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            // The generated type encodes its additionalProperties (one key per table) too.
+            let data = try encoder.encode(export)
+            let day = String(export.exportedAt.prefix(10))
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("intent-export-\(day).json")
+            try data.write(to: url, options: .atomic)
+            exportFile = SettingsExportFile(url: url)
+        } catch {
+            appLog.error("settings: export failed: \(String(describing: error), privacy: .public)")
+            alert = SettingsAlert(title: "Couldn't export your data", message: "Please try again.")
+        }
+    }
+
+    /// Withdrawing stops the AI (the server refuses AI calls); the root then shows
+    /// the accept + health-check screens again.
+    private func withdrawConsent() async {
+        isWithdrawing = true
+        defer { isWithdrawing = false }
+        do {
+            _ = try await services.api.api.withdrawLegal().ok
+            await services.api.invalidateCache()
+            showWithdrawConfirm = false
+            services.needsLegalAcceptance = true
+        } catch {
+            alert = SettingsAlert(title: "Couldn't withdraw consent", message: "Please try again.")
+        }
+    }
+
     /// Destructive actions are red text, not a red box.
     private var accountSection: some View {
         IntentGroupedSection("Account") {
@@ -404,6 +496,9 @@ struct SettingsScreen: View {
         case .bottom:
             try? await Task.sleep(for: .milliseconds(150))
             proxy.scrollTo("account", anchor: .bottom)
+        case .privacy:
+            try? await Task.sleep(for: .milliseconds(150))
+            proxy.scrollTo("privacy", anchor: .center)
         case .deleteConfirm:
             showDeleteConfirm = true
             try? await Task.sleep(for: .milliseconds(250))
@@ -489,4 +584,19 @@ private struct SettingsColorWell: View {
             .frame(width: 28, height: 28)
         }
     }
+}
+
+/// The exported JSON file, for the share sheet.
+struct SettingsExportFile: Identifiable {
+    let url: URL
+    var id: String { url.path }
+}
+
+/// UIKit's share sheet: save the export to Files, AirDrop it, mail it.
+struct SettingsShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

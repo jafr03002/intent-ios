@@ -110,6 +110,13 @@ enum DebugScreen: String, CaseIterable {
     case settingsBottom = "settings-bottom"
     case settingsDelete = "settings-delete"
     case settingsMode = "settings-mode"
+    case settingsPrivacy = "settings-privacy"
+
+    // [legal] LEGAL-1a: before you start, the health check (one Yes on Q6), the
+    // doctor screen (Q6 + Q8, so the no-deficit line shows)
+    case legalAccept = "legal-accept"
+    case legalScreening = "legal-screening"
+    case legalClearance = "legal-clearance"
 
     // [design] Sessions styleguide, split so each part fits one screenshot.
     case styleguide
