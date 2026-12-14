@@ -60,7 +60,13 @@ public struct TourAnchorKey: PreferenceKey {
 public extension View {
     /// Marks this view as a spotlight target for the navigation tour.
     func tourAnchor(_ id: TourAnchorID) -> some View {
-        anchorPreference(key: TourAnchorKey.self, value: .bounds) { [id: $0] }
+        // Adds to the anchors marked inside this view instead of replacing them: a
+        // plain `anchorPreference` on a container (e.g. the Nutrition meal section)
+        // hides every anchor below it, so Genie's finger had nowhere to land on the
+        // meal arrows.
+        transformAnchorPreference(key: TourAnchorKey.self, value: .bounds) { anchors, bounds in
+            anchors[id] = bounds
+        }
     }
 }
 #endif

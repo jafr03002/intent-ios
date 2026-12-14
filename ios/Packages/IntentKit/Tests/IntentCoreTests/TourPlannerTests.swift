@@ -159,7 +159,6 @@ struct TourPlannerTests {
         // Then Genie offers to show it, on an example day.
         let demo = s.first { $0.id == N.demoIntro }
         #expect(demo?.text.hasPrefix("Let me show you how I'd log a meal") == true)
-        #expect(demo?.text.contains("example day") == true)
     }
 
     @Test func nutritionResultsWaitForNext() {

@@ -227,6 +227,9 @@ private enum TourMetrics {
     static let bubbleMaxWidth: CGFloat = 300
     /// A docked card (a `.center` step) spans the screen above the tab bar.
     static let dockMaxWidth: CGFloat = 420
+    /// The tour's opening card ("Quick tour") sits in the middle, with a big Genie.
+    static let centerMaxWidth: CGFloat = 340
+    static let centerGenieSize: CGFloat = 64
     static let gap: CGFloat = 12
     static let genieSize: CGFloat = 40
     static let genieInset: CGFloat = 16
@@ -398,6 +401,10 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         let docked = spot == nil
         let hasIntro = showsIntro && steps.first.map { TourStepStyle($0.kind.rawValue) == .center } == true
         let isIntro = hasIntro && index == 0
+        // The whole tour's opening card (Home's "intro") is the one centred card:
+        // nothing behind it to read yet. Every other targetless card, the Nutrition
+        // chapter's intro included, docks above the tab bar so its page shows.
+        let centered = docked && isIntro && step.id == "intro"
         let isLast = index == steps.count - 1
         let counted = numbering?.total ?? steps.count - (hasIntro ? 1 : 0)
         let number = index + 1 - (hasIntro ? 1 : 0) + (numbering?.offset ?? 0)
@@ -409,7 +416,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
 
         // The dimming. Never hit-tested: touches are the catcher's business.
         TourScrimShape(hole: hole)
-            .fill(Color.black.opacity(docked ? TourMetrics.dockedScrimOpacity : TourMetrics.scrimOpacity),
+            .fill(Color.black.opacity(docked && !centered ? TourMetrics.dockedScrimOpacity : TourMetrics.scrimOpacity),
                   style: FillStyle(eoFill: true))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -436,12 +443,13 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
                 .transition(.opacity)
         }
 
-        let placement = bubblePlacement(target: spot)
+        let placement = bubblePlacement(target: spot, centered: centered)
         let mood: GenieMood = isIntro ? .wave : (isLast ? .cheer : .idle)
 
         bubble(
             text: step.text,
             eyebrow: eyebrow,
+            centered: centered,
             width: placement.width,
             genieSide: placement.genieSide,
             mood: mood,
@@ -477,12 +485,18 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         var genieSide: HorizontalEdge
     }
 
-    private func bubblePlacement(target: CGRect?) -> Placement {
+    private func bubblePlacement(target: CGRect?, centered: Bool = false) -> Placement {
         let gutter = TourMetrics.gutter
         let lift = TourMetrics.genieSize / 2
         // Keep the whole card (Genie's overhang included) on screen.
         let minTop = safeInsets.top + gutter / 2 + lift
 
+        if target == nil, centered {
+            // The opening card: in the middle of the screen, as it always was.
+            let width = min(TourMetrics.centerMaxWidth, size.width - gutter * 2)
+            let y = max(safeInsets.top + TourMetrics.centerGenieSize / 2 + gutter, (size.height - bubbleHeight) / 2)
+            return Placement(origin: CGPoint(x: (size.width - width) / 2, y: y), width: width, genieSide: .leading)
+        }
         guard let target else {
             // Docked: compact, full width, just above the tab bar (or the bottom
             // safe area when the bar is hidden), so the page stays in view.
@@ -536,6 +550,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
     private func bubble(
         text: String,
         eyebrow: String,
+        centered: Bool = false,
         width: CGFloat,
         genieSide: HorizontalEdge,
         mood: GenieMood,
@@ -543,10 +558,10 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         primary: (String, () -> Void)?,
         modal: Bool
     ) -> some View {
-        let genieSize = TourMetrics.genieSize
-        let genieAlignment: Alignment = genieSide == .leading ? .topLeading : .topTrailing
+        let genieSize = centered ? TourMetrics.centerGenieSize : TourMetrics.genieSize
+        let genieAlignment: Alignment = centered ? .top : (genieSide == .leading ? .topLeading : .topTrailing)
 
-        return VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: centered ? .center : .leading, spacing: 0) {
             Text(eyebrow)
                 .intentText(.eyebrow)
                 .foregroundStyle(Color.intent.mutedForeground)
@@ -554,7 +569,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
             Text(text)
                 .intentText(.body)
                 .foregroundStyle(Color.intent.foreground)
-                .multilineTextAlignment(.leading)
+                .multilineTextAlignment(centered ? .center : .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
                 .accessibilityLabel("\(eyebrow). \(text)")
@@ -575,7 +590,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         // so clear the part of him that sits inside it (his tail) plus a gap.
         .padding(.top, genieSize * 214 / 150 - genieSize / 2 + 12)
         .padding(.bottom, 14)
-        .frame(width: width, alignment: .leading)
+        .frame(width: width, alignment: centered ? .center : .leading)
         .background(Color.intent.card, in: RoundedRectangle(cornerRadius: IntentRadius.notice, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: IntentRadius.notice, style: .continuous)
@@ -583,7 +598,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         )
         .overlay(alignment: genieAlignment) {
             GenieView(size: genieSize, mood: mood)
-                .padding(.horizontal, TourMetrics.genieInset)
+                .padding(.horizontal, centered ? 0 : TourMetrics.genieInset)
                 .offset(y: -genieSize / 2)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
