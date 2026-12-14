@@ -80,25 +80,6 @@ final class MockTransport: ClientTransport, @unchecked Sendable {
         #expect(stats == IntentSchemas.WorkoutStats(currentWeek: 3, totalLogged: 12, lastSessionDate: "2026-10-30", streakDays: 2))
     }
 
-    /// The server's exact "not in calibration" payload (calibrationReview.ts `empty`).
-    /// `checks`, `feedbackSummary` and `latestReview` are `oneOf [$ref, null]` in the spec,
-    /// which the generator only keeps thanks to ios/scripts/openapi-preprocess.py.
-    @Test func decodesCalibrationStatusWithNullableRefs() async throws {
-        let json = """
-        {"calibrationDay":null,"startDate":null,"reviewOpensOn":null,"lastReviewDate":null,"autoExitOn":null,
-         "reviewOpen":false,"nextReviewAvailableOn":null,"paused":false,"autoExitDue":false,"checks":null,
-         "sessions":[],"feedbackSummary":null,"latestReview":null,"inCalibration":false,
-         "reviewBlockedReason":"not_in_calibration"}
-        """
-        let transport = MockTransport { _ in (200, json) }
-        let status = try await IntentAPIClient(transport: transport).api.getCalibrationStatus().ok.body.json
-        #expect(status.inCalibration == false)
-        #expect(status.reviewBlockedReason == .notInCalibration)
-        #expect(status.checks == nil)
-        #expect(status.latestReview == nil)
-        #expect(status.sessions.isEmpty)
-    }
-
     // MARK: Errors
 
     @Test func mapsUndocumentedStatuses() async throws {

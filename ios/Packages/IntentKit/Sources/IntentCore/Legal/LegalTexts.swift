@@ -49,7 +49,7 @@ public enum LegalTexts {
     public static let consents: [(key: String, label: String, sub: String?)] = [
         ("terms", "I accept the Terms and the Health disclaimer, and I take part at my own risk within what the law allows.", nil),
         ("health", "Intent may use my health answers (injuries, weight, food, these screening answers) to build my plan.", "You can withdraw this in Settings."),
-        ("ai", "My answers are sent to an AI (Anthropic, in the USA) to create and update my plan.", nil),
+        ("ai", "My profile, injuries, check-ins, notes and dictated meals are sent to an AI (Anthropic, in the USA) to create and update my plan.", nil),
     ]
 
     /// True when the stored acceptance is for the current texts.

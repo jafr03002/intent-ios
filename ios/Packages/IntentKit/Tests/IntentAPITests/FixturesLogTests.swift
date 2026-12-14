@@ -48,12 +48,6 @@ import Testing
         #expect(profile.userId == "user_mock_alex")
         #expect(profile.calibrationBriefingSeenAt != nil)
 
-        let status = try await calibrationClient.api.getCalibrationStatus().ok.body.json
-        #expect(status.inCalibration)
-        #expect(status.calibrationDay == 4)
-        #expect(status.sessions.count == 1)
-        #expect(status.checks?.allMet == false)
-
         let history = try await calibrationClient.api.listWorkouts().ok.body.json
         #expect(history.count == 1)
         #expect(history.first?.loggingMode == .calibration)

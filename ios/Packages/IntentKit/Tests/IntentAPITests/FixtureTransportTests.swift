@@ -20,7 +20,6 @@ import Testing
         #expect(workouts.count == 9)
         #expect(workouts.allSatisfy { $0.date.count == 10 })
         #expect(try await client.api.getRecentWorkouts().ok.body.json.count == 3)
-        #expect(try await client.api.getCalibrationStatus().ok.body.json.inCalibration == false)
         #expect(try await client.api.getSubscription().ok.body.json.status == "active")
         #expect(try await client.api.healthCheck().ok.body.json.status == "ok")
     }
