@@ -26,7 +26,8 @@ final class NutritionSpeech {
     private var tapInstalled = false
     private let recognizer = SFSpeechRecognizer() ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
 
-    func start() async {
+    /// `vocabulary`: food words to favour over sound-alikes (see NutritionVocabulary).
+    func start(vocabulary: [String] = NutritionVocabulary.baseline) async {
         problem = nil
         transcript = ""
         guard await Self.requestSpeechAuthorization() == .authorized else {
@@ -48,6 +49,8 @@ final class NutritionSpeech {
 
             let request = SFSpeechAudioBufferRecognitionRequest()
             request.shouldReportPartialResults = true
+            // Biases recognition towards food names: "feta", not "theater".
+            request.contextualStrings = vocabulary
             self.request = request
 
             let input = engine.inputNode

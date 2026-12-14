@@ -539,7 +539,8 @@ struct NutritionScreen: View {
                     send()
                 } else {
                     noteFocused = false
-                    Task { await speech.start() }
+                    let words = NutritionVocabulary.words(for: model.day)
+                    Task { await speech.start(vocabulary: words) }
                 }
             } label: {
                 ZStack {
