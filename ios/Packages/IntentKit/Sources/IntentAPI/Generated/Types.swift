@@ -45,6 +45,27 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /account`.
     /// - Remark: Generated from `#/paths//account/delete(deleteAccount)`.
     func deleteAccount(_ input: Operations.DeleteAccount.Input) async throws -> Operations.DeleteAccount.Output
+    /// Every row the current user owns, as JSON (GDPR Art. 15/20)
+    ///
+    /// Same table list as DELETE /account. One key per table, each an array of that table's rows for this user, plus `exportedAt` and `userId`.
+    ///
+    ///
+    /// - Remark: HTTP `GET /account/export`.
+    /// - Remark: Generated from `#/paths//account/export/get(exportAccount)`.
+    func exportAccount(_ input: Operations.ExportAccount.Input) async throws -> Operations.ExportAccount.Output
+    /// Accept the terms, disclaimer and consents, and store the health screening (LEGAL-1a)
+    ///
+    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). A Yes on question 8 (pregnancy / recent birth) or 9 (eating disorder) sets noDeficit, which keeps the user at maintenance calories.
+    ///
+    ///
+    /// - Remark: HTTP `POST /profile/legal`.
+    /// - Remark: Generated from `#/paths//profile/legal/post(acceptLegal)`.
+    func acceptLegal(_ input: Operations.AcceptLegal.Input) async throws -> Operations.AcceptLegal.Output
+    /// Withdraw consent; AI features stop until the user accepts again
+    ///
+    /// - Remark: HTTP `DELETE /profile/legal`.
+    /// - Remark: Generated from `#/paths//profile/legal/delete(withdrawLegal)`.
+    func withdrawLegal(_ input: Operations.WithdrawLegal.Input) async throws -> Operations.WithdrawLegal.Output
     /// Get the user's current active program within their active mode's program lineage (Independent vs. AI)
     ///
     /// - Remark: HTTP `GET /programs/current`.
@@ -156,53 +177,31 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /checkins/jobs/{jobId}`.
     /// - Remark: Generated from `#/paths//checkins/jobs/{jobId}/get(getCheckinJob)`.
     func getCheckinJob(_ input: Operations.GetCheckinJob.Input) async throws -> Operations.GetCheckinJob.Output
-    /// Where the client is in calibration, the hard checks, and their session feedback so far
+    /// Whether the first check-in is available, and everything its form needs
     ///
-    /// - Remark: HTTP `GET /calibration/status`.
-    /// - Remark: Generated from `#/paths//calibration/status/get(getCalibrationStatus)`.
-    func getCalibrationStatus(_ input: Operations.GetCalibrationStatus.Input) async throws -> Operations.GetCalibrationStatus.Output
-    /// Submit the calibration review and get the verdict (blocking)
+    /// - Remark: HTTP `GET /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/get(getFirstCheckInStatus)`.
+    func getFirstCheckInStatus(_ input: Operations.GetFirstCheckInStatus.Input) async throws -> Operations.GetFirstCheckInStatus.Output
+    /// Submit the first check-in and get the coach's answer (blocking)
     ///
-    /// illOrInjured=true pauses calibration with no AI call. Otherwise the AI judges readiness. A failed hard check (rotation, weigh-ins, nutrition logs) still records the answers, but the verdict is always extend. On pass the next phase's program is written, with exercise swaps applied. 400 when the review isn't open (before day 8, after the last review day, paused, already extended today, or not in calibration).
-    ///
-    ///
-    /// - Remark: HTTP `POST /calibration/reviews`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/post(submitCalibrationReview)`.
-    func submitCalibrationReview(_ input: Operations.SubmitCalibrationReview.Input) async throws -> Operations.SubmitCalibrationReview.Output
-    /// Submit the calibration review and run the AI judgement as a background job
-    ///
-    /// Same input and the same 400s as POST /calibration/reviews, answered immediately. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
-    ///
-    /// - Remark: HTTP `POST /calibration/reviews/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/jobs/post(startCalibrationReviewJob)`.
-    func startCalibrationReviewJob(_ input: Operations.StartCalibrationReviewJob.Input) async throws -> Operations.StartCalibrationReviewJob.Output
-    /// End calibration automatically once the last review day has passed (blocking)
-    ///
-    /// Only allowed when GET /calibration/status reports autoExitDue (day 22 or later, not paused). The AI writes a summary from the session notes, logs and the last review. The client moves into the next phase with any exercise swaps applied. The verdict is always pass_with_notes.
+    /// illOrInjured=true records it with no AI call and changes nothing; the check-in stays available. Otherwise the AI reads the answers, the session notes and the measured logs, and the client moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't available (before day 7, already done, or Independent mode).
     ///
     ///
-    /// - Remark: HTTP `POST /calibration/exit`.
-    /// - Remark: Generated from `#/paths//calibration/exit/post(finishCalibration)`.
-    func finishCalibration(_ input: Operations.FinishCalibration.Input) async throws -> Operations.FinishCalibration.Output
-    /// End calibration automatically, as a background job
+    /// - Remark: HTTP `POST /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/post(submitFirstCheckIn)`.
+    func submitFirstCheckIn(_ input: Operations.SubmitFirstCheckIn.Input) async throws -> Operations.SubmitFirstCheckIn.Output
+    /// Submit the first check-in and run the AI as a background job
     ///
-    /// Same 400s as POST /calibration/exit. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
+    /// Same input and the same 400s as POST /first-check-in, answered immediately. Otherwise 202 with a job id to poll at GET /first-check-in/jobs/{jobId}.
     ///
-    /// - Remark: HTTP `POST /calibration/exit/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/exit/jobs/post(startCalibrationExitJob)`.
-    func startCalibrationExitJob(_ input: Operations.StartCalibrationExitJob.Input) async throws -> Operations.StartCalibrationExitJob.Output
-    /// Poll a calibration review or exit job
+    /// - Remark: HTTP `POST /first-check-in/jobs`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/post(startFirstCheckInJob)`.
+    func startFirstCheckInJob(_ input: Operations.StartFirstCheckInJob.Input) async throws -> Operations.StartFirstCheckInJob.Output
+    /// Poll a first check-in job
     ///
-    /// - Remark: HTTP `GET /calibration/jobs/{jobId}`.
-    /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)`.
-    func getCalibrationJob(_ input: Operations.GetCalibrationJob.Input) async throws -> Operations.GetCalibrationJob.Output
-    /// End a pause - the client has recovered from illness or injury
-    ///
-    /// Opens a fresh window. The review can be taken straight away, and the automatic exit moves to 7 days after today at the earliest.
-    ///
-    /// - Remark: HTTP `POST /calibration/recovered`.
-    /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)`.
-    func resumeCalibration(_ input: Operations.ResumeCalibration.Input) async throws -> Operations.ResumeCalibration.Output
+    /// - Remark: HTTP `GET /first-check-in/jobs/{jobId}`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/{jobId}/get(getFirstCheckInJob)`.
+    func getFirstCheckInJob(_ input: Operations.GetFirstCheckInJob.Input) async throws -> Operations.GetFirstCheckInJob.Output
     /// Weekly total volume over time (for line chart)
     ///
     /// - Remark: HTTP `GET /progress/volume`.
@@ -372,6 +371,39 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//account/delete(deleteAccount)`.
     public func deleteAccount() async throws -> Operations.DeleteAccount.Output {
         try await deleteAccount(Operations.DeleteAccount.Input())
+    }
+    /// Every row the current user owns, as JSON (GDPR Art. 15/20)
+    ///
+    /// Same table list as DELETE /account. One key per table, each an array of that table's rows for this user, plus `exportedAt` and `userId`.
+    ///
+    ///
+    /// - Remark: HTTP `GET /account/export`.
+    /// - Remark: Generated from `#/paths//account/export/get(exportAccount)`.
+    public func exportAccount(headers: Operations.ExportAccount.Input.Headers = .init()) async throws -> Operations.ExportAccount.Output {
+        try await exportAccount(Operations.ExportAccount.Input(headers: headers))
+    }
+    /// Accept the terms, disclaimer and consents, and store the health screening (LEGAL-1a)
+    ///
+    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). A Yes on question 8 (pregnancy / recent birth) or 9 (eating disorder) sets noDeficit, which keeps the user at maintenance calories.
+    ///
+    ///
+    /// - Remark: HTTP `POST /profile/legal`.
+    /// - Remark: Generated from `#/paths//profile/legal/post(acceptLegal)`.
+    public func acceptLegal(
+        headers: Operations.AcceptLegal.Input.Headers = .init(),
+        body: Operations.AcceptLegal.Input.Body
+    ) async throws -> Operations.AcceptLegal.Output {
+        try await acceptLegal(Operations.AcceptLegal.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Withdraw consent; AI features stop until the user accepts again
+    ///
+    /// - Remark: HTTP `DELETE /profile/legal`.
+    /// - Remark: Generated from `#/paths//profile/legal/delete(withdrawLegal)`.
+    public func withdrawLegal(headers: Operations.WithdrawLegal.Input.Headers = .init()) async throws -> Operations.WithdrawLegal.Output {
+        try await withdrawLegal(Operations.WithdrawLegal.Input(headers: headers))
     }
     /// Get the user's current active program within their active mode's program lineage (Independent vs. AI)
     ///
@@ -606,84 +638,56 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Where the client is in calibration, the hard checks, and their session feedback so far
+    /// Whether the first check-in is available, and everything its form needs
     ///
-    /// - Remark: HTTP `GET /calibration/status`.
-    /// - Remark: Generated from `#/paths//calibration/status/get(getCalibrationStatus)`.
-    public func getCalibrationStatus(headers: Operations.GetCalibrationStatus.Input.Headers = .init()) async throws -> Operations.GetCalibrationStatus.Output {
-        try await getCalibrationStatus(Operations.GetCalibrationStatus.Input(headers: headers))
+    /// - Remark: HTTP `GET /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/get(getFirstCheckInStatus)`.
+    public func getFirstCheckInStatus(headers: Operations.GetFirstCheckInStatus.Input.Headers = .init()) async throws -> Operations.GetFirstCheckInStatus.Output {
+        try await getFirstCheckInStatus(Operations.GetFirstCheckInStatus.Input(headers: headers))
     }
-    /// Submit the calibration review and get the verdict (blocking)
+    /// Submit the first check-in and get the coach's answer (blocking)
     ///
-    /// illOrInjured=true pauses calibration with no AI call. Otherwise the AI judges readiness. A failed hard check (rotation, weigh-ins, nutrition logs) still records the answers, but the verdict is always extend. On pass the next phase's program is written, with exercise swaps applied. 400 when the review isn't open (before day 8, after the last review day, paused, already extended today, or not in calibration).
+    /// illOrInjured=true records it with no AI call and changes nothing; the check-in stays available. Otherwise the AI reads the answers, the session notes and the measured logs, and the client moves into the next phase: the next phase's program is written with exercise swaps, a new schedule and trimmed sessions applied, and meal order / meal option changes are saved to their nutrition plan. 400 when the form is incomplete, the meal order puts the pre-workout meal last, or the check-in isn't available (before day 7, already done, or Independent mode).
     ///
     ///
-    /// - Remark: HTTP `POST /calibration/reviews`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/post(submitCalibrationReview)`.
-    public func submitCalibrationReview(
-        headers: Operations.SubmitCalibrationReview.Input.Headers = .init(),
-        body: Operations.SubmitCalibrationReview.Input.Body
-    ) async throws -> Operations.SubmitCalibrationReview.Output {
-        try await submitCalibrationReview(Operations.SubmitCalibrationReview.Input(
+    /// - Remark: HTTP `POST /first-check-in`.
+    /// - Remark: Generated from `#/paths//first-check-in/post(submitFirstCheckIn)`.
+    public func submitFirstCheckIn(
+        headers: Operations.SubmitFirstCheckIn.Input.Headers = .init(),
+        body: Operations.SubmitFirstCheckIn.Input.Body
+    ) async throws -> Operations.SubmitFirstCheckIn.Output {
+        try await submitFirstCheckIn(Operations.SubmitFirstCheckIn.Input(
             headers: headers,
             body: body
         ))
     }
-    /// Submit the calibration review and run the AI judgement as a background job
+    /// Submit the first check-in and run the AI as a background job
     ///
-    /// Same input and the same 400s as POST /calibration/reviews, answered immediately. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
+    /// Same input and the same 400s as POST /first-check-in, answered immediately. Otherwise 202 with a job id to poll at GET /first-check-in/jobs/{jobId}.
     ///
-    /// - Remark: HTTP `POST /calibration/reviews/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/reviews/jobs/post(startCalibrationReviewJob)`.
-    public func startCalibrationReviewJob(
-        headers: Operations.StartCalibrationReviewJob.Input.Headers = .init(),
-        body: Operations.StartCalibrationReviewJob.Input.Body
-    ) async throws -> Operations.StartCalibrationReviewJob.Output {
-        try await startCalibrationReviewJob(Operations.StartCalibrationReviewJob.Input(
+    /// - Remark: HTTP `POST /first-check-in/jobs`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/post(startFirstCheckInJob)`.
+    public func startFirstCheckInJob(
+        headers: Operations.StartFirstCheckInJob.Input.Headers = .init(),
+        body: Operations.StartFirstCheckInJob.Input.Body
+    ) async throws -> Operations.StartFirstCheckInJob.Output {
+        try await startFirstCheckInJob(Operations.StartFirstCheckInJob.Input(
             headers: headers,
             body: body
         ))
     }
-    /// End calibration automatically once the last review day has passed (blocking)
+    /// Poll a first check-in job
     ///
-    /// Only allowed when GET /calibration/status reports autoExitDue (day 22 or later, not paused). The AI writes a summary from the session notes, logs and the last review. The client moves into the next phase with any exercise swaps applied. The verdict is always pass_with_notes.
-    ///
-    ///
-    /// - Remark: HTTP `POST /calibration/exit`.
-    /// - Remark: Generated from `#/paths//calibration/exit/post(finishCalibration)`.
-    public func finishCalibration(headers: Operations.FinishCalibration.Input.Headers = .init()) async throws -> Operations.FinishCalibration.Output {
-        try await finishCalibration(Operations.FinishCalibration.Input(headers: headers))
-    }
-    /// End calibration automatically, as a background job
-    ///
-    /// Same 400s as POST /calibration/exit. Otherwise 202 with a job id to poll at GET /calibration/jobs/{jobId}.
-    ///
-    /// - Remark: HTTP `POST /calibration/exit/jobs`.
-    /// - Remark: Generated from `#/paths//calibration/exit/jobs/post(startCalibrationExitJob)`.
-    public func startCalibrationExitJob(headers: Operations.StartCalibrationExitJob.Input.Headers = .init()) async throws -> Operations.StartCalibrationExitJob.Output {
-        try await startCalibrationExitJob(Operations.StartCalibrationExitJob.Input(headers: headers))
-    }
-    /// Poll a calibration review or exit job
-    ///
-    /// - Remark: HTTP `GET /calibration/jobs/{jobId}`.
-    /// - Remark: Generated from `#/paths//calibration/jobs/{jobId}/get(getCalibrationJob)`.
-    public func getCalibrationJob(
-        path: Operations.GetCalibrationJob.Input.Path,
-        headers: Operations.GetCalibrationJob.Input.Headers = .init()
-    ) async throws -> Operations.GetCalibrationJob.Output {
-        try await getCalibrationJob(Operations.GetCalibrationJob.Input(
+    /// - Remark: HTTP `GET /first-check-in/jobs/{jobId}`.
+    /// - Remark: Generated from `#/paths//first-check-in/jobs/{jobId}/get(getFirstCheckInJob)`.
+    public func getFirstCheckInJob(
+        path: Operations.GetFirstCheckInJob.Input.Path,
+        headers: Operations.GetFirstCheckInJob.Input.Headers = .init()
+    ) async throws -> Operations.GetFirstCheckInJob.Output {
+        try await getFirstCheckInJob(Operations.GetFirstCheckInJob.Input(
             path: path,
             headers: headers
         ))
-    }
-    /// End a pause - the client has recovered from illness or injury
-    ///
-    /// Opens a fresh window. The review can be taken straight away, and the automatic exit moves to 7 days after today at the earliest.
-    ///
-    /// - Remark: HTTP `POST /calibration/recovered`.
-    /// - Remark: Generated from `#/paths//calibration/recovered/post(resumeCalibration)`.
-    public func resumeCalibration(headers: Operations.ResumeCalibration.Input.Headers = .init()) async throws -> Operations.ResumeCalibration.Output {
-        try await resumeCalibration(Operations.ResumeCalibration.Input(headers: headers))
     }
     /// Weekly total volume over time (for line chart)
     ///

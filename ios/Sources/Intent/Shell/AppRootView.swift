@@ -1,5 +1,6 @@
 import IntentAPI
 import IntentAuth
+import IntentCore
 import IntentDesign
 import SwiftUI
 
@@ -13,7 +14,10 @@ struct AppRootView: View {
     /// The cold-launch splash stays up for a beat even when the gates resolve at once.
     @State private var splashDone = false
 
-    enum OnboardingGate: Equatable { case checking, needed, done, failed(String) }
+    /// `legal`: onboarded, but without a current acceptance of the terms, consents and
+    /// health check (LEGAL-1a) - an account from before it existed, someone who left at
+    /// the doctor step, withdrawn consent, or updated texts.
+    enum OnboardingGate: Equatable { case checking, needed, legal, done, failed(String) }
 
     /// Identifies who the gate was checked for: a different account (sign out, then a
     /// new sign-up) must be checked from scratch, never inherit the last one's answer.
@@ -31,6 +35,11 @@ struct AppRootView: View {
                     if !services.isMock, let id = services.auth.state.user?.id { OnboardingGateCache.markOnboarded(id) }
                     onboarding = .done
                 })
+                case .done where services.needsLegalAcceptance, .legal:
+                    LegalFlowView(onDone: { _ in
+                        services.needsLegalAcceptance = false
+                        onboarding = .done
+                    })
                 case .done: MainTabView()
                 case .failed(let detail): failed(detail)
                 }
@@ -57,7 +66,7 @@ struct AppRootView: View {
             let checked = await checkOnboarding()
             guard !Task.isCancelled else { return }
             switch checked {
-            case .done:
+            case .done, .legal:
                 if let userId { OnboardingGateCache.markOnboarded(userId) }
             case .needed:
                 OnboardingGateCache.clear()
@@ -121,7 +130,10 @@ struct AppRootView: View {
     private func checkOnboarding() async -> OnboardingGate {
         do {
             switch try await services.api.api.getProfile() {
-            case .ok(let ok): return try ok.body.json.onboardingComplete ? .done : .needed
+            case .ok(let ok):
+                let profile = try ok.body.json
+                guard profile.onboardingComplete else { return .needed }
+                return LegalTexts.hasCurrentConsent(version: profile.legalVersion, acceptedAt: profile.legalAcceptedAt) ? .done : .legal
             case .notFound: return .needed
             case .undocumented(let code, let payload):
                 let error = await IntentAPIError.undocumented(statusCode: code, payload)

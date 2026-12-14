@@ -20,12 +20,24 @@ struct SettingsLogicTests {
 
     @Test func profileErrorsUseTheFieldLimits() {
         let e = SettingsLogic.profileErrors(age: "999", weight: "5")
-        #expect(e.age == "Enter an age between 13 and 120.")
+        #expect(e.age == "Enter an age between 18 and 120.")
         #expect(e.weight == "Enter a weight between 30 and 300 kg.")
         #expect(SettingsLogic.profileErrors(age: "", weight: "400", weightUnit: "lbs").weight == nil)
         #expect(SettingsLogic.profileErrors(age: "", weight: "700", weightUnit: "lbs").weight == "Enter a weight between 66 and 660 lbs.")
         #expect(SettingsLogic.profileErrors(age: "27.5", weight: "").age == "Enter your age as a whole number.")
         #expect(SettingsLogic.profileErrors(age: "", weight: "").age == nil)
+    }
+
+    /// LEGAL-1a: under 18 gets "Intent is for adults", not a range message.
+    @Test func underEighteenIsForAdults() {
+        #expect(SettingsLogic.profileErrors(age: "16", weight: "").age == "Intent is for adults. You need to be 18 or older to use it.")
+        #expect(SettingsLogic.profileErrors(age: "18", weight: "").age == nil)
+        #expect(SettingsLogic.profileErrors(age: "0", weight: "").age == "Enter an age between 18 and 120.")
+        #expect(LegalTexts.yesNumbers([false, true, false, false, false, false, false, true, false]) == [2, 8])
+        #expect(LegalTexts.hasCurrentConsent(version: LegalTexts.version, acceptedAt: "2026-12-14T10:00:00Z"))
+        #expect(!LegalTexts.hasCurrentConsent(version: "0.9", acceptedAt: "2026-12-14T10:00:00Z"))
+        #expect(!LegalTexts.hasCurrentConsent(version: LegalTexts.version, acceptedAt: nil))
+        #expect(LegalTexts.screeningQuestions.count == 9 && LegalTexts.screeningShort.count == 9)
     }
 
     @Test func colorLabelsAreProgramFirstThenThisLineagesStoredOnes() {
