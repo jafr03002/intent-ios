@@ -1,0 +1,53 @@
+import Foundation
+
+/// What a text field accepts, applied on every keystroke and paste so bad input
+/// never reaches the API (which enforces the same limits again: openapi.yaml).
+/// Out-of-range numbers are still typed freely and reported by
+/// `FieldLimits.rangeError`; a rule only removes what can never be valid.
+public enum InputRule: Sendable, Equatable {
+    /// Free text: invisible characters removed, at most `max` characters.
+    case text(max: Int)
+    /// Digits only (no sign, no separator), at most `maxDigits` of them.
+    case integer(maxDigits: Int)
+    /// Digits and one decimal point (a typed or pasted comma becomes a point),
+    /// at most `maxDigits` before it and `fractionDigits` after it.
+    case decimal(maxDigits: Int, fractionDigits: Int = 2)
+
+    /// The rule for a numeric `FieldLimit`: as many digits as its maximum has.
+    public static func number(_ limit: FieldLimit) -> InputRule {
+        let digits = String(Int(limit.max.rounded(.down))).count
+        return limit.integer ? .integer(maxDigits: digits) : .decimal(maxDigits: digits)
+    }
+
+    /// Control characters (newline and tab stay: they belong in notes), zero-width
+    /// characters, a byte-order mark and bidirectional overrides.
+    static func isInvisible(_ s: Unicode.Scalar) -> Bool {
+        switch s.value {
+        case 0x0A, 0x09: return false
+        case 0x00...0x1F, 0x7F, 0x200B...0x200F, 0x202A...0x202E, 0x2060, 0x2066...0x2069, 0xFEFF: return true
+        default: return false
+        }
+    }
+
+    public func clean(_ input: String) -> String {
+        switch self {
+        case .text(let max):
+            var scalars = String.UnicodeScalarView()
+            scalars.append(contentsOf: input.unicodeScalars.filter { !Self.isInvisible($0) })
+            return String(String(scalars).prefix(max))
+        case .integer(let maxDigits):
+            return String(input.filter { $0.isASCII && $0.isNumber }.prefix(maxDigits))
+        case .decimal(let maxDigits, let fractionDigits):
+            var whole = "", fraction = "", seenPoint = false
+            for ch in input {
+                if ch == "." || ch == "," {
+                    if !seenPoint && fractionDigits > 0 { seenPoint = true }
+                } else if ch.isASCII && ch.isNumber {
+                    if seenPoint { if fraction.count < fractionDigits { fraction.append(ch) } }
+                    else if whole.count < maxDigits { whole.append(ch) }
+                }
+            }
+            return seenPoint ? whole + "." + fraction : whole
+        }
+    }
+}

@@ -41,7 +41,7 @@ struct SetEditingTests {
         let logs = SessionLogs.buildFreshLogs(day(1, [bench]))
         #expect(SetEditing.updateSet(logs, exIdx: 0, setIdx: 0, field: .weight, value: -5, prDetector: &detector).logs[0].sets[0].weight == 0)
         #expect(SetEditing.updateSet(logs, exIdx: 0, setIdx: 0, field: .weight, value: 5000, prDetector: &detector).logs[0].sets[0].weight == 2000)
-        #expect(SetEditing.updateSet(logs, exIdx: 0, setIdx: 0, field: .reps, value: 4000, prDetector: &detector).logs[0].sets[0].reps == 1000)
+        #expect(SetEditing.updateSet(logs, exIdx: 0, setIdx: 0, field: .reps, value: 4000, prDetector: &detector).logs[0].sets[0].reps == 99)
         #expect(SetEditing.updateSet(logs, exIdx: 0, setIdx: 0, field: .reps, value: .nan, prDetector: &detector).logs[0].sets[0].reps == 0)
     }
 

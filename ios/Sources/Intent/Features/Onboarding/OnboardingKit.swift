@@ -1,3 +1,4 @@
+import IntentCore
 import IntentDesign
 import SwiftUI
 
@@ -203,8 +204,19 @@ struct OnboardingPillField: View {
     var fill: Color = Color.intent.card
     var suffix: String?
     var maxLength: Int?
+    /// What the field accepts (SEC-4). Without one: digits for number pads, plain text otherwise.
+    var rule: InputRule?
     var onSubmit: () -> Void = {}
     @FocusState private var focused: Bool
+
+    private var effectiveRule: InputRule {
+        if let rule { return rule }
+        switch keyboard {
+        case .numberPad: return .integer(maxDigits: 6)
+        case .decimalPad: return .decimal(maxDigits: 4)
+        default: return .text(max: maxLength ?? 200)
+        }
+    }
 
     var body: some View {
         HStack(spacing: 8) {
@@ -216,9 +228,7 @@ struct OnboardingPillField: View {
                 .submitLabel(.done)
                 .onSubmit(onSubmit)
                 .frame(maxWidth: .infinity)
-                .onChange(of: text) { _, value in
-                    if let maxLength, value.count > maxLength { text = String(value.prefix(maxLength)) }
-                }
+                .inputRule($text, effectiveRule)
             if let suffix {
                 Text(suffix).font(.intent(14)).foregroundStyle(Color.intent.mutedForeground)
                     .lineLimit(1).fixedSize()

@@ -21,7 +21,9 @@ struct SettingsLogicTests {
     @Test func profileErrorsUseTheFieldLimits() {
         let e = SettingsLogic.profileErrors(age: "999", weight: "5")
         #expect(e.age == "Enter an age between 13 and 120.")
-        #expect(e.weight == "Enter a weight between 20 and 1,000.")
+        #expect(e.weight == "Enter a weight between 30 and 300 kg.")
+        #expect(SettingsLogic.profileErrors(age: "", weight: "400", weightUnit: "lbs").weight == nil)
+        #expect(SettingsLogic.profileErrors(age: "", weight: "700", weightUnit: "lbs").weight == "Enter a weight between 66 and 660 lbs.")
         #expect(SettingsLogic.profileErrors(age: "27.5", weight: "").age == "Enter your age as a whole number.")
         #expect(SettingsLogic.profileErrors(age: "", weight: "").age == nil)
     }

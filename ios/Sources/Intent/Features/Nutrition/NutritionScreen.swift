@@ -526,6 +526,7 @@ struct NutritionScreen: View {
                         .foregroundStyle(Color.intent.mutedForeground))
                 .font(.intent(15))
                 .foregroundStyle(Color.intent.foreground)
+                .inputRule($note, .text(max: FieldLimits.maxDictation))
                 .focused($noteFocused)
                 .submitLabel(.send)
                 .onSubmit { send() }

@@ -29,9 +29,16 @@ public struct Bounds: Sendable, Equatable {
 
 public enum FieldLimits {
     public static let age = FieldLimit(min: 13, max: 120, noun: "age", article: .an, integer: true)
-    /// Unit-agnostic: the same band covers 20 kg and 1000 lbs.
-    public static let weight = FieldLimit(min: 20, max: 1000, noun: "weight", article: .a)
-    public static let goalWeight = FieldLimit(min: 20, max: 1000, noun: "goal weight", article: .a)
+    /// Body weight has a band per unit (300 kg = 660 lbs); pick one with
+    /// `weight(unit:)` / `goalWeight(unit:)`. The server checks the same ranges.
+    public static let weightKg = FieldLimit(min: 30, max: 300, noun: "weight", article: .a, unit: "kg")
+    public static let weightLbs = FieldLimit(min: 66, max: 660, noun: "weight", article: .a, unit: "lbs")
+    public static let goalWeightKg = FieldLimit(min: 30, max: 300, noun: "goal weight", article: .a, unit: "kg")
+    public static let goalWeightLbs = FieldLimit(min: 66, max: 660, noun: "goal weight", article: .a, unit: "lbs")
+    /// The body-weight band for a unit ("lbs", else kg).
+    public static func weight(unit: String?) -> FieldLimit { unit == "lbs" ? weightLbs : weightKg }
+    /// The goal-weight band for a unit ("lbs", else kg).
+    public static func goalWeight(unit: String?) -> FieldLimit { unit == "lbs" ? goalWeightLbs : goalWeightKg }
     public static let dailyCalorieTarget = FieldLimit(min: 800, max: 10000, noun: "calorie target", article: .a, unit: "kcal", integer: true)
     public static let dailyStepTarget = FieldLimit(min: 0, max: 100_000, noun: "step target", article: .a, unit: "steps", integer: true)
     public static let cardioMinutes = FieldLimit(min: 0, max: 1440, noun: "cardio duration", article: .a, unit: "minutes", integer: true)
@@ -41,18 +48,32 @@ public enum FieldLimits {
 
     /// All of the above by their web key, for table-driven callers.
     public static let all: [String: FieldLimit] = [
-        "age": age, "weight": weight, "goalWeight": goalWeight, "dailyCalorieTarget": dailyCalorieTarget,
+        "age": age, "weightKg": weightKg, "weightLbs": weightLbs, "goalWeightKg": goalWeightKg,
+        "goalWeightLbs": goalWeightLbs, "dailyCalorieTarget": dailyCalorieTarget,
         "dailyStepTarget": dailyStepTarget, "cardioMinutes": cardioMinutes, "calories": calories,
         "steps": steps, "sets": sets,
     ]
 
     /// Bounds for a logged set - clamped at the input rather than reported.
     public static let loggedSetWeight = Bounds(min: 0, max: 2000)
-    public static let loggedSetReps = Bounds(min: 0, max: 1000)
+    /// Two digits: nobody logs 100 reps in a set.
+    public static let loggedSetReps = Bounds(min: 0, max: 99)
 
     public static let maxExerciseName = 80
     public static let maxDayLabel = 60
     public static let maxProfileName = 80
+    // Free-text caps, the same maxLength as openapi.yaml (SEC-4).
+    public static let maxProgramName = 120
+    public static let maxReps = 50
+    public static let maxInjuries = 1000
+    public static let maxProgramFeedback = 1000
+    public static let maxCheckinText = 2000
+    public static let maxWorkoutNote = 2000
+    public static let maxDictation = 300
+
+    /// Typing rules for a logged set's load (kg/lb, 2 decimals) and reps.
+    public static let loggedSetWeightRule = InputRule.decimal(maxDigits: 4)
+    public static let loggedSetRepsRule = InputRule.integer(maxDigits: 2)
 
     public static func clampToBounds(_ value: Double, _ bounds: Bounds) -> Double {
         guard value.isFinite else { return bounds.min }

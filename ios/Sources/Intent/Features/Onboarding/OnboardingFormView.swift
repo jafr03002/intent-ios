@@ -156,7 +156,7 @@ struct OnboardingFormView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Age")
                     OnboardingPillField(placeholder: "e.g. 28", text: $model.form.age, invalid: model.form.ageError != nil,
-                                        keyboard: .numberPad)
+                                        keyboard: .numberPad, rule: .number(FieldLimits.age))
                     if let error = model.form.ageError { OnboardingErrorText(text: error) }
                 }
                 VStack(alignment: .leading, spacing: 0) {
@@ -366,13 +366,13 @@ struct OnboardingFormView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Calorie target")
                     OnboardingPillField(placeholder: "e.g. 2200", text: $model.form.dailyCalorieTarget,
-                                        invalid: f.calorieTargetError != nil, keyboard: .numberPad, suffix: "kcal / day")
+                                        invalid: f.calorieTargetError != nil, keyboard: .numberPad, suffix: "kcal / day", rule: .number(FieldLimits.dailyCalorieTarget))
                     if let e = f.calorieTargetError { OnboardingErrorText(text: e) }
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Step target")
                     OnboardingPillField(placeholder: "e.g. 8000", text: $model.form.dailyStepTarget,
-                                        invalid: f.stepTargetError != nil, keyboard: .numberPad, suffix: "steps / day")
+                                        invalid: f.stepTargetError != nil, keyboard: .numberPad, suffix: "steps / day", rule: .number(FieldLimits.dailyStepTarget))
                     if let e = f.stepTargetError { OnboardingErrorText(text: e) }
                 }
                 VStack(alignment: .leading, spacing: 0) {
@@ -386,7 +386,7 @@ struct OnboardingFormView: View {
                         HStack(spacing: 12) {
                             Text("Minutes each day:").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
                             OnboardingPillField(placeholder: "e.g. 25", text: $model.form.cardioMinutes,
-                                                invalid: f.cardioMinutesError != nil, keyboard: .numberPad, suffix: "min")
+                                                invalid: f.cardioMinutesError != nil, keyboard: .numberPad, suffix: "min", rule: .number(FieldLimits.cardioMinutes))
                                 .frame(width: 128)
                                 .disabled(!hasCardio)
                         }
