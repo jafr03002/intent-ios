@@ -19,12 +19,17 @@ public enum IntentBrand {
     /// sun behind "Your plan is ready" and the calibration cover.
     @MainActor public static let sunImageHD: Image? = load("intent-sun-hd")
 
-    @MainActor private static func load(_ name: String) -> Image? {
+    /// The welcome screen's backdrop (IOS-3): one still frame (t = 52 s) of the
+    /// graphite + teal liquid that `WelcomeLiquid` then animates from, 1170x2532.
+    /// Rendered from the Dec 2026 review page (.lavish/welcome-bg), JPEG q88.
+    @MainActor public static let welcomeLiquid: Image? = load("welcome-liquid", ext: "jpg")
+
+    @MainActor private static func load(_ name: String, ext: String = "png") -> Image? {
         let bundle = Bundle.module
-        let url = bundle.url(forResource: name, withExtension: "png")
-            ?? bundle.url(forResource: name, withExtension: "png", subdirectory: "Images")
+        let url = bundle.url(forResource: name, withExtension: ext)
+            ?? bundle.url(forResource: name, withExtension: ext, subdirectory: "Images")
         guard let url, let data = try? Data(contentsOf: url) else {
-            IntentDesign.log.error("\(name, privacy: .public).png missing from IntentDesign resources")
+            IntentDesign.log.error("\(name, privacy: .public).\(ext, privacy: .public) missing from IntentDesign resources")
             return nil
         }
         #if canImport(UIKit)

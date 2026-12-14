@@ -92,9 +92,23 @@ final class WashRenderer {
     let device: MTLDevice
     let queue: MTLCommandQueue
     let pipeline: MTLRenderPipelineState
+    /// The welcome screen's full-screen liquid (`WelcomeLiquid`); nil if only it failed.
+    let welcomePipeline: MTLRenderPipelineState?
 
     /// nil when there is no Metal device or the shader fails to compile.
     static let shared: WashRenderer? = WashRenderer()
+
+    /// Waits off the main thread until the shader build has finished (or failed),
+    /// so reading `shared` afterwards never blocks the main thread. The welcome
+    /// screen uses this to keep its still frame instant on a cold launch.
+    nonisolated static func ready() async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global(qos: .userInitiated).async {
+                _ = WashPipelineBuild.shared.parts()
+                done.resume()
+            }
+        }
+    }
 
     /// Starts compiling the shader on a background queue, so the first dashboard
     /// frame (drawn under the launch splash) doesn't compile it on the main thread.
@@ -109,6 +123,7 @@ final class WashRenderer {
         device = parts.device
         queue = parts.queue
         pipeline = parts.pipeline
+        welcomePipeline = parts.welcomePipeline
     }
 }
 
@@ -120,6 +135,7 @@ private final class WashPipelineBuild: @unchecked Sendable {
         let device: MTLDevice
         let queue: MTLCommandQueue
         let pipeline: MTLRenderPipelineState
+        let welcomePipeline: MTLRenderPipelineState?
     }
 
     static let shared = WashPipelineBuild()
@@ -160,7 +176,11 @@ private final class WashPipelineBuild: @unchecked Sendable {
             desc.fragmentFunction = library.makeFunction(name: "wash_fragment")
             desc.colorAttachments[0].pixelFormat = .bgra8Unorm
             let pipeline = try device.makeRenderPipelineState(descriptor: desc)
-            return Parts(device: device, queue: queue, pipeline: pipeline)
+            // Optional: a failure here only drops the welcome screen to its still frame.
+            desc.fragmentFunction = library.makeFunction(name: "welcome_fragment")
+            let welcome = desc.fragmentFunction == nil ? nil : try? device.makeRenderPipelineState(descriptor: desc)
+            if welcome == nil { appLog.error("wash: welcome pipeline unavailable") }
+            return Parts(device: device, queue: queue, pipeline: pipeline, welcomePipeline: welcome)
         } catch {
             appLog.error("wash: shader build failed: \(String(describing: error), privacy: .public)")
             return nil
@@ -502,6 +522,49 @@ fragment float4 wash_fragment(VOut in [[stage_in]], constant Uniforms& u [[buffe
     col = 1.0 - exp(-col * 1.12);
 
     // Film grain, also the dither that keeps the long gradients from banding.
+    col += (hash(frag + fract(t * 7.0) * 91.0) - 0.5) * (2.2 / 255.0);
+    return float4(col, 1.0);
+}
+
+// The welcome screen (IOS-3, "Graphite"): the same liquid filling the whole screen
+// as dark gunmetal with teal ridges, no pool, no sun. A port of the review page's
+// WebGL "full" mode (.lavish/welcome-bg); welcome-liquid.jpg is its frame at t = 52,
+// so starting at 52 picks up exactly where the still image is.
+struct WelcomeUniforms {
+    float4 frame;   // res.xy, time
+    float4 cyan;
+};
+
+fragment float4 welcome_fragment(VOut in [[stage_in]], constant WelcomeUniforms& u [[buffer(0)]]) {
+    float2 res = u.frame.xy;
+    float t = u.frame.z;
+    float3 cyan = u.cyan.rgb;
+    const float3 top = float3(0.227, 0.239, 0.259);  // #3a3d42
+    const float3 mid = float3(0.086, 0.090, 0.102);  // #16171a
+    const float3 mist = float3(0.839, 0.871, 0.871); // #d6dede
+
+    float2 frag = in.pos.xy;
+    float2 uv = frag / res;
+    float aspect = res.x / res.y;
+    float2 p = float2((uv.x - 0.5) * aspect, uv.y);
+
+    // Shaft texture from above the screen (its raw pattern streaks the metal).
+    float2 d = p - float2(0.0, -0.32);
+    float ang = atan2(d.x, d.y);
+    float sh = 0.6 * fbm(float2(ang * 7.0, t * 0.07)) + 0.4 * noise(float2(ang * 19.0 - t * 0.05, t * 0.09));
+    sh = smoothstep(0.4, 0.82, sh);
+
+    float2 q = p * 1.7;
+    float2 w = float2(fbm(q + float2(0.0, t * 0.05)), fbm(q + float2(5.2, -t * 0.04)));
+    float f = fbm(q + 1.9 * w + float2(t * 0.03, 0.0));
+    float c = fbm(q * 2.2 + 2.4 * w + float2(-t * 0.06, t * 0.04));
+    float caustic = pow(max(1.0 - abs(c * 2.0 - 1.0), 0.0), 9.0);
+
+    float3 col = mix(top, mid, f) + cyan * (0.12 + 0.6 * f * f) + mix(cyan, mist, 0.5) * caustic * 0.9 + mist * sh * 0.3;
+    col *= 0.55;
+    // Darker towards the buttons.
+    col *= 1.0 - smoothstep(0.5, 1.0, uv.y) * 0.85;
+    col = 1.0 - exp(-col * 1.12);
     col += (hash(frag + fract(t * 7.0) * 91.0) - 0.5) * (2.2 / 255.0);
     return float4(col, 1.0);
 }
