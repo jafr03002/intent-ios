@@ -44,7 +44,7 @@
     "weightLoggingTourSeenAt": "{{dowtime:mon:-5}}",
     "dashboardTourSeenAt": "{{dowtime:mon:-5}}",
     "calendarTourSeenAt": "{{dowtime:mon:-5}}",
-    "legalVersion": "1.0",
+    "legalVersion": "1.1",
     "legalAcceptedAt": "{{dowtime:mon:-5}}",
     "healthScreeningAt": "{{dowtime:mon:-5}}",
     "healthScreeningYes": [],

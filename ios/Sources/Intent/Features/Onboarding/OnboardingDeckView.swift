@@ -479,6 +479,9 @@ struct OnboardingFeedbackSheet: View {
                     .padding(.horizontal, 20).padding(.vertical, 16)
                     .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.secondary))
                     .padding(.top, 16)
+                IntentCharacterCount(note, max: FieldLimits.maxProgramFeedback)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, 12).padding(.top, 6)
                 if showRegenerateNudge {
                     Text("I tune it from your real sessions, so starting now often beats another rebuild.")
                         .font(.intent(12.5)).lineSpacing(3).foregroundStyle(Color.intent.mutedForeground)

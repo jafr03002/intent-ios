@@ -96,7 +96,7 @@
  "maxLengths": {
   "MAX_EXERCISE_NAME": 80,
   "MAX_DAY_LABEL": 60,
-  "MAX_PROFILE_NAME": 80
+  "MAX_PROFILE_NAME": 20
  },
  "rangeError": [
   {

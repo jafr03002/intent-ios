@@ -116,8 +116,8 @@ enum DebugScreen: String, CaseIterable {
     case settingsNotifications = "settings-notifications"
     case reminderAsk = "reminder-ask"
 
-    // [legal] LEGAL-1a: before you start, the health check (one Yes on Q6), the
-    // doctor screen (Q6 + Q8, so the no-deficit line shows)
+    // [legal] LEGAL-1a: before you start, the health check (Yes on the question, so the
+    // follow-up shows), the doctor screen (Yes on both, so the no-deficit line shows)
     case legalAccept = "legal-accept"
     case legalScreening = "legal-screening"
     case legalClearance = "legal-clearance"

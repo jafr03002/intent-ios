@@ -96,7 +96,7 @@ struct WorkoutFinishSheet: View {
             }
             LogNotesField(text: note,
                           placeholder: "The gym was busy, a machine was missing, it ran long...",
-                          lines: 4...6) { note = InputRule.capUTF16($0, max: 2000) }
+                          lines: 4...6) { note = InputRule.capUTF16($0, max: FieldLimits.maxWorkoutNote) }
                 .padding(.top, 16)
             if let footnote {
                 Text(footnote)

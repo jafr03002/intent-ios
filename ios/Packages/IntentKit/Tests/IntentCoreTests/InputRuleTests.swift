@@ -16,6 +16,23 @@ struct InputRuleTests {
         #expect(InputRule.capUTF16(String(repeating: "🍕", count: 200), max: 300).utf16.count == 300)
     }
 
+    @Test func nameKeepsLettersOnly() {
+        let rule = InputRule.name(max: FieldLimits.maxProfileName)
+        #expect(rule.clean("Jakob") == "Jakob")
+        #expect(rule.clean("Åsa-Zoë O'Neil") == "Åsa-Zoë O'Neil")
+        #expect(rule.clean("José") == "José")
+        #expect(rule.clean("Jakob 💪🔥") == "Jakob ")
+        #expect(rule.clean("R2D2!") == "RD")
+        #expect(rule.clean("Ali\u{200B}ce") == "Alice")
+        #expect(rule.clean("Maximilian-Alexander Johansson") == "Maximilian-Alexander")
+        #expect(FieldLimits.maxProfileName == 20)
+        #expect(InputRule.normalizedName("  Jakob   Freij ") == "Jakob Freij")
+        #expect(InputRule.normalizedName("Jakob ") == "Jakob")
+        #expect(InputRule.normalizedName(" ") == nil)
+        #expect(InputRule.normalizedName("-'") == nil)
+        #expect(InputRule.normalizedName("") == nil)
+    }
+
     @Test func integerKeepsDigitsOnly() {
         #expect(InputRule.integer(maxDigits: 3).clean("-27") == "27")
         #expect(InputRule.integer(maxDigits: 3).clean("12345") == "123")

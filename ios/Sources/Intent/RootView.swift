@@ -77,8 +77,8 @@ struct RootView: View {
         case .settingsNotifications: NavigationStack { SettingsScreen(debug: .notifications) }
         case .reminderAsk: ReminderAskView(startDate: Date().addingTimeInterval(3 * 86_400)) {}
         case .legalAccept: LegalFlowView(onDone: { _ in })
-        case .legalScreening: LegalFlowView(onDone: { _ in }, initialStep: .screening, initialYes: [6])
-        case .legalClearance: LegalFlowView(onDone: { _ in }, initialStep: .clearance, initialYes: [6, 8])
+        case .legalScreening: LegalFlowView(onDone: { _ in }, initialStep: .screening, initialYes: [1])
+        case .legalClearance: LegalFlowView(onDone: { _ in }, initialStep: .clearance, initialYes: [1, 2])
 
         case .styleguide: StyleguideView(part: .tokens)
         case .styleguideComponents: StyleguideView(part: .components)

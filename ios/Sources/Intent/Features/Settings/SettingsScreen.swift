@@ -128,7 +128,7 @@ struct SettingsScreen: View {
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
                         .modifier(SettingsInputStyle())
-                        .inputRule($name, .text(max: FieldLimits.maxProfileName))
+                        .inputRule($name, .name(max: FieldLimits.maxProfileName))
                         .accessibilityLabel("Display name")
                 }
                 SettingsFieldRow(label: "Age", error: errors.age) {
@@ -465,7 +465,7 @@ struct SettingsScreen: View {
         return f.date(from: s)
     }
 
-    /// GDPR Art. 15/20: every row the account owns, shared as a JSON file.
+    /// GDPR Art. 15/20: the person's own data (curated on the server), shared as a JSON file.
     private func exportData() async {
         isExporting = true
         defer { isExporting = false }
@@ -473,7 +473,7 @@ struct SettingsScreen: View {
             let export = try await services.api.api.exportAccount().ok.body.json
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            // The generated type encodes its additionalProperties (one key per table) too.
+            // The generated type encodes its additionalProperties (one key per section) too.
             let data = try encoder.encode(export)
             let day = String(export.exportedAt.prefix(10))
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("intent-export-\(day).json")

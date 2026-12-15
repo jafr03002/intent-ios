@@ -141,7 +141,7 @@ final class OnboardingModel {
     private var profileInput: Components.Schemas.UserProfileInput {
         let f = form
         return .init(
-            name: f.name.isEmpty ? nil : f.name,
+            name: InputRule.normalizedName(f.name),
             mode: f.mode,
             goal: f.goal,
             experience: f.experience,
