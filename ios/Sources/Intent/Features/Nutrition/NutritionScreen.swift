@@ -537,6 +537,11 @@ struct NutritionScreen: View {
                 .submitLabel(.send)
                 .onSubmit { send() }
                 .disabled(model.sending || model.day == nil)
+            // Inside the one-line pill a counter at rest would squeeze the placeholder,
+            // so it shows while typing (focused or text in the box), not while listening.
+            if (noteFocused || hasText) && !recording {
+                IntentCharacterCount(note, max: FieldLimits.maxDictation).fixedSize()
+            }
             Button {
                 if speech.isRecording {
                     speech.stop()

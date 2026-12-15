@@ -33,11 +33,15 @@ struct SettingsLogicTests {
         #expect(SettingsLogic.profileErrors(age: "16", weight: "").age == "Intent is for adults. You need to be 18 or older to use it.")
         #expect(SettingsLogic.profileErrors(age: "18", weight: "").age == nil)
         #expect(SettingsLogic.profileErrors(age: "0", weight: "").age == "Enter an age between 18 and 120.")
-        #expect(LegalTexts.yesNumbers([false, true, false, false, false, false, false, true, false]) == [2, 8])
+        #expect(LegalTexts.yesNumbers(healthYes: false, followUpYes: false) == [])
+        #expect(LegalTexts.yesNumbers(healthYes: false, followUpYes: true) == [])
+        #expect(LegalTexts.yesNumbers(healthYes: true, followUpYes: false) == [1])
+        #expect(LegalTexts.yesNumbers(healthYes: true, followUpYes: true) == [1, 2])
+        #expect(LegalTexts.noDeficitQuestions == [2])
         #expect(LegalTexts.hasCurrentConsent(version: LegalTexts.version, acceptedAt: "2026-12-14T10:00:00Z"))
         #expect(!LegalTexts.hasCurrentConsent(version: "0.9", acceptedAt: "2026-12-14T10:00:00Z"))
         #expect(!LegalTexts.hasCurrentConsent(version: LegalTexts.version, acceptedAt: nil))
-        #expect(LegalTexts.screeningQuestions.count == 9 && LegalTexts.screeningShort.count == 9)
+        #expect(LegalTexts.version == "1.1")
     }
 
     @Test func colorLabelsAreProgramFirstThenThisLineagesStoredOnes() {

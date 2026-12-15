@@ -25,7 +25,7 @@ public enum SettingsLogic {
         let w = weight.isEmpty ? nil : JS.parseFloat(weight)
         let a = age.isEmpty ? nil : JS.parseInt(age)
         return ProfilePatch(
-            name: name.isEmpty ? nil : name,
+            name: InputRule.normalizedName(name),
             weight: w.flatMap { $0.isFinite ? $0 : nil },
             weightUnit: weightUnit,
             age: a.flatMap { $0.isFinite ? Int($0) : nil }

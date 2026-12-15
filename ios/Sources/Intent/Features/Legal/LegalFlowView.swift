@@ -7,7 +7,8 @@ import SwiftUI
 /// onboarding style:
 ///   1. Before you start: terms + disclaimer, health-data consent, AI consent.
 ///      Every box starts unticked; Continue stays grey until all three are ticked.
-///   2. A quick health check: nine Yes/No questions, all starting at No.
+///   2. A quick health check: one general Yes/No question (legal 1.1), and only
+///      after a Yes a follow-up: pregnancy, a recent birth or an eating disorder?
 ///   3. Only after a Yes: talk to your doctor first, with a required
 ///      "my doctor has cleared me" tick (Jakob's decision on LEGAL-1).
 /// Saves through POST /profile/legal, then calls `onDone` with the updated profile.
@@ -25,13 +26,14 @@ struct LegalFlowView: View {
     @Environment(AppServices.self) private var services
     @State private var step: Step = .accept
     @State private var ticked: Set<String> = []
-    @State private var yes: [Bool] = Array(repeating: false, count: LegalTexts.screeningQuestions.count)
+    @State private var healthYes = false
+    @State private var followUpYes = false
     @State private var cleared = false
     @State private var saving = false
     @State private var error: String?
     @State private var seeded = false
 
-    private var yesNumbers: [Int] { LegalTexts.yesNumbers(yes) }
+    private var yesNumbers: [Int] { LegalTexts.yesNumbers(healthYes: healthYes, followUpYes: followUpYes) }
     private var allTicked: Bool { LegalTexts.consents.allSatisfy { ticked.contains($0.key) } }
 
     var body: some View {
@@ -60,7 +62,8 @@ struct LegalFlowView: View {
             guard !seeded else { return }
             seeded = true
             step = initialStep
-            for n in initialYes where (1...yes.count).contains(n) { yes[n - 1] = true }
+            healthYes = initialYes.contains(1)
+            followUpYes = healthYes && initialYes.contains(2)
             if initialStep != .accept { ticked = Set(LegalTexts.consents.map(\.key)) }
         }
     }
@@ -107,21 +110,35 @@ struct LegalFlowView: View {
     private var screeningStep: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("A quick health check").onboardingTitle()
-            Text("Nine questions. A “Yes” doesn't stop you: it means checking with your doctor first.").onboardingLede()
-            VStack(spacing: 0) {
-                ForEach(Array(LegalTexts.screeningQuestions.enumerated()), id: \.offset) { i, q in
-                    if i > 0 { Divider().overlay(Color.intent.border) }
-                    HStack(alignment: .center, spacing: 12) {
-                        (Text("\(i + 1). ").foregroundStyle(Color.intent.mutedForeground) + Text(q))
-                            .font(.intent(13.5))
+            Text("A “Yes” doesn't stop you: it means checking with your doctor first.").onboardingLede()
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(LegalTexts.screeningQuestion)
+                        .font(.intent(16))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(LegalTexts.screeningExamples)
+                        .font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                        .fixedSize(horizontal: false, vertical: true)
+                    LegalYesNo(yes: $healthYes, label: LegalTexts.screeningQuestion)
+                }
+                .padding(.horizontal, 20).padding(.vertical, 18)
+                // The follow-up only exists after a Yes; a No clears it.
+                if healthYes {
+                    Divider().overlay(Color.intent.border)
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(LegalTexts.screeningFollowUp)
+                            .font(.intent(15))
                             .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        LegalYesNo(yes: $yes[i], number: i + 1)
+                        LegalYesNo(yes: $followUpYes, label: LegalTexts.screeningFollowUp)
                     }
-                    .padding(.horizontal, 18).padding(.vertical, 13)
+                    .padding(.horizontal, 20).padding(.vertical, 18)
+                    .transition(.opacity)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
+            .animation(.easeOut(duration: 0.2), value: healthYes)
+            .onChange(of: healthYes) { _, yes in if !yes { followUpYes = false } }
         }
     }
 
@@ -134,9 +151,7 @@ struct LegalFlowView: View {
                 .background(Circle().fill(Color.intent.chart3.opacity(0.14)))
                 .padding(.bottom, 18)
             Text("Talk to your doctor first").onboardingTitle()
-            (Text("You answered Yes to: ")
-             + Text(yesNumbers.map { LegalTexts.screeningShort[$0 - 1] }.joined(separator: ", ")).foregroundStyle(Color.intent.foreground)
-             + Text(". Tell your doctor what you're planning: strength training several days a week, with calorie targets. Continue once they've cleared you.")
+            (Text("You told us there's a medical reason to be careful. Tell your doctor what you're planning: strength training several days a week, with calorie targets. Continue once they've cleared you.")
              + Text(yesNumbers.contains(where: LegalTexts.noDeficitQuestions.contains)
                     ? " Because of what you told us, Intent will keep your calories at maintenance and never set a deficit." : ""))
                 .onboardingLede()
@@ -236,7 +251,7 @@ struct LegalTickRow: View {
 /// No / Yes segmented pill; Yes picked turns amber.
 private struct LegalYesNo: View {
     @Binding var yes: Bool
-    let number: Int
+    let label: String
 
     var body: some View {
         HStack(spacing: 0) {
@@ -246,7 +261,7 @@ private struct LegalYesNo: View {
         .padding(2)
         .background(Capsule().fill(Color.intent.secondary))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Question \(number)")
+        .accessibilityLabel(label)
     }
 
     private func segment(_ title: String, picked: Bool, amber: Bool = false, action: @escaping () -> Void) -> some View {

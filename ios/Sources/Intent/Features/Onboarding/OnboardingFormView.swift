@@ -145,7 +145,8 @@ struct OnboardingFormView: View {
     private var nameStep: some View {
         VStack(alignment: .leading, spacing: 0) {
             header("What should I call you?", "Optional. You can change it in Settings.")
-            OnboardingPillField(placeholder: "Your name", text: $model.form.name, maxLength: FieldLimits.maxProfileName)
+            OnboardingPillField(placeholder: "Your name", text: $model.form.name, maxLength: FieldLimits.maxProfileName,
+                                rule: .name(max: FieldLimits.maxProfileName))
         }
     }
 
@@ -311,19 +312,27 @@ struct OnboardingFormView: View {
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Injuries or limitations")
-                    TextField("", text: Binding(get: { model.form.injuries }, set: { model.form.setInjuries($0) }),
+                    TextField("", text: $model.form.injuries,
                               prompt: Text("e.g. bad lower back, knee pain").foregroundStyle(Color.intent.mutedForeground.opacity(0.6)),
                               axis: .vertical)
                         .lineLimit(3, reservesSpace: true)
                         .font(.intent(16))
                         .padding(.horizontal, 20).padding(.vertical, 16)
                         .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-                        .onChange(of: f.injuries) { _, text in injuryHold = !text.isEmpty }
+                        .inputRule($model.form.injuries, .text(max: FieldLimits.maxInjuries))
+                        .onChange(of: f.injuries) { _, text in
+                            injuryHold = !text.isEmpty
+                            // Clearing the injury text clears its severity too.
+                            if text.isEmpty { model.form.setInjuries("") }
+                        }
                         // Restarts on every keystroke, so the hold lifts only once typing pauses.
                         .task(id: f.injuries) {
                             try? await Task.sleep(for: Self.injuryHoldDelay)
                             if !Task.isCancelled { injuryHold = false }
                         }
+                    IntentCharacterCount(f.injuries, max: FieldLimits.maxInjuries)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.trailing, 12).padding(.top, 6)
                 }
                 if !f.injuries.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {

@@ -151,6 +151,13 @@ struct LogNotesField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        VStack(alignment: .trailing, spacing: 6) {
+            field
+            IntentCharacterCount(draft, max: FieldLimits.maxWorkoutNote).padding(.trailing, 10)
+        }
+    }
+
+    private var field: some View {
         TextField("", text: $draft, prompt: Text(placeholder).foregroundStyle(Color.intent.mutedForeground.opacity(0.6)),
                   axis: .vertical)
             .lineLimit(lines)

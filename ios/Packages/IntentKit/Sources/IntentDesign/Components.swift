@@ -477,6 +477,27 @@ public extension IntentGroupedRow where Trailing == Text {
     }
 }
 
+/// "212/300" under a capped text box (Jakob, 2026-12-15: always visible, so the cap
+/// is never a surprise). Counts UTF-16 units, as the server's maxLength and
+/// `InputRule.text` do, so it reaches the cap exactly when typing stops; amber at the cap.
+public struct IntentCharacterCount: View {
+    let count: Int
+    let max: Int
+
+    public init(_ text: String, max: Int) {
+        self.count = text.utf16.count
+        self.max = max
+    }
+
+    public var body: some View {
+        Text("\(count)/\(max)")
+            .font(.intent(11))
+            .monospacedDigit()
+            .foregroundStyle(count >= max ? Color.intent.chart3 : Color.intent.mutedForeground.opacity(0.7))
+            .accessibilityLabel("\(count) of \(max) characters")
+    }
+}
+
 public extension IntentGroupedRow where Trailing == EmptyView {
     init(_ title: String, subtitle: String? = nil, isDestructive: Bool = false, showsChevron: Bool = false, action: (() -> Void)? = nil) {
         self.init(title, subtitle: subtitle, isDestructive: isDestructive, showsChevron: showsChevron, action: action) { EmptyView() }

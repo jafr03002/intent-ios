@@ -21,7 +21,7 @@ struct ReminderAskView: View {
             Text("Want a reminder on training days?")
                 .intentText(.screenTitle)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("You start \(startPhrase). We'll nudge you before each session and learn when you usually train. Never at night, at most one a day.")
+            Text("You start \(startPhrase). We'll nudge you before each session.")
                 .intentText(.lede)
                 .foregroundStyle(Color.intent.mutedForeground)
                 .fixedSize(horizontal: false, vertical: true)

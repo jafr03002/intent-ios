@@ -3,61 +3,51 @@
   "body": {
     "exportedAt": "{{datetime:0}}",
     "userId": "user_mock_alex",
-    "user_profiles": [
-      {
-        "userId": "user_mock_alex",
-        "name": "Alex",
-        "mode": "ai",
-        "goal": "gain_weight",
-        "experience": "intermediate",
-        "trainingDays": 4,
-        "equipment": [
-          "barbell",
-          "dumbbells",
-          "cables",
-          "machines"
-        ],
-        "age": 27,
-        "sex": "male",
-        "weight": 78.4,
-        "weightUnit": "kg",
-        "goalWeight": 84,
-        "activityLevel": "moderate",
-        "preferredRestDays": [
-          "wednesday",
-          "saturday",
-          "sunday"
-        ],
-        "injuries": null,
-        "injurySeverity": null,
-        "priorityMuscles": [
-          "Chest",
-          "Shoulders"
-        ],
-        "dailyCalorieTarget": 3100,
-        "dailyStepTarget": 8000,
-        "cardioDays": [
-          "wednesday"
-        ],
-        "cardioMinutes": 25,
-        "onboardingComplete": true,
-        "onboardingCompletedAt": "{{dowtime:mon:-5}}",
-        "calibrationWalkthroughSeenAt": "{{dowtime:mon:-5}}",
-        "calibrationBriefingSeenAt": "{{dowtime:mon:-5}}",
-        "programPageTourSeenAt": "{{dowtime:mon:-5}}",
-        "weightLoggingTourSeenAt": "{{dowtime:mon:-5}}",
-        "dashboardTourSeenAt": "{{dowtime:mon:-5}}",
-        "calendarTourSeenAt": "{{dowtime:mon:-5}}",
-        "legalVersion": "1.0",
-        "legalAcceptedAt": "{{dowtime:mon:-5}}",
-        "healthScreeningAt": "{{dowtime:mon:-5}}",
-        "healthScreeningYes": [],
-        "doctorClearedAt": null,
-        "noDeficit": false,
-        "createdAt": "{{dowtime:mon:-5}}"
-      }
-    ],
-    "workout_logs": [],
-    "bodyweight_logs": []
+    "profile": {
+      "name": "Alex",
+      "mode": "ai",
+      "goal": "gain_weight",
+      "experience": "intermediate",
+      "age": 27,
+      "sex": "male",
+      "weight": 78.4,
+      "goalWeight": 84,
+      "weightUnit": "kg",
+      "activityLevel": "moderate",
+      "trainingDays": 4,
+      "restDays": [],
+      "equipment": [
+        "barbell",
+        "dumbbells",
+        "cables",
+        "machines"
+      ],
+      "priorityMuscles": [],
+      "injuries": null,
+      "injurySeverity": null,
+      "dailyCalorieTarget": null,
+      "dailyStepTarget": null,
+      "cardioDays": [],
+      "cardioMinutes": null,
+      "createdAt": "{{datetime:0}}"
+    },
+    "consents": {
+      "termsVersion": "1.1",
+      "acceptedAt": "{{datetime:0}}",
+      "healthCheckAt": "{{datetime:0}}",
+      "healthCheckYes": [],
+      "doctorClearedAt": null,
+      "caloriesKeptAtMaintenance": false
+    },
+    "programs": [],
+    "workouts": [],
+    "dailyTracking": [],
+    "bodyweight": [],
+    "meals": [],
+    "mealOrder": null,
+    "checkIns": [],
+    "firstCheckIns": [],
+    "calendarColours": [],
+    "subscription": null
   }
 }

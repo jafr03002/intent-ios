@@ -39,7 +39,7 @@
     "weightLoggingTourSeenAt": null,
     "dashboardTourSeenAt": null,
     "calendarTourSeenAt": null,
-    "legalVersion": "1.0",
+    "legalVersion": "1.1",
     "legalAcceptedAt": "{{datetime:0}}",
     "healthScreeningAt": "{{datetime:0}}",
     "healthScreeningYes": [],

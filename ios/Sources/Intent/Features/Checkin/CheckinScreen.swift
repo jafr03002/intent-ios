@@ -469,21 +469,24 @@ private struct CheckinTextArea: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField("", text: $text,
-                  prompt: Text(placeholder).foregroundStyle(Color.intent.mutedForeground.opacity(0.6)),
-                  axis: .vertical)
-            .font(.intent(16))
-            .lineLimit(4, reservesSpace: true)
-            .inputRule($text, .text(max: FieldLimits.maxCheckinText))
-            .focused($focused)
-            .tint(Color.intent.foreground)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
-            .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-            .overlay {
-                RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
-                    .strokeBorder(Color.intent.foreground.opacity(focused ? 0.4 : 0), lineWidth: 1)
-            }
+        VStack(alignment: .trailing, spacing: 6) {
+            TextField("", text: $text,
+                      prompt: Text(placeholder).foregroundStyle(Color.intent.mutedForeground.opacity(0.6)),
+                      axis: .vertical)
+                .font(.intent(16))
+                .lineLimit(4, reservesSpace: true)
+                .inputRule($text, .text(max: FieldLimits.maxCheckinText))
+                .focused($focused)
+                .tint(Color.intent.foreground)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
+                .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
+                .overlay {
+                    RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
+                        .strokeBorder(Color.intent.foreground.opacity(focused ? 0.4 : 0), lineWidth: 1)
+                }
+            IntentCharacterCount(text, max: FieldLimits.maxCheckinText).padding(.trailing, 12)
+        }
     }
 }
 
