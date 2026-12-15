@@ -146,7 +146,6 @@ public enum ReminderPlanner {
             let minute = eve ? eveningBeforeMinute
                 : trainingMinute(input.sessions, leadMinutes: input.settings.leadMinutes, timeZone: tz)
             let logged = Set(input.sessions.map(\.date))
-            var firstEver = input.sessions.isEmpty
             for slot in ProgramScheduleReader.upcomingSlots(input.schedule, startDate: input.programStartDate,
                                                             from: today, count: horizonDays, timeZone: tz) {
                 guard let dayNumber = slot.dayId,
@@ -154,15 +153,9 @@ public enum ReminderPlanner {
                 if let start = input.programStartDate, !start.isEmpty,
                    let offset = ProgramScheduleReader.daysBetween(start, slot.date), offset < 0 { continue }
                 if logged.contains(slot.date) { continue }
-                let body = switch (eve, firstEver) {
-                case (false, true): "Today's the day. \(day.label) is ready when you are."
-                case (false, false): "\(day.label) is ready. Tap to start."
-                case (true, true): "Tomorrow's the day. \(day.label) is ready when you are."
-                case (true, false): "Tomorrow: \(day.label). Everything's ready for the morning."
-                }
-                // Only the very first planned session gets the "today's the day" line,
-                // whether or not its time has already passed today.
-                firstEver = false
+                let body = eve
+                    ? "Tomorrow: \(day.label). Everything's ready for the morning."
+                    : "\(day.label) is ready. Tap to start."
                 let fireDate = eve ? dayBefore(slot.date, tz) : slot.date
                 if let fireDate,
                    let r = make(eve ? .trainingEve : .training, date: fireDate, minute: minute, body: body,
