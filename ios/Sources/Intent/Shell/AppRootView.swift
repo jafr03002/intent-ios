@@ -52,6 +52,11 @@ struct AppRootView: View {
         .task(id: CheckKey(user: services.isMock ? "mock" : services.auth.state.user?.id, attempt: attempt)) {
             // A different (or no) account: nothing read for the last one may be reused.
             await services.api.invalidateCache()
+            if !services.isMock, case .signedIn(let user) = services.auth.state {
+                await Subscriptions.identify(user.id)
+            } else if case .signedOut = services.auth.state {
+                await Subscriptions.identify(nil)
+            }
             guard services.isMock || services.auth.state.isSignedIn else {
                 onboarding = .checking
                 if case .signedOut = services.auth.state {

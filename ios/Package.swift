@@ -18,6 +18,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "Packages/IntentKit"),
+        .package(url: "https://github.com/RevenueCat/purchases-ios-spm", from: "5.0.0"),
     ],
     targets: [
         .target(
@@ -27,6 +28,7 @@ let package = Package(
                 .product(name: "IntentDesign", package: "IntentKit"),
                 .product(name: "IntentAPI", package: "IntentKit"),
                 .product(name: "IntentAuth", package: "IntentKit"),
+                .product(name: "RevenueCat", package: "purchases-ios-spm"),
             ]
         ),
     ]
