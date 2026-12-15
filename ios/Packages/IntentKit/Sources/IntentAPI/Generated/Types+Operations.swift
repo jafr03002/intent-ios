@@ -684,7 +684,7 @@ public enum Operations {
     }
     /// Accept the terms, disclaimer and consents, and store the health screening (LEGAL-1a)
     ///
-    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). A Yes on question 8 (pregnancy / recent birth) or 9 (eating disorder) sets noDeficit, which keeps the user at maintenance calories.
+    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). Since legal version 1.1 the screening is two questions: 1 is the general health question, 2 the follow-up asked only after a Yes on 1 (pregnancy, a recent birth or an eating disorder). A Yes on 2 sets noDeficit, which keeps the user at maintenance calories; 2 without 1 is refused (400).
     ///
     ///
     /// - Remark: HTTP `POST /profile/legal`.
@@ -3212,6 +3212,119 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Which check-in the dashboard card should show, and how late it is
+    ///
+    /// kind "first" in the program's first week (from day 7 until it's taken), "weekly" after it once the weekly gate is open, null when none is open (or Independent mode). dueOn is the day it fell due; daysOverdue counts whole days since then, 0 on the day itself.
+    ///
+    ///
+    /// - Remark: HTTP `GET /checkins/due`.
+    /// - Remark: Generated from `#/paths//checkins/due/get(getCheckinDue)`.
+    public enum GetCheckinDue {
+        public static let id: Swift.String = "getCheckinDue"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/checkins/due/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCheckinDue.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCheckinDue.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetCheckinDue.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            public init(headers: Operations.GetCheckinDue.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/checkins/due/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/checkins/due/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.CheckinDue)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.CheckinDue {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetCheckinDue.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetCheckinDue.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The open check-in, or kind null
+            ///
+            /// - Remark: Generated from `#/paths//checkins/due/get(getCheckinDue)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetCheckinDue.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetCheckinDue.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
                             response: self
                         )
                     }

@@ -1,0 +1,4 @@
+{
+  "status": 200,
+  "body": { "kind": "weekly", "dueOn": "{{date:-2}}", "daysOverdue": 2 }
+}

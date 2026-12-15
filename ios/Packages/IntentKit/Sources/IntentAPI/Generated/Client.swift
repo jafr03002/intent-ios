@@ -408,7 +408,7 @@ public struct Client: APIProtocol {
     }
     /// Accept the terms, disclaimer and consents, and store the health screening (LEGAL-1a)
     ///
-    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). A Yes on question 8 (pregnancy / recent birth) or 9 (eating disorder) sets noDeficit, which keeps the user at maintenance calories.
+    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). Since legal version 1.1 the screening is two questions: 1 is the general health question, 2 the follow-up asked only after a Yes on 1 (pregnancy, a recent birth or an eating disorder). A Yes on 2 sets noDeficit, which keeps the user at maintenance calories; 2 without 1 is refused (400).
     ///
     ///
     /// - Remark: HTTP `POST /profile/legal`.
@@ -1698,6 +1698,69 @@ public struct Client: APIProtocol {
                     return .ok(.init(body: body))
                 case 404:
                     return .notFound(.init())
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
+    /// Which check-in the dashboard card should show, and how late it is
+    ///
+    /// kind "first" in the program's first week (from day 7 until it's taken), "weekly" after it once the weekly gate is open, null when none is open (or Independent mode). dueOn is the day it fell due; daysOverdue counts whole days since then, 0 on the day itself.
+    ///
+    ///
+    /// - Remark: HTTP `GET /checkins/due`.
+    /// - Remark: Generated from `#/paths//checkins/due/get(getCheckinDue)`.
+    public func getCheckinDue(_ input: Operations.GetCheckinDue.Input) async throws -> Operations.GetCheckinDue.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetCheckinDue.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/checkins/due",
+                    parameters: []
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetCheckinDue.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.CheckinDue.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
                 default:
                     return .undocumented(
                         statusCode: response.status.code,

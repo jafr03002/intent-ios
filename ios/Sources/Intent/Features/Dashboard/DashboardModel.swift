@@ -16,6 +16,8 @@ final class DashboardModel {
     var programs: [IntentSchemas.Program] = []
     var stats: IntentSchemas.WorkoutStats?
     var latestCheckin: IntentSchemas.Checkin?
+    /// GET /checkins/due: which check-in the card nudges for, and how late it is.
+    var checkinDue: IntentSchemas.CheckinDue?
     var personalRecords: [IntentSchemas.PersonalRecord] = []
     /// Newest first.
     var workouts: [IntentSchemas.WorkoutLog] = []
@@ -59,6 +61,7 @@ final class DashboardModel {
         async let programs = try? await api.listPrograms().ok.body.json
         async let stats = try? await api.getWorkoutStats().ok.body.json
         async let latest = try? await api.getLatestCheckin().ok.body.json
+        async let due = try? await api.getCheckinDue().ok.body.json
         async let prs = try? await api.getPersonalRecords().ok.body.json
         async let workouts = try? await api.listWorkouts(query: .init(limit: 200)).ok.body.json
         async let week = try? await api.getDailyLogsWeek(query: .init(startDate: weekStart)).ok.body.json
@@ -70,6 +73,7 @@ final class DashboardModel {
         let fetchedPrograms = await programs
         let fetchedStats = await stats
         let fetchedLatest = await latest
+        let fetchedDue = await due
         let fetchedPrs = await prs
         let fetchedWorkouts = await workouts
         let fetchedWeek = await week
@@ -88,6 +92,7 @@ final class DashboardModel {
         self.programs = fetchedPrograms ?? []
         self.stats = fetchedStats
         self.latestCheckin = fetchedLatest
+        self.checkinDue = fetchedDue
         self.personalRecords = fetchedPrs ?? []
         self.workouts = fetchedWorkouts ?? []
         self.week = fetchedWeek
@@ -195,13 +200,12 @@ final class DashboardModel {
         !workouts.isEmpty || (stats?.totalLogged ?? 0) > 0 || !personalRecords.isEmpty
     }
 
-    var showCheckinBanner: Bool {
-        // Never during calibration (the gate already says so; kept explicit here).
-        if isCalibrationProgram { return false }
-        return DashboardLogic.showCheckinBanner(
-            isIndependent: isIndependent, hasProgram: program != nil, programs: phaseRows,
-            latestCheckinSubmittedAt: latestCheckin?.submittedAt,
-            onboardingCompletedAt: profile?.onboardingCompletedAt)
+    /// The dashboard's check-in card: the server decides which one is open (first or
+    /// weekly) and how late it is; the app only words it.
+    var checkinCard: (kind: String, title: String, subtitle: String)? {
+        guard !isIndependent, let due = checkinDue, let kind = due.kind?.rawValue,
+              let title = DashboardLogic.checkinCardTitle(kind: kind) else { return nil }
+        return (kind, title, DashboardLogic.checkinCardSubtitle(daysOverdue: due.daysOverdue))
     }
 
     var recentPrCount: Int { DashboardLogic.recentPrCount(personalRecords.map(\.date)) }

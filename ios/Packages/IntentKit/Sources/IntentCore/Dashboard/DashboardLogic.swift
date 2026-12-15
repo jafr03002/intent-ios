@@ -167,24 +167,24 @@ public enum DashboardLogic {
         prDates.filter { daysSince($0, now: now, timeZone: timeZone) <= 7 }.count
     }
 
-    /// `showCheckinBanner` once every query has settled: AI mode only, an AI program
-    /// must exist, never during calibration, the first one a week after the review,
-    /// then every 7 days.
-    public static func showCheckinBanner(isIndependent: Bool, hasProgram: Bool, programs: [PhaseRow],
-                                         latestCheckinSubmittedAt: String?, onboardingCompletedAt: String?,
-                                         now: Date = Date(), timeZone: TimeZone = .current) -> Bool {
-        if isIndependent { return false }
-        if !hasProgram { return false }
-        let gate = Calibration.checkinGate(programs, latestCheckinAt: latestCheckinSubmittedAt, now: now, timeZone: timeZone)
-        guard case .open(let firstAfterReview) = gate else { return false }
-        if firstAfterReview { return true }
-        guard let latest = latestCheckinSubmittedAt else {
-            // A program from before calibration existed: the original day-6 nudge.
-            guard let start = Calibration.trainingStart(programs, onboardingCompletedAt: onboardingCompletedAt,
-                                                        timeZone: timeZone) else { return false }
-            return ((JSDate.ms(now) - JSDate.ms(start)) / JSDate.msPerDay).rounded(.down) >= 6
+    /// The check-in card's title. `kind` is GET /checkins/due's: "first" in the
+    /// program's first week, "weekly" after it. Nil (or unknown) shows no card.
+    public static func checkinCardTitle(kind: String?) -> String? {
+        switch kind {
+        case "first": "First check-in"
+        case "weekly": "Weekly check-in"
+        default: nil
         }
-        return daysSince(latest, now: now, timeZone: timeZone) >= 7
+    }
+
+    /// The line under it: how long it takes, plus a soft note once it's late. Nothing
+    /// extra on the day it falls due.
+    public static func checkinCardSubtitle(daysOverdue: Int?) -> String {
+        switch daysOverdue ?? 0 {
+        case ...0: "2 min"
+        case 1: "2 min · due yesterday"
+        case let n: "2 min · due \(n) days ago"
+        }
     }
 
     /// The "to go" figure under the progress card.
