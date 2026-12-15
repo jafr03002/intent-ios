@@ -4,9 +4,12 @@ import IntentDesign
 import SwiftUI
 
 /// The first check-in: the check-in after week one (ai-skills/
-/// i-first-check-in-engine.md). One question per screen in the weekly check-in's
-/// form (onboarding's stacked cards), opening on what the week measured, then the
-/// coach's answer and what it changed. Full screen with its own close button.
+/// i-first-check-in-engine.md). It wears onboarding's light: the opener sits on the
+/// deck's storm wash and teal sun, every question on the dawn wash whose cyan grows
+/// with the progress bar, and the controls live in onboarding's dock (round Back +
+/// one white pill). Answers float in the lower-middle, a thumb's length above the
+/// dock. Then the coach's answer and what it changed. Full screen; the dock's round
+/// button closes it on the opener.
 struct FirstCheckinScreen: View {
     private let debug: FirstCheckinDebug
 
@@ -68,6 +71,7 @@ private struct FirstCheckinContent: View {
                 if model.loadFailed {
                     Text("I couldn't load your first week. Close and try again in a moment.")
                         .font(.intent(14)).multilineTextAlignment(.center)
+                    Button("Close", action: close).buttonStyle(.intentOutline).fixedSize()
                 } else {
                     ProgressView().tint(Color.intent.mutedForeground)
                 }
@@ -78,211 +82,281 @@ private struct FirstCheckinContent: View {
         }
     }
 
-    private func form(_ context: FirstCheckinContext) -> some View {
-        VStack(spacing: 0) {
-            HStack {
-                CheckinCloseButton(action: close)
-                Spacer()
-                Text("\(model.safeStep + 1) of \(model.steps.count)")
-                    .intentText(.eyebrow)
-                    .foregroundStyle(Color.intent.mutedForeground)
-            }
-            .padding(.horizontal, IntentSpacing.gutter)
-            .padding(.top, 16)
+    // MARK: Form
 
-            GeometryReader { geo in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        question(context)
+    private var onOpener: Bool { model.currentStep == .week }
+
+    private func form(_ context: FirstCheckinContext) -> some View {
+        ZStack(alignment: .top) {
+            // The bookend light on the opener, the dawn on every question.
+            if onOpener {
+                IntentEclipseBackdrop().transition(.opacity)
+            } else {
+                OnboardingDawnWash(progress: model.progress).transition(.opacity)
+            }
+
+            VStack(spacing: 0) {
+                progressBar
+                GeometryReader { geo in
+                    ScrollView {
+                        page(context)
                             .id(model.currentStep)
                             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(x: 12)),
                                                     removal: .opacity.combined(with: .offset(x: -12))))
-                        if let error = model.error {
-                            Text(error)
-                                .font(.intent(13, .medium))
-                                .foregroundStyle(Color.intent.destructive)
-                                .padding(.leading, 4)
-                                .padding(.top, 24)
-                        }
-                        dock.padding(.top, 40)
+                            .padding(.horizontal, IntentSpacing.gutter)
+                            .padding(.top, 40)
+                            // A thumb's length of air between the answer and the dock.
+                            .padding(.bottom, 64)
+                            .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
                     }
-                    .padding(.horizontal, IntentSpacing.gutter)
-                    .padding(.vertical, 40)
-                    .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .center)
+                    .scrollIndicators(.hidden)
+                    .scrollDismissesKeyboard(.interactively)
                 }
-                .scrollIndicators(.hidden)
-                .scrollDismissesKeyboard(.interactively)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { dock }
         }
+        .animation(.easeOut(duration: 0.5), value: onOpener)
     }
 
-    private var dock: some View {
-        HStack(spacing: 12) {
-            if model.safeStep > 0 {
-                Button { go(to: model.safeStep - 1) } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "chevron.left").font(.system(size: 13, weight: .medium))
-                        Text("Back")
-                    }
-                }
-                .buttonStyle(.intentOutline)
-                .fixedSize(horizontal: true, vertical: false)
-            }
-            if model.isLastStep {
-                Button { Task { await model.submit() } } label: {
-                    if model.isSubmitting {
-                        HStack(spacing: 8) {
-                            ProgressView().controlSize(.small).tint(Color.intent.mutedForeground)
-                            Text(model.answers.illOrInjured == true ? "Sending..." : "Reviewing your week...")
-                                .truncationMode(.tail)
-                        }
-                    } else {
-                        Text(model.answers.illOrInjured == true ? "Let my coach know" : "Submit check-in")
-                    }
-                }
-                .buttonStyle(.intentPrimary)
-                .disabled(model.isSubmitting || !model.canAdvance)
-            } else {
-                Button(model.currentStep == .week ? "Start" : "Continue") { go(to: model.safeStep + 1) }
-                    .buttonStyle(.intentPrimary)
-                    .disabled(!model.canAdvance)
+    /// Onboarding's form bar: 3pt, cyan over a faint white track.
+    private var progressBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.1))
+                Capsule().fill(Color.intent.sessionsCyan).frame(width: geo.size.width * model.progress)
             }
         }
+        .frame(height: 3)
+        .clipShape(Capsule())
+        .padding(.horizontal, IntentSpacing.gutter)
+        .padding(.top, 16)
+        .animation(.easeOut(duration: 0.3), value: model.progress)
+        .accessibilityElement()
+        .accessibilityLabel("Step \(model.safeStep + 1) of \(model.steps.count)")
+    }
+
+    /// Onboarding's letter dock: a round button (close on the opener, back after)
+    /// and one white pill, over a fade to black.
+    private var dock: some View {
+        VStack(spacing: 0) {
+            if let error = model.error {
+                Text(error)
+                    .font(.intent(13, .medium))
+                    .foregroundStyle(Color.intent.destructive)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 12)
+            }
+            HStack(spacing: 10) {
+                Button {
+                    if onOpener { close() } else { go(to: model.safeStep - 1) }
+                } label: {
+                    Image(systemName: onOpener ? "xmark" : "chevron.left")
+                        .font(.system(size: 17, weight: .light))
+                        .frame(width: 52, height: 52)
+                        .foregroundStyle(Color.intent.foreground)
+                        .background(Circle().fill(Color.intent.card))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(model.isSubmitting)
+                .accessibilityLabel(onOpener ? "Close check-in" : "Back")
+
+                if model.isLastStep {
+                    Button { Task { await model.submit() } } label: {
+                        if model.isSubmitting {
+                            HStack(spacing: 8) {
+                                ProgressView().controlSize(.small).tint(Color.black.opacity(0.5))
+                                Text("Reviewing your week…").truncationMode(.tail)
+                            }
+                        } else {
+                            Text("Send to my coach")
+                        }
+                    }
+                    .buttonStyle(.intentPrimary)
+                    .disabled(model.isSubmitting || !model.canAdvance)
+                } else {
+                    Button(onOpener ? "Start" : "Continue") { go(to: model.safeStep + 1) }
+                        .buttonStyle(.intentPrimary)
+                        .disabled(!model.canAdvance)
+                }
+            }
+        }
+        .padding(.horizontal, IntentSpacing.gutter)
+        .padding(.top, 24)
+        .padding(.bottom, 8)
+        .background(
+            LinearGradient(stops: [
+                .init(color: .black.opacity(0), location: 0),
+                .init(color: .black.opacity(0.9), location: 0.5),
+                .init(color: .black, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+            .ignoresSafeArea()
+        )
     }
 
     private func go(to step: Int) {
-        withAnimation(.easeOut(duration: 0.2)) { model.step = step }
+        withAnimation(.easeOut(duration: 0.25)) { model.step = step }
     }
 
-    // MARK: Questions
+    // MARK: Pages
 
-    @ViewBuilder private func question(_ context: FirstCheckinContext) -> some View {
+    /// The question reads at the top; its answer sits in the lower-middle, so the
+    /// thumb finds it without reaching. A follow-up opens above its Yes/No, which
+    /// never moves.
+    @ViewBuilder private func page(_ context: FirstCheckinContext) -> some View {
         switch model.currentStep {
         case .week:
-            CheckinQuestion("Your first week", hint: "Here's what you logged. Your coach reads it alongside your answers.") {
-                FirstCheckinWeekSummary(measured: context.measured)
-            }
-        case .ill:
-            CheckinQuestion("Are you ill, or injured to the point where you can't train?") {
-                VStack(alignment: .leading, spacing: 16) {
-                    CheckinYesNo(value: $model.answers.illOrInjured)
-                    if model.answers.illOrInjured == true {
-                        OnboardingNotice(text: "Then rest comes first. Your program stays as it is, and this check-in waits for you until you can train again.")
-                            .transition(.opacity)
-                    }
-                }
-            }
-        case .pain:
-            CheckinQuestion("Did any exercise cause pain, not just soreness?",
-                            hint: "Feeling unfamiliar is normal in week one. Pain isn't.") {
-                VStack(alignment: .leading, spacing: 16) {
-                    CheckinYesNo(value: $model.answers.hadPain)
-                    if model.answers.hadPain == true {
-                        CheckinTextArea(text: $model.answers.painDescription,
-                                        placeholder: "Which exercise, and where did you feel it?")
-                            .transition(.opacity)
-                    }
-                }
-            }
-        case .problemExercises:
-            CheckinQuestion("Did any exercise give you trouble?",
-                            hint: "Tap any that didn't work. I'll swap them for one that trains the same thing.") {
-                FirstCheckinProblemPicker(days: context.programDays, problems: $model.answers.problems)
+            FirstCheckinPage {
+                FirstCheckinOpenerSentence(measured: context.measured)
+            } answer: {
+                FirstCheckinHandoff(measured: context.measured)
             }
         case .technique:
-            CheckinQuestion("How confident do you feel in your technique?") {
-                CheckinScale(value: $model.answers.techniqueConfidence, labels: FirstCheckinFlow.confidenceLabels)
+            FirstCheckinPage("How confident do you feel in your technique?") {
+                FirstCheckinLevelSlider(value: $model.answers.techniqueConfidence, scale: FirstCheckinFlow.technique,
+                                        label: "Technique confidence")
             }
         case .trainingDays:
-            CheckinQuestion("Did your training days fit your week?") {
+            FirstCheckinPage("Did your training days fit your week?") {
                 VStack(alignment: .leading, spacing: 24) {
-                    CheckinYesNo(value: $model.answers.scheduleFits)
                     if model.answers.scheduleFits == false {
                         FirstCheckinDayPicker(days: $model.answers.trainingWeekdays,
                                               programDays: context.programDays.count)
                             .transition(.opacity)
                     }
+                    FirstCheckinYesNo(value: $model.answers.scheduleFits)
                 }
             }
         case .sessionLength:
-            CheckinQuestion("Did the sessions fit the time you have?") {
+            FirstCheckinPage("Did the sessions fit your time?") {
                 VStack(alignment: .leading, spacing: 24) {
-                    CheckinYesNo(value: $model.answers.sessionLengthFits)
                     if model.answers.sessionLengthFits == false {
                         FirstCheckinCutPicker(length: context.sessionLength, minutes: $model.answers.minutesToCut)
                             .transition(.opacity)
                     }
-                }
-            }
-        case .mealSchedule:
-            CheckinQuestion("Did the meals fit your day?") {
-                VStack(alignment: .leading, spacing: 24) {
-                    CheckinYesNo(value: $model.answers.nutritionFitsSchedule)
-                    if model.answers.nutritionFitsSchedule == false {
-                        FirstCheckinMealOrder(meals: context.meals, order: $model.answers.mealOrder)
-                            .transition(.opacity)
-                    }
+                    FirstCheckinYesNo(value: $model.answers.sessionLengthFits)
                 }
             }
         case .foodPreferences:
-            CheckinQuestion("Anything you'd change about the food?",
-                            hint: "Foods you'd swap, skip or want more of.") {
-                VStack(alignment: .leading, spacing: 16) {
-                    CheckinYesNo(value: $model.answers.hasNutritionPreferences)
+            FirstCheckinPage("Anything you'd change about the food?", hint: "Tell me what to swap or skip.") {
+                VStack(alignment: .leading, spacing: 12) {
                     if model.answers.hasNutritionPreferences == true {
                         VStack(alignment: .leading, spacing: 12) {
                             CheckinTextArea(text: $model.answers.nutritionPreferences,
-                                            placeholder: "e.g. no fish, more rice at dinner")
-                            Text("I'll work it into your meal options when it fits your calories and macros.")
-                                .font(.intent(12.5)).foregroundStyle(Color.intent.mutedForeground)
-                                .padding(.leading, 4)
-                                .fixedSize(horizontal: false, vertical: true)
+                                            placeholder: "e.g. no fish, more rice at dinner", cyanFocus: true, lines: 3)
+                            OnboardingNotice(text: "I'll work it into your meal options when it fits your calories and macros.")
                         }
+                        .padding(.bottom, 12)
                         .transition(.opacity)
                     }
+                    FirstCheckinYesNo(value: $model.answers.hasNutritionPreferences)
                 }
             }
         case .trackingEase:
-            CheckinQuestion("How easy was it to track your food?") {
-                CheckinScale(value: $model.answers.trackingEase, labels: FirstCheckinFlow.trackingLabels)
+            FirstCheckinPage("How easy was logging your food?", hint: "This tells me how simple to keep it.") {
+                FirstCheckinLevelSlider(value: $model.answers.trackingEase, scale: FirstCheckinFlow.tracking,
+                                        label: "How easy food logging was")
             }
         case .hunger:
-            CheckinQuestion("How was your hunger and appetite?") {
-                CheckinScale(value: $model.answers.hunger, labels: FirstCheckinFlow.hungerLabels)
+            FirstCheckinPage("How was your hunger this week?", hint: "Helps me set your calories right.") {
+                FirstCheckinLevelSlider(value: $model.answers.hunger, scale: FirstCheckinFlow.hunger,
+                                        label: "Hunger")
             }
         case .notes:
-            CheckinQuestion("Anything else your coach should know?") {
-                CheckinTextArea(text: $model.answers.notes, placeholder: "Work, sleep, how the week felt...")
+            FirstCheckinPage("Anything else your coach should know?", hint: "Optional.") {
+                CheckinTextArea(text: $model.answers.notes, placeholder: "Work, sleep, how the week felt…",
+                                cyanFocus: true, lines: 5)
             }
         }
     }
 }
 
-// MARK: - Week summary (measured, not asked)
+// MARK: - Page frame
 
-private struct FirstCheckinWeekSummary: View {
-    let measured: FirstCheckinContext.Measured
+/// A step: the head at the top, the answer pushed to the lower-middle by the
+/// space between them.
+private struct FirstCheckinPage<Head: View, Answer: View>: View {
+    let head: Head
+    let answer: Answer
+
+    init(@ViewBuilder head: () -> Head, @ViewBuilder answer: () -> Answer) {
+        self.head = head()
+        self.answer = answer()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(measured.loggedSessions)\(Text(" / \(measured.plannedSessions)").foregroundStyle(Color.intent.mutedForeground))")
-                    .font(.intent(34, .light))
-                    .tracking(-0.68)
-                    .monospacedDigit()
-                Text("sessions logged")
-                    .intentText(.eyebrow)
-                    .foregroundStyle(Color.intent.mutedForeground)
-            }
-            .padding(.bottom, 12)
+            head
+            Spacer(minLength: 32)
+            answer
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
 
+extension FirstCheckinPage where Head == FirstCheckinQuestionHead {
+    init(_ title: String, hint: String? = nil, @ViewBuilder answer: () -> Answer) {
+        self.init(head: { FirstCheckinQuestionHead(title: title, hint: hint) }, answer: answer)
+    }
+}
+
+/// Onboarding's title and lede.
+private struct FirstCheckinQuestionHead: View {
+    let title: String
+    let hint: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).onboardingTitle()
+            if let hint {
+                Text(hint).intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+// MARK: - Opener (measured, not asked)
+
+/// The coach's letter sentence: facts white, the words between them grey. No
+/// missed-session callout - whatever the client logged in week one is good.
+private struct FirstCheckinOpenerSentence: View {
+    let measured: FirstCheckinContext.Measured
+
+    var body: some View {
+        OnboardingSay(parts, size: 26, lineHeight: 1.3)
+    }
+
+    private var parts: [OnboardingSayPart] {
+        var parts: [OnboardingSayPart] = []
+        if let s = FirstCheckinFlow.openerSessions(measured) {
+            parts += [.plain("You trained "), .fact("\(s.logged) of \(s.planned) sessions"),
+                      .plain(" in your first week. ")]
+        }
+        parts += [.plain("Here's what I'm reading, along with "), .fact("your answers"),
+                  .plain(" to the next few questions, before I tune your program.")]
+        return parts
+    }
+}
+
+/// "Going to your coach": what the engine reads, in a grouped list.
+private struct FirstCheckinHandoff: View {
+    let measured: FirstCheckinContext.Measured
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Going to your coach")
+                .intentText(.eyebrow)
+                .foregroundStyle(Color.intent.mutedForeground)
+                .padding(.leading, 4)
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
                     HStack(spacing: 12) {
                         Text(row.label).font(.intent(15)).foregroundStyle(Color.intent.foreground)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(row.value).font(.intent(14)).foregroundStyle(Color.intent.mutedForeground)
-                            .multilineTextAlignment(.trailing)
+                            .monospacedDigit()
                     }
                     .padding(.vertical, 15)
                     .padding(.trailing, 20)
@@ -290,110 +364,143 @@ private struct FirstCheckinWeekSummary: View {
                     .padding(.leading, 20)
                 }
             }
-            .background(Color.intent.card)
+            .background(Color.intent.card.opacity(0.92))
             .clipShape(RoundedRectangle(cornerRadius: IntentRadius.groupedList, style: .continuous))
-
-            if !measured.missedDays.isEmpty {
-                Text("Not logged: \(PresentationDeck.joinWithAnd(measured.missedDays)). If you trained and forgot, say so at the end.")
-                    .font(.intent(12.5))
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 12)
-                    .padding(.leading, 4)
-            }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var rows: [(label: String, value: String)] {
-        var rows: [(String, String)] = [("Weigh-ins", "\(measured.weighIns)")]
+        var rows: [(String, String)] = [("Sessions logged", "\(measured.loggedSessions) of \(measured.plannedSessions)")]
         if let w = measured.averageWeight {
             rows.append(("Average weight", "\(w.formatted(.number.precision(.fractionLength(1)))) \(measured.weightUnit)"))
         }
-        rows.append(("Days of food logged", "\(measured.nutritionDaysLogged) of 7"))
-        if let kcal = measured.averageCalories {
-            let target = measured.calorieTarget.map { " / \($0.formatted())" } ?? ""
-            rows.append(("Average calories", "\(kcal.formatted())\(target) kcal"))
+        rows.append(("Food logged", "\(measured.nutritionDaysLogged) of 7 days"))
+        if measured.postSessionNotes > 0 {
+            rows.append(("Post-session notes", "\(measured.postSessionNotes) read"))
         }
         return rows
     }
 }
 
-// MARK: - Problem exercises
+// MARK: - Answers
 
-/// The program's days as inset grouped lists. A tapped exercise turns white and
-/// opens its three reasons as chips.
-private struct FirstCheckinProblemPicker: View {
-    let days: [FirstCheckinContext.ProgramDay]
-    @Binding var problems: [ProgramExerciseRef: ProblemReason?]
+/// Yes / No as onboarding's answer cards: 56pt, white when picked.
+private struct FirstCheckinYesNo: View {
+    @Binding var value: Bool?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            ForEach(days, id: \.dayNumber) { day in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(day.label).intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
-                        .padding(.leading, 4)
-                    VStack(spacing: 0) {
-                        ForEach(Array(day.exercises.enumerated()), id: \.offset) { i, name in
-                            row(ProgramExerciseRef(dayNumber: day.dayNumber, name: name),
-                                isLast: i == day.exercises.count - 1)
-                        }
-                    }
-                    .background(Color.intent.card)
-                    .clipShape(RoundedRectangle(cornerRadius: IntentRadius.groupedList, style: .continuous))
+        HStack(spacing: 10) {
+            ForEach([true, false], id: \.self) { option in
+                let picked = value == option
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { value = option }
+                } label: {
+                    Text(option ? "Yes" : "No")
+                        .font(.intent(16, .medium))
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .foregroundStyle(picked ? Color.black : Color.intent.foreground)
+                        .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
+                            .fill(picked ? Color.white : Color.intent.card))
+                        .contentShape(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .animation(.easeOut(duration: 0.15), value: picked)
+                .accessibilityAddTraits(picked ? .isSelected : [])
+            }
+        }
+        .sensoryFeedback(.selection, trigger: value)
+    }
+}
+
+/// The 1-5 answer: a name and what it means above a five-stop slider. The thumb
+/// waits dimmed in the middle until the client touches it, so an untouched
+/// slider never counts as an answer. 44pt touch strip, 32pt thumb; a tap jumps
+/// to the nearest stop.
+private struct FirstCheckinLevelSlider: View {
+    @Binding var value: Int
+    let scale: FirstCheckinLevelScale
+    let label: String
+
+    private let stops = 5
+    private let thumb: CGFloat = 32
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(scale.label(value) ?? "Slide to answer")
+                    .font(.intent(32, .light))
+                    .tracking(-0.64)
+                    .foregroundStyle(value > 0 ? Color.intent.foreground : Color.intent.mutedForeground)
+                    .contentTransition(.opacity)
+                if value > 0 {
+                    Text("\(value) / \(stops)").intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
                 }
             }
-            Text(problems.isEmpty ? "Nothing picked means everything worked." : "\(problems.count) picked")
-                .font(.intent(12.5)).foregroundStyle(Color.intent.mutedForeground)
-                .padding(.leading, 4)
+            Text(scale.hint(value) ?? " ")
+                .font(.intent(14))
+                .lineSpacing(3)
+                .foregroundStyle(Color.intent.mutedForeground)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 42, alignment: .topLeading)
+                .padding(.top, 6)
+                .padding(.bottom, 14)
+            track
+            HStack {
+                Text(scale.lowEnd)
+                Spacer()
+                Text(scale.highEnd)
+            }
+            .font(.intent(12))
+            .foregroundStyle(Color.intent.mutedForeground)
+            .padding(.top, 8)
         }
+        .animation(.easeOut(duration: 0.15), value: value)
+        .sensoryFeedback(.selection, trigger: value)
     }
 
-    private func row(_ ref: ProgramExerciseRef, isLast: Bool) -> some View {
-        let picked = problems.keys.contains(ref)
-        let reason = problems[ref] ?? nil
-        return VStack(alignment: .leading, spacing: 12) {
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) { problems = FirstCheckinFlow.toggleProblem(ref, in: problems) }
-            } label: {
-                HStack(spacing: 12) {
-                    Text(ref.name).font(.intent(15))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: picked ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 18, weight: .light))
-                        .foregroundStyle(picked ? Color.black : Color.intent.mutedForeground)
+    private var track: some View {
+        GeometryReader { geo in
+            let usable = geo.size.width - thumb
+            let fraction = CGFloat(max(value, 1) - 1) / CGFloat(stops - 1)
+            let at = value > 0 ? fraction : 0.5
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.intent.accent).frame(height: 4).padding(.horizontal, thumb / 2)
+                if value > 0 {
+                    Capsule().fill(Color.white.opacity(0.55))
+                        .frame(width: usable * fraction, height: 4)
+                        .offset(x: thumb / 2)
                 }
-                .contentShape(Rectangle())
+                ForEach(0..<stops, id: \.self) { i in
+                    Circle().fill(Color.white.opacity(0.22)).frame(width: 6, height: 6)
+                        .offset(x: thumb / 2 - 3 + usable * CGFloat(i) / CGFloat(stops - 1))
+                }
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: thumb, height: thumb)
+                    .shadow(color: .black.opacity(0.5), radius: 6, y: 2)
+                    .opacity(value > 0 ? 1 : 0.35)
+                    .offset(x: usable * at)
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(picked ? .isSelected : [])
-
-            if picked {
-                OnboardingWrap {
-                    ForEach(ProblemReason.allCases, id: \.self) { r in
-                        let on = reason == r
-                        // The row is white once picked, so its chips invert: black when
-                        // chosen, light grey otherwise.
-                        Button { problems[ref] = .some(r) } label: {
-                            Text(r.label)
-                                .font(.intent(14, on ? .medium : .regular))
-                                .lineLimit(1)
-                                .padding(.horizontal, 17)
-                                .padding(.vertical, 10)
-                                .foregroundStyle(on ? Color.white : Color.black.opacity(0.6))
-                                .background(Capsule().fill(on ? Color.black : Color.black.opacity(0.07)))
-                                .contentShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(on ? .isSelected : [])
-                    }
-                }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { g in
+                let f = min(max((g.location.x - thumb / 2) / max(usable, 1), 0), 1)
+                let next = Int((f * CGFloat(stops - 1)).rounded()) + 1
+                if next != value { value = next }
+            })
+        }
+        .frame(height: 44)
+        .accessibilityElement()
+        .accessibilityLabel(label)
+        .accessibilityValue(scale.label(value) ?? "Not answered")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: value = value == 0 ? 3 : min(value + 1, stops)
+            case .decrement: value = value == 0 ? 3 : max(value - 1, 1)
+            @unknown default: break
             }
         }
-        .foregroundStyle(picked ? Color.black : Color.intent.foreground)
-        .padding(.vertical, 15)
-        .padding(.horizontal, 20)
-        .background(picked ? Color.white : Color.clear)
-        .overlay(alignment: .bottom) { if !isLast && !picked { IntentDivider().padding(.leading, 20) } }
     }
 }
 
@@ -405,17 +512,16 @@ private struct FirstCheckinDayPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Which days can you train?").font(.intent(15, .medium))
             HStack(alignment: .lastTextBaseline) {
                 Text("\(days.count)")
-                    .font(.intent(88, .light))
-                    .tracking(-3.5)
+                    .font(.intent(72, .light))
+                    .tracking(-2.8)
                     .contentTransition(.numericText())
                     .animation(.easeOut(duration: 0.2), value: days.count)
                 Spacer()
                 Text("days / week").intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
             }
-            .padding(.bottom, 20)
+            .padding(.bottom, 16)
             OnboardingWrap {
                 ForEach(OnboardingOptions.weekdays, id: \.value) { d in
                     let selected = days.contains(d.value)
@@ -426,9 +532,9 @@ private struct FirstCheckinDayPicker: View {
                     .opacity(!selected && atCap ? 0.4 : 1)
                 }
             }
-            .padding(.bottom, 16)
+            .padding(.bottom, 14)
             Text(FirstCheckinFlow.trainingDaysCaption(picked: days, programDays: programDays))
-                .font(.intent(12.5)).foregroundStyle(Color.intent.mutedForeground)
+                .font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -442,87 +548,31 @@ private struct FirstCheckinCutPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("How much shorter?").font(.intent(15, .medium))
             HStack(alignment: .lastTextBaseline, spacing: 8) {
                 Text("−\(minutes)")
-                    .font(.intent(88, .light))
-                    .tracking(-3.5)
+                    .font(.intent(72, .light))
+                    .tracking(-2.8)
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .animation(.easeOut(duration: 0.2), value: minutes)
                 Spacer()
                 Text("min / session").intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
             }
-            .padding(.bottom, 20)
+            .padding(.bottom, 16)
             CheckinStepSlider(value: $minutes, range: length.minCut...length.maxCut, step: length.step,
                               label: "Minutes to cut from each session")
+                .frame(height: 44)
             HStack {
                 Text("\(length.minCut) min")
                 Spacer()
                 Text("\(length.maxCut) min")
             }
-            .font(.intent(11)).foregroundStyle(Color.intent.mutedForeground)
-            .padding(.top, 10)
+            .font(.intent(12)).foregroundStyle(Color.intent.mutedForeground)
+            .padding(.top, 6)
             Text(FirstCheckinFlow.cutLine(length, cut: minutes) + " I'll trim rest and the least important sets first.")
-                .font(.intent(12.5)).foregroundStyle(Color.intent.mutedForeground)
+                .font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16)
-        }
-    }
-}
-
-// MARK: - Meal order
-
-/// Tap the meals in the order you'd eat them: each gets its number in a white disc.
-private struct FirstCheckinMealOrder: View {
-    let meals: [FirstCheckinContext.Meal]
-    @Binding var order: [Int]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Tap them in the order you'd eat them").font(.intent(15, .medium))
-                Spacer(minLength: 8)
-                if !order.isEmpty {
-                    Button("Start over") { withAnimation(.easeOut(duration: 0.15)) { order = [] } }
-                        .font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
-                        .buttonStyle(.plain)
-                }
-            }
-            .padding(.bottom, 16)
-            VStack(spacing: IntentSpacing.stack) {
-                ForEach(meals) { meal in
-                    let place = order.firstIndex(of: meal.mealIndex).map { $0 + 1 }
-                    Button {
-                        withAnimation(.easeOut(duration: 0.15)) { order = FirstCheckinFlow.toggleMeal(meal.mealIndex, in: order) }
-                    } label: {
-                        HStack(spacing: 14) {
-                            ZStack {
-                                Circle().fill(place == nil ? Color.intent.secondary : Color.white)
-                                if let place {
-                                    Text("\(place)").font(.intent(15, .medium)).foregroundStyle(Color.black)
-                                }
-                            }
-                            .frame(width: 32, height: 32)
-                            Text(meal.label).font(.intent(16))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            // The tag only where the name doesn't already say it.
-                            if meal.preWorkout && !meal.label.localizedCaseInsensitiveContains("workout") {
-                                Text("Pre-workout").intentText(.caption).foregroundStyle(Color.intent.mutedForeground)
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-                        .contentShape(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(place.map { "\(meal.label), meal \($0)" } ?? meal.label)
-                }
-            }
-            if let problem = FirstCheckinFlow.mealOrderProblem(order, meals) {
-                OnboardingErrorText(text: problem)
-            }
+                .padding(.top, 14)
         }
     }
 }

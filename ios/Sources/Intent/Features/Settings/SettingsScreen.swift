@@ -13,8 +13,12 @@ enum SettingsDebug {
     case bottom
     /// The delete-account confirm open, scrolled to it.
     case deleteConfirm
+    /// Scrolled to Privacy & data (LEGAL-1a/1b).
+    case privacy
     /// The mode-switch confirm open.
     case modeConfirm
+    /// Scrolled to Notifications (FEAT-4).
+    case notifications
 }
 
 /// The "You" tab (port of pages/settings.tsx): Profile, Training mode, Calendar
@@ -23,6 +27,7 @@ enum SettingsDebug {
 struct SettingsScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @Environment(DashboardTourController.self) private var tour: DashboardTourController?
     @State private var data = SettingsData()
@@ -46,6 +51,10 @@ struct SettingsScreen: View {
     @State private var isDeleting = false
     @State private var isOpeningPortal = false
     @State private var alert: SettingsAlert?
+    @State private var isExporting = false
+    @State private var exportFile: SettingsExportFile?
+    @State private var showWithdrawConfirm = false
+    @State private var isWithdrawing = false
 
     private let debug: SettingsDebug
 
@@ -59,8 +68,10 @@ struct SettingsScreen: View {
                 header
                 profileSection
                 trainingSection.id("training")
+                notificationsSection.id("notifications")
                 colorsSection.id("colors")
                 subscriptionSection.id("subscription")
+                privacySection.id("privacy")
                 accountSection.id("account")
             }
             .scrollDismissesKeyboard(.interactively)
@@ -70,10 +81,18 @@ struct SettingsScreen: View {
                 await applyDebug(proxy)
             }
         }
+        .task { await Reminders.shared.refreshPermission() }
+        // Back from iOS Settings, where notifications may have been switched on.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await Reminders.shared.refreshPermission() } }
+        }
         .toolbar(.hidden, for: .navigationBar)
         // No nav bar: keep a black band under the status bar so scrolled content doesn't run behind the clock.
         .overlay(alignment: .top) {
             Color.intent.background.ignoresSafeArea(edges: .top).frame(height: 0)
+        }
+        .sheet(item: $exportFile) { file in
+            SettingsShareSheet(url: file.url).ignoresSafeArea()
         }
         .alert(alert?.title ?? "", isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } }), presenting: alert) { _ in
             Button("OK", role: .cancel) {}
@@ -100,7 +119,7 @@ struct SettingsScreen: View {
     // MARK: Profile
 
     private var profileSection: some View {
-        let errors = SettingsLogic.profileErrors(age: age, weight: weight)
+        let errors = SettingsLogic.profileErrors(age: age, weight: weight, weightUnit: weightUnit)
         return VStack(alignment: .leading, spacing: 0) {
             SettingsSectionHeader(title: "Profile")
             IntentGroupedSection {
@@ -109,20 +128,20 @@ struct SettingsScreen: View {
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
                         .modifier(SettingsInputStyle())
-                        .onChange(of: name) { _, new in
-                            if new.count > FieldLimits.maxProfileName { name = String(new.prefix(FieldLimits.maxProfileName)) }
-                        }
+                        .inputRule($name, .name(max: FieldLimits.maxProfileName))
                         .accessibilityLabel("Display name")
                 }
                 SettingsFieldRow(label: "Age", error: errors.age) {
                     TextField("", text: $age, prompt: placeholder("-"))
                         .keyboardType(.numberPad)
+                        .inputRule($age, .number(FieldLimits.age))
                         .modifier(SettingsInputStyle())
                         .accessibilityLabel("Age")
                 }
                 SettingsFieldRow(label: "Weight", error: errors.weight) {
                     TextField("", text: $weight, prompt: placeholder("-"))
                         .keyboardType(.decimalPad)
+                        .inputRule($weight, .number(FieldLimits.weight(unit: weightUnit)))
                         .modifier(SettingsInputStyle())
                         .accessibilityLabel("Weight")
                     // The input gives up the space, not the toggle.
@@ -159,7 +178,7 @@ struct SettingsScreen: View {
     }
 
     private func saveProfile() async {
-        let errors = SettingsLogic.profileErrors(age: age, weight: weight)
+        let errors = SettingsLogic.profileErrors(age: age, weight: weight, weightUnit: weightUnit)
         guard errors.age == nil, errors.weight == nil else { return }
         isSaving = true
         defer { isSaving = false }
@@ -222,6 +241,62 @@ struct SettingsScreen: View {
                         .buttonStyle(SettingsSheetButtonStyle(kind: .primary))
                         .disabled(isSwitchingMode)
                 }
+            }
+        }
+    }
+
+    // MARK: Notifications (FEAT-4)
+
+    /// Local reminders: one toggle per type, how early, and the way back in when iOS
+    /// has them off. Kept on the phone (the reminders are scheduled there too).
+    private var notificationsSection: some View {
+        let reminders = Reminders.shared
+        return IntentGroupedSection("Notifications",
+                                    footer: "Reminders come at 17:00 until you've logged three sessions, then before your usual start time. Never at night.") {
+            switch reminders.permission {
+            case .denied:
+                SettingsActionRow(title: "Notifications are off",
+                                  subtitle: "Turn them on for Intent in iOS Settings.",
+                                  systemImage: "arrow.up.right") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+            case .notDetermined:
+                SettingsActionRow(title: "Turn on reminders",
+                                  subtitle: "Before your training and when your check-in opens. At most one a day.",
+                                  systemImage: "bell") {
+                    Task { await reminders.requestPermission() }
+                }
+            case .allowed, .unknown:
+                EmptyView()
+            }
+            IntentGroupedRow("Training reminders", subtitle: "On planned training days.") {
+                Toggle("Training reminders", isOn: Binding(
+                    get: { reminders.settings.training },
+                    set: { reminders.settings.training = $0 }))
+                    .labelsHidden()
+                    .tint(Color.intent.sessionsCyan)
+            }
+            if data.mode == "ai" {
+                IntentGroupedRow("Check-in", subtitle: "When your check-in opens.") {
+                    Toggle("Check-in reminders", isOn: Binding(
+                        get: { reminders.settings.checkin },
+                        set: { reminders.settings.checkin = $0 }))
+                        .labelsHidden()
+                        .tint(Color.intent.sessionsCyan)
+                }
+            }
+            IntentGroupedRow("Remind me") {
+                Picker("Remind me", selection: Binding(
+                    get: { reminders.settings.leadMinutes },
+                    set: { reminders.settings.leadMinutes = $0 })) {
+                    Text("On time").tag(0)
+                    Text("15 min before").tag(15)
+                    Text("30 min before").tag(30)
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .tint(Color.intent.mutedForeground)
+                .fixedSize()
             }
         }
     }
@@ -343,6 +418,88 @@ struct SettingsScreen: View {
 
     // MARK: Account
 
+    // MARK: Privacy & data (LEGAL-1a/1b)
+
+    private var privacySection: some View {
+        IntentGroupedSection("Privacy & data") {
+            SettingsActionRow(title: "Export my data", subtitle: "Everything Intent stores about you, as a JSON file.",
+                              systemImage: "square.and.arrow.up", isPending: isExporting) {
+                Task { await exportData() }
+            }
+            SettingsActionRow(title: "Withdraw health-data consent", subtitle: consentSubtitle) {
+                showWithdrawConfirm = true
+            }
+            if showWithdrawConfirm {
+                SettingsConfirmSheet(
+                    title: "Withdraw consent?",
+                    message: "Your AI coach stops until you accept again. Your data stays until you delete your account: export it first if you want a copy.",
+                    onCancel: { showWithdrawConfirm = false }
+                ) {
+                    Button { Task { await withdrawConsent() } } label: {
+                        HStack(spacing: 8) {
+                            if isWithdrawing { ProgressView().controlSize(.small).tint(Color.intent.destructiveForeground) }
+                            Text("Withdraw")
+                        }
+                    }
+                    .buttonStyle(SettingsSheetButtonStyle(kind: .destructive))
+                    .disabled(isWithdrawing)
+                }
+            }
+        }
+    }
+
+    /// "Terms v1.0 accepted 14 Dec 2026", when known.
+    private var consentSubtitle: String {
+        guard let p = data.profile, let at = p.legalAcceptedAt,
+              let date = Self.parseISO(at) else {
+            return "Intent can't build or update plans without it."
+        }
+        return "Terms v\(p.legalVersion ?? "?") accepted \(date.formatted(date: .abbreviated, time: .omitted))."
+    }
+
+    private static func parseISO(_ s: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: s) { return d }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: s)
+    }
+
+    /// GDPR Art. 15/20: the person's own data (curated on the server), shared as a JSON file.
+    private func exportData() async {
+        isExporting = true
+        defer { isExporting = false }
+        do {
+            let export = try await services.api.api.exportAccount().ok.body.json
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            // The generated type encodes its additionalProperties (one key per section) too.
+            let data = try encoder.encode(export)
+            let day = String(export.exportedAt.prefix(10))
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("intent-export-\(day).json")
+            try data.write(to: url, options: .atomic)
+            exportFile = SettingsExportFile(url: url)
+        } catch {
+            appLog.error("settings: export failed: \(String(describing: error), privacy: .public)")
+            alert = SettingsAlert(title: "Couldn't export your data", message: "Please try again.")
+        }
+    }
+
+    /// Withdrawing stops the AI (the server refuses AI calls); the root then shows
+    /// the accept + health-check screens again.
+    private func withdrawConsent() async {
+        isWithdrawing = true
+        defer { isWithdrawing = false }
+        do {
+            _ = try await services.api.api.withdrawLegal().ok
+            await services.api.invalidateCache()
+            showWithdrawConfirm = false
+            services.needsLegalAcceptance = true
+        } catch {
+            alert = SettingsAlert(title: "Couldn't withdraw consent", message: "Please try again.")
+        }
+    }
+
     /// Destructive actions are red text, not a red box.
     private var accountSection: some View {
         IntentGroupedSection("Account") {
@@ -404,10 +561,16 @@ struct SettingsScreen: View {
         case .bottom:
             try? await Task.sleep(for: .milliseconds(150))
             proxy.scrollTo("account", anchor: .bottom)
+        case .privacy:
+            try? await Task.sleep(for: .milliseconds(150))
+            proxy.scrollTo("privacy", anchor: .center)
         case .deleteConfirm:
             showDeleteConfirm = true
             try? await Task.sleep(for: .milliseconds(250))
             proxy.scrollTo("account", anchor: .bottom)
+        case .notifications:
+            try? await Task.sleep(for: .milliseconds(150))
+            proxy.scrollTo("notifications", anchor: .top)
         case .modeConfirm:
             pendingMode = data.mode == "ai" ? "independent" : "ai"
             showModeConfirm = true
@@ -489,4 +652,19 @@ private struct SettingsColorWell: View {
             .frame(width: 28, height: 28)
         }
     }
+}
+
+/// The exported JSON file, for the share sheet.
+struct SettingsExportFile: Identifiable {
+    let url: URL
+    var id: String { url.path }
+}
+
+/// UIKit's share sheet: save the export to Files, AirDrop it, mail it.
+struct SettingsShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

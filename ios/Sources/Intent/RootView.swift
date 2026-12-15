@@ -63,13 +63,10 @@ struct RootView: View {
         case .checkinResult: NavigationStack { CheckinScreen(debug: .result) }
         case .checkinLocked: NavigationStack { CheckinScreen(debug: .locked) }
         case .firstCheckin: NavigationStack { FirstCheckinScreen(debug: .step(.week)) }
-        case .firstCheckinIll: NavigationStack { FirstCheckinScreen(debug: .ill) }
-        case .firstCheckinPain: NavigationStack { FirstCheckinScreen(debug: .step(.pain)) }
-        case .firstCheckinProblems: NavigationStack { FirstCheckinScreen(debug: .step(.problemExercises)) }
         case .firstCheckinTechnique: NavigationStack { FirstCheckinScreen(debug: .step(.technique)) }
+        case .firstCheckinBlank: NavigationStack { FirstCheckinScreen(debug: .blank(.technique)) }
         case .firstCheckinDays: NavigationStack { FirstCheckinScreen(debug: .step(.trainingDays)) }
         case .firstCheckinLength: NavigationStack { FirstCheckinScreen(debug: .step(.sessionLength)) }
-        case .firstCheckinMeals: NavigationStack { FirstCheckinScreen(debug: .step(.mealSchedule)) }
         case .firstCheckinFood: NavigationStack { FirstCheckinScreen(debug: .step(.foodPreferences)) }
         case .firstCheckinTracking: NavigationStack { FirstCheckinScreen(debug: .step(.trackingEase)) }
         case .firstCheckinHunger: NavigationStack { FirstCheckinScreen(debug: .step(.hunger)) }
@@ -81,11 +78,18 @@ struct RootView: View {
         case .nutritionLogged: NavigationStack { NutritionScreen(debug: .logged) }
         case .nutritionCustom: NavigationStack { NutritionScreen(debug: .custom) }
         case .nutritionToast: NavigationStack { NutritionScreen(debug: .toast) }
+        case .nutritionToastLimit: NavigationStack { NutritionScreen(debug: .toastLimit) }
         case .nutritionCalendar: NavigationStack { NutritionScreen(debug: .calendar) }
         case .settingsColors: NavigationStack { SettingsScreen(debug: .colors) }
         case .settingsBottom: NavigationStack { SettingsScreen(debug: .bottom) }
         case .settingsDelete: NavigationStack { SettingsScreen(debug: .deleteConfirm) }
         case .settingsMode: NavigationStack { SettingsScreen(debug: .modeConfirm) }
+        case .settingsPrivacy: NavigationStack { SettingsScreen(debug: .privacy) }
+        case .settingsNotifications: NavigationStack { SettingsScreen(debug: .notifications) }
+        case .reminderAsk: ReminderAskView(startDate: Date().addingTimeInterval(3 * 86_400)) {}
+        case .legalAccept: LegalFlowView(onDone: { _ in })
+        case .legalScreening: LegalFlowView(onDone: { _ in }, initialStep: .screening, initialYes: [1])
+        case .legalClearance: LegalFlowView(onDone: { _ in }, initialStep: .clearance, initialYes: [1, 2])
 
         case .styleguide: StyleguideView(part: .tokens)
         case .styleguideComponents: StyleguideView(part: .components)

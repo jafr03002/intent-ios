@@ -32,6 +32,7 @@ import Testing
                                   transport: FixtureTransport(scenario: "first-checkin", latency: .zero)).api
         let status = try await api.getFirstCheckInStatus().ok.body.json
         #expect(status.available)
+        #expect(status.sessions.compactMap(\.note).count == 3) // the opener's "Post-session notes"
         let form = try #require(status.formContext)
         #expect(form.programDays.count == 4)
         #expect(form.meals.filter(\.preWorkout).map(\.mealIndex) == [2])

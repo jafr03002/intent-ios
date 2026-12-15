@@ -33,12 +33,15 @@ public struct IntentAPIClient: Sendable {
     ///   - cacheTTL: how long a read's answer is reused (see ResponseCache). `.zero` turns
     ///     reuse off; identical reads in flight are shared either way. Any write through
     ///     `api` clears the cache.
+    ///   - onConsentRequired: called when any answer is the server's 403
+    ///     `consent_required` (see ConsentRequiredMiddleware).
     public init(
         environment: IntentEnvironment = .production,
         tokenProvider: @escaping IntentTokenProvider = { nil },
         transport: (any ClientTransport)? = nil,
         timeout: TimeInterval = 30,
-        cacheTTL: Duration = .seconds(60)
+        cacheTTL: Duration = .seconds(60),
+        onConsentRequired: (@Sendable () async -> Void)? = nil
     ) {
         self.environment = environment
         let cache = ResponseCache(ttl: cacheTTL)
@@ -48,7 +51,9 @@ public struct IntentAPIClient: Sendable {
             configuration: Configuration(dateTranscoder: ServerDateTranscoder()),
             transport: transport ?? Self.urlSessionTransport(timeout: timeout),
             // The cache first, so a hit skips the token lookup as well as the network.
-            middlewares: [ResponseCacheMiddleware(cache: cache), BearerTokenMiddleware(tokenProvider: tokenProvider)]
+            middlewares: [ResponseCacheMiddleware(cache: cache)]
+                + (onConsentRequired.map { [ConsentRequiredMiddleware(onConsentRequired: $0)] } ?? [])
+                + [BearerTokenMiddleware(tokenProvider: tokenProvider)]
         )
     }
 

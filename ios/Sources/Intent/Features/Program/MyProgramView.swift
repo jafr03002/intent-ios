@@ -31,6 +31,7 @@ struct MyProgramView: View {
                     guard !isLoading else { return }
                     scrollForDebug(proxy)
                 }
+                .modifier(ProgramTourScroll(proxy: proxy))
         }
         .navigationDestination(isPresented: $openSettings) { SettingsScreen() }
         .task { await start() }

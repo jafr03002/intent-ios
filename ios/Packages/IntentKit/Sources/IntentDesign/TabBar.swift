@@ -43,6 +43,7 @@ public struct IntentTabBar: View {
     }
 
     private let selection: Tab?
+    private let spotlit: Tab?
     private let startTitle: String
     private let startSystemImage: String
     private let onSelect: (Tab) -> Void
@@ -50,16 +51,20 @@ public struct IntentTabBar: View {
 
     /// - Parameters:
     ///   - selection: the lit tab, or nil when none is (e.g. a full-screen flow).
+    ///   - spotlit: a tab the navigation tour is pointing at, drawn at full brightness
+    ///     like the selected one so it reads inside the spotlight.
     ///   - startTitle / startSystemImage: "Start" + play by default; "Close" + xmark
     ///     while the workout picker is open.
     public init(
         selection: Tab?,
+        spotlit: Tab? = nil,
         startTitle: String = "Start",
         startSystemImage: String = "play.fill",
         onSelect: @escaping (Tab) -> Void = { _ in },
         onStart: @escaping () -> Void = {}
     ) {
         self.selection = selection
+        self.spotlit = spotlit
         self.startTitle = startTitle
         self.startSystemImage = startSystemImage
         self.onSelect = onSelect
@@ -101,6 +106,7 @@ public struct IntentTabBar: View {
 
     private func tab(_ tab: Tab) -> some View {
         let active = tab == selection
+        let lit = active || tab == spotlit
         return Button { onSelect(tab) } label: {
             VStack(spacing: 4) {
                 Image(systemName: tab.systemImage)
@@ -112,7 +118,7 @@ public struct IntentTabBar: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: IntentMetrics.tabBarHeight)
-            .foregroundStyle(active ? Color.intent.foreground : Color.intent.mutedForeground)
+            .foregroundStyle(lit ? Color.intent.foreground : Color.intent.mutedForeground)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

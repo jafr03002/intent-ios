@@ -25,7 +25,7 @@ public enum SettingsLogic {
         let w = weight.isEmpty ? nil : JS.parseFloat(weight)
         let a = age.isEmpty ? nil : JS.parseInt(age)
         return ProfilePatch(
-            name: name.isEmpty ? nil : name,
+            name: InputRule.normalizedName(name),
             weight: w.flatMap { $0.isFinite ? $0 : nil },
             weightUnit: weightUnit,
             age: a.flatMap { $0.isFinite ? Int($0) : nil }
@@ -33,8 +33,8 @@ public enum SettingsLogic {
     }
 
     /// The age/weight errors the page shows under the fields; Save is off while any is set.
-    public static func profileErrors(age: String, weight: String) -> (age: String?, weight: String?) {
-        (FieldLimits.rangeError(age, FieldLimits.age), FieldLimits.rangeError(weight, FieldLimits.weight))
+    public static func profileErrors(age: String, weight: String, weightUnit: String = "kg") -> (age: String?, weight: String?) {
+        (FieldLimits.ageError(age), FieldLimits.rangeError(weight, FieldLimits.weight(unit: weightUnit)))
     }
 
     /// A program as the colours section sees it.

@@ -15,7 +15,9 @@ struct LiveFirstCheckinService: FirstCheckinService {
     func load() async throws -> FirstCheckinContext {
         let status = try await client.api.getFirstCheckInStatus().ok.body.json
         guard let form = status.formContext else { throw Failure(message: "Not in calibration") }
-        return Self.context(form)
+        // Post-session notes: the note left on each first-week session's finish screen.
+        let notes = status.sessions.filter { !($0.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
+        return Self.context(form, postSessionNotes: notes)
     }
 
     func submit(_ s: FirstCheckinSubmission, context: FirstCheckinContext) async throws -> FirstCheckinOutcome {
@@ -50,7 +52,7 @@ struct LiveFirstCheckinService: FirstCheckinService {
 
     // MARK: Mapping
 
-    static func context(_ f: IntentSchemas.FirstCheckInFormContext) -> FirstCheckinContext {
+    static func context(_ f: IntentSchemas.FirstCheckInFormContext, postSessionNotes: Int = 0) -> FirstCheckinContext {
         FirstCheckinContext(
             programDays: f.programDays.map {
                 .init(dayNumber: $0.dayNumber, label: $0.label ?? "Day \($0.dayNumber)",
@@ -65,7 +67,7 @@ struct LiveFirstCheckinService: FirstCheckinService {
                             weighIns: f.measured.weighIns, nutritionDaysLogged: f.measured.nutritionDaysLogged,
                             averageCalories: f.measured.averageCalories, calorieTarget: f.measured.calorieTarget,
                             loggedSessions: f.measured.loggedSessions, plannedSessions: f.measured.plannedSessions,
-                            missedDays: f.measured.missedDays)
+                            missedDays: f.measured.missedDays, postSessionNotes: postSessionNotes)
         )
     }
 

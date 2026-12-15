@@ -51,7 +51,8 @@ final class FirstCheckinModel {
 
     init(service: any FirstCheckinService) { self.service = service }
 
-    var steps: [FirstCheckinStep] { FirstCheckinFlow.steps(illOrInjured: answers.illOrInjured) }
+    var steps: [FirstCheckinStep] { FirstCheckinFlow.steps }
+    var progress: Double { FirstCheckinFlow.progress(step: safeStep) }
     var safeStep: Int { FirstCheckinFlow.clampedStep(step, count: steps.count) }
     var currentStep: FirstCheckinStep { steps[safeStep] }
     var isLastStep: Bool { safeStep == steps.count - 1 }

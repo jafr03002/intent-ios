@@ -17,6 +17,12 @@ final class AppServices {
     let api: IntentAPIClient
     let isMock: Bool
     let mockScenario: String
+    /// LEGAL-1a: set when consent is withdrawn (Settings); the root then shows the
+    /// accept + health-check screens again before the tabs.
+    var needsLegalAcceptance = false
+
+    /// The live instance, for the API client's consent callback (made before `self`).
+    private static weak var current: AppServices?
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         let auth = AuthSession(instance: .production)
@@ -31,7 +37,11 @@ final class AppServices {
             api = IntentAPIClient(environment: .production, transport: FixtureTransport(scenario: mockScenario))
         } else {
             // Ask Clerk per request: it caches the token (60s lifetime) and refreshes it.
-            api = IntentAPIClient(environment: .production, tokenProvider: auth.tokenProvider)
+            // A 403 consent_required anywhere (consent withdrawn on the web, new texts)
+            // brings the accept screen back at once instead of a generic error.
+            api = IntentAPIClient(environment: .production, tokenProvider: auth.tokenProvider,
+                                  onConsentRequired: { await MainActor.run { AppServices.current?.needsLegalAcceptance = true } })
         }
+        Self.current = self
     }
 }

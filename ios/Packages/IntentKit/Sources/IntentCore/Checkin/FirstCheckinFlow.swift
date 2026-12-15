@@ -1,42 +1,31 @@
 import Foundation
 
-// The first check-in: the check-in at the end of the client's first
-// week (from day 7), asked in onboarding's one-question-per-screen form. The questions are the
-// "Evidence you get" list of api-server's ai-skills/i-first-check-in-engine.md;
-// the measured half (weigh-ins, nutrition logs, missed days) is shown, not asked.
-// The server contract is FirstCheckInInput / FirstCheckInStatus.formContext.
+// The first check-in: the check-in at the end of the client's first week (from
+// day 7), in onboarding's one-question-per-screen form. It opens on what the week
+// measured (shown, not asked) and asks seven questions from api-server's
+// ai-skills/i-first-check-in-engine.md "Evidence you get" list.
+//
+// Dec 2026 review (Jakob): ill/injured, pain, problem exercises and meal order are
+// no longer asked - the session notes and finish-screen answers already carry pain
+// and equipment, and week one shouldn't feel like an interrogation. The server
+// contract (FirstCheckInInput) still has those fields; they go out as "not asked".
 //
 // A yes/no question with a follow-up reveals it on the same screen once the
 // answer that needs it is picked, as onboarding does with injuries.
 
 public enum FirstCheckinStep: String, CaseIterable, Sendable {
-    case week, ill, pain, problemExercises, technique, trainingDays, sessionLength
-    case mealSchedule, foodPreferences, trackingEase, hunger, notes
+    case week, technique, trainingDays, sessionLength, foodPreferences, trackingEase, hunger, notes
 }
 
-/// Why an exercise didn't work (CalibrationProblemExercise.reason).
+/// Why an exercise didn't work (FirstCheckInProblemExercise.reason). No longer
+/// asked, kept so the submission type still maps onto the server's input.
 public enum ProblemReason: String, CaseIterable, Sendable {
     case noEquipment = "no_equipment"
     case noSetup = "no_setup"
     case didntFeelRight = "didnt_feel_right"
-
-    public var label: String {
-        switch self {
-        case .noEquipment: "No equipment"
-        case .noSetup: "Couldn't find a setup"
-        case .didntFeelRight: "Didn't feel right"
-        }
-    }
 }
 
-/// An exercise as the program names it - the engine swaps by exact name.
-public struct ProgramExerciseRef: Hashable, Sendable {
-    public var dayNumber: Int
-    public var name: String
-    public init(dayNumber: Int, name: String) { self.dayNumber = dayNumber; self.name = name }
-}
-
-// MARK: - What the form draws from (CalibrationFormContext)
+// MARK: - What the form draws from (FirstCheckInFormContext)
 
 public struct FirstCheckinContext: Sendable, Equatable {
     public struct ProgramDay: Sendable, Equatable {
@@ -79,13 +68,16 @@ public struct FirstCheckinContext: Sendable, Equatable {
         public var loggedSessions: Int
         public var plannedSessions: Int
         public var missedDays: [String]
+        /// Notes the client left after their first-week sessions (status.sessions[].note).
+        public var postSessionNotes: Int
         public init(averageWeight: Double?, weightUnit: String, weighIns: Int, nutritionDaysLogged: Int,
                     averageCalories: Int?, calorieTarget: Int?, loggedSessions: Int, plannedSessions: Int,
-                    missedDays: [String]) {
+                    missedDays: [String], postSessionNotes: Int = 0) {
             self.averageWeight = averageWeight; self.weightUnit = weightUnit; self.weighIns = weighIns
             self.nutritionDaysLogged = nutritionDaysLogged; self.averageCalories = averageCalories
             self.calorieTarget = calorieTarget; self.loggedSessions = loggedSessions
             self.plannedSessions = plannedSessions; self.missedDays = missedDays
+            self.postSessionNotes = postSessionNotes
         }
     }
 
@@ -108,14 +100,6 @@ public struct FirstCheckinContext: Sendable, Equatable {
 
 /// Everything the form collects. nil / 0 = not answered yet.
 public struct FirstCheckinAnswers: Sendable, Equatable {
-    public var illOrInjured: Bool?
-
-    public var hadPain: Bool?
-    public var painDescription = ""
-
-    /// Exercise -> reason; a picked exercise with no reason yet maps to nil.
-    public var problems: [ProgramExerciseRef: ProblemReason?] = [:]
-
     public var techniqueConfidence = 0
 
     public var scheduleFits: Bool?
@@ -123,10 +107,6 @@ public struct FirstCheckinAnswers: Sendable, Equatable {
 
     public var sessionLengthFits: Bool?
     public var minutesToCut = 0
-
-    public var nutritionFitsSchedule: Bool?
-    /// mealIndex values in the order tapped; complete once every meal has a place.
-    public var mealOrder: [Int] = []
 
     public var hasNutritionPreferences: Bool?
     public var nutritionPreferences = ""
@@ -137,8 +117,8 @@ public struct FirstCheckinAnswers: Sendable, Equatable {
 
     public init() {}
 
-    /// Starting values the context gives: today's weekdays pre-picked, the slider
-    /// at its first notch.
+    /// Starting values the context gives: today's weekdays pre-picked, the cut
+    /// slider at its first notch.
     public init(context: FirstCheckinContext) {
         self.init()
         trainingWeekdays = context.trainingWeekdays ?? []
@@ -178,36 +158,66 @@ public struct FirstCheckinSubmission: Sendable, Equatable {
     }
 }
 
+/// A 1-5 answer on the level slider: a name and a line saying what it means in a
+/// real week for every stop.
+public struct FirstCheckinLevelScale: Sendable, Equatable {
+    public let labels: [String]
+    public let hints: [String]
+    public var lowEnd: String { labels.first ?? "" }
+    public var highEnd: String { labels.last ?? "" }
+
+    /// `value` 1...5; nil while unanswered or out of range.
+    public func label(_ value: Int) -> String? { labels.indices.contains(value - 1) ? labels[value - 1] : nil }
+    public func hint(_ value: Int) -> String? { hints.indices.contains(value - 1) ? hints[value - 1] : nil }
+}
+
 // MARK: - Flow
 
 public enum FirstCheckinFlow {
-    public static let confidenceLabels = ["Lost", "Unsure", "Getting there", "Confident", "Dialled in"]
-    public static let trackingLabels = ["Very hard", "Hard", "OK", "Easy", "Very easy"]
-    public static let hungerLabels = CheckinFlow.hungerLabels
+    public static let steps = FirstCheckinStep.allCases
 
-    /// Ill or injured ends the form: calibration pauses and nothing else is weighed.
-    public static func steps(illOrInjured: Bool?) -> [FirstCheckinStep] {
-        illOrInjured == true ? [.week, .ill] : FirstCheckinStep.allCases
-    }
+    public static let technique = FirstCheckinLevelScale(
+        labels: ["Lost", "Unsure", "Getting there", "Confident", "Dialled in"],
+        hints: ["Most lifts felt new and I'm not sure I'm doing them right.",
+                "I can do the lifts, but I'm not sure my form is right.",
+                "Most lifts feel OK. A couple still need work.",
+                "I know how each lift should feel.",
+                "My form feels solid on every lift."])
+
+    public static let tracking = FirstCheckinLevelScale(
+        labels: ["Very hard", "Hard", "OK", "Easy", "Very easy"],
+        hints: ["Logging took more time than I had.",
+                "I skipped meals because logging was a hassle.",
+                "Doable, but it took some effort.",
+                "It fit into my day without much thought.",
+                "I barely noticed doing it."])
+
+    /// The weekly check-in's hunger words, with "Hearty" for the top end here.
+    public static let hunger = FirstCheckinLevelScale(
+        labels: ["None", "Low", "Normal", "High", "Hearty"],
+        hints: ["I rarely felt like eating.",
+                "A smaller appetite than usual.",
+                "Hungry at meals, fine in between.",
+                "Often hungry between meals.",
+                "Hungry most of the day."])
 
     public static func clampedStep(_ step: Int, count: Int) -> Int { min(max(step, 0), count - 1) }
 
-    /// Whether Continue (or Submit) is enabled on a step.
+    /// 0 on the opener, 1 on the last question: drives the progress bar and the
+    /// dawn wash, as onboarding's form does.
+    public static func progress(step: Int) -> Double {
+        guard steps.count > 1 else { return 1 }
+        return Double(clampedStep(step, count: steps.count)) / Double(steps.count - 1)
+    }
+
+    /// Whether Continue (or Send) is enabled on a step.
     public static func canAdvance(_ step: FirstCheckinStep, _ a: FirstCheckinAnswers, context: FirstCheckinContext) -> Bool {
         switch step {
         case .week, .notes: true
-        case .ill: a.illOrInjured != nil
-        case .pain: a.hadPain == false || (a.hadPain == true && !a.painDescription.trimmed.isEmpty)
-        // Picking nothing means nothing was a problem; each pick needs its reason.
-        case .problemExercises: a.problems.values.allSatisfy { $0 != nil }
         case .technique: a.techniqueConfidence > 0
         case .trainingDays:
             a.scheduleFits == true || (a.scheduleFits == false && trainingDayRange.contains(a.trainingWeekdays.count))
         case .sessionLength: a.sessionLengthFits != nil
-        case .mealSchedule:
-            a.nutritionFitsSchedule == true
-                || (a.nutritionFitsSchedule == false && a.mealOrder.count == context.meals.count
-                    && mealOrderProblem(a.mealOrder, context.meals) == nil)
         case .foodPreferences:
             a.hasNutritionPreferences == false
                 || (a.hasNutritionPreferences == true && !a.nutritionPreferences.trimmed.isEmpty)
@@ -216,28 +226,20 @@ public enum FirstCheckinFlow {
         }
     }
 
+    /// Questions no longer asked go out as "not asked": not ill, no pain, no
+    /// problem exercises, meals unchanged.
     public static func submission(_ a: FirstCheckinAnswers) -> FirstCheckinSubmission {
-        if a.illOrInjured == true {
-            return FirstCheckinSubmission(illOrInjured: true, painDescription: nil, problemExercises: [],
-                                          techniqueConfidence: nil, scheduleFits: nil, trainingWeekdays: nil,
-                                          sessionLengthFits: nil, minutesToCut: nil, nutritionFitsSchedule: nil,
-                                          mealOrder: nil, hasNutritionPreferences: nil, nutritionPreferences: nil,
-                                          trackingEase: nil, hunger: nil, notes: nullIfBlank(a.notes))
-        }
-        let problems = a.problems
-            .compactMap { ref, reason in reason.map { (dayNumber: ref.dayNumber, exercise: ref.name, reason: $0) } }
-            .sorted { ($0.dayNumber, $0.exercise) < ($1.dayNumber, $1.exercise) }
-        return FirstCheckinSubmission(
+        FirstCheckinSubmission(
             illOrInjured: false,
-            painDescription: a.hadPain == true ? nullIfBlank(a.painDescription) : nil,
-            problemExercises: problems,
+            painDescription: nil,
+            problemExercises: [],
             techniqueConfidence: a.techniqueConfidence > 0 ? a.techniqueConfidence : nil,
             scheduleFits: a.scheduleFits,
             trainingWeekdays: a.scheduleFits == false ? sortedWeekdays(a.trainingWeekdays) : nil,
             sessionLengthFits: a.sessionLengthFits,
             minutesToCut: a.sessionLengthFits == false ? a.minutesToCut : nil,
-            nutritionFitsSchedule: a.nutritionFitsSchedule,
-            mealOrder: a.nutritionFitsSchedule == false ? a.mealOrder : nil,
+            nutritionFitsSchedule: nil,
+            mealOrder: nil,
             hasNutritionPreferences: a.hasNutritionPreferences,
             nutritionPreferences: a.hasNutritionPreferences == true ? nullIfBlank(a.nutritionPreferences) : nil,
             trackingEase: a.trackingEase > 0 ? a.trackingEase : nil,
@@ -246,13 +248,11 @@ public enum FirstCheckinFlow {
         )
     }
 
-    // MARK: Problem exercises
+    // MARK: Opener
 
-    public static func toggleProblem(_ ref: ProgramExerciseRef, in problems: [ProgramExerciseRef: ProblemReason?])
-        -> [ProgramExerciseRef: ProblemReason?] {
-        var next = problems
-        if next.keys.contains(ref) { next.removeValue(forKey: ref) } else { next[ref] = .some(nil) }
-        return next
+    /// The letter sentence on the opener; nothing about sessions when none were logged.
+    public static func openerSessions(_ m: FirstCheckinContext.Measured) -> (logged: Int, planned: Int)? {
+        m.loggedSessions > 0 && m.plannedSessions > 0 ? (m.loggedSessions, m.plannedSessions) : nil
     }
 
     // MARK: Training days
@@ -278,7 +278,7 @@ public enum FirstCheckinFlow {
         let n = picked.count
         if n < trainingDayRange.lowerBound { return "Pick at least two days." }
         if programDays > 0 && n != programDays {
-            return "Your program has \(programDays) sessions. I'll rebuild it around \(n) days, keeping it as close as I can."
+            return "I'll rebuild your \(programDays) sessions around \(n) days, keeping it as close as I can."
         }
         let rest = OnboardingOptions.weekdays.map(\.value).filter { !picked.contains($0) }
         return "Rest on " + PresentationDeck.joinWithAnd(rest.map(weekdayLabel)) + "."
@@ -293,23 +293,6 @@ public enum FirstCheckinFlow {
     public static func cutLine(_ length: FirstCheckinContext.SessionLength, cut: Int) -> String {
         guard let average = length.averageMinutes else { return "Every session gets about \(cut) minutes shorter." }
         return "Sessions go from about \(average) to \(max(average - cut, 0)) minutes."
-    }
-
-    // MARK: Meal order
-
-    /// Tap the meals in the order you eat them. Tapping a placed meal takes it and
-    /// every meal after it back out, so numbers already shown never shift.
-    public static func toggleMeal(_ index: Int, in order: [Int]) -> [Int] {
-        if let i = order.firstIndex(of: index) { return Array(order[..<i]) }
-        return order + [index]
-    }
-
-    /// Why an order can't be accepted, or nil when it can: the pre-workout meal can't
-    /// be the last meal (the server answers 400 too).
-    public static func mealOrderProblem(_ order: [Int], _ meals: [FirstCheckinContext.Meal]) -> String? {
-        guard let pre = meals.first(where: \.preWorkout), order.last == pre.mealIndex,
-              order.count == meals.count else { return nil }
-        return "\(pre.label) fuels your session, so it can't be your last meal."
     }
 
     public static func nullIfBlank(_ s: String) -> String? { s.trimmed.isEmpty ? nil : s.trimmed }

@@ -82,13 +82,11 @@ enum DebugScreen: String, CaseIterable {
     case checkinLocked = "checkin-locked"
     // [first-checkin] the check-in after week one (the "first-checkin" fixture scenarios)
     case firstCheckin = "first-checkin"
-    case firstCheckinIll = "first-checkin-ill"
-    case firstCheckinPain = "first-checkin-pain"
-    case firstCheckinProblems = "first-checkin-problems"
     case firstCheckinTechnique = "first-checkin-technique"
+    /// Technique before the slider is touched: label prompt, Continue disabled.
+    case firstCheckinBlank = "first-checkin-blank"
     case firstCheckinDays = "first-checkin-days"
     case firstCheckinLength = "first-checkin-length"
-    case firstCheckinMeals = "first-checkin-meals"
     case firstCheckinFood = "first-checkin-food"
     case firstCheckinTracking = "first-checkin-tracking"
     case firstCheckinHunger = "first-checkin-hunger"
@@ -120,11 +118,22 @@ enum DebugScreen: String, CaseIterable {
     case nutritionLogged = "nutrition-logged"
     case nutritionCustom = "nutrition-custom"
     case nutritionToast = "nutrition-toast"
+    case nutritionToastLimit = "nutrition-toast-limit"
     case nutritionCalendar = "nutrition-calendar"
     case settingsColors = "settings-colors"
     case settingsBottom = "settings-bottom"
     case settingsDelete = "settings-delete"
     case settingsMode = "settings-mode"
+    case settingsPrivacy = "settings-privacy"
+    // [notifications] FEAT-4: Settings' Notifications section, and the start-day ask.
+    case settingsNotifications = "settings-notifications"
+    case reminderAsk = "reminder-ask"
+
+    // [legal] LEGAL-1a: before you start, the health check (Yes on the question, so the
+    // follow-up shows), the doctor screen (Yes on both, so the no-deficit line shows)
+    case legalAccept = "legal-accept"
+    case legalScreening = "legal-screening"
+    case legalClearance = "legal-clearance"
 
     // [design] Sessions styleguide, split so each part fits one screenshot.
     case styleguide

@@ -9,7 +9,8 @@ import Observation
 @MainActor
 @Observable
 final class OnboardingModel {
-    enum Phase: Equatable { case form, generating, presentation, commitment }
+    /// `reminders`: FEAT-4's reminder ask, after the start day is saved.
+    enum Phase: Equatable { case form, legal, generating, presentation, commitment, reminders }
     enum FinishAction { case generate, later }
 
     var form = OnboardingForm()
@@ -33,6 +34,9 @@ final class OnboardingModel {
     private(set) var createErrorDetail: String?
     private(set) var updateError = false
     private(set) var commitPending = false
+    /// Set while the accept + health-check screens (LEGAL-1a) sit between saving the
+    /// profile and generating: whether the user asked to build the program now.
+    private(set) var legalThenGenerate = false
     var commitError: String?
 
     let job: OnboardingProgramJob
@@ -137,7 +141,7 @@ final class OnboardingModel {
     private var profileInput: Components.Schemas.UserProfileInput {
         let f = form
         return .init(
-            name: f.name.isEmpty ? nil : f.name,
+            name: InputRule.normalizedName(f.name),
             mode: f.mode,
             goal: f.goal,
             experience: f.experience,
@@ -169,9 +173,10 @@ final class OnboardingModel {
         createError = false
         createErrorDetail = nil
         do {
+            var saved: Components.Schemas.UserProfile?
             do {
                 switch try await api.createProfile(body: .json(profileInput)) {
-                case .created: break
+                case .created(let ok): saved = try? ok.body.json
                 case .undocumented(let code, let payload):
                     throw await IntentAPIError.undocumented(statusCode: code, payload)
                 }
@@ -185,6 +190,36 @@ final class OnboardingModel {
                 throw error
             }
             createPending = false
+            // LEGAL-1a: no program (and no AI call) before the terms, the consents and
+            // the health check. The profile is already saved, so someone who leaves to
+            // see their doctor meets the same screens (AppRootView) next time.
+            if !LegalTexts.hasCurrentConsent(version: saved?.legalVersion, acceptedAt: saved?.legalAcceptedAt) {
+                legalThenGenerate = generateNow
+                phase = .legal
+                return
+            }
+            await afterLegal(generateNow: generateNow)
+        } catch {
+            appLog.error("onboarding finish failed: \(String(describing: error), privacy: .public)")
+            createPending = false
+            phase = .form
+            finishAction = nil
+        }
+    }
+
+    /// The accept + health-check screens saved: carry on where finish() left off.
+    func legalAccepted() async {
+        await afterLegal(generateNow: legalThenGenerate)
+    }
+
+    /// Back from the first legal screen: to the review step, profile already saved.
+    func leaveLegal() {
+        phase = .form
+        finishAction = nil
+    }
+
+    private func afterLegal(generateNow: Bool) async {
+        do {
             if form.mode == "ai" && generateNow {
                 phase = .generating
                 let result = try await job.run(nil)
@@ -264,8 +299,21 @@ final class OnboardingModel {
             commitError = "Couldn't save your start date. Please try again."
             return
         }
-        onFinished()
+        // FEAT-4: the start day is the moment to offer reminders (once, and only
+        // while iOS has no answer yet).
+        if await Reminders.shared.shouldAsk(.startDay) {
+            committedStartDate = startDate
+            phase = .reminders
+        } else {
+            onFinished()
+        }
     }
+
+    /// The start day just saved, for the reminder ask's "You start on Thursday".
+    private(set) var committedStartDate: Date?
+
+    /// The reminder ask answered: into the app.
+    func finishAfterReminders() { onFinished() }
 }
 
 /// What the "Tweak something" sheet sends back (SatisfactionGate's ProgramFeedback).

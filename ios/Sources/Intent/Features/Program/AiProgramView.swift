@@ -15,7 +15,8 @@ struct AiProgramView: View {
 
     /// `startDay` follows the deck's "Yes, let's go" when the new program has no start
     /// date yet (generated later, after onboarding), as it does in onboarding.
-    private enum Phase { case idle, generating, presentation, startDay }
+    /// `reminders`: FEAT-4's reminder ask, right after that start day is saved.
+    private enum Phase { case idle, generating, presentation, startDay, reminders }
 
     @State private var program: Program?
     @State private var loading = true
@@ -30,6 +31,7 @@ struct AiProgramView: View {
     @State private var didStart = false
     @State private var savingStartDate = false
     @State private var startDateError: String?
+    @State private var reminderStartDate: Date?
 
     private var isAiModeActive: Bool { profile?.isIndependent != true }
     private var aiProfileReady: Bool { profile?.aiProfileReady ?? false }
@@ -45,6 +47,9 @@ struct AiProgramView: View {
     @ViewBuilder private var content: some View {
         if phase == .generating {
             OnboardingGeneratingView()
+        } else if phase == .reminders, let reminderStartDate {
+            ReminderAskView(startDate: reminderStartDate) { phase = .idle }
+                .hidesIntentTabBar()
         } else if phase == .startDay, let freshProgram {
             // Onboarding's start-day screen, reused rather than copied.
             OnboardingCommitmentView(program: freshProgram, isSaving: savingStartDate, error: startDateError) { date in
@@ -110,6 +115,7 @@ struct AiProgramView: View {
                         }
                     }
                 }
+                .modifier(ProgramTourScroll(proxy: proxy))
             }
         } else {
             IntentPage { emptyState }
@@ -240,7 +246,12 @@ struct AiProgramView: View {
             return
         }
         await loadProgram()
-        phase = .idle
+        if await Reminders.shared.shouldAsk(.startDay) {
+            reminderStartDate = date
+            phase = .reminders
+        } else {
+            phase = .idle
+        }
     }
 
     private func regenerate(_ feedback: ProgramFeedbackDraft) async {

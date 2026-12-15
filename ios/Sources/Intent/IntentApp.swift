@@ -16,7 +16,11 @@ struct IntentApp: App {
         // launch runs, instead of on the first dashboard frame.
         WashRenderer.prewarm()
         IntentDesign.registerFonts()
-        _services = State(initialValue: AppServices())
+        let services = AppServices()
+        _services = State(initialValue: services)
+        Subscriptions.configure(isMock: services.isMock)
+        // FEAT-4: before launch ends, so a tap that cold-launched the app is delivered.
+        Reminders.shared.install()
         appLog.info("Intent launched, screen=\(screen.rawValue, privacy: .public)")
     }
 

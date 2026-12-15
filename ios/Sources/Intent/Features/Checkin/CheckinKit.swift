@@ -1,3 +1,4 @@
+import IntentCore
 import IntentDesign
 import SwiftUI
 
@@ -131,23 +132,36 @@ struct CheckinChoiceCard: View {
 struct CheckinTextArea: View {
     @Binding var text: String
     let placeholder: String
+    /// The first check-in follows onboarding's fields: a cyan ring and caret while
+    /// typing (the coach listening). The weekly check-in keeps its white ring.
+    var cyanFocus = false
+    var lines = 4
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField("", text: $text,
-                  prompt: Text(placeholder).foregroundStyle(Color.intent.mutedForeground.opacity(0.6)),
-                  axis: .vertical)
-            .font(.intent(16))
-            .lineLimit(4, reservesSpace: true)
-            .focused($focused)
-            .tint(Color.intent.foreground)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
-            .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-            .overlay {
-                RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
-                    .strokeBorder(Color.intent.foreground.opacity(focused ? 0.4 : 0), lineWidth: 1)
-            }
+        VStack(alignment: .trailing, spacing: 6) {
+            TextField("", text: $text,
+                      prompt: Text(placeholder).foregroundStyle(Color.intent.mutedForeground.opacity(0.6)),
+                      axis: .vertical)
+                .font(.intent(16))
+                .lineLimit(lines, reservesSpace: true)
+                .inputRule($text, .text(max: FieldLimits.maxCheckinText))
+                .focused($focused)
+                .tint(cyanFocus ? Color.intent.sessionsCyan : Color.intent.foreground)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
+                .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
+                .overlay {
+                    RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
+                        .strokeBorder(ringColor, lineWidth: cyanFocus ? 1.5 : 1)
+                }
+            IntentCharacterCount(text, max: FieldLimits.maxCheckinText).padding(.trailing, 12)
+        }
+    }
+
+    private var ringColor: Color {
+        guard focused else { return .clear }
+        return cyanFocus ? Color.intent.sessionsCyan.opacity(0.75) : Color.intent.foreground.opacity(0.4)
     }
 }
 

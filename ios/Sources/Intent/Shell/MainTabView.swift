@@ -13,6 +13,8 @@ import SwiftUI
 /// NavigationStacks, so bottom buttons (onboarding's Continue, docks, the last row of
 /// a page) ended up under the bar. A real frame boundary can't be missed.
 struct MainTabView: View {
+    @Environment(AppServices.self) private var services
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab: IntentTabBar.Tab
     @State private var showStart = false
     @State private var launcher: WorkoutLauncher
@@ -48,12 +50,26 @@ struct MainTabView: View {
             if !hideTabBar {
                 IntentTabBar(
                     selection: showStart ? nil : (launcher.route != nil ? .program : tab),
+                    spotlit: tour.spotlitTab,
                     startTitle: live ? " " : (showStart ? "Close" : "Start"),
                     startSystemImage: live ? "dumbbell.fill" : (showStart ? "xmark" : "play.fill"),
-                    onSelect: { tab = $0; showStart = false; launcher.closeLog() },
-                    onStart: { launcher.handleStart(pickerOpen: $showStart) }
+                    onSelect: { next in
+                        // Leaving a paused tour detour (Progress) for another tab: its
+                        // step can't come back, so the tour ends instead of hiding forever.
+                        if next != tab { tour.endIfPausedDetour() }
+                        tab = next; showStart = false; launcher.closeLog()
+                    },
+                    onStart: {
+                        tour.endIfPausedDetour()
+                        launcher.handleStart(pickerOpen: $showStart)
+                    }
                 )
-                .overlay { LiveStartDiscOverlay(launcher: launcher) { launcher.handleStart(pickerOpen: $showStart) } }
+                .overlay {
+                    LiveStartDiscOverlay(launcher: launcher) {
+                        tour.endIfPausedDetour()
+                        launcher.handleStart(pickerOpen: $showStart)
+                    }
+                }
             }
         }
         .background(Color.intent.background.ignoresSafeArea())
@@ -61,12 +77,26 @@ struct MainTabView: View {
         // The first-visit tour sits over content AND tab bar so it can spotlight both.
         .modifier(DashboardTourHost(controller: tour, onHandOff: handOff))
         .environment(tour)
-        .onChange(of: tour.replayRequested) { _, requested in
-            // Settings' "Replay tour": back to Home, where the dashboard presents it.
-            guard requested else { return }
+        .onChange(of: tour.replayToken) { _, _ in
+            // Settings' "Replay tour" (every tap, even if an earlier one is still
+            // pending): back to Home, where the dashboard presents it from step 0.
             selectTab(.home)
         }
         .workoutLauncherChrome(launcher, selectTab: { tab = $0; showStart = false })
+        // FEAT-4: a tapped reminder. Training opens the session picker on Home (unless a
+        // session is already running); a check-in reminder lands on Home's banner.
+        .onChange(of: Reminders.shared.pendingRoute, initial: true) { _, route in
+            guard let route else { return }
+            Reminders.shared.pendingRoute = nil
+            tour.endIfPausedDetour()
+            selectTab(.home)
+            if route == "start", launcher.active == nil { showStart = true }
+        }
+        // FEAT-4: back from the background, a session logged meanwhile (on the web, or
+        // before the app was closed) cancels that day's reminder without a Home visit.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await Reminders.shared.refreshSessions(services.api.api) } }
+        }
     }
 
     /// A tab-bar tap's switch (also closes an open logger), for the tour's hand-offs
@@ -77,7 +107,8 @@ struct MainTabView: View {
         launcher.closeLog()
     }
 
-    /// The user tapped the highlighted tab or Start disc to leave the tour.
+    /// The user tapped the highlighted tab or Start disc: the chapter ends there (the
+    /// next one, if any, starts when that tab's screen is up).
     private func handOff(_ step: TourStep) {
         if let target = DashboardTourController.tab(forHandOff: step) {
             selectTab(target)

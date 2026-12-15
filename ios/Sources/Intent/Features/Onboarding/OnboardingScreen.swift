@@ -59,6 +59,8 @@ struct OnboardingScreen: View {
         switch model.phase {
         case .form:
             OnboardingFormView(model: model)
+        case .legal:
+            LegalFlowView(onDone: { _ in Task { await model.legalAccepted() } }, onBack: { model.leaveLegal() })
         case .generating:
             OnboardingGeneratingView()
         case .presentation:
@@ -87,6 +89,8 @@ struct OnboardingScreen: View {
             } else {
                 OnboardingFormView(model: model)
             }
+        case .reminders:
+            ReminderAskView(startDate: model.committedStartDate ?? Date()) { model.finishAfterReminders() }
         }
     }
 }

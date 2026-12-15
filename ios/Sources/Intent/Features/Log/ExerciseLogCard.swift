@@ -151,11 +151,19 @@ struct LogNotesField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        VStack(alignment: .trailing, spacing: 6) {
+            field
+            IntentCharacterCount(draft, max: FieldLimits.maxWorkoutNote).padding(.trailing, 10)
+        }
+    }
+
+    private var field: some View {
         TextField("", text: $draft, prompt: Text(placeholder).foregroundStyle(Color.intent.mutedForeground.opacity(0.6)),
                   axis: .vertical)
             .lineLimit(lines)
             .font(.intent(13.5))
             .foregroundStyle(Color.intent.foreground)
+            .inputRule($draft, .text(max: FieldLimits.maxWorkoutNote))
             .focused($focused)
             .submitLabel(.done)
             .padding(.horizontal, 14)
@@ -419,6 +427,8 @@ struct LogNumberField: View {
                 Rectangle().fill(focused ? Color.intent.foreground.opacity(0.5) : .clear).frame(height: 1)
             }
             .accessibilityLabel(accessibilityLabel)
+            // Load: digits and one point, 4 digits (2000 kg). Reps: 2 digits (99).
+            .inputRule($text, decimal ? FieldLimits.loggedSetWeightRule : FieldLimits.loggedSetRepsRule)
             .onAppear { text = LogScreenRules.inputText(value) }
             .onChange(of: text) { _, new in
                 let parsed = parse(new)

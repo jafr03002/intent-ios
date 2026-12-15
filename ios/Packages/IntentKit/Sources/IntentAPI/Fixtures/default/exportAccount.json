@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "body": {
+    "exportedAt": "{{datetime:0}}",
+    "userId": "user_mock_alex",
+    "profile": {
+      "name": "Alex",
+      "mode": "ai",
+      "goal": "gain_weight",
+      "experience": "intermediate",
+      "age": 27,
+      "sex": "male",
+      "weight": 78.4,
+      "goalWeight": 84,
+      "weightUnit": "kg",
+      "activityLevel": "moderate",
+      "trainingDays": 4,
+      "restDays": [],
+      "equipment": [
+        "barbell",
+        "dumbbells",
+        "cables",
+        "machines"
+      ],
+      "priorityMuscles": [],
+      "injuries": null,
+      "injurySeverity": null,
+      "dailyCalorieTarget": null,
+      "dailyStepTarget": null,
+      "cardioDays": [],
+      "cardioMinutes": null,
+      "createdAt": "{{datetime:0}}"
+    },
+    "consents": {
+      "termsVersion": "1.1",
+      "acceptedAt": "{{datetime:0}}",
+      "healthCheckAt": "{{datetime:0}}",
+      "healthCheckYes": [],
+      "doctorClearedAt": null,
+      "caloriesKeptAtMaintenance": false
+    },
+    "programs": [],
+    "workouts": [],
+    "dailyTracking": [],
+    "bodyweight": [],
+    "meals": [],
+    "mealOrder": null,
+    "checkIns": [],
+    "firstCheckIns": [],
+    "calendarColours": [],
+    "subscription": null
+  }
+}

@@ -25,15 +25,18 @@ struct ProgramWeekView: View {
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @State private var openProgress = false
     @State private var didSetInitialDay = false
+    /// Nil outside the tab shell (standalone debug hosts): no tour then.
+    @Environment(DashboardTourController.self) private var tour: DashboardTourController?
 
     private var days: [ProgramDay] { program.days }
     private var day: ProgramDay? { days.indices.contains(activeDay) ? days[activeDay] : nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: IntentSpacing.section) {
-            header
+            header.id(ProgramTourScroll.topID)
             if let day {
                 hero(day)
+                    .tourAnchor(.programHero)
                     .id("hero-\(activeDay)")
                     .transition(.opacity.combined(with: .offset(y: 8)))
             }
@@ -49,6 +52,20 @@ struct ProgramWeekView: View {
             guard !didSetInitialDay else { return }
             didSetInitialDay = true
             activeDay = min(max(0, initialDay), max(0, days.count - 1))
+        }
+        // The tour's Program chapter, after Home handed off to this tab.
+        .task {
+            guard tour?.pendingChapter == .program else { return }
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled else { return }
+            tour?.presentPendingChapter(.program)
+        }
+        .onChange(of: tour?.actionToken ?? 0) { _, _ in handleTourAction() }
+        .onChange(of: openProgress) { _, open in
+            // Back from the Progress detour: the tour picks up where it paused.
+            guard !open, let tour, tour.driver.isPaused, tour.driver.currentStepID == "progressButton" else { return }
+            tour.driver.isPaused = false
+            tour.driver.advance()
         }
         .navigationDestination(isPresented: $openLog) { LogScreen() }
         .navigationDestination(isPresented: $openProgress) { ProgressScreen() }
@@ -74,6 +91,7 @@ struct ProgramWeekView: View {
             HStack(spacing: 8) {
                 // Progress lives here since Nutrition took its tab-bar slot.
                 IntentIconButton("Progress", systemImage: "chart.xyaxis.line") { openProgress = true }
+                    .tourAnchor(.progressButton)
                 if let onEdit {
                     IntentIconButton("Edit program", systemImage: "pencil", action: onEdit)
                 }
@@ -196,6 +214,7 @@ struct ProgramWeekView: View {
             }
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
+            .tourAnchor(.dayPills)
         }
     }
 
@@ -209,6 +228,22 @@ struct ProgramWeekView: View {
             }
             .id("roster-\(activeDay)")
             .transition(.opacity.combined(with: .offset(x: 10)))
+        }
+        .tourAnchor(.exerciseList)
+    }
+
+    // MARK: Tour
+
+    /// A tap the tour let through: the Progress button (it's opening: hide the tour
+    /// until the user comes back). The exercise list step uses whichever day is
+    /// already selected, so no day-pill tap is asked for.
+    private func handleTourAction() {
+        guard let tour, tour.chapter == .program else { return }
+        switch tour.lastActionStepID {
+        case "progressButton":
+            tour.driver.isPaused = true
+        default:
+            break
         }
     }
 
@@ -300,5 +335,28 @@ struct ProgramStartRowStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
                     .fill(configuration.isPressed ? Color.intent.accent : Color.intent.secondary)
             )
+    }
+}
+
+/// Scrolls the program page for the tour's Program chapter: down to the exercise
+/// roster for its step, back up to the hero (Start workout) and the Progress button
+/// after it. Applied by the two
+/// pages that host `ProgramWeekView` (they own the scroll view and its proxy).
+struct ProgramTourScroll: ViewModifier {
+    static let topID = "program-top"
+    let proxy: ScrollViewProxy
+    @Environment(DashboardTourController.self) private var tour: DashboardTourController?
+
+    func body(content: Content) -> some View {
+        content.onChange(of: tour?.chapter == .program ? tour?.driver.currentStepID : nil) { _, stepID in
+            guard let stepID else { return }
+            withAnimation(.easeInOut(duration: 0.45)) {
+                switch stepID {
+                case "exerciseList": proxy.scrollTo("program-roster", anchor: .bottom)
+                case "startWorkout", "progressButton", "programOverview": proxy.scrollTo(Self.topID, anchor: .top)
+                default: break
+                }
+            }
+        }
     }
 }

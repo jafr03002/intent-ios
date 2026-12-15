@@ -7,7 +7,53 @@
     "startDate": "{{date:-6}}",
     "dayOfProgram": 7,
     "opensOn": "{{date:0}}",
-    "sessions": [],
+    "sessions": [
+      {
+        "workoutLogId": 901,
+        "date": "{{date:-6}}",
+        "dayNumber": 1,
+        "dayLabel": "Upper A",
+        "note": "Bench felt heavy on the last set, shoulders fine.",
+        "exerciseNotes": [],
+        "feedback": {
+          "equipment": "yes",
+          "formConfidence": 3,
+          "pain": "none",
+          "painWhere": null,
+          "overallFeel": 4
+        }
+      },
+      {
+        "workoutLogId": 902,
+        "date": "{{date:-5}}",
+        "dayNumber": 2,
+        "dayLabel": "Lower A",
+        "note": "No leg press at my gym, did extra squats instead.",
+        "exerciseNotes": [],
+        "feedback": {
+          "equipment": "yes",
+          "formConfidence": 3,
+          "pain": "none",
+          "painWhere": null,
+          "overallFeel": 3
+        }
+      },
+      {
+        "workoutLogId": 903,
+        "date": "{{date:-3}}",
+        "dayNumber": 3,
+        "dayLabel": "Upper B",
+        "note": "Pendlay rows felt awkward, need to film my form.",
+        "exerciseNotes": [],
+        "feedback": {
+          "equipment": "yes",
+          "formConfidence": 3,
+          "pain": "none",
+          "painWhere": null,
+          "overallFeel": 4
+        }
+      }
+    ],
     "feedbackSummary": null,
     "latest": null,
     "formContext": {

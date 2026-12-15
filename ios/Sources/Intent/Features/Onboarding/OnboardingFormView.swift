@@ -145,7 +145,8 @@ struct OnboardingFormView: View {
     private var nameStep: some View {
         VStack(alignment: .leading, spacing: 0) {
             header("What should I call you?", "Optional. You can change it in Settings.")
-            OnboardingPillField(placeholder: "Your name", text: $model.form.name, maxLength: FieldLimits.maxProfileName)
+            OnboardingPillField(placeholder: "Your name", text: $model.form.name, maxLength: FieldLimits.maxProfileName,
+                                rule: .name(max: FieldLimits.maxProfileName))
         }
     }
 
@@ -156,7 +157,7 @@ struct OnboardingFormView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Age")
                     OnboardingPillField(placeholder: "e.g. 28", text: $model.form.age, invalid: model.form.ageError != nil,
-                                        keyboard: .numberPad)
+                                        keyboard: .numberPad, rule: .number(FieldLimits.age))
                     if let error = model.form.ageError { OnboardingErrorText(text: error) }
                 }
                 VStack(alignment: .leading, spacing: 0) {
@@ -311,19 +312,27 @@ struct OnboardingFormView: View {
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Injuries or limitations")
-                    TextField("", text: Binding(get: { model.form.injuries }, set: { model.form.setInjuries($0) }),
+                    TextField("", text: $model.form.injuries,
                               prompt: Text("e.g. bad lower back, knee pain").foregroundStyle(Color.intent.mutedForeground.opacity(0.6)),
                               axis: .vertical)
                         .lineLimit(3, reservesSpace: true)
                         .font(.intent(16))
                         .padding(.horizontal, 20).padding(.vertical, 16)
                         .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-                        .onChange(of: f.injuries) { _, text in injuryHold = !text.isEmpty }
+                        .inputRule($model.form.injuries, .text(max: FieldLimits.maxInjuries))
+                        .onChange(of: f.injuries) { _, text in
+                            injuryHold = !text.isEmpty
+                            // Clearing the injury text clears its severity too.
+                            if text.isEmpty { model.form.setInjuries("") }
+                        }
                         // Restarts on every keystroke, so the hold lifts only once typing pauses.
                         .task(id: f.injuries) {
                             try? await Task.sleep(for: Self.injuryHoldDelay)
                             if !Task.isCancelled { injuryHold = false }
                         }
+                    IntentCharacterCount(f.injuries, max: FieldLimits.maxInjuries)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.trailing, 12).padding(.top, 6)
                 }
                 if !f.injuries.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
@@ -366,13 +375,13 @@ struct OnboardingFormView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Calorie target")
                     OnboardingPillField(placeholder: "e.g. 2200", text: $model.form.dailyCalorieTarget,
-                                        invalid: f.calorieTargetError != nil, keyboard: .numberPad, suffix: "kcal / day")
+                                        invalid: f.calorieTargetError != nil, keyboard: .numberPad, suffix: "kcal / day", rule: .number(FieldLimits.dailyCalorieTarget))
                     if let e = f.calorieTargetError { OnboardingErrorText(text: e) }
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Step target")
                     OnboardingPillField(placeholder: "e.g. 8000", text: $model.form.dailyStepTarget,
-                                        invalid: f.stepTargetError != nil, keyboard: .numberPad, suffix: "steps / day")
+                                        invalid: f.stepTargetError != nil, keyboard: .numberPad, suffix: "steps / day", rule: .number(FieldLimits.dailyStepTarget))
                     if let e = f.stepTargetError { OnboardingErrorText(text: e) }
                 }
                 VStack(alignment: .leading, spacing: 0) {
@@ -386,7 +395,7 @@ struct OnboardingFormView: View {
                         HStack(spacing: 12) {
                             Text("Minutes each day:").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
                             OnboardingPillField(placeholder: "e.g. 25", text: $model.form.cardioMinutes,
-                                                invalid: f.cardioMinutesError != nil, keyboard: .numberPad, suffix: "min")
+                                                invalid: f.cardioMinutesError != nil, keyboard: .numberPad, suffix: "min", rule: .number(FieldLimits.cardioMinutes))
                                 .frame(width: 128)
                                 .disabled(!hasCardio)
                         }

@@ -56,7 +56,7 @@ public enum IndependentTargets {
         if JS.trim(goalWeight).isEmpty { return "Set a goal weight to continue." }
         let target = JS.parseFloat(goalWeight)
         if !target.isFinite { return "Enter a valid goal weight." }
-        if let outOfRange = FieldLimits.rangeError(goalWeight, FieldLimits.goalWeight) { return outOfRange }
+        if let outOfRange = FieldLimits.rangeError(goalWeight, FieldLimits.goalWeight(unit: unit)) { return outOfRange }
         guard let current = currentWeight, current.isFinite else { return nil }
         let c = JS.string(current), t = JS.string(target)
         if target == current {

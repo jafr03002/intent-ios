@@ -45,6 +45,27 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /account`.
     /// - Remark: Generated from `#/paths//account/delete(deleteAccount)`.
     func deleteAccount(_ input: Operations.DeleteAccount.Input) async throws -> Operations.DeleteAccount.Output
+    /// Every row the current user owns, as JSON (GDPR Art. 15/20)
+    ///
+    /// Same table list as DELETE /account. One key per table, each an array of that table's rows for this user, plus `exportedAt` and `userId`.
+    ///
+    ///
+    /// - Remark: HTTP `GET /account/export`.
+    /// - Remark: Generated from `#/paths//account/export/get(exportAccount)`.
+    func exportAccount(_ input: Operations.ExportAccount.Input) async throws -> Operations.ExportAccount.Output
+    /// Accept the terms, disclaimer and consents, and store the health screening (LEGAL-1a)
+    ///
+    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). A Yes on question 8 (pregnancy / recent birth) or 9 (eating disorder) sets noDeficit, which keeps the user at maintenance calories.
+    ///
+    ///
+    /// - Remark: HTTP `POST /profile/legal`.
+    /// - Remark: Generated from `#/paths//profile/legal/post(acceptLegal)`.
+    func acceptLegal(_ input: Operations.AcceptLegal.Input) async throws -> Operations.AcceptLegal.Output
+    /// Withdraw consent; AI features stop until the user accepts again
+    ///
+    /// - Remark: HTTP `DELETE /profile/legal`.
+    /// - Remark: Generated from `#/paths//profile/legal/delete(withdrawLegal)`.
+    func withdrawLegal(_ input: Operations.WithdrawLegal.Input) async throws -> Operations.WithdrawLegal.Output
     /// Get the user's current active program within their active mode's program lineage (Independent vs. AI)
     ///
     /// - Remark: HTTP `GET /programs/current`.
@@ -350,6 +371,39 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//account/delete(deleteAccount)`.
     public func deleteAccount() async throws -> Operations.DeleteAccount.Output {
         try await deleteAccount(Operations.DeleteAccount.Input())
+    }
+    /// Every row the current user owns, as JSON (GDPR Art. 15/20)
+    ///
+    /// Same table list as DELETE /account. One key per table, each an array of that table's rows for this user, plus `exportedAt` and `userId`.
+    ///
+    ///
+    /// - Remark: HTTP `GET /account/export`.
+    /// - Remark: Generated from `#/paths//account/export/get(exportAccount)`.
+    public func exportAccount(headers: Operations.ExportAccount.Input.Headers = .init()) async throws -> Operations.ExportAccount.Output {
+        try await exportAccount(Operations.ExportAccount.Input(headers: headers))
+    }
+    /// Accept the terms, disclaimer and consents, and store the health screening (LEGAL-1a)
+    ///
+    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). A Yes on question 8 (pregnancy / recent birth) or 9 (eating disorder) sets noDeficit, which keeps the user at maintenance calories.
+    ///
+    ///
+    /// - Remark: HTTP `POST /profile/legal`.
+    /// - Remark: Generated from `#/paths//profile/legal/post(acceptLegal)`.
+    public func acceptLegal(
+        headers: Operations.AcceptLegal.Input.Headers = .init(),
+        body: Operations.AcceptLegal.Input.Body
+    ) async throws -> Operations.AcceptLegal.Output {
+        try await acceptLegal(Operations.AcceptLegal.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Withdraw consent; AI features stop until the user accepts again
+    ///
+    /// - Remark: HTTP `DELETE /profile/legal`.
+    /// - Remark: Generated from `#/paths//profile/legal/delete(withdrawLegal)`.
+    public func withdrawLegal(headers: Operations.WithdrawLegal.Input.Headers = .init()) async throws -> Operations.WithdrawLegal.Output {
+        try await withdrawLegal(Operations.WithdrawLegal.Input(headers: headers))
     }
     /// Get the user's current active program within their active mode's program lineage (Independent vs. AI)
     ///

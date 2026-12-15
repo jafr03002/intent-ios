@@ -18,6 +18,21 @@ public import struct Foundation.Date
 extension Components {
     /// Types generated from the `#/components/schemas` section of the OpenAPI document.
     public enum Schemas {
+        /// - Remark: Generated from `#/components/schemas/ErrorMessage`.
+        public struct ErrorMessage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ErrorMessage/error`.
+            public var error: Swift.String
+            /// Creates a new `ErrorMessage`.
+            ///
+            /// - Parameters:
+            ///   - error:
+            public init(error: Swift.String) {
+                self.error = error
+            }
+            public enum CodingKeys: String, CodingKey {
+                case error
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/HealthStatus`.
         public struct HealthStatus: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/HealthStatus/status`.
@@ -100,6 +115,18 @@ extension Components {
             public var dashboardTourSeenAt: Swift.String?
             /// - Remark: Generated from `#/components/schemas/UserProfile/calendarTourSeenAt`.
             public var calendarTourSeenAt: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/UserProfile/legalVersion`.
+            public var legalVersion: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/UserProfile/legalAcceptedAt`.
+            public var legalAcceptedAt: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/UserProfile/healthScreeningAt`.
+            public var healthScreeningAt: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/UserProfile/healthScreeningYes`.
+            public var healthScreeningYes: [Swift.Int]?
+            /// - Remark: Generated from `#/components/schemas/UserProfile/doctorClearedAt`.
+            public var doctorClearedAt: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/UserProfile/noDeficit`.
+            public var noDeficit: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/UserProfile/createdAt`.
             public var createdAt: Swift.String
             /// Creates a new `UserProfile`.
@@ -134,6 +161,12 @@ extension Components {
             ///   - weightLoggingTourSeenAt:
             ///   - dashboardTourSeenAt:
             ///   - calendarTourSeenAt:
+            ///   - legalVersion:
+            ///   - legalAcceptedAt:
+            ///   - healthScreeningAt:
+            ///   - healthScreeningYes:
+            ///   - doctorClearedAt:
+            ///   - noDeficit:
             ///   - createdAt:
             public init(
                 userId: Swift.String,
@@ -165,6 +198,12 @@ extension Components {
                 weightLoggingTourSeenAt: Swift.String? = nil,
                 dashboardTourSeenAt: Swift.String? = nil,
                 calendarTourSeenAt: Swift.String? = nil,
+                legalVersion: Swift.String? = nil,
+                legalAcceptedAt: Swift.String? = nil,
+                healthScreeningAt: Swift.String? = nil,
+                healthScreeningYes: [Swift.Int]? = nil,
+                doctorClearedAt: Swift.String? = nil,
+                noDeficit: Swift.Bool? = nil,
                 createdAt: Swift.String
             ) {
                 self.userId = userId
@@ -196,6 +235,12 @@ extension Components {
                 self.weightLoggingTourSeenAt = weightLoggingTourSeenAt
                 self.dashboardTourSeenAt = dashboardTourSeenAt
                 self.calendarTourSeenAt = calendarTourSeenAt
+                self.legalVersion = legalVersion
+                self.legalAcceptedAt = legalAcceptedAt
+                self.healthScreeningAt = healthScreeningAt
+                self.healthScreeningYes = healthScreeningYes
+                self.doctorClearedAt = doctorClearedAt
+                self.noDeficit = noDeficit
                 self.createdAt = createdAt
             }
             public enum CodingKeys: String, CodingKey {
@@ -228,7 +273,97 @@ extension Components {
                 case weightLoggingTourSeenAt
                 case dashboardTourSeenAt
                 case calendarTourSeenAt
+                case legalVersion
+                case legalAcceptedAt
+                case healthScreeningAt
+                case healthScreeningYes
+                case doctorClearedAt
+                case noDeficit
                 case createdAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LegalAcceptanceInput`.
+        public struct LegalAcceptanceInput: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LegalAcceptanceInput/version`.
+            public var version: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LegalAcceptanceInput/screeningYes`.
+            public var screeningYes: [Swift.Int]
+            /// - Remark: Generated from `#/components/schemas/LegalAcceptanceInput/doctorCleared`.
+            public var doctorCleared: Swift.Bool
+            /// Creates a new `LegalAcceptanceInput`.
+            ///
+            /// - Parameters:
+            ///   - version:
+            ///   - screeningYes:
+            ///   - doctorCleared:
+            public init(
+                version: Swift.String,
+                screeningYes: [Swift.Int],
+                doctorCleared: Swift.Bool
+            ) {
+                self.version = version
+                self.screeningYes = screeningYes
+                self.doctorCleared = doctorCleared
+            }
+            public enum CodingKeys: String, CodingKey {
+                case version
+                case screeningYes
+                case doctorCleared
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AccountExport`.
+        public struct AccountExport: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AccountExport/exportedAt`.
+            public var exportedAt: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AccountExport/userId`.
+            public var userId: Swift.String
+            /// A container of undocumented properties.
+            public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
+            /// Creates a new `AccountExport`.
+            ///
+            /// - Parameters:
+            ///   - exportedAt:
+            ///   - userId:
+            ///   - additionalProperties: A container of undocumented properties.
+            public init(
+                exportedAt: Swift.String,
+                userId: Swift.String,
+                additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
+            ) {
+                self.exportedAt = exportedAt
+                self.userId = userId
+                self.additionalProperties = additionalProperties
+            }
+            public enum CodingKeys: String, CodingKey {
+                case exportedAt
+                case userId
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.exportedAt = try container.decode(
+                    Swift.String.self,
+                    forKey: .exportedAt
+                )
+                self.userId = try container.decode(
+                    Swift.String.self,
+                    forKey: .userId
+                )
+                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
+                    "exportedAt",
+                    "userId"
+                ])
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(
+                    self.exportedAt,
+                    forKey: .exportedAt
+                )
+                try container.encode(
+                    self.userId,
+                    forKey: .userId
+                )
+                try encoder.encodeAdditionalProperties(additionalProperties)
             }
         }
         /// - Remark: Generated from `#/components/schemas/UserProfileInput`.

@@ -13,50 +13,64 @@ private let context = FirstCheckinContext(
             .init(mealIndex: 2, label: "Dinner", preWorkout: false)],
     sessionLength: .init(averageMinutes: 65, minCut: 5, maxCut: 30, step: 5),
     measured: .init(averageWeight: 80, weightUnit: "kg", weighIns: 4, nutritionDaysLogged: 5, averageCalories: 2200,
-                    calorieTarget: 2300, loggedSessions: 2, plannedSessions: 2, missedDays: [])
+                    calorieTarget: 2300, loggedSessions: 2, plannedSessions: 2, missedDays: [], postSessionNotes: 3)
 )
 
-@Test func illCollapsesTheForm() {
-    #expect(FirstCheckinFlow.steps(illOrInjured: true) == [.week, .ill])
-    #expect(FirstCheckinFlow.steps(illOrInjured: false).count == FirstCheckinStep.allCases.count)
-    #expect(FirstCheckinFlow.steps(illOrInjured: nil).count == FirstCheckinStep.allCases.count)
+@Test func eightStepsWithoutTheRemovedQuestions() {
+    #expect(FirstCheckinFlow.steps == [.week, .technique, .trainingDays, .sessionLength,
+                                       .foodPreferences, .trackingEase, .hunger, .notes])
+}
+
+@Test func progressRunsFromOpenerToLastQuestion() {
+    #expect(FirstCheckinFlow.progress(step: 0) == 0)
+    #expect(FirstCheckinFlow.progress(step: 7) == 1)
+    #expect(FirstCheckinFlow.progress(step: 99) == 1)
 }
 
 @Test func startingAnswersComeFromContext() {
     let a = FirstCheckinAnswers(context: context)
     #expect(a.trainingWeekdays == ["mon", "thu"])
     #expect(a.minutesToCut == 5)
+    #expect(a.techniqueConfidence == 0 && a.trackingEase == 0 && a.hunger == 0)
+}
+
+@Test func slidersGateContinueUntilMoved() {
+    var a = FirstCheckinAnswers(context: context)
+    for step in [FirstCheckinStep.technique, .trackingEase, .hunger] {
+        #expect(!FirstCheckinFlow.canAdvance(step, a, context: context))
+    }
+    a.techniqueConfidence = 2
+    a.trackingEase = 5
+    a.hunger = 1
+    for step in [FirstCheckinStep.technique, .trackingEase, .hunger] {
+        #expect(FirstCheckinFlow.canAdvance(step, a, context: context))
+    }
+}
+
+@Test func levelScalesNameEveryStop() {
+    for scale in [FirstCheckinFlow.technique, FirstCheckinFlow.tracking, FirstCheckinFlow.hunger] {
+        #expect(scale.labels.count == 5 && scale.hints.count == 5)
+        #expect(scale.label(0) == nil && scale.label(6) == nil)
+    }
+    #expect(FirstCheckinFlow.hunger.highEnd == "Hearty")
+    #expect(FirstCheckinFlow.hunger.label(3) == "Normal")
 }
 
 @Test func yesNoFollowUpsGateContinue() {
     var a = FirstCheckinAnswers(context: context)
-    #expect(!FirstCheckinFlow.canAdvance(.pain, a, context: context))
-    a.hadPain = true
-    #expect(!FirstCheckinFlow.canAdvance(.pain, a, context: context))
-    a.painDescription = "  "
-    #expect(!FirstCheckinFlow.canAdvance(.pain, a, context: context))
-    a.painDescription = "Left knee on squats"
-    #expect(FirstCheckinFlow.canAdvance(.pain, a, context: context))
-    a.hadPain = false
-    #expect(FirstCheckinFlow.canAdvance(.pain, a, context: context))
-
+    #expect(!FirstCheckinFlow.canAdvance(.trainingDays, a, context: context))
     a.scheduleFits = false
     a.trainingWeekdays = ["mon"]
     #expect(!FirstCheckinFlow.canAdvance(.trainingDays, a, context: context))
     a.trainingWeekdays = ["mon", "wed", "fri"]
     #expect(FirstCheckinFlow.canAdvance(.trainingDays, a, context: context))
-}
 
-@Test func problemPicksNeedAReason() {
-    var a = FirstCheckinAnswers(context: context)
-    #expect(FirstCheckinFlow.canAdvance(.problemExercises, a, context: context))
-    let bench = ProgramExerciseRef(dayNumber: 1, name: "Bench")
-    a.problems = FirstCheckinFlow.toggleProblem(bench, in: a.problems)
-    #expect(!FirstCheckinFlow.canAdvance(.problemExercises, a, context: context))
-    a.problems[bench] = .some(.noSetup)
-    #expect(FirstCheckinFlow.canAdvance(.problemExercises, a, context: context))
-    a.problems = FirstCheckinFlow.toggleProblem(bench, in: a.problems)
-    #expect(a.problems.isEmpty)
+    #expect(!FirstCheckinFlow.canAdvance(.foodPreferences, a, context: context))
+    a.hasNutritionPreferences = true
+    a.nutritionPreferences = "   "
+    #expect(!FirstCheckinFlow.canAdvance(.foodPreferences, a, context: context))
+    a.nutritionPreferences = "No fish"
+    #expect(FirstCheckinFlow.canAdvance(.foodPreferences, a, context: context))
 }
 
 @Test func weekdayToggleSortsAndCapsAtSix() {
@@ -72,49 +86,30 @@ private let context = FirstCheckinContext(
     #expect(FirstCheckinFlow.trainingDaysCaption(picked: ["mon", "wed", "fri"], programDays: 2).contains("rebuild"))
 }
 
-@Test func mealOrderTapsAndPreWorkoutRule() {
-    var order = FirstCheckinFlow.toggleMeal(2, in: [])
-    order = FirstCheckinFlow.toggleMeal(0, in: order)
-    #expect(order == [2, 0])
-    #expect(FirstCheckinFlow.toggleMeal(2, in: order) == []) // takes it and everything after
-    #expect(FirstCheckinFlow.mealOrderProblem([0, 2, 1], context.meals) != nil)
-    #expect(FirstCheckinFlow.mealOrderProblem([0, 1], context.meals) == nil) // not finished yet
-    #expect(FirstCheckinFlow.mealOrderProblem([1, 0, 2], context.meals) == nil)
-
-    var a = FirstCheckinAnswers(context: context)
-    a.nutritionFitsSchedule = false
-    a.mealOrder = [0, 2]
-    #expect(!FirstCheckinFlow.canAdvance(.mealSchedule, a, context: context))
-    a.mealOrder = [0, 2, 1]
-    #expect(!FirstCheckinFlow.canAdvance(.mealSchedule, a, context: context))
-    a.mealOrder = [2, 1, 0]
-    #expect(FirstCheckinFlow.canAdvance(.mealSchedule, a, context: context))
+@Test func openerSkipsTheSessionCountWhenNothingWasLogged() {
+    #expect(FirstCheckinFlow.openerSessions(context.measured)?.logged == 2)
+    var none = context.measured
+    none.loggedSessions = 0
+    #expect(FirstCheckinFlow.openerSessions(none) == nil)
 }
 
-@Test func submissionSendsOnlyOpenedFollowUps() {
+@Test func submissionSendsOnlyOpenedFollowUpsAndNotAskedDefaults() {
     var a = FirstCheckinAnswers(context: context)
-    a.illOrInjured = false
-    a.hadPain = false
-    a.painDescription = "left over from a changed answer"
     a.scheduleFits = true
     a.sessionLengthFits = false
     a.minutesToCut = 15
-    a.nutritionFitsSchedule = true
-    a.mealOrder = [2, 1, 0]
     a.hasNutritionPreferences = false
-    a.problems = [ProgramExerciseRef(dayNumber: 2, name: "Squat"): .some(.didntFeelRight)]
+    a.nutritionPreferences = "left over from a changed answer"
     a.techniqueConfidence = 4
     a.trackingEase = 3
     a.hunger = 2
     let s = FirstCheckinFlow.submission(a)
-    #expect(s.painDescription == nil)
+    #expect(s.illOrInjured == false)
+    #expect(s.painDescription == nil && s.problemExercises.isEmpty)
+    #expect(s.nutritionFitsSchedule == nil && s.mealOrder == nil)
     #expect(s.trainingWeekdays == nil)
     #expect(s.minutesToCut == 15)
-    #expect(s.mealOrder == nil)
-    #expect(s.problemExercises.count == 1 && s.problemExercises[0].reason == .didntFeelRight)
+    #expect(s.nutritionPreferences == nil)
+    #expect(s.techniqueConfidence == 4 && s.trackingEase == 3 && s.hunger == 2)
     #expect(s.notes == nil)
-
-    a.illOrInjured = true
-    let ill = FirstCheckinFlow.submission(a)
-    #expect(ill.illOrInjured && ill.problemExercises.isEmpty && ill.techniqueConfidence == nil)
 }
