@@ -10,6 +10,10 @@ struct InputRuleTests {
         #expect(InputRule.text(max: 50).clean("ad\u{200B}min\u{202E}") == "admin")
         #expect(InputRule.text(max: 50).clean("line one\nline two") == "line one\nline two")
         #expect(InputRule.text(max: 50).clean("x\u{0000}y") == "xy")
+        // Capped in UTF-16 units like the server: each pizza emoji is two, never split.
+        #expect(InputRule.text(max: 5).clean("🍕🍕🍕") == "🍕🍕")
+        #expect(InputRule.capUTF16("ab🍕", max: 3) == "ab")
+        #expect(InputRule.capUTF16(String(repeating: "🍕", count: 200), max: 300).utf16.count == 300)
     }
 
     @Test func integerKeepsDigitsOnly() {

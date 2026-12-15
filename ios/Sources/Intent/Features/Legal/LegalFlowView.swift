@@ -27,7 +27,6 @@ struct LegalFlowView: View {
     @State private var ticked: Set<String> = []
     @State private var yes: [Bool] = Array(repeating: false, count: LegalTexts.screeningQuestions.count)
     @State private var cleared = false
-    @State private var showDisclaimer = false
     @State private var saving = false
     @State private var error: String?
     @State private var seeded = false
@@ -73,6 +72,21 @@ struct LegalFlowView: View {
             Text("Before you start").onboardingTitle()
             Text("Intent is an AI coach. It gives general fitness guidance, not medical advice. Check with a doctor before starting a new plan.")
                 .onboardingLede()
+            // The disclaimer is always shown in full, above the boxes that accept it:
+            // nobody can tick "I accept" without it having been on screen.
+            Text("Health disclaimer")
+                .font(.intent(13, .semibold)).foregroundStyle(Color.intent.foreground)
+                .padding(.leading, 4).padding(.bottom, 8)
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(LegalTexts.disclaimerPoints, id: \.self) { p in
+                    Text(p).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20).padding(.vertical, 16)
+            .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
+            .padding(.bottom, 16)
             VStack(spacing: 0) {
                 ForEach(Array(LegalTexts.consents.enumerated()), id: \.offset) { i, c in
                     if i > 0 { Divider().overlay(Color.intent.border) }
@@ -82,25 +96,6 @@ struct LegalFlowView: View {
                 }
             }
             .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-
-            Button(showDisclaimer ? "Hide the health disclaimer" : "Read the health disclaimer") {
-                withAnimation(.easeOut(duration: 0.2)) { showDisclaimer.toggle() }
-            }
-            .font(.intent(13)).foregroundStyle(Color.intent.mutedForeground).underline()
-            .buttonStyle(.plain)
-            .padding(.top, 16).padding(.leading, 4)
-
-            if showDisclaimer {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(LegalTexts.disclaimerPoints, id: \.self) { p in
-                        Text(p).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .padding(.horizontal, 20).padding(.vertical, 16)
-                .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-                .padding(.top, 12)
-            }
 
             Text("Terms and privacy policy version \(LegalTexts.version). You can withdraw consent, export your data or delete your account in Settings.")
                 .font(.intent(12)).foregroundStyle(Color.intent.mutedForeground)

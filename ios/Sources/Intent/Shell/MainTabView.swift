@@ -13,6 +13,8 @@ import SwiftUI
 /// NavigationStacks, so bottom buttons (onboarding's Continue, docks, the last row of
 /// a page) ended up under the bar. A real frame boundary can't be missed.
 struct MainTabView: View {
+    @Environment(AppServices.self) private var services
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab: IntentTabBar.Tab
     @State private var showStart = false
     @State private var launcher: WorkoutLauncher
@@ -89,6 +91,11 @@ struct MainTabView: View {
             tour.endIfPausedDetour()
             selectTab(.home)
             if route == "start", launcher.active == nil { showStart = true }
+        }
+        // FEAT-4: back from the background, a session logged meanwhile (on the web, or
+        // before the app was closed) cancels that day's reminder without a Home visit.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await Reminders.shared.refreshSessions(services.api.api) } }
         }
     }
 

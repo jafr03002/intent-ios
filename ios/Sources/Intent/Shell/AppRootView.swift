@@ -54,7 +54,12 @@ struct AppRootView: View {
             await services.api.invalidateCache()
             guard services.isMock || services.auth.state.isSignedIn else {
                 onboarding = .checking
-                if case .signedOut = services.auth.state { OnboardingGateCache.clear() }
+                if case .signedOut = services.auth.state {
+                    OnboardingGateCache.clear()
+                    // Sign-out and account deletion both end here: no reminders for an
+                    // account that is no longer on this phone.
+                    await Reminders.shared.clearAll()
+                }
                 return
             }
             // A returning user this device has already seen through onboarding: open

@@ -105,6 +105,7 @@ enum DebugScreen: String, CaseIterable {
     case nutritionLogged = "nutrition-logged"
     case nutritionCustom = "nutrition-custom"
     case nutritionToast = "nutrition-toast"
+    case nutritionToastLimit = "nutrition-toast-limit"
     case nutritionCalendar = "nutrition-calendar"
     case settingsColors = "settings-colors"
     case settingsBottom = "settings-bottom"

@@ -231,6 +231,9 @@ final class LogModel {
                            isError: true))
             return
         }
+        // FEAT-4: today's training reminder goes as soon as the session is saved.
+        let reminderClient = client
+        Task { await Reminders.shared.refreshSessions(reminderClient) }
         let prs = sessionPrCount
         let logged = LogScreenRules.loggedCount(logs)
         let calibration = isCalibration
