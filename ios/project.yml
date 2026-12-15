@@ -8,6 +8,10 @@ options:
 packages:
   IntentKit:
     path: Packages/IntentKit
+  # APP-6 in-app subscriptions. The -spm mirror is RevenueCat's SPM-only repo (faster resolve).
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios-spm
+    from: 5.0.0
 targets:
   Intent:
     type: application
@@ -23,6 +27,8 @@ targets:
         product: IntentAPI
       - package: IntentKit
         product: IntentAuth
+      - package: RevenueCat
+        product: RevenueCat
     scheme: {}
     settings:
       base:
