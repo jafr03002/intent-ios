@@ -90,6 +90,9 @@ enum DebugScreen: String, CaseIterable {
     case firstCheckinLength = "first-checkin-length"
     case firstCheckinMeals = "first-checkin-meals"
     case firstCheckinFood = "first-checkin-food"
+    case firstCheckinTracking = "first-checkin-tracking"
+    case firstCheckinHunger = "first-checkin-hunger"
+    case firstCheckinNotes = "first-checkin-notes"
     case firstCheckinResult = "first-checkin-result"
     case firstCheckinRest = "first-checkin-rest"
     // [onboarding] steps and phases, with sample answers (read the `onboarding` scenario)

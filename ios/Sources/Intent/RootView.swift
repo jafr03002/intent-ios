@@ -71,6 +71,9 @@ struct RootView: View {
         case .firstCheckinLength: NavigationStack { FirstCheckinScreen(debug: .step(.sessionLength)) }
         case .firstCheckinMeals: NavigationStack { FirstCheckinScreen(debug: .step(.mealSchedule)) }
         case .firstCheckinFood: NavigationStack { FirstCheckinScreen(debug: .step(.foodPreferences)) }
+        case .firstCheckinTracking: NavigationStack { FirstCheckinScreen(debug: .step(.trackingEase)) }
+        case .firstCheckinHunger: NavigationStack { FirstCheckinScreen(debug: .step(.hunger)) }
+        case .firstCheckinNotes: NavigationStack { FirstCheckinScreen(debug: .step(.notes)) }
         case .firstCheckinResult: NavigationStack { FirstCheckinScreen(debug: .result) }
         case .firstCheckinRest: NavigationStack { FirstCheckinScreen(debug: .illResult) }
         // [nutrition] / [settings] (standalone: the tab shell takes no debug state)
