@@ -31,7 +31,7 @@ struct ReminderPlannerTests {
         #expect(plan.allSatisfy { $0.kind == .training })
         #expect(plan.map(\.date).prefix(3) == ["2026-12-14", "2026-12-16", "2026-12-18"])
         #expect(plan.allSatisfy { $0.hour == 17 && $0.minute == 0 })
-        #expect(plan[0].body == "Today's the day. Upper is ready when you are.")
+        #expect(plan[0].body == "Upper is ready. Tap to start.")
         #expect(plan[1].body == "Lower is ready. Tap to start.")
         #expect(plan.count == 6) // two weeks of Mon/Wed/Fri
     }
@@ -39,7 +39,7 @@ struct ReminderPlannerTests {
     @Test func nothingBeforeTheStartDate() {
         let plan = ReminderPlanner.plan(inputs(start: "2026-12-18"), now: at("2026-12-14", 10), timeZone: stockholm)
         #expect(plan.first?.date == "2026-12-18")
-        #expect(plan.first?.body == "Today's the day. Full body is ready when you are.")
+        #expect(plan.first?.body == "Full body is ready. Tap to start.")
     }
 
     @Test func skipsADayAlreadyTrainedAndPastTimes() {
