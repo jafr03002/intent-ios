@@ -18,10 +18,10 @@ private let schedule = ProgramSchedule(mode: .fixed, slots: [1, nil, 2, nil, 3, 
 private let days = [ReminderDay(dayNumber: 1, label: "Upper"), ReminderDay(dayNumber: 2, label: "Lower"),
                     ReminderDay(dayNumber: 3, label: "Full body")]
 
-private func inputs(sessions: [ReminderSession] = [], start: String? = "2026-12-14", checkin: String? = nil,
-                    settings: ReminderSettings = .standard) -> ReminderInputs {
-    ReminderInputs(schedule: schedule, programStartDate: start, days: days, sessions: sessions,
-                   checkinOpensOn: checkin, settings: settings)
+private func inputs(sessions: [ReminderSession] = [], start: String? = "2026-12-14", aiProgram: Bool = false,
+                    checkin: String? = nil, settings: ReminderSettings = .standard) -> ReminderInputs {
+    ReminderInputs(schedule: schedule, programStartDate: start, requiresStartDate: aiProgram, days: days,
+                   sessions: sessions, checkinOpensOn: checkin, settings: settings)
 }
 
 @Suite("Reminder planner (FEAT-4)")
@@ -123,5 +123,37 @@ struct ReminderPlannerTests {
                                                timeZone: stockholm) == "2026-12-20")
         #expect(ReminderPlanner.checkinOpensOn(gate: .open(firstAfterReview: false), latestSubmittedAt: nil,
                                                now: now, timeZone: stockholm) == nil)
+    }
+
+    @Test func earlyTrainersHearTheEveningBefore() {
+        // Usually starts at 06:00: each reminder goes at 20:00 the day before.
+        let early = (1...3).map { ReminderSession(date: "2026-12-0\($0)", startedAt: at("2026-12-0\($0)", 6)) }
+        let plan = ReminderPlanner.plan(inputs(sessions: early), now: at("2026-12-14", 10), timeZone: stockholm)
+        // Monday's session has no evening before left; Wednesday's goes Tuesday 20:00.
+        #expect(plan.first?.date == "2026-12-15")
+        #expect(plan.allSatisfy { $0.kind == .trainingEve && $0.hour == 20 && $0.minute == 0 })
+        #expect(plan.first?.body == "Tomorrow: Lower. Everything's ready for the morning.")
+        #expect(plan.first?.kind.route == "home")
+        #expect(plan.allSatisfy { $0.body.rangeOfCharacter(from: .decimalDigits) == nil })
+        // 08:10 with a 15-minute lead is not an early trainer: clamped to 08:00 the same day.
+        let eight = (1...3).map { ReminderSession(date: "2026-12-0\($0)", startedAt: at("2026-12-0\($0)", 8, 10)) }
+        let same = ReminderPlanner.plan(inputs(sessions: eight), now: at("2026-12-14", 7), timeZone: stockholm)
+        #expect(same.first?.kind == .training && same.first?.date == "2026-12-14" && same.first?.hour == 8)
+    }
+
+    @Test func checkinWinsItsOwnDay() {
+        // Check-in opens Wed 16th, a training day: the check-in reminder goes, training doesn't.
+        let plan = ReminderPlanner.plan(inputs(checkin: "2026-12-16"), now: at("2026-12-14", 10), timeZone: stockholm)
+        #expect(plan.first { $0.date == "2026-12-16" }?.kind == .checkinReady)
+        #expect(Set(plan.map(\.date)).count == plan.count)
+    }
+
+    @Test func aiProgramWaitsForItsStartDay() {
+        let waiting = ReminderPlanner.plan(inputs(start: nil, aiProgram: true, checkin: "2026-12-20"),
+                                           now: at("2026-12-14", 10), timeZone: stockholm)
+        #expect(!waiting.contains { $0.kind == .training || $0.kind == .trainingEve })
+        // A manual program has no start date and still gets them.
+        let manual = ReminderPlanner.plan(inputs(start: nil), now: at("2026-12-14", 10), timeZone: stockholm)
+        #expect(manual.first?.kind == .training)
     }
 }

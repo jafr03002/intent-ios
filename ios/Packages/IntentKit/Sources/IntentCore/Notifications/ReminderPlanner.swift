@@ -7,28 +7,36 @@ import Foundation
 // - training reminders on planned training days only, skipped once a session is logged;
 // - 17:00 until three sessions have a start time, then `leadMinutes` before the middle
 //   of the last ten start times (when the person opened the app to train);
+// - someone who usually starts before 08:00 is reminded at 20:00 the evening before
+//   instead (quiet hours would otherwise push it past their session);
 // - "check-in ready" at 09:00 the day it opens, one follow-up the next evening;
-// - at most one a day, never 21:00-08:00, and no weights, calories or body weight in
-//   the text (lock screens are public).
+// - an AI program waiting for its start day gets no training reminders yet;
+// - at most one a day (check-in ready > training > follow-up), never 21:00-08:00, and
+//   no weights, calories or body weight in the text (lock screens are public).
 
 public enum ReminderKind: String, Sendable, Equatable, CaseIterable {
     case training
+    /// An early trainer's reminder, the evening before the session.
+    case trainingEve
     case checkinReady
     case checkinFollowUp
 
-    /// Higher wins when two land on the same day.
+    /// Higher wins when two land on the same day. The check-in gets its own day (it
+    /// opens once a week); a training reminder beats the follow-up.
     var priority: Int {
         switch self {
-        case .training: 3
-        case .checkinReady: 2
+        case .checkinReady: 3
+        case .training, .trainingEve: 2
         case .checkinFollowUp: 1
         }
     }
 
-    /// Where a tap takes the person (read by the app's notification delegate).
+    /// Where a tap takes the person (read by the app's notification delegate). The
+    /// evening-before one opens Home, not the session picker.
     public var route: String {
         switch self {
         case .training: "start"
+        case .trainingEve: "home"
         case .checkinReady, .checkinFollowUp: "checkin"
         }
     }
@@ -87,16 +95,21 @@ public struct ReminderSettings: Sendable, Equatable {
 public struct ReminderInputs: Sendable {
     public var schedule: ProgramSchedule?
     public var programStartDate: String?
+    /// An AI program only starts once its start day is picked; until then (nil start
+    /// date) there is nothing to remind about. Manual programs have no start date.
+    public var requiresStartDate: Bool
     public var days: [ReminderDay]
     public var sessions: [ReminderSession]
     /// The day the next weekly check-in opens (local YYYY-MM-DD), or nil for none.
     public var checkinOpensOn: String?
     public var settings: ReminderSettings
 
-    public init(schedule: ProgramSchedule?, programStartDate: String?, days: [ReminderDay],
-                sessions: [ReminderSession], checkinOpensOn: String?, settings: ReminderSettings) {
+    public init(schedule: ProgramSchedule?, programStartDate: String?, requiresStartDate: Bool = false,
+                days: [ReminderDay], sessions: [ReminderSession], checkinOpensOn: String?,
+                settings: ReminderSettings) {
         self.schedule = schedule
         self.programStartDate = programStartDate
+        self.requiresStartDate = requiresStartDate
         self.days = days
         self.sessions = sessions
         self.checkinOpensOn = checkinOpensOn
@@ -115,6 +128,8 @@ public enum ReminderPlanner {
     public static let defaultMinute = 17 * 60
     public static let checkinReadyMinute = 9 * 60
     public static let checkinFollowUpMinute = 19 * 60
+    /// Early trainers (usual start before `earliestMinute`) hear the evening before.
+    public static let eveningBeforeMinute = 20 * 60
     /// Quiet hours are 21:00-08:00: nothing fires outside [08:00, 21:00).
     public static let earliestMinute = 8 * 60
     public static let latestMinute = 21 * 60 - 1
@@ -124,8 +139,12 @@ public enum ReminderPlanner {
         var candidates: [PlannedReminder] = []
         let today = ProgramScheduleReader.todayDateString(at: now, timeZone: tz)
 
-        if input.settings.training {
-            let minute = trainingMinute(input.sessions, leadMinutes: input.settings.leadMinutes, timeZone: tz)
+        let awaitingStart = input.requiresStartDate && (input.programStartDate ?? "").isEmpty
+        if input.settings.training, !awaitingStart {
+            let usual = usualStartMinute(input.sessions, timeZone: tz)
+            let eve = usual.map { $0 < earliestMinute } ?? false
+            let minute = eve ? eveningBeforeMinute
+                : trainingMinute(input.sessions, leadMinutes: input.settings.leadMinutes, timeZone: tz)
             let logged = Set(input.sessions.map(\.date))
             var firstEver = input.sessions.isEmpty
             for slot in ProgramScheduleReader.upcomingSlots(input.schedule, startDate: input.programStartDate,
@@ -135,13 +154,19 @@ public enum ReminderPlanner {
                 if let start = input.programStartDate, !start.isEmpty,
                    let offset = ProgramScheduleReader.daysBetween(start, slot.date), offset < 0 { continue }
                 if logged.contains(slot.date) { continue }
-                let body = firstEver
-                    ? "Today's the day. \(day.label) is ready when you are."
-                    : "\(day.label) is ready. Tap to start."
+                let body = switch (eve, firstEver) {
+                case (false, true): "Today's the day. \(day.label) is ready when you are."
+                case (false, false): "\(day.label) is ready. Tap to start."
+                case (true, true): "Tomorrow's the day. \(day.label) is ready when you are."
+                case (true, false): "Tomorrow: \(day.label). Everything's ready for the morning."
+                }
                 // Only the very first planned session gets the "today's the day" line,
                 // whether or not its time has already passed today.
                 firstEver = false
-                if let r = make(.training, date: slot.date, minute: minute, body: body, now: now, tz: tz) {
+                let fireDate = eve ? dayBefore(slot.date, tz) : slot.date
+                if let fireDate,
+                   let r = make(eve ? .trainingEve : .training, date: fireDate, minute: minute, body: body,
+                                now: now, tz: tz) {
                     candidates.append(r)
                 }
             }
@@ -215,6 +240,11 @@ public enum ReminderPlanner {
     }
 
     static func clamp(_ minute: Int) -> Int { min(max(minute, earliestMinute), latestMinute) }
+
+    private static func dayBefore(_ date: String, _ tz: TimeZone) -> String? {
+        guard let midnight = Calibration.parseLocalDateString(date, timeZone: tz) else { return nil }
+        return Calibration.localDateString(Calibration.addDays(midnight, -1, timeZone: tz), timeZone: tz)
+    }
 
     private static func make(_ kind: ReminderKind, date: String, minute: Int, body: String,
                              now: Date, tz: TimeZone) -> PlannedReminder? {

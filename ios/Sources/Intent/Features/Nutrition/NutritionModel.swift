@@ -190,7 +190,7 @@ final class NutritionModel {
         let note = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !note.isEmpty else { return false }
         if demoActive { return demoDictate(note, meal: currentMeal) }
-        let input = IntentSchemas.NutritionDictationInput(date: date, mealIndex: currentMeal, text: String(note.prefix(300)))
+        let input = IntentSchemas.NutritionDictationInput(date: date, mealIndex: currentMeal, text: InputRule.capUTF16(note, max: FieldLimits.maxDictation))
         return await run {
             switch try await client.api.dictateNutrition(body: .json(input)) {
             case .ok(let ok): return try ok.body.json

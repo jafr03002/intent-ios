@@ -15,6 +15,8 @@ enum NutritionDebug: Equatable {
     case custom
     /// The confirmation pill after a log, with Undo.
     case toast
+    /// The error toast with the server's monthly AI-limit text (SEC-3), wrapped.
+    case toastLimit
     /// The calendar sheet (a placeholder for other days).
     case calendar
 
@@ -22,7 +24,7 @@ enum NutritionDebug: Equatable {
         switch self {
         case .none: nil
         case .open, .calendar: "default"
-        case .logged, .custom, .toast: "nutrition-logged"
+        case .logged, .custom, .toast, .toastLimit: "nutrition-logged"
         }
     }
 }
@@ -114,6 +116,9 @@ struct NutritionScreen: View {
         case .toast:
             model.currentMeal = 0
             model.toast = .init(text: "Oats and berries logged", opId: "debug")
+        case .toastLimit:
+            model.currentMeal = 0
+            model.toast = .init(text: "You've used this month's AI allowance. It frees up gradually over the next few days; your check-ins keep working.", opId: nil)
         case .calendar:
             showCalendar = true
         }
@@ -493,7 +498,8 @@ struct NutritionScreen: View {
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: toast.id) {
-                    try? await Task.sleep(for: .seconds(4.2))
+                    // A long message (an AI limit's explanation) needs time to be read.
+                    try? await Task.sleep(for: .seconds(NutritionToast.isLong(toast.text) ? 8 : 4.2))
                     if model.toast?.id == toast.id {
                         withAnimation(.easeOut(duration: 0.25)) { model.toast = nil }
                     }
@@ -1107,13 +1113,18 @@ private struct NutritionTag: View {
     }
 }
 
-/// The one-line confirmation: a check, what was understood, Undo.
+/// The one-line confirmation: a check, what was understood, Undo. A long message (the
+/// server's AI-limit text, which says when it frees up) wraps instead of being cut.
 private struct NutritionToast: View {
     let toast: NutritionModel.Toast
     let onUndo: () -> Void
 
+    static func isLong(_ text: String) -> Bool { text.count > 40 }
+
     var body: some View {
-        HStack(spacing: 10) {
+        let long = Self.isLong(toast.text)
+        let shape = long ? AnyShape(RoundedRectangle(cornerRadius: 20, style: .continuous)) : AnyShape(Capsule())
+        return HStack(spacing: 10) {
             Image(systemName: toast.opId == nil && !toast.confirmation ? "exclamationmark" : "checkmark")
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(Color.black)
@@ -1121,8 +1132,10 @@ private struct NutritionToast: View {
                 .background(Circle().fill(Color.intent.foreground))
             Text(toast.text)
                 .font(.intent(14))
-                .lineLimit(1)
+                .lineLimit(long ? 5 : 1)
                 .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: long)
+                .padding(.vertical, long ? 6 : 0)
             if toast.opId != nil {
                 Button("Undo", action: onUndo)
                     .font(.intent(13, .medium))
@@ -1135,9 +1148,9 @@ private struct NutritionToast: View {
         .foregroundStyle(Color.intent.foreground)
         .padding(6)
         .padding(.trailing, toast.opId == nil ? 10 : 0)
-        .background(Capsule().fill(.ultraThinMaterial))
-        .background(Capsule().fill(Color(white: 0.12).opacity(0.9)))
-        .overlay(Capsule().stroke(Color.intent.border, lineWidth: 1))
+        .background(shape.fill(.ultraThinMaterial))
+        .background(shape.fill(Color(white: 0.12).opacity(0.9)))
+        .overlay(shape.stroke(Color.intent.border, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 }

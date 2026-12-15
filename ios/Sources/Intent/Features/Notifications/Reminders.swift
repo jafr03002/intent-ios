@@ -95,10 +95,36 @@ final class Reminders {
 
     // MARK: Scheduling
 
-    /// Rebuilds every pending Intent reminder from the dashboard's data.
+    /// Rebuilds every pending Intent reminder from the dashboard's data. A load that
+    /// couldn't read everything (offline) keeps what is scheduled: planning from a
+    /// missing program or session list would wipe the reminders or reset their time.
     func reschedule(from model: DashboardModel) async {
+        guard model.remindersDataComplete else { return }
         lastInputs = Self.inputs(from: model, settings: settings)
         await rescheduleFromLastInputs()
+    }
+
+    /// Re-reads the logged sessions and re-plans from the last dashboard data, so a
+    /// session logged in the app or on the web cancels that day's reminder without a
+    /// trip back to Home. Called when the app comes to the foreground and after a
+    /// session is saved. Keeps the plan as it is when the read fails.
+    func refreshSessions(_ client: Client) async {
+        guard lastInputs != nil,
+              let workouts = try? await client.listWorkouts(query: .init(limit: 200)).ok.body.json
+        else { return }
+        lastInputs?.sessions = Self.sessions(from: workouts)
+        await rescheduleFromLastInputs()
+    }
+
+    /// Sign-out or account deletion: nothing of this account's may fire later, and the
+    /// next account on this phone gets its own soft asks.
+    func clearAll() async {
+        lastInputs = nil
+        let pending = await center.pendingNotificationRequests().map(\.identifier)
+        center.removePendingNotificationRequests(withIdentifiers: pending.filter { $0.hasPrefix(ReminderPlanner.idPrefix) })
+        let delivered = await center.deliveredNotifications().map(\.request.identifier)
+        center.removeDeliveredNotifications(withIdentifiers: delivered.filter { $0.hasPrefix(ReminderPlanner.idPrefix) })
+        for point in [AskPoint.startDay, .checkin] { defaults.removeObject(forKey: Key.asked(point)) }
     }
 
     private func rescheduleFromLastInputs() async {
@@ -115,7 +141,7 @@ final class Reminders {
             content.body = r.body
             content.sound = .default
             content.userInfo = ["route": r.kind.route]
-            content.threadIdentifier = r.kind == .training ? "training" : "checkin"
+            content.threadIdentifier = r.kind.route == "checkin" ? "checkin" : "training"
             var parts = Calendar.current.dateComponents([.year, .month, .day], from: r.fireAt)
             parts.hour = r.hour
             parts.minute = r.minute
@@ -141,16 +167,20 @@ final class Reminders {
             let gate = Calibration.checkinGate(model.phaseRows, latestCheckinAt: model.latestCheckin?.submittedAt)
             opensOn = ReminderPlanner.checkinOpensOn(gate: gate, latestSubmittedAt: model.latestCheckin?.submittedAt)
         }
+        return ReminderInputs(
+            schedule: model.coreSchedule, programStartDate: program?.startDate,
+            requiresStartDate: program?.aiGenerated ?? false,
+            days: (program?.days ?? []).map { ReminderDay(dayNumber: $0.dayNumber, label: $0.label) },
+            sessions: sessions(from: model.workouts), checkinOpensOn: opensOn, settings: settings)
+    }
+
+    static func sessions(from workouts: [IntentSchemas.WorkoutLog]) -> [ReminderSession] {
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let isoPlain = ISO8601DateFormatter()
-        let sessions = model.workouts.map { w in
+        return workouts.map { w in
             ReminderSession(date: w.date, startedAt: w.startedAt.flatMap { iso.date(from: $0) ?? isoPlain.date(from: $0) })
         }
-        return ReminderInputs(
-            schedule: model.coreSchedule, programStartDate: program?.startDate,
-            days: (program?.days ?? []).map { ReminderDay(dayNumber: $0.dayNumber, label: $0.label) },
-            sessions: sessions, checkinOpensOn: opensOn, settings: settings)
     }
 }
 

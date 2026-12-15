@@ -5,7 +5,8 @@ import Foundation
 /// Out-of-range numbers are still typed freely and reported by
 /// `FieldLimits.rangeError`; a rule only removes what can never be valid.
 public enum InputRule: Sendable, Equatable {
-    /// Free text: invisible characters removed, at most `max` characters.
+    /// Free text: invisible characters removed, at most `max` UTF-16 units (what the
+    /// server's maxLength counts: an emoji is two), never cutting a character in half.
     case text(max: Int)
     /// Digits only (no sign, no separator), at most `maxDigits` of them.
     case integer(maxDigits: Int)
@@ -29,12 +30,29 @@ public enum InputRule: Sendable, Equatable {
         }
     }
 
+    /// The longest whole-character prefix of `text` that is at most `max` UTF-16 units
+    /// long. The API's limits are JavaScript string lengths, which count UTF-16 units,
+    /// so a cap by visible characters lets emoji-heavy text through that the server
+    /// then refuses with a 400.
+    public static func capUTF16(_ text: String, max: Int) -> String {
+        guard text.utf16.count > max else { return text }
+        var units = 0
+        var end = text.startIndex
+        for i in text.indices {
+            let next = text.index(after: i)
+            units += text[i..<next].utf16.count
+            if units > max { break }
+            end = next
+        }
+        return String(text[..<end])
+    }
+
     public func clean(_ input: String) -> String {
         switch self {
         case .text(let max):
             var scalars = String.UnicodeScalarView()
             scalars.append(contentsOf: input.unicodeScalars.filter { !Self.isInvisible($0) })
-            return String(String(scalars).prefix(max))
+            return Self.capUTF16(String(scalars), max: max)
         case .integer(let maxDigits):
             return String(input.filter { $0.isASCII && $0.isNumber }.prefix(maxDigits))
         case .decimal(let maxDigits, let fractionDigits):

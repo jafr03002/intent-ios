@@ -28,6 +28,11 @@ final class DashboardModel {
     /// stateless, so the refetched profile can't be trusted to carry it).
     var walkthroughFinished = false
 
+    /// Whether the last load read what reminders are planned from: the profile, the
+    /// session list, and the program (the programs list answering stands in for "no
+    /// current program" being a real answer, not a failed request).
+    private(set) var remindersDataComplete = false
+
     /// The client's write generation when the shown data was read (see `canRefreshInPlace`).
     @ObservationIgnored private var loadedGeneration: Int?
 
@@ -90,6 +95,8 @@ final class DashboardModel {
         var overrides: [String: String] = [:]
         for c in fetchedColors ?? [] { overrides[c.dayLabel] = c.hexColor }
         self.colorOverrides = overrides
+        remindersDataComplete = fetchedProfile != nil && fetchedWorkouts != nil
+            && (fetchedProgram != nil || fetchedPrograms != nil)
         loadedGeneration = generation
         isLoaded = true
     }

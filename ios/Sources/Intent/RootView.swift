@@ -67,6 +67,7 @@ struct RootView: View {
         case .nutritionLogged: NavigationStack { NutritionScreen(debug: .logged) }
         case .nutritionCustom: NavigationStack { NutritionScreen(debug: .custom) }
         case .nutritionToast: NavigationStack { NutritionScreen(debug: .toast) }
+        case .nutritionToastLimit: NavigationStack { NutritionScreen(debug: .toastLimit) }
         case .nutritionCalendar: NavigationStack { NutritionScreen(debug: .calendar) }
         case .settingsColors: NavigationStack { SettingsScreen(debug: .colors) }
         case .settingsBottom: NavigationStack { SettingsScreen(debug: .bottom) }
