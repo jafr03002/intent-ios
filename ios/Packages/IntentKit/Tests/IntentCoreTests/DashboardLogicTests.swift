@@ -36,23 +36,15 @@ struct DashboardLogicTests {
         #expect(DashboardLogic.recentPrCount(["2026-11-01", "2026-10-20", ""], now: now, timeZone: tz) == 1)
     }
 
-    @Test func checkinBanner() {
-        let now = at(2026, 11, 4)
-        let bulk = PhaseRow(shortTermPhase: "bulk", weekInPhase: 3, generatedAt: "2026-10-19T10:00:00.000Z",
-                            aiGenerated: true, startDate: "2026-10-19")
-        func show(_ rows: [PhaseRow], _ latest: String?, independent: Bool = false, program: Bool = true) -> Bool {
-            DashboardLogic.showCheckinBanner(isIndependent: independent, hasProgram: program, programs: rows,
-                                             latestCheckinSubmittedAt: latest, onboardingCompletedAt: nil,
-                                             now: now, timeZone: tz)
-        }
-        #expect(show([bulk], "2026-10-27T10:00:00.000Z"))
-        #expect(!show([bulk], "2026-11-01T10:00:00.000Z"))
-        #expect(show([bulk], nil)) // day-6 nudge from the start date
-        #expect(!show([bulk], nil, independent: true))
-        #expect(!show([bulk], nil, program: false))
-        let calibration = PhaseRow(shortTermPhase: "calibration", weekInPhase: 1, generatedAt: "2026-11-02T10:00:00.000Z",
-                                   aiGenerated: true, startDate: "2026-11-02")
-        #expect(!show([calibration], nil))
+    @Test func checkinCard() {
+        #expect(DashboardLogic.checkinCardTitle(kind: "first") == "First check-in")
+        #expect(DashboardLogic.checkinCardTitle(kind: "weekly") == "Weekly check-in")
+        #expect(DashboardLogic.checkinCardTitle(kind: nil) == nil)
+        #expect(DashboardLogic.checkinCardTitle(kind: "other") == nil)
+        #expect(DashboardLogic.checkinCardSubtitle(daysOverdue: 0) == "2 min")
+        #expect(DashboardLogic.checkinCardSubtitle(daysOverdue: nil) == "2 min")
+        #expect(DashboardLogic.checkinCardSubtitle(daysOverdue: 1) == "2 min · due yesterday")
+        #expect(DashboardLogic.checkinCardSubtitle(daysOverdue: 6) == "2 min · due 6 days ago")
     }
 
     @Test func weekStrip() {

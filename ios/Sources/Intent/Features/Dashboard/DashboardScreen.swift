@@ -6,7 +6,7 @@ import SwiftUI
 /// The Home tab: port of pages/dashboard.tsx (Sessions). Top to bottom: the week on
 /// an arc over the wash, the greeting, the hero (current week, PRs this week, and
 /// Start workout - or the rest-day state when the schedule keeps today clear), the
-/// weekly check-in banner (AI, never in calibration), daily tracking (bodyweight and
+/// check-in card (AI: first check-in, then weekly), daily tracking (bodyweight and
 /// steps, each saving on its own), this week's targets (AI narrative or Independent's
 /// editable card) and progress toward goal (one quiet card until there's history).
 /// Two takeovers replace it: the pre-calibration lock and the one-time calibration
@@ -198,7 +198,9 @@ struct DashboardScreen: View {
             .transformAnchorPreference(key: TourAnchorKey.self, value: .bounds) { anchors, bounds in
                 anchors[.dashboardTop] = bounds
             }
-            if model.showCheckinBanner { checkinBanner }
+            if let card = model.checkinCard, card.kind == "weekly" {
+                checkinCard(title: card.title, subtitle: card.subtitle)
+            }
             DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
                 .tourAnchor(.dailyCheckin)
                 .id(DashboardAnchor.checkin.id)
@@ -345,22 +347,31 @@ struct DashboardScreen: View {
         .padding(.horizontal, 8)
     }
 
-    // MARK: Weekly check-in banner (AI)
+    // MARK: Check-in card (AI)
 
-    private var checkinBanner: some View {
+    /// The quiet nudge card under the hero: sun icon, "First check-in" / "Weekly
+    /// check-in", "2 min" - and from the day after it fell due, a soft grey "due 2
+    /// days ago" (never red, no badge).
+    private func checkinCard(title: String, subtitle: String) -> some View {
         HStack(spacing: 12) {
+            ZStack {
+                Circle().fill(Color.intent.secondary)
+                if let sun = IntentBrand.sunImage {
+                    sun.resizable().scaledToFit().frame(width: 18, height: 18)
+                }
+            }
+            .frame(width: 40, height: 40)
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Check-in time").font(.intent(14, .medium)).foregroundStyle(Color.intent.foreground)
-                Text("Two minutes, and I'll tune next week for you.")
-                    .font(.intent(12.5)).lineSpacing(4).foregroundStyle(Color.intent.mutedForeground)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(title).font(.intent(15, .medium)).foregroundStyle(Color.intent.foreground)
+                Text(subtitle).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             NavigationLink("Start") { CheckinScreen() }
                 .buttonStyle(DashboardSmallPillStyle(primary: true))
         }
         .padding(.vertical, 14)
-        .padding(.leading, 20)
+        .padding(.leading, 16)
         .padding(.trailing, 14)
         .intentSurface(radius: IntentRadius.notice)
     }
