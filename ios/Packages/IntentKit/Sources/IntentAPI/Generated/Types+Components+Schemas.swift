@@ -1602,6 +1602,45 @@ extension Components {
                 case streakDays
             }
         }
+        /// - Remark: Generated from `#/components/schemas/CheckinDue`.
+        public struct CheckinDue: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CheckinDue/kind`.
+            @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case first = "first"
+                case weekly = "weekly"
+                case _empty_ = ""
+            }
+            /// - Remark: Generated from `#/components/schemas/CheckinDue/kind`.
+            public var kind: Components.Schemas.CheckinDue.KindPayload?
+            /// YYYY-MM-DD the check-in fell due.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CheckinDue/dueOn`.
+            public var dueOn: Swift.String?
+            /// Days since dueOn; 0 on the day it's due.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CheckinDue/daysOverdue`.
+            public var daysOverdue: Swift.Int?
+            /// Creates a new `CheckinDue`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - dueOn: YYYY-MM-DD the check-in fell due.
+            ///   - daysOverdue: Days since dueOn; 0 on the day it's due.
+            public init(
+                kind: Components.Schemas.CheckinDue.KindPayload? = nil,
+                dueOn: Swift.String? = nil,
+                daysOverdue: Swift.Int? = nil
+            ) {
+                self.kind = kind
+                self.dueOn = dueOn
+                self.daysOverdue = daysOverdue
+            }
+            public enum CodingKeys: String, CodingKey {
+                case kind
+                case dueOn
+                case daysOverdue
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/Checkin`.
         public struct Checkin: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/Checkin/id`.

@@ -55,7 +55,7 @@ public protocol APIProtocol: Sendable {
     func exportAccount(_ input: Operations.ExportAccount.Input) async throws -> Operations.ExportAccount.Output
     /// Accept the terms, disclaimer and consents, and store the health screening (LEGAL-1a)
     ///
-    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). A Yes on question 8 (pregnancy / recent birth) or 9 (eating disorder) sets noDeficit, which keeps the user at maintenance calories.
+    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). Since legal version 1.1 the screening is two questions: 1 is the general health question, 2 the follow-up asked only after a Yes on 1 (pregnancy, a recent birth or an eating disorder). A Yes on 2 sets noDeficit, which keeps the user at maintenance calories; 2 without 1 is refused (400).
     ///
     ///
     /// - Remark: HTTP `POST /profile/legal`.
@@ -159,6 +159,14 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /checkins/latest`.
     /// - Remark: Generated from `#/paths//checkins/latest/get(getLatestCheckin)`.
     func getLatestCheckin(_ input: Operations.GetLatestCheckin.Input) async throws -> Operations.GetLatestCheckin.Output
+    /// Which check-in the dashboard card should show, and how late it is
+    ///
+    /// kind "first" in the program's first week (from day 7 until it's taken), "weekly" after it once the weekly gate is open, null when none is open (or Independent mode). dueOn is the day it fell due; daysOverdue counts whole days since then, 0 on the day itself.
+    ///
+    ///
+    /// - Remark: HTTP `GET /checkins/due`.
+    /// - Remark: Generated from `#/paths//checkins/due/get(getCheckinDue)`.
+    func getCheckinDue(_ input: Operations.GetCheckinDue.Input) async throws -> Operations.GetCheckinDue.Output
     /// Sessions logged vs planned this week, for the check-in form
     ///
     /// - Remark: HTTP `GET /checkins/adherence`.
@@ -384,7 +392,7 @@ extension APIProtocol {
     }
     /// Accept the terms, disclaimer and consents, and store the health screening (LEGAL-1a)
     ///
-    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). A Yes on question 8 (pregnancy / recent birth) or 9 (eating disorder) sets noDeficit, which keeps the user at maintenance calories.
+    /// Needs an existing profile. The server stamps the time. Any "Yes" in the screening needs doctorCleared = true or the call is refused (400). Since legal version 1.1 the screening is two questions: 1 is the general health question, 2 the follow-up asked only after a Yes on 1 (pregnancy, a recent birth or an eating disorder). A Yes on 2 sets noDeficit, which keeps the user at maintenance calories; 2 without 1 is refused (400).
     ///
     ///
     /// - Remark: HTTP `POST /profile/legal`.
@@ -601,6 +609,16 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//checkins/latest/get(getLatestCheckin)`.
     public func getLatestCheckin(headers: Operations.GetLatestCheckin.Input.Headers = .init()) async throws -> Operations.GetLatestCheckin.Output {
         try await getLatestCheckin(Operations.GetLatestCheckin.Input(headers: headers))
+    }
+    /// Which check-in the dashboard card should show, and how late it is
+    ///
+    /// kind "first" in the program's first week (from day 7 until it's taken), "weekly" after it once the weekly gate is open, null when none is open (or Independent mode). dueOn is the day it fell due; daysOverdue counts whole days since then, 0 on the day itself.
+    ///
+    ///
+    /// - Remark: HTTP `GET /checkins/due`.
+    /// - Remark: Generated from `#/paths//checkins/due/get(getCheckinDue)`.
+    public func getCheckinDue(headers: Operations.GetCheckinDue.Input.Headers = .init()) async throws -> Operations.GetCheckinDue.Output {
+        try await getCheckinDue(Operations.GetCheckinDue.Input(headers: headers))
     }
     /// Sessions logged vs planned this week, for the check-in form
     ///

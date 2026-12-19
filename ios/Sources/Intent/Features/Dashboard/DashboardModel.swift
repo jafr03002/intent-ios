@@ -16,14 +16,13 @@ final class DashboardModel {
     var programs: [IntentSchemas.Program] = []
     var stats: IntentSchemas.WorkoutStats?
     var latestCheckin: IntentSchemas.Checkin?
+    /// GET /checkins/due: which check-in the card nudges for, and how late it is.
+    var checkinDue: IntentSchemas.CheckinDue?
     var personalRecords: [IntentSchemas.PersonalRecord] = []
     /// Newest first.
     var workouts: [IntentSchemas.WorkoutLog] = []
     var week: IntentSchemas.DailyLogsWeekResult?
     var goal: IntentSchemas.GoalProgress?
-    /// The first check-in (GET /first-check-in): drives its dashboard banner. nil
-    /// when the call fails.
-    var firstCheckIn: IntentSchemas.FirstCheckInStatus?
     /// Settings' calendar colour overrides, by day label.
     var colorOverrides: [String: String] = [:]
 
@@ -62,24 +61,24 @@ final class DashboardModel {
         async let programs = try? await api.listPrograms().ok.body.json
         async let stats = try? await api.getWorkoutStats().ok.body.json
         async let latest = try? await api.getLatestCheckin().ok.body.json
+        async let due = try? await api.getCheckinDue().ok.body.json
         async let prs = try? await api.getPersonalRecords().ok.body.json
         async let workouts = try? await api.listWorkouts(query: .init(limit: 200)).ok.body.json
         async let week = try? await api.getDailyLogsWeek(query: .init(startDate: weekStart)).ok.body.json
         async let goal = try? await api.getGoalProgress().ok.body.json
         async let colors = try? await api.getCalendarColors().ok.body.json
-        async let firstCheckIn = try? await api.getFirstCheckInStatus().ok.body.json
 
         let fetchedProfile = await profile
         let fetchedProgram = await program
         let fetchedPrograms = await programs
         let fetchedStats = await stats
         let fetchedLatest = await latest
+        let fetchedDue = await due
         let fetchedPrs = await prs
         let fetchedWorkouts = await workouts
         let fetchedWeek = await week
         let fetchedGoal = await goal
         let fetchedColors = await colors
-        let fetchedFirstCheckIn = await firstCheckIn
 
         // Left mid-way (the tab switched): the reads came back cancelled, not empty.
         if Task.isCancelled { return }
@@ -93,11 +92,11 @@ final class DashboardModel {
         self.programs = fetchedPrograms ?? []
         self.stats = fetchedStats
         self.latestCheckin = fetchedLatest
+        self.checkinDue = fetchedDue
         self.personalRecords = fetchedPrs ?? []
         self.workouts = fetchedWorkouts ?? []
         self.week = fetchedWeek
         self.goal = fetchedGoal
-        self.firstCheckIn = fetchedFirstCheckIn
         var overrides: [String: String] = [:]
         for c in fetchedColors ?? [] { overrides[c.dayLabel] = c.hexColor }
         self.colorOverrides = overrides
@@ -201,18 +200,12 @@ final class DashboardModel {
         !workouts.isEmpty || (stats?.totalLogged ?? 0) > 0 || !personalRecords.isEmpty
     }
 
-    var showCheckinBanner: Bool {
-        // Never during calibration (the gate already says so; kept explicit here).
-        if isCalibrationProgram { return false }
-        return DashboardLogic.showCheckinBanner(
-            isIndependent: isIndependent, hasProgram: program != nil, programs: phaseRows,
-            latestCheckinSubmittedAt: latestCheckin?.submittedAt,
-            onboardingCompletedAt: profile?.onboardingCompletedAt)
-    }
-
-    /// The first check-in is open (from day 7, and again after an "ill" answer).
-    var showFirstCheckinBanner: Bool {
-        !isIndependent && firstCheckIn?.available == true
+    /// The dashboard's check-in card: the server decides which one is open (first or
+    /// weekly) and how late it is; the app only words it.
+    var checkinCard: (kind: String, title: String, subtitle: String)? {
+        guard !isIndependent, let due = checkinDue, let kind = due.kind?.rawValue,
+              let title = DashboardLogic.checkinCardTitle(kind: kind) else { return nil }
+        return (kind, title, DashboardLogic.checkinCardSubtitle(daysOverdue: due.daysOverdue))
     }
 
     var recentPrCount: Int { DashboardLogic.recentPrCount(personalRecords.map(\.date)) }
