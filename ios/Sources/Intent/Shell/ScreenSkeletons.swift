@@ -211,7 +211,7 @@ struct SettingsSkeleton: View {
 struct FirstCheckinSkeleton: View {
     var body: some View {
         VStack(alignment: .leading, spacing: IntentSpacing.section) {
-            HStack { IntentSkeletonCircle(size: IntentSpacing.iconButton); Spacer() }
+            HStack { IntentSkeletonCircle(size: IntentMetrics.iconButton); Spacer() }
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 12) {
                 IntentSkeletonBlock(width: 100, height: 10)
@@ -219,7 +219,7 @@ struct FirstCheckinSkeleton: View {
                 IntentSkeletonText(lines: 3, lineHeight: 12, lastLineWidth: 180)
             }
             Spacer(minLength: 0)
-            IntentSkeletonBlock(height: IntentSpacing.controlHeight, radius: IntentSpacing.controlHeight / 2)
+            IntentSkeletonBlock(height: IntentMetrics.controlHeight, radius: IntentMetrics.controlHeight / 2)
         }
         .padding(IntentSpacing.gutter)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
