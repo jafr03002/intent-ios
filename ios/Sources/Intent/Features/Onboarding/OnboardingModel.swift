@@ -10,7 +10,7 @@ import Observation
 @Observable
 final class OnboardingModel {
     /// `reminders`: FEAT-4's reminder ask, after the start day is saved.
-    enum Phase: Equatable { case form, legal, generating, presentation, commitment, reminders }
+    enum Phase: Equatable { case form, legal, generating, presentation, paywall, commitment, reminders }
     enum FinishAction { case generate, later }
 
     var form = OnboardingForm()

@@ -75,11 +75,15 @@ struct OnboardingScreen: View {
                     showRegenerateNudge: model.regenerateCount >= 3,
                     error: model.deckError,
                     initialPage: debugDeckPage, initialTweaking: debugTweaking,
-                    onSatisfied: { model.phase = .commitment },
+                    onSatisfied: { model.phase = PaywallVariant.showInOnboarding ? .paywall : .commitment },
                     onSubmitFeedback: { feedback in Task { await model.regenerate(feedback) } })
             } else {
                 OnboardingFormView(model: model)
             }
+        case .paywall:
+            // Peak of investment: they've just said yes to their own plan. Closing it
+            // carries on to the start day; the app stays usable on the free tier.
+            PaywallScreen(onClose: { model.phase = .commitment }, onUnlocked: { model.phase = .commitment })
         case .commitment:
             if let program = model.coreProgram {
                 OnboardingCommitmentView(program: program, isSaving: model.commitPending, error: model.commitError,
