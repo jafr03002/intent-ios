@@ -196,7 +196,7 @@ struct SettingsSkeleton: View {
         VStack(alignment: .leading, spacing: IntentSpacing.section) {
             ForEach([4, 3, 2], id: \.self) { rows in
                 VStack(alignment: .leading, spacing: IntentSpacing.sectionTitle) {
-                    IntentSkeletonBlock(width: 90, height: 11).padding(.leading, 4)
+                    IntentSkeletonBlock(width: 120, height: 24, radius: 7)
                     IntentSkeletonGroupedList(rows: rows)
                 }
             }
