@@ -28,6 +28,8 @@ struct PaywallScreen: View {
     var summary: PaywallPlanSummary?
     var onClose: () -> Void = {}
     var onUnlocked: () -> Void = {}
+    /// D's carousel turns itself every 3.8s; off for the CI screenshots.
+    var autoAdvance = true
 
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
@@ -49,7 +51,7 @@ struct PaywallScreen: View {
                 OnboardingLetterWash(bookend: true)
             }
             if let model { content(model) }
-            closeButton
+            topBar
         }
         .hidesIntentTabBar()
         .task {
@@ -84,7 +86,7 @@ struct PaywallScreen: View {
                         }
                     }
                     .padding(.horizontal, IntentSpacing.gutter)
-                    .padding(.top, 64)
+                    .padding(.top, 58)
                     .padding(.bottom, 12)
                     .frame(minHeight: variant == .single ? 560 : nil, alignment: .bottom)
                 }
@@ -96,7 +98,7 @@ struct PaywallScreen: View {
 
     /// A: headline, four benefit rows, two plan cards, the honest trial timeline.
     @ViewBuilder private func timelineBody(_ m: PaywallModel) -> some View {
-        brandRow.staggered(0, appeared: appeared).padding(.bottom, 18)
+
         Text(PaywallCopy.headline)
             .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
             .fixedSize(horizontal: false, vertical: true)
@@ -112,7 +114,7 @@ struct PaywallScreen: View {
 
     /// B: their own plan first (peak investment), then the pitch.
     @ViewBuilder private func yourPlanBody(_ m: PaywallModel) -> some View {
-        brandRow.staggered(0, appeared: appeared).padding(.bottom, 18)
+
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Your plan is ready").intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
@@ -144,7 +146,7 @@ struct PaywallScreen: View {
 
     /// C: what free keeps, what Pro adds.
     @ViewBuilder private func compareBody(_ m: PaywallModel) -> some View {
-        brandRow.staggered(0, appeared: appeared).padding(.bottom, 18)
+
         Text("Free tracks.\nPro coaches.")
             .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
             .staggered(1, appeared: appeared)
@@ -219,13 +221,6 @@ struct PaywallScreen: View {
     /// D: one full card per benefit, swiped; plans pinned below.
     private var carousel: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Spacer()
-                IntentSunMark(size: 20)
-                IntentBadge("Pro", tint: .accent)
-            }
-            .padding(.horizontal, IntentSpacing.gutter)
-            .padding(.top, 12)
             TabView(selection: $page) {
                 ForEach(Array(PaywallCopy.benefits.enumerated()), id: \.element.id) { i, b in
                     VStack(alignment: .leading, spacing: 0) {
@@ -257,9 +252,10 @@ struct PaywallScreen: View {
             .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: page)
             .padding(.vertical, 18)
         }
+        .padding(.top, 50)
         .task {
             // Advance every 3.8s until the user touches it; never with Reduce Motion.
-            guard !reduceMotion else { return }
+            guard autoAdvance, !reduceMotion else { return }
             var last = page
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(3800))
@@ -272,12 +268,18 @@ struct PaywallScreen: View {
 
     // MARK: Pieces
 
-    private var brandRow: some View {
-        HStack(spacing: 10) {
-            IntentSunMark(size: 22)
-            Text("Intent").font(.intent(18, .regular)).foregroundStyle(Color.intent.foreground)
-            IntentBadge("Pro", tint: .accent)
+    /// Close on the left, the sun and PRO on the right (E keeps the letter's quiet top).
+    private var topBar: some View {
+        HStack(spacing: 8) {
+            closeButton
+            Spacer()
+            if variant != .single {
+                IntentSunMark(size: 20)
+                IntentBadge("Pro", tint: .accent)
+            }
         }
+        .padding(.leading, 16)
+        .padding(.trailing, IntentSpacing.gutter)
         .padding(.top, 8)
     }
 
@@ -302,7 +304,7 @@ struct PaywallScreen: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 16).padding(.vertical, 12)
+                .padding(.horizontal, 16).padding(.vertical, 10)
                 .staggered(i + 2, appeared: appeared)
             }
         }
@@ -547,8 +549,6 @@ struct PaywallScreen: View {
                 .background(Circle().fill(Color.white.opacity(0.1)))
         }
         .accessibilityLabel("Close")
-        .padding(.leading, 16)
-        .padding(.top, 8)
         .opacity(closeVisible ? 1 : 0)
     }
 }
