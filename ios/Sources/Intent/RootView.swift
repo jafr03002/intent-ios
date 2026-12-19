@@ -16,7 +16,8 @@ struct RootView: View {
         case .dashboardMiddle, .dashboardBottom, .dashboardDay, .dashboardIndependent, .dashboardIndependentBottom,
              .dashboardIndependentEdit, .dashboardCalibration, .dashboardCalibrationCover, .dashboardCalibrationIntro, .dashboardCalibrationReview,
              .dashboardPrecalibration, .dashboardNoProgram, .dashboardFirstVisit, .dashboardFirstVisitRest,
-             .dashboardTour1, .dashboardTour2, .dashboardTour3, .dashboardTour4:
+             .dashboardTour1, .dashboardTour2, .dashboardTour3, .dashboardTour4,
+             .dashboardCheckinReady, .dashboardCheckinLastDay, .dashboardFirstWeekDone:
             MainTabView(initialTab: .home)
 
         case .log: LogDebugHost(variant: .fresh)

@@ -161,7 +161,7 @@ public protocol APIProtocol: Sendable {
     func getLatestCheckin(_ input: Operations.GetLatestCheckin.Input) async throws -> Operations.GetLatestCheckin.Output
     /// Which check-in the dashboard card should show, and how late it is
     ///
-    /// kind "first" in the program's first week (from day 7 until it's taken), "weekly" after it once the weekly gate is open, null when none is open (or Independent mode). dueOn is the day it fell due; daysOverdue counts whole days since then, 0 on the day itself.
+    /// kind "first" in the program's first week (from day 7 until it's taken), "weekly" after it once the weekly gate is open, null when none is open (or Independent mode). dueOn is the day it fell due; daysOverdue counts whole days since then, 0 on the day itself. A weekly check-in is only offered for 4 days (daysOverdue 0-3, 3 = last day), then kind is null until the same weekday a week later, when the window opens again with dueOn moved forward. The first check-in stays open until it's taken.
     ///
     ///
     /// - Remark: HTTP `GET /checkins/due`.
@@ -612,7 +612,7 @@ extension APIProtocol {
     }
     /// Which check-in the dashboard card should show, and how late it is
     ///
-    /// kind "first" in the program's first week (from day 7 until it's taken), "weekly" after it once the weekly gate is open, null when none is open (or Independent mode). dueOn is the day it fell due; daysOverdue counts whole days since then, 0 on the day itself.
+    /// kind "first" in the program's first week (from day 7 until it's taken), "weekly" after it once the weekly gate is open, null when none is open (or Independent mode). dueOn is the day it fell due; daysOverdue counts whole days since then, 0 on the day itself. A weekly check-in is only offered for 4 days (daysOverdue 0-3, 3 = last day), then kind is null until the same weekday a week later, when the window opens again with dueOn moved forward. The first check-in stays open until it's taken.
     ///
     ///
     /// - Remark: HTTP `GET /checkins/due`.

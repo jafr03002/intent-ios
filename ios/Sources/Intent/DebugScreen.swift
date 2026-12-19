@@ -50,6 +50,10 @@ enum DebugScreen: String, CaseIterable {
     /// First visit (tour unseen, nothing logged), today a session / a rest day.
     case dashboardFirstVisit = "dashboard-firstvisit"
     case dashboardFirstVisitRest = "dashboard-firstvisit-rest"
+    /// The check-in moments: ready (due day), the weekly window's last day, day 7's first week done.
+    case dashboardCheckinReady = "dashboard-checkin-ready"
+    case dashboardCheckinLastDay = "dashboard-checkin-lastday"
+    case dashboardFirstWeekDone = "dashboard-first-week-done"
 
     // [features] standalone screens
     case log

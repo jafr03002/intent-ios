@@ -205,7 +205,7 @@ final class DashboardModel {
     var checkinCard: (kind: String, title: String, subtitle: String)? {
         guard !isIndependent, let due = checkinDue, let kind = due.kind?.rawValue,
               let title = DashboardLogic.checkinCardTitle(kind: kind) else { return nil }
-        return (kind, title, DashboardLogic.checkinCardSubtitle(daysOverdue: due.daysOverdue))
+        return (kind, title, DashboardLogic.checkinCardSubtitle(kind: kind, daysOverdue: due.daysOverdue))
     }
 
     var recentPrCount: Int { DashboardLogic.recentPrCount(personalRecords.map(\.date)) }
