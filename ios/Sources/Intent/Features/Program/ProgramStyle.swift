@@ -166,12 +166,9 @@ struct ProgramCenteredMessage<Actions: View>: View {
     }
 }
 
-/// The plain "Loading your program..." state.
+/// The program page's first-load state: a skeleton of the page.
 struct ProgramLoading: View {
     var body: some View {
-        Text("Loading your program...")
-            .font(.intent(14, .regular))
-            .foregroundStyle(Color.intent.mutedForeground)
-            .frame(maxWidth: .infinity, minHeight: 256)
+        ProgramSkeleton()
     }
 }

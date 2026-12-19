@@ -87,7 +87,7 @@ struct DashboardScreen: View {
 
     @ViewBuilder private var content: some View {
         if !model.isLoaded {
-            page { loadingTop }
+            page { DashboardSkeleton() }
         } else if model.isPreCalibrationLocked, let program = model.program {
             page {
                 DashboardPreCalibrationLock(name: displayName, startDate: program.startDate ?? "") {
@@ -177,13 +177,6 @@ struct DashboardScreen: View {
     /// field's leave-to-save still runs.
     private static func dismissKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    }
-
-    private var loadingTop: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack { IntentBrandMark(); Spacer() }
-            Color.clear.frame(height: DashboardLogic.Arc.height + 12)
-        }
     }
 
     // MARK: The dashboard

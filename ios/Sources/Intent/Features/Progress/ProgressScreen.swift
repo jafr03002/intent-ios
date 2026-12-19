@@ -79,7 +79,7 @@ struct ProgressScreen: View {
                 if selectedExercise.isEmpty {
                     cardMessage("Select an exercise to see strength progress")
                 } else if data.strengthLoading && data.strength.isEmpty {
-                    cardMessage("Loading...")
+                    ProgressChartSkeleton()
                 } else if let first, let last {
                     capsLabel("Max weight")
                     HStack(alignment: .lastTextBaseline, spacing: 12) {
@@ -137,7 +137,7 @@ struct ProgressScreen: View {
         let points = data.bodyweight.enumerated().map { ProgressLinePoint(index: $0.offset, date: $0.element.date, value: $0.element.weight) }
         return section("Bodyweight") {
             if data.bodyweightLoading {
-                cardMessage("Loading...")
+                ProgressChartSkeleton()
             } else if let first, let last {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .top, spacing: 12) {
@@ -183,7 +183,9 @@ struct ProgressScreen: View {
         let topSets = ranked.first?.sets ?? 0
         let latestTotal = ProgressMath.weekTotal(latest)
         return section("Volume by muscle", meta: "Sets per week") {
-            if let latest {
+            if !data.isLoaded {
+                ProgressBarsSkeleton()
+            } else if let latest {
                 VStack(alignment: .leading, spacing: 0) {
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
@@ -280,7 +282,9 @@ struct ProgressScreen: View {
         let now = Date()
         return VStack(alignment: .leading, spacing: 0) {
             sectionTitle("Personal records", meta: meta)
-            if data.records.isEmpty {
+            if !data.isLoaded {
+                IntentSkeletonGroupedList(rows: 3).intentSkeleton()
+            } else if data.records.isEmpty {
                 cardMessage("Beat a set from an earlier session to earn your first personal record")
                     .intentSurface(radius: IntentRadius.groupedList)
             } else {

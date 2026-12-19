@@ -345,12 +345,14 @@ private struct CheckinSessionsSummary: View {
 
     var body: some View {
         if isLoading {
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small).tint(Color.intent.mutedForeground)
-                Text("Checking what you logged...")
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .lastTextBaseline, spacing: 8) {
+                    IntentSkeletonBlock(width: 72, height: 30, radius: 8)
+                    IntentSkeletonBlock(width: 110, height: 10)
+                }
+                IntentSkeletonBlock(height: 6, radius: 3)
             }
-            .font(.intent(14))
-            .foregroundStyle(Color.intent.mutedForeground)
+            .intentSkeleton("Checking what you logged")
         } else if let a = adherence {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {

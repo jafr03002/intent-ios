@@ -20,6 +20,8 @@ final class ProgressData {
     var bodyweightLoading = true
     var weightUnit = "kg"
     var goalWeight: Double?
+    /// The first load has landed; volume and records show skeletons until then.
+    var isLoaded = false
 
     func load(_ client: IntentAPIClient) async {
         let api = client.api
@@ -40,6 +42,7 @@ final class ProgressData {
             weightUnit = profile.weightUnit ?? "kg"
             goalWeight = profile.goalWeight
         }
+        isLoaded = true
     }
 
     func loadStrength(_ exercise: String, client: IntentAPIClient) async {

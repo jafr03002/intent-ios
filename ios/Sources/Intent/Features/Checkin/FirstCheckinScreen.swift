@@ -66,19 +66,17 @@ private struct FirstCheckinContent: View {
             FirstCheckinResultView(outcome: outcome, close: close, seeProgram: seeProgram)
         } else if let context = model.context {
             form(context)
-        } else {
+        } else if model.loadFailed {
             VStack(spacing: 12) {
-                if model.loadFailed {
-                    Text("I couldn't load your first week. Close and try again in a moment.")
-                        .font(.intent(14)).multilineTextAlignment(.center)
-                    Button("Close", action: close).buttonStyle(.intentOutline).fixedSize()
-                } else {
-                    ProgressView().tint(Color.intent.mutedForeground)
-                }
+                Text("I couldn't load your first week. Close and try again in a moment.")
+                    .font(.intent(14)).multilineTextAlignment(.center)
+                Button("Close", action: close).buttonStyle(.intentOutline).fixedSize()
             }
             .foregroundStyle(Color.intent.mutedForeground)
             .padding(IntentSpacing.gutter)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            FirstCheckinSkeleton()
         }
     }
 

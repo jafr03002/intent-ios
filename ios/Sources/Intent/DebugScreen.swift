@@ -144,6 +144,14 @@ enum DebugScreen: String, CaseIterable {
     case styleguideComponents = "styleguide-components"
     case styleguideLists = "styleguide-lists"
     case genie
+    /// Each screen's first-load skeleton, held on screen.
+    case skeletonDashboard = "skeleton-dashboard"
+    case skeletonProgram = "skeleton-program"
+    case skeletonLog = "skeleton-log"
+    case skeletonNutrition = "skeleton-nutrition"
+    case skeletonProgress = "skeleton-progress"
+    case skeletonSettings = "skeleton-settings"
+    case skeletonFirstCheckin = "skeleton-first-checkin"
     /// The launch splash on its own, animated in (it otherwise shows for 1.6s).
     case splash
 

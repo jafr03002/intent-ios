@@ -47,10 +47,7 @@ struct LogScreen: View {
 
 struct LogLoadingView: View {
     var body: some View {
-        Text("Loading workout...")
-            .font(.intent(14))
-            .foregroundStyle(Color.intent.mutedForeground)
-            .frame(maxWidth: .infinity, minHeight: 256)
+        LogSkeleton()
     }
 }
 

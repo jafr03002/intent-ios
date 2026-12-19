@@ -66,13 +66,18 @@ struct SettingsScreen: View {
         ScrollViewReader { proxy in
             IntentPage {
                 header
-                profileSection
-                trainingSection.id("training")
-                notificationsSection.id("notifications")
-                colorsSection.id("colors")
-                subscriptionSection.id("subscription")
-                privacySection.id("privacy")
-                accountSection.id("account")
+                if data.isLoaded {
+                    profileSection
+                    trainingSection.id("training")
+                    notificationsSection.id("notifications")
+                    colorsSection.id("colors")
+                    subscriptionSection.id("subscription")
+                    privacySection.id("privacy")
+                    accountSection.id("account")
+                } else {
+                    // Blank fields would invite typing that the load then overwrites.
+                    SettingsSkeleton()
+                }
             }
             .scrollDismissesKeyboard(.interactively)
             .task {
