@@ -25,7 +25,7 @@ enum PaywallVariant: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
 
     /// The layout the app shows. Change here once a winner is picked.
-    static let live: PaywallVariant = .timeline
+    static let live: PaywallVariant = .compareCards
 
     /// Shows the paywall in onboarding, between "Happy with it?" and the start day.
     /// Off until App Store products and real prices exist (Release builds have no
