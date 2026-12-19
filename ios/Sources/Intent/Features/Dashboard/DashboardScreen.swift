@@ -198,8 +198,8 @@ struct DashboardScreen: View {
             .transformAnchorPreference(key: TourAnchorKey.self, value: .bounds) { anchors, bounds in
                 anchors[.dashboardTop] = bounds
             }
-            if let card = model.checkinCard, card.kind == "weekly" {
-                checkinCard(title: card.title, subtitle: card.subtitle)
+            if let card = model.checkinCard {
+                checkinCard(kind: card.kind, title: card.title, subtitle: card.subtitle)
             }
             DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
                 .tourAnchor(.dailyCheckin)
@@ -351,8 +351,8 @@ struct DashboardScreen: View {
 
     /// The quiet nudge card under the hero: sun icon, "First check-in" / "Weekly
     /// check-in", "2 min" - and from the day after it fell due, a soft grey "due 2
-    /// days ago" (never red, no badge).
-    private func checkinCard(title: String, subtitle: String) -> some View {
+    /// days ago" (never red, no badge). "first" opens the first check-in's own form.
+    private func checkinCard(kind: String, title: String, subtitle: String) -> some View {
         HStack(spacing: 12) {
             ZStack {
                 Circle().fill(Color.intent.secondary)
@@ -367,7 +367,9 @@ struct DashboardScreen: View {
                 Text(subtitle).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            NavigationLink("Start") { CheckinScreen() }
+            NavigationLink("Start") {
+                if kind == "first" { FirstCheckinScreen() } else { CheckinScreen() }
+            }
                 .buttonStyle(DashboardSmallPillStyle(primary: true))
         }
         .padding(.vertical, 14)
