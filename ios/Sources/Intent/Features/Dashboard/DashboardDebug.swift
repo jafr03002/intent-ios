@@ -1,4 +1,5 @@
 import Foundation
+import IntentCore
 import SwiftUI
 
 /// Where a debug variant opens the dashboard scrolled to.
