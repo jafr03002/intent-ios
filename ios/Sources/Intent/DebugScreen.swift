@@ -84,6 +84,19 @@ enum DebugScreen: String, CaseIterable {
     case checkinText = "checkin-text"
     case checkinResult = "checkin-result"
     case checkinLocked = "checkin-locked"
+    // [first-checkin] the check-in after week one (the "first-checkin" fixture scenarios)
+    case firstCheckin = "first-checkin"
+    case firstCheckinTechnique = "first-checkin-technique"
+    /// Technique before the slider is touched: label prompt, Continue disabled.
+    case firstCheckinBlank = "first-checkin-blank"
+    case firstCheckinDays = "first-checkin-days"
+    case firstCheckinLength = "first-checkin-length"
+    case firstCheckinFood = "first-checkin-food"
+    case firstCheckinTracking = "first-checkin-tracking"
+    case firstCheckinHunger = "first-checkin-hunger"
+    case firstCheckinNotes = "first-checkin-notes"
+    case firstCheckinResult = "first-checkin-result"
+    case firstCheckinRest = "first-checkin-rest"
     // [onboarding] steps and phases, with sample answers (read the `onboarding` scenario)
     case onboardingGoal = "onboarding-goal"
     case onboardingGoalWeight = "onboarding-goal-weight"

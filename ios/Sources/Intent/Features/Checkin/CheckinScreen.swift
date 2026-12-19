@@ -9,7 +9,7 @@ import SwiftUI
 ///
 /// Closed during calibration and until a week after the calibration review
 /// (`Calibration.checkinGate`); the server refuses a submission then too. The
-/// calibration review itself is a separate readiness check with no UI yet.
+/// first check-in after week one is FirstCheckinScreen.
 struct CheckinScreen: View {
     private let debug: CheckinDebug
 
@@ -331,162 +331,9 @@ private struct CheckinClosedView: View {
             let f = DateFormatter()
             f.locale = Locale(identifier: "en_GB")
             f.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
-            return "Your first check-in opens on \(f.string(from: opensAt)), a week after your calibration review."
+            return "Your weekly check-ins start on \(f.string(from: opensAt)), a week after your first check-in."
         }
-        return "There are no check-ins during calibration. Your weekly check-ins start a week after your calibration review."
-    }
-}
-
-// MARK: - Form kit
-
-private struct CheckinCloseButton: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.system(size: 16, weight: .light))
-                .foregroundStyle(Color.intent.mutedForeground)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(Color.intent.card))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Close check-in")
-    }
-}
-
-/// A question screen: thin title, optional muted hint, then the input.
-private struct CheckinQuestion<Content: View>: View {
-    let title: String
-    let hint: String?
-    let content: Content
-
-    init(_ title: String, hint: String? = nil, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.hint = hint
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title)
-                .intentText(.screenTitle)
-                .fixedSize(horizontal: false, vertical: true)
-            if let hint {
-                Text(hint)
-                    .intentText(.lede)
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 10)
-            }
-            content.padding(.top, 32)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Five circles, each carrying its own meaning - filled white once picked.
-private struct CheckinScale: View {
-    @Binding var value: Int
-    let labels: [String]
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ForEach(Array(labels.enumerated()), id: \.offset) { i, label in
-                let n = i + 1
-                let selected = value == n
-                Button { value = n } label: {
-                    VStack(spacing: 8) {
-                        Circle()
-                            .fill(selected ? Color.white : Color.intent.card)
-                            .aspectRatio(1, contentMode: .fit)
-                            .frame(maxWidth: 60)
-                            .overlay {
-                                Text("\(n)")
-                                    .font(.intent(24, .light))
-                                    .monospacedDigit()
-                                    .foregroundStyle(selected ? Color.black : Color.intent.mutedForeground)
-                            }
-                        Text(label)
-                            .font(.intent(11))
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(selected ? Color.intent.foreground : Color.intent.mutedForeground)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(n) - \(label)")
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .animation(.easeOut(duration: 0.15), value: value)
-    }
-}
-
-/// `optionCardClass`: grey at rest, white with black text once picked.
-private struct CheckinChoiceCard: View {
-    let title: String
-    let isSelected: Bool
-    let font: Font
-    let centered: Bool
-    let horizontalPadding: CGFloat
-    let action: () -> Void
-
-    init(_ title: String, isSelected: Bool, font: Font, centered: Bool = false,
-         horizontalPadding: CGFloat = IntentSpacing.rowInset, action: @escaping () -> Void) {
-        self.title = title
-        self.isSelected = isSelected
-        self.font = font
-        self.centered = centered
-        self.horizontalPadding = horizontalPadding
-        self.action = action
-    }
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(font)
-                .multilineTextAlignment(centered ? .center : .leading)
-                .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
-                .padding(.horizontal, horizontalPadding)
-                .padding(.vertical, IntentSpacing.optionVertical)
-                .foregroundStyle(isSelected ? Color.black : Color.intent.foreground)
-                .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
-                    .fill(isSelected ? Color.white : Color.intent.card))
-                .contentShape(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .animation(.easeOut(duration: 0.15), value: isSelected)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-/// The free-text answer: a four-line `rounded-3xl bg-card` box.
-private struct CheckinTextArea: View {
-    @Binding var text: String
-    let placeholder: String
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        VStack(alignment: .trailing, spacing: 6) {
-            TextField("", text: $text,
-                      prompt: Text(placeholder).foregroundStyle(Color.intent.mutedForeground.opacity(0.6)),
-                      axis: .vertical)
-                .font(.intent(16))
-                .lineLimit(4, reservesSpace: true)
-                .inputRule($text, .text(max: FieldLimits.maxCheckinText))
-                .focused($focused)
-                .tint(Color.intent.foreground)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
-                .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-                .overlay {
-                    RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
-                        .strokeBorder(Color.intent.foreground.opacity(focused ? 0.4 : 0), lineWidth: 1)
-                }
-            IntentCharacterCount(text, max: FieldLimits.maxCheckinText).padding(.trailing, 12)
-        }
+        return "There are no weekly check-ins during calibration. They start a week after your first check-in."
     }
 }
 

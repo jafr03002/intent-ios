@@ -29,12 +29,8 @@ struct DashboardScreen: View {
     /// The weekly window's last day: Genie's note under the card, until dismissed.
     @State private var showLastDayNote = false
     @State private var openCheckin = false
+    @State private var openFirstCheckin = false
     private let debug = DashboardDebugOptions.fromLaunchArguments()
-
-    /// The first check-in's form isn't on main yet (feat/ios-first-check-in-ui); until
-    /// it is, neither its card nor its first-week moment shows. When it lands, flip
-    /// this and open FirstCheckinScreen from `startFirstCheckin`.
-    private static let firstCheckinFormAvailable = false
 
     /// - Parameter model: the tab shell's, kept across tab switches so coming back to
     ///   Home shows the last dashboard at once and refreshes it in place. Nil makes a
@@ -50,6 +46,7 @@ struct DashboardScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showCalendar) { CalendarScreen() }
             .navigationDestination(isPresented: $openCheckin) { CheckinScreen() }
+            .navigationDestination(isPresented: $openFirstCheckin) { FirstCheckinScreen() }
             .fullScreenCover(item: $checkinPopup) { popup in
                 checkinPopupView(popup)
             }
@@ -212,9 +209,9 @@ struct DashboardScreen: View {
             .transformAnchorPreference(key: TourAnchorKey.self, value: .bounds) { anchors, bounds in
                 anchors[.dashboardTop] = bounds
             }
-            if let card = model.checkinCard, card.kind == "weekly" {
+            if let card = model.checkinCard {
                 VStack(alignment: .leading, spacing: 0) {
-                    checkinCard(title: card.title, subtitle: card.subtitle)
+                    checkinCard(kind: card.kind, title: card.title, subtitle: card.subtitle)
                     if showLastDayNote {
                         CheckinLastDayNote { dismissLastDayNote() }
                             .padding(.leading, 6)
@@ -295,7 +292,6 @@ struct DashboardScreen: View {
                                         daysOverdue: due?.daysOverdue, seen: CheckinPopupStore.seen)
         }
         guard let popup else { return }
-        if popup == .firstWeekDone && !Self.firstCheckinFormAvailable && debug.checkinPopup == nil { return }
         if let dueOn = due?.dueOn, popup != .lastDay { CheckinPopupStore.markSeen(popup, dueOn: dueOn) }
         if popup == .lastDay { showLastDayNote = true } else { checkinPopup = popup }
     }
@@ -326,8 +322,7 @@ struct DashboardScreen: View {
         }
     }
 
-    /// Wired once the first check-in's form is on main (see `firstCheckinFormAvailable`).
-    private func startFirstCheckin() {}
+    private func startFirstCheckin() { openFirstCheckin = true }
 
     /// The name the tour may greet with (nil rather than the "Welcome" fallback).
     private var firstName: String? {
@@ -427,8 +422,8 @@ struct DashboardScreen: View {
 
     /// The quiet nudge card under the hero: sun icon, "First check-in" / "Weekly
     /// check-in", "2 min" - and from the day after it fell due, a soft grey "due 2
-    /// days ago" (never red, no badge).
-    private func checkinCard(title: String, subtitle: String) -> some View {
+    /// days ago" (never red, no badge). "first" opens the first check-in's own form.
+    private func checkinCard(kind: String, title: String, subtitle: String) -> some View {
         HStack(spacing: 12) {
             ZStack {
                 Circle().fill(Color.intent.secondary)
@@ -443,7 +438,9 @@ struct DashboardScreen: View {
                 Text(subtitle).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            NavigationLink("Start") { CheckinScreen() }
+            NavigationLink("Start") {
+                if kind == "first" { FirstCheckinScreen() } else { CheckinScreen() }
+            }
                 .buttonStyle(DashboardSmallPillStyle(primary: true))
         }
         .padding(.vertical, 14)

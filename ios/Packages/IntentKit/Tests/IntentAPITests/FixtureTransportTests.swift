@@ -20,8 +20,34 @@ import Testing
         #expect(workouts.count == 9)
         #expect(workouts.allSatisfy { $0.date.count == 10 })
         #expect(try await client.api.getRecentWorkouts().ok.body.json.count == 3)
+        #expect(try await client.api.getFirstCheckInStatus().ok.body.json.inFirstWeek == false)
         #expect(try await client.api.getSubscription().ok.body.json.status == "active")
         #expect(try await client.api.healthCheck().ok.body.json.status == "ok")
+    }
+
+    /// The first check-in: its form context, the job start and the coach's answer
+    /// (completed and ill).
+    @Test func firstCheckinFixturesDecode() async throws {
+        let api = IntentAPIClient(environment: .production,
+                                  transport: FixtureTransport(scenario: "first-checkin", latency: .zero)).api
+        let status = try await api.getFirstCheckInStatus().ok.body.json
+        #expect(status.available)
+        #expect(status.sessions.compactMap(\.note).count == 3) // the opener's "Post-session notes"
+        let form = try #require(status.formContext)
+        #expect(form.programDays.count == 4)
+        #expect(form.meals.filter(\.preWorkout).map(\.mealIndex) == [2])
+        let job = try await api.startFirstCheckInJob(body: .json(.init(illOrInjured: false))).accepted.body.json
+        let done = try await api.getFirstCheckInJob(path: .init(jobId: job.jobId)).ok.body.json
+        let review = try #require(done.result?.checkIn)
+        #expect(review.outcome == .completed)
+        #expect(review.appliedChanges.mealOptionChanges.count == 1)
+        #expect(review.exerciseSwaps.first?.replacement.name == "Belt Squat")
+
+        let ill = IntentAPIClient(environment: .production,
+                                  transport: FixtureTransport(scenario: "first-checkin-ill", latency: .zero)).api
+        let illJob = try await ill.getFirstCheckInJob(path: .init(jobId: "job_mock_first_checkin")).ok.body.json
+        #expect(illJob.result?.checkIn.outcome == .ill)
+        #expect(illJob.result?.updatedProgram == nil)
     }
 
     @Test func missingFixtureIs404() async throws {
