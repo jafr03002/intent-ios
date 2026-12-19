@@ -77,7 +77,7 @@ struct NutritionScreen: View {
             } else if model.loadFailed {
                 loadError
             } else {
-                ProgressView().tint(Color.intent.mutedForeground).frame(maxWidth: .infinity).padding(.top, 40)
+                NutritionSkeleton()
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomDock }
