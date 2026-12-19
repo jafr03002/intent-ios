@@ -39,6 +39,8 @@ struct PaywallScreen: View {
     @State private var closeVisible = false
     @State private var showAllPlans = false
     @State private var page = 0
+    /// C4's switch; opens on Pro.
+    @State private var showPro = true
 
     private var plan: PaywallPlanSummary { summary ?? .sample }
 
@@ -81,6 +83,9 @@ struct PaywallScreen: View {
                         case .timeline: timelineBody(m)
                         case .yourPlan: yourPlanBody(m)
                         case .compare: compareBody(m)
+                        case .compareCards: compareCardsBody(m)
+                        case .compareRows: compareRowsBody(m)
+                        case .compareToggle: compareToggleBody(m)
                         case .single: singleBody(m)
                         case .carousel: EmptyView()
                         }
@@ -174,6 +179,150 @@ struct PaywallScreen: View {
         .padding(.bottom, 28)
         eyebrow("Choose your plan")
         planCards(m).staggered(3, appeared: appeared)
+    }
+
+    private var compareHeadline: some View {
+        Text("Free tracks.\nPro coaches.")
+            .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
+            .staggered(1, appeared: appeared)
+            .padding(.bottom, 24)
+    }
+
+    /// C2: two tier cards, Pro outlined in white.
+    @ViewBuilder private func compareCardsBody(_ m: PaywallModel) -> some View {
+        compareHeadline
+        HStack(alignment: .top, spacing: 10) {
+            tierCard("Free", note: "Track on your own", items: PaywallCopy.freeTier, pro: false)
+            tierCard("Pro", note: "Coached every week", items: PaywallCopy.proTier, pro: true)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .staggered(2, appeared: appeared)
+        .padding(.bottom, 28)
+        eyebrow("Choose your plan")
+        planCards(m).staggered(3, appeared: appeared)
+    }
+
+    private func tierCard(_ name: String, note: String, items: [String], pro: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(name).intentText(.caps)
+                .foregroundStyle(pro ? Color.intent.sessionsCyan : Color.intent.mutedForeground)
+            Text(note).intentText(.caption).foregroundStyle(Color.intent.mutedForeground)
+                .padding(.top, 4).padding(.bottom, 16)
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(items, id: \.self) { item in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(pro ? Color.intent.sessionsCyan : Color.intent.mutedForeground)
+                        Text(item).font(.intent(14))
+                            .foregroundStyle(pro ? Color.intent.foreground : Color.intent.mutedForeground)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .intentSurface(radius: IntentRadius.card)
+        .overlay(
+            RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
+                .strokeBorder(pro ? Color.white.opacity(0.85) : Color.clear, lineWidth: 1)
+        )
+    }
+
+    /// C3: each category, the free way over the Pro way.
+    @ViewBuilder private func compareRowsBody(_ m: PaywallModel) -> some View {
+        compareHeadline
+        VStack(spacing: 0) {
+            ForEach(Array(PaywallCopy.twoWays.enumerated()), id: \.offset) { i, row in
+                if i > 0 { IntentDivider().padding(.leading, 70) }
+                HStack(alignment: .top, spacing: 14) {
+                    Image(systemName: row.symbol)
+                        .font(.system(size: 15, weight: .light))
+                        .foregroundStyle(Color.intent.foreground)
+                        .frame(width: 38, height: 38)
+                        .background(Circle().fill(Color.intent.secondary))
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(row.title).intentText(.rowTitle).foregroundStyle(Color.intent.foreground)
+                            .padding(.bottom, 1)
+                        wayLine("Free", row.free, pro: false)
+                        wayLine("Pro", row.pro, pro: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 12)
+            }
+        }
+        .intentSurface(radius: IntentRadius.groupedList)
+        .staggered(2, appeared: appeared)
+        .padding(.bottom, 28)
+        eyebrow("Choose your plan")
+        planCards(m).staggered(3, appeared: appeared)
+    }
+
+    private func wayLine(_ tier: String, _ text: String, pro: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(tier).intentText(.caps)
+                .foregroundStyle(pro ? Color.intent.sessionsCyan : Color.intent.mutedForeground)
+                .frame(width: 30, alignment: .leading)
+            Text(text).font(.intent(13.5))
+                .foregroundStyle(pro ? Color.intent.foreground : Color.intent.mutedForeground)
+        }
+    }
+
+    /// C4: Free | Pro switch over one list; Free shows the Pro rows locked.
+    @ViewBuilder private func compareToggleBody(_ m: PaywallModel) -> some View {
+        HStack(spacing: 0) {
+            tierSegment("Free", selected: !showPro) { showPro = false }
+            tierSegment("Pro", selected: showPro) { showPro = true }
+        }
+        .padding(3)
+        .background(Capsule().fill(Color.intent.card))
+        .staggered(1, appeared: appeared)
+        .padding(.bottom, 22)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(showPro ? "Pro coaches." : "Free tracks.")
+                .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
+            Text(showPro ? PaywallCopy.proLine : PaywallCopy.freeLine)
+                .intentText(.caption).foregroundStyle(Color.intent.mutedForeground)
+        }
+        .staggered(2, appeared: appeared)
+        .padding(.bottom, 20)
+        VStack(spacing: 0) {
+            ForEach(Array(PaywallCopy.comparison.enumerated()), id: \.offset) { i, row in
+                let on = row.free || showPro
+                if i > 0 { IntentDivider().padding(.leading, IntentSpacing.rowInset) }
+                HStack {
+                    Text(row.title).intentText(.rowTitle)
+                        .foregroundStyle(on ? Color.intent.foreground : Color.intent.mutedForeground)
+                    Spacer()
+                    Image(systemName: on ? "checkmark" : "lock")
+                        .font(.system(size: 13, weight: on ? .semibold : .light))
+                        .foregroundStyle(on ? (row.free ? Color.intent.mutedForeground : Color.intent.sessionsCyan)
+                                            : Color.intent.mutedForeground)
+                }
+                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, 14)
+            }
+        }
+        .intentSurface(radius: IntentRadius.groupedList)
+        .staggered(3, appeared: appeared)
+        .padding(.bottom, 28)
+        eyebrow("Choose your plan")
+        planCards(m).staggered(4, appeared: appeared)
+    }
+
+    private func tierSegment(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.22), action)
+        } label: {
+            Text(title).font(.intent(15, .medium))
+                .foregroundStyle(selected ? Color.black : Color.intent.mutedForeground)
+                .frame(maxWidth: .infinity).padding(.vertical, 10)
+                .background(Capsule().fill(selected ? Color.white : Color.clear))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     /// E: the deck's coach letter over the Eclipse sun, one plan.

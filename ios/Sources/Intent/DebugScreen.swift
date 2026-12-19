@@ -133,10 +133,13 @@ enum DebugScreen: String, CaseIterable {
     case settingsNotifications = "settings-notifications"
     case reminderAsk = "reminder-ask"
 
-    // [paywall] Intent Pro, the five layouts under test (PaywallVariant).
+    // [paywall] Intent Pro, the layouts under test (C2–C4 are takes on C) (PaywallVariant).
     case paywallTimeline = "paywall-a"
     case paywallYourPlan = "paywall-b"
     case paywallCompare = "paywall-c"
+    case paywallCompareCards = "paywall-c2"
+    case paywallCompareRows = "paywall-c3"
+    case paywallCompareToggle = "paywall-c4"
     case paywallCarousel = "paywall-d"
     case paywallSingle = "paywall-e"
 

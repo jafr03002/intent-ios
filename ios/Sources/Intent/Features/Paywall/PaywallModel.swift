@@ -11,6 +11,12 @@ enum PaywallVariant: String, CaseIterable, Identifiable, Sendable {
     case yourPlan
     /// C: Free vs Pro checkmark table.
     case compare
+    /// C2: two tier cards side by side, Free muted, Pro outlined ("Everything in Free, plus").
+    case compareCards
+    /// C3: one row per category, the free way and the Pro way under it.
+    case compareRows
+    /// C4: a Free | Pro switch over one feature list; Free locks the Pro rows.
+    case compareToggle
     /// D: one swipeable card per benefit, price and button pinned below.
     case carousel
     /// E: a short coach's note and the annual plan only, "View all plans" for monthly.
@@ -61,6 +67,22 @@ enum PaywallCopy {
         ("Weekly check-ins", false),
         ("Meal plan + voice logging", false),
     ]
+
+    /// C2's tier cards.
+    static let freeTier = ["Workout logger", "Progress charts", "Daily tracking"]
+    static let proTier = ["Everything in Free", "AI-built program", "Weekly check-ins", "Meal plan", "Voice logging"]
+
+    /// C3: the same category, the free way and the Pro way.
+    static let twoWays: [(symbol: String, title: String, free: String, pro: String)] = [
+        ("dumbbell", "Program", "You build it yourself", "Built around your body and goal"),
+        ("calendar.badge.checkmark", "Check-ins", "You adjust on your own", "Your plan adapts every week"),
+        ("fork.knife", "Nutrition", "You log calories yourself", "Meal plan, logged by voice"),
+        ("chart.line.uptrend.xyaxis", "Progress", "Charts and records", "Charts and records"),
+    ]
+
+    /// C4's line under the switch.
+    static let freeLine = "Log workouts and see your progress."
+    static let proLine = "A coach that plans, checks in and adjusts."
 
     static let coachNote = "I'll tune your plan every week, so it keeps working after the first month."
     static let reassurance = "No payment now · Cancel anytime"
