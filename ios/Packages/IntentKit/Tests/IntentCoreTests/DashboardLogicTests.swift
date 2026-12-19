@@ -45,6 +45,36 @@ struct DashboardLogicTests {
         #expect(DashboardLogic.checkinCardSubtitle(daysOverdue: nil) == "2 min")
         #expect(DashboardLogic.checkinCardSubtitle(daysOverdue: 1) == "2 min · due yesterday")
         #expect(DashboardLogic.checkinCardSubtitle(daysOverdue: 6) == "2 min · due 6 days ago")
+        #expect(DashboardLogic.checkinCardSubtitle(kind: "weekly", daysOverdue: 2) == "2 min · due 2 days ago")
+        #expect(DashboardLogic.checkinCardSubtitle(kind: "weekly", daysOverdue: 3) == "2 min · last day")
+        // The first check-in never expires, so it never has a last day.
+        #expect(DashboardLogic.checkinCardSubtitle(kind: "first", daysOverdue: 3) == "2 min · due 3 days ago")
+    }
+
+    @Test func checkinPopups() {
+        let none: (String) -> Bool = { _ in false }
+        func pick(_ kind: String?, _ days: Int?, seen: @escaping (String) -> Bool = { _ in false }) -> CheckinPopup? {
+            CheckinPopups.popup(kind: kind, dueOn: "2026-12-14", daysOverdue: days, seen: seen)
+        }
+        #expect(pick("weekly", 0, seen: none) == .ready)
+        #expect(pick("weekly", 2) == .ready)
+        #expect(pick("weekly", 3) == .lastDay)
+        #expect(pick("weekly", 4) == nil)
+        #expect(pick("first", 0) == .firstWeekDone)
+        #expect(pick("first", 9) == .firstWeekDone)
+        #expect(pick(nil, 0) == nil)
+        #expect(pick("weekly", nil) == nil)
+        // Once shown for this check-in, never again.
+        let readyKey = CheckinPopups.seenKey(.ready, dueOn: "2026-12-14")
+        #expect(pick("weekly", 1, seen: { $0 == readyKey }) == nil)
+        #expect(pick("weekly", 3, seen: { $0 == readyKey }) == .lastDay)
+        // Next week's window has its own dueOn, so its popup shows again.
+        #expect(CheckinPopups.popup(kind: "weekly", dueOn: "2026-12-21", daysOverdue: 0, seen: { $0 == readyKey }) == .ready)
+    }
+
+    @Test func sessionsInLastWeek() {
+        let dates = ["2026-12-19", "2026-12-17", "2026-12-17T08:00:00Z", "2026-12-13", "2026-12-12"]
+        #expect(CheckinPopups.sessionsInLastWeek(workoutDates: dates, today: "2026-12-19", timeZone: tz) == 3)
     }
 
     @Test func weekStrip() {

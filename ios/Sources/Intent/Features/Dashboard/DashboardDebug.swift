@@ -1,4 +1,5 @@
 import Foundation
+import IntentCore
 import SwiftUI
 
 /// Where a debug variant opens the dashboard scrolled to.
@@ -27,6 +28,8 @@ struct DashboardDebugOptions {
     /// Open the first-visit tour on this step (screenshots of later steps).
     var tourStartAt = 0
     var walkthroughStep = 0
+    /// Open this check-in moment once loaded (the real app picks it from GET /checkins/due).
+    var checkinPopup: CheckinPopup?
 
     static func fromLaunchArguments() -> DashboardDebugOptions {
         var o = DashboardDebugOptions()
@@ -49,6 +52,9 @@ struct DashboardDebugOptions {
         case .dashboardTour3: o.scenario = "dashboard-firstvisit"; o.tourStartAt = 3
         case .dashboardTour4: o.scenario = "dashboard-firstvisit"; o.tourStartAt = 4
         case .dashboardFirstVisitRest: o.scenario = "dashboard-firstvisit-rest"
+        case .dashboardCheckinReady: o.scenario = "checkin"; o.checkinPopup = .ready
+        case .dashboardCheckinLastDay: o.scenario = "dashboard-checkin-lastday"; o.checkinPopup = .lastDay
+        case .dashboardFirstWeekDone: o.checkinPopup = .firstWeekDone
         default: break
         }
         return o

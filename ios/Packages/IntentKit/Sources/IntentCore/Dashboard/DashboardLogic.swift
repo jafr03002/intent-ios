@@ -178,9 +178,11 @@ public enum DashboardLogic {
     }
 
     /// The line under it: how long it takes, plus a soft note once it's late. Nothing
-    /// extra on the day it falls due.
-    public static func checkinCardSubtitle(daysOverdue: Int?) -> String {
-        switch daysOverdue ?? 0 {
+    /// extra on the day it falls due; a weekly one's last day says so (the server
+    /// stops offering it after that, see `CheckinPopups.weeklyWindowDays`).
+    public static func checkinCardSubtitle(kind: String? = nil, daysOverdue: Int?) -> String {
+        if CheckinPopups.isLastDay(kind: kind, daysOverdue: daysOverdue) { return "2 min · last day" }
+        return switch daysOverdue ?? 0 {
         case ...0: "2 min"
         case 1: "2 min · due yesterday"
         case let n: "2 min · due \(n) days ago"

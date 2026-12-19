@@ -24,6 +24,12 @@ struct DashboardScreen: View {
     /// "Weight saved" / "Steps saved", shown briefly at the top after a daily-tracking save.
     @State private var savedPill: String?
     @State private var savedPillToken = 0
+    /// The check-in moment on screen (ready / first week done), see DashboardCheckinPopups.
+    @State private var checkinPopup: CheckinPopup?
+    /// The weekly window's last day: Genie's note under the card, until dismissed.
+    @State private var showLastDayNote = false
+    @State private var openCheckin = false
+    @State private var openFirstCheckin = false
     private let debug = DashboardDebugOptions.fromLaunchArguments()
 
     /// - Parameter model: the tab shell's, kept across tab switches so coming back to
@@ -39,6 +45,11 @@ struct DashboardScreen: View {
             .overlay(alignment: .top) { DashboardSavedPill(text: savedPill) }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showCalendar) { CalendarScreen() }
+            .navigationDestination(isPresented: $openCheckin) { CheckinScreen() }
+            .navigationDestination(isPresented: $openFirstCheckin) { FirstCheckinScreen() }
+            .fullScreenCover(item: $checkinPopup) { popup in
+                checkinPopupView(popup)
+            }
             .task {
                 // Back on Home with nothing written since: keep the page up and refresh it
                 // in place. After a write, load afresh as a first visit would.
@@ -199,7 +210,14 @@ struct DashboardScreen: View {
                 anchors[.dashboardTop] = bounds
             }
             if let card = model.checkinCard {
-                checkinCard(kind: card.kind, title: card.title, subtitle: card.subtitle)
+                VStack(alignment: .leading, spacing: 0) {
+                    checkinCard(kind: card.kind, title: card.title, subtitle: card.subtitle)
+                    if showLastDayNote {
+                        CheckinLastDayNote { dismissLastDayNote() }
+                            .padding(.leading, 6)
+                    }
+                }
+                .animation(.easeOut(duration: 0.25), value: showLastDayNote)
             }
             DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
                 .tourAnchor(.dailyCheckin)
@@ -226,7 +244,10 @@ struct DashboardScreen: View {
         .sheet(item: Binding(get: { openDate.map(DashboardSheetDate.init) }, set: { openDate = $0?.date })) { item in
             daySheet(item.date)
         }
-        .task { await presentTourIfDue() }
+        .task {
+            await presentTourIfDue()
+            presentCheckinPopupIfDue()
+        }
         .onChange(of: tour?.replayRequested ?? false) { _, requested in
             if requested { Task { await presentTourIfDue() } }
         }
@@ -252,6 +273,56 @@ struct DashboardScreen: View {
             await DashboardTourController.markSeen(client)
         }
     }
+
+    // MARK: Check-in moments
+
+    /// After the tour (which wins): the check-in's one-off popup, if this check-in
+    /// hasn't had it yet. Debug variants only show one when they ask for it, so every
+    /// other screenshot stays clean.
+    private func presentCheckinPopupIfDue() {
+        guard model.isLoaded, tour?.isPresented != true, checkinPopup == nil else { return }
+        let due = model.checkinDue
+        let popup: CheckinPopup?
+        if let forced = debug.checkinPopup {
+            popup = forced
+        } else if DebugScreen.fromLaunchArguments() != .home || model.isIndependent {
+            popup = nil
+        } else {
+            popup = CheckinPopups.popup(kind: due?.kind?.rawValue, dueOn: due?.dueOn,
+                                        daysOverdue: due?.daysOverdue, seen: CheckinPopupStore.seen)
+        }
+        guard let popup else { return }
+        if let dueOn = due?.dueOn, popup != .lastDay { CheckinPopupStore.markSeen(popup, dueOn: dueOn) }
+        if popup == .lastDay { showLastDayNote = true } else { checkinPopup = popup }
+    }
+
+    private func dismissLastDayNote() {
+        showLastDayNote = false
+        if let dueOn = model.checkinDue?.dueOn { CheckinPopupStore.markSeen(.lastDay, dueOn: dueOn) }
+    }
+
+    @ViewBuilder private func checkinPopupView(_ popup: CheckinPopup) -> some View {
+        switch popup {
+        case .ready:
+            CheckinReadyPopup(
+                onStart: { checkinPopup = nil; openCheckin = true },
+                onDismiss: { checkinPopup = nil }
+            )
+            .presentationBackground(.clear)
+        case .firstWeekDone:
+            FirstWeekDonePopup(
+                sessions: CheckinPopups.sessionsInLastWeek(workoutDates: model.workouts.map(\.date), today: model.today),
+                planned: model.program.map { $0.days.count },
+                prs: model.recentPrCount,
+                onStart: { checkinPopup = nil; startFirstCheckin() },
+                onDismiss: { checkinPopup = nil }
+            )
+        case .lastDay:
+            EmptyView()
+        }
+    }
+
+    private func startFirstCheckin() { openFirstCheckin = true }
 
     /// The name the tour may greet with (nil rather than the "Welcome" fallback).
     private var firstName: String? {
