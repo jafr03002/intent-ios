@@ -264,7 +264,8 @@ struct PaywallScreen: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(tier).intentText(.caps)
                 .foregroundStyle(pro ? Color.intent.sessionsCyan : Color.intent.mutedForeground)
-                .frame(width: 30, alignment: .leading)
+                .lineLimit(1).fixedSize()
+                .frame(width: 40, alignment: .leading)
             Text(text).font(.intent(13.5))
                 .foregroundStyle(pro ? Color.intent.foreground : Color.intent.mutedForeground)
         }
