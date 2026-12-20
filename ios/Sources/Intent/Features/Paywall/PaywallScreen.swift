@@ -176,8 +176,8 @@ struct PaywallScreen: View {
         }
         .intentSurface(radius: IntentRadius.groupedList)
         .staggered(2, appeared: appeared)
-        .padding(.bottom, 12)
-        planCards(m).staggered(3, appeared: appeared)
+        .padding(.bottom, 22)
+        planColumns(m).staggered(3, appeared: appeared)
     }
 
     /// C layouts: "Unlock the full Intent app" in onboarding, "Free tracks. Pro coaches." elsewhere.
@@ -593,6 +593,45 @@ struct PaywallScreen: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+    }
+
+    /// C's plans: three equal columns, length on top, the billed price biggest (Apple
+    /// 3.1.2), the per-month price under it. Selected = white; the saving rides the top edge.
+    private func planColumns(_ m: PaywallModel) -> some View {
+        HStack(spacing: 8) {
+            ForEach(m.plans) { p in
+                let on = m.selected == p.kind
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { m.selected = p.kind }
+                } label: {
+                    VStack(spacing: 6) {
+                        Text(p.length).font(.intent(14, .medium))
+                        Text(p.price).font(.intent(21, .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(p.perMonth.map { "\($0)/mo" } ?? "Billed monthly").font(.intent(12.5))
+                            .foregroundStyle(on ? Color.black.opacity(0.55) : Color.intent.mutedForeground)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 22).padding(.bottom, 16)
+                    .foregroundStyle(on ? Color.black : Color.intent.foreground)
+                    .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
+                        .fill(on ? Color.white : Color.intent.card))
+                    .overlay(alignment: .top) {
+                        if let badge = p.badge {
+                            Text(badge).intentText(.badge).lineLimit(1).fixedSize()
+                                .padding(.horizontal, 8).padding(.vertical, 4)
+                                .foregroundStyle(Color.black)
+                                .background(Capsule().fill(Color.intent.sessionsCyan))
+                                .offset(y: -10)
+                        }
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.top, 10)
     }
 
     /// D's side-by-side tiles.

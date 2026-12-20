@@ -129,6 +129,10 @@ struct PaywallPlan: Identifiable, Hashable {
     var shortPeriod: String {
         switch kind { case .annual: "yr"; case .quarterly: "3 mo"; case .monthly: "mo" }
     }
+    /// "12 months" on C's plan columns.
+    var length: String {
+        switch kind { case .annual: "12 months"; case .quarterly: "3 months"; case .monthly: "1 month" }
+    }
     /// "Billed yearly"
     var billed: String {
         switch kind { case .annual: "Billed yearly"; case .quarterly: "Billed every 3 months"; case .monthly: "Billed monthly" }
