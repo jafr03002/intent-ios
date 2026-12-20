@@ -561,9 +561,9 @@ struct PaywallScreen: View {
                         .frame(width: 22, height: 22)
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 8) {
-                                Text(p.title).intentText(.optionTitle)
+                                Text(p.title).intentText(.optionTitle).lineLimit(1).fixedSize()
                                 if let badge = p.badge {
-                                    Text(badge).intentText(.badge)
+                                    Text(badge).intentText(.badge).lineLimit(1).fixedSize()
                                         .padding(.horizontal, 8).padding(.vertical, 3)
                                         .foregroundStyle(on ? Color.white : Color.black)
                                         .background(Capsule().fill(on ? Color.black : Color.intent.sessionsCyan))
