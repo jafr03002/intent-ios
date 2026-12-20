@@ -53,7 +53,7 @@ struct PaywallGoalGraph: View {
         let lo = weights.min() ?? 0, hi = weights.max() ?? 1
         let maxWeek = max(path.points.last?.week ?? 1, 1)
         GeometryReader { geo in
-            let inset: CGFloat = 8, top: CGFloat = 34, bottom: CGFloat = 30
+            let inset: CGFloat = 8, top: CGFloat = 10, bottom: CGFloat = 50
             let plotW = geo.size.width - inset * 2, plotH = geo.size.height - top - bottom
             let pos: (PaywallGoalPath.Point) -> CGPoint = { p in
                 CGPoint(x: inset + plotW * CGFloat(p.week) / CGFloat(maxWeek),
@@ -82,21 +82,22 @@ struct PaywallGoalGraph: View {
                     .position(x: inset + plotW / 2, y: top + plotH)
                 ForEach(path.points, id: \.self) { p in
                     let c = pos(p)
-                    let labelX = min(max(c.x, 30), geo.size.width - 30)
+                    let labelX = min(max(c.x, 32), geo.size.width - 32)
                     dot(p).position(c)
-                    Text(weightText(p))
-                        .font(.intent(13, p.isGoal ? .medium : .regular))
-                        .foregroundStyle(p.isGoal ? Color.intent.sessionsCyan : Color.intent.foreground)
-                        .fixedSize()
-                        .position(x: labelX, y: c.y - 18)
-                    Text(p.week == 0 ? "Today" : "Week \(p.week)")
-                        .intentText(.caption).foregroundStyle(Color.intent.mutedForeground)
-                        .fixedSize()
-                        .position(x: labelX, y: top + plotH + 16)
+                    // Weight over week, under the axis, so no label ever sits on the line.
+                    VStack(spacing: 2) {
+                        Text(weightText(p))
+                            .font(.intent(14, p.isGoal ? .medium : .regular))
+                            .foregroundStyle(p.isGoal ? Color.intent.sessionsCyan : Color.intent.foreground)
+                        Text(p.week == 0 ? "Today" : "Week \(p.week)")
+                            .intentText(.caption).foregroundStyle(Color.intent.mutedForeground)
+                    }
+                    .fixedSize()
+                    .position(x: labelX, y: top + plotH + 26)
                 }
             }
         }
-        .frame(height: 170)
+        .frame(height: 140)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }
