@@ -27,10 +27,10 @@ enum PaywallVariant: String, CaseIterable, Identifiable, Sendable {
     /// The layout the app shows. Change here once a winner is picked.
     static let live: PaywallVariant = .compareCards
 
-    /// Shows the paywall in onboarding, between "Happy with it?" and the start day.
-    /// Off until App Store products and real prices exist (Release builds have no
-    /// RevenueCat key yet, so the button could only fail).
-    static let showInOnboarding = false
+    /// Shows the paywall in onboarding, straight after the start day is saved.
+    /// Release builds have no RevenueCat key yet, so until App Store products exist the
+    /// button there shows "Purchases aren't available yet"; closing carries on.
+    static let showInOnboarding = true
 }
 
 /// All paywall wording in one place, so copy changes never touch a layout.
@@ -70,7 +70,11 @@ enum PaywallCopy {
 
     /// C2's tier cards.
     static let freeTier = ["Workout logger", "Progress charts", "Daily tracking"]
-    static let proTier = ["Everything in Free", "AI-built program", "Weekly check-ins", "Meal plan", "Voice logging"]
+    static let proTier = ["Everything in Free", "AI-built program", "Weekly check-ins", "Meal plan", "Nutrition logging"]
+
+    /// C2 in onboarding: the 7-day trial is the first week, ending in the first check-in.
+    static let firstWeekTitle = "Your first week\nis on us."
+    static let firstWeekLine = "Train for 7 days. On day 7, your first check-in tunes your program to you."
 
     /// C3: the same category, the free way and the Pro way.
     static let twoWays: [(symbol: String, title: String, free: String, pro: String)] = [

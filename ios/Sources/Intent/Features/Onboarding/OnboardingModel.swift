@@ -299,10 +299,18 @@ final class OnboardingModel {
             commitError = "Couldn't save your start date. Please try again."
             return
         }
-        // FEAT-4: the start day is the moment to offer reminders (once, and only
-        // while iOS has no answer yet).
+        committedStartDate = startDate
+        if PaywallVariant.showInOnboarding {
+            phase = .paywall
+        } else {
+            await afterPaywall()
+        }
+    }
+
+    /// The paywall closed or bought. FEAT-4: the start day is the moment to offer
+    /// reminders (once, and only while iOS has no answer yet).
+    func afterPaywall() async {
         if await Reminders.shared.shouldAsk(.startDay) {
-            committedStartDate = startDate
             phase = .reminders
         } else {
             onFinished()

@@ -30,6 +30,8 @@ struct PaywallScreen: View {
     var onUnlocked: () -> Void = {}
     /// D's carousel turns itself every 3.8s; off for the CI screenshots.
     var autoAdvance = true
+    /// Onboarding, start day just picked: C2 leads with "Your first week is on us."
+    var firstWeek = false
 
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
@@ -190,7 +192,19 @@ struct PaywallScreen: View {
 
     /// C2: two tier cards, Pro outlined in white.
     @ViewBuilder private func compareCardsBody(_ m: PaywallModel) -> some View {
-        compareHeadline
+        if firstWeek {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(PaywallCopy.firstWeekTitle)
+                    .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
+                Text(PaywallCopy.firstWeekLine)
+                    .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .staggered(1, appeared: appeared)
+            .padding(.bottom, 24)
+        } else {
+            compareHeadline
+        }
         HStack(alignment: .top, spacing: 10) {
             tierCard("Free", note: "Track on your own", items: PaywallCopy.freeTier, pro: false)
             tierCard("Pro", note: "Coached every week", items: PaywallCopy.proTier, pro: true)
