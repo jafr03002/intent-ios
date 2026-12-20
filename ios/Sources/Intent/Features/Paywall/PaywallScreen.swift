@@ -190,7 +190,7 @@ struct PaywallScreen: View {
             .padding(.bottom, 24)
     }
 
-    /// C2: two tier cards, Pro outlined in white.
+    /// C2: Free and Pro joined in one table, the Pro half outlined in white.
     @ViewBuilder private func compareCardsBody(_ m: PaywallModel) -> some View {
         if firstWeek {
             VStack(alignment: .leading, spacing: 10) {
@@ -205,11 +205,19 @@ struct PaywallScreen: View {
         } else {
             compareHeadline
         }
-        HStack(alignment: .top, spacing: 10) {
+        // One joined table, as in C: Free on the left, Pro on the right, outlined.
+        let proHalf = UnevenRoundedRectangle(
+            topLeadingRadius: 0, bottomLeadingRadius: 0,
+            bottomTrailingRadius: IntentRadius.groupedList, topTrailingRadius: IntentRadius.groupedList,
+            style: .continuous)
+        HStack(alignment: .top, spacing: 0) {
             tierCard("Free", note: "Track on your own", items: PaywallCopy.freeTier, pro: false)
             tierCard("Pro", note: "Coached every week", items: PaywallCopy.proTier, pro: true)
+                .background(proHalf.fill(Color.intent.secondary))
+                .overlay(proHalf.strokeBorder(Color.white.opacity(0.85), lineWidth: 1))
         }
         .fixedSize(horizontal: false, vertical: true)
+        .intentSurface(radius: IntentRadius.groupedList)
         .staggered(2, appeared: appeared)
         .padding(.bottom, 28)
         eyebrow("Choose your plan")
@@ -237,11 +245,6 @@ struct PaywallScreen: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .intentSurface(radius: IntentRadius.card)
-        .overlay(
-            RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
-                .strokeBorder(pro ? Color.white.opacity(0.85) : Color.clear, lineWidth: 1)
-        )
     }
 
     /// C3: each category, the free way over the Pro way.
