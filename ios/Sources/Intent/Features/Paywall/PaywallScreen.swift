@@ -45,6 +45,8 @@ struct PaywallScreen: View {
     @State private var page = 0
     /// C4's switch; opens on Pro.
     @State private var showPro = true
+    /// The selected plan's ring, shared across C's columns so it slides on a tap.
+    @Namespace private var planRing
 
     private var plan: PaywallPlanSummary { summary ?? .sample }
 
@@ -595,43 +597,62 @@ struct PaywallScreen: View {
         }
     }
 
-    /// C's plans: three equal columns, length on top, the billed price biggest (Apple
-    /// 3.1.2), the per-month price under it. Selected = white; the saving rides the top edge.
+    /// C's plans, E3: three outlined columns. The pick lights up in cyan: one ring that
+    /// slides between columns (matched geometry), a cyan saving strip and a cyan price.
+    /// Taps press in, release on a spring, and tick a selection haptic. The billed price
+    /// is the biggest price on each column (Apple 3.1.2).
     private func planColumns(_ m: PaywallModel) -> some View {
-        HStack(spacing: 8) {
+        let shape = RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
+        let strip = UnevenRoundedRectangle(topLeadingRadius: IntentRadius.card, bottomLeadingRadius: 0,
+                                           bottomTrailingRadius: 0, topTrailingRadius: IntentRadius.card,
+                                           style: .continuous)
+        return HStack(spacing: 10) {
             ForEach(m.plans) { p in
                 let on = m.selected == p.kind
                 Button {
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { m.selected = p.kind }
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86)) {
+                        m.selected = p.kind
+                    }
                 } label: {
                     VStack(spacing: 6) {
-                        Text(p.length).font(.intent(14, .medium))
-                        Text(p.price).font(.intent(21, .medium)).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(p.perMonth.map { "\($0)/mo" } ?? "Billed monthly").font(.intent(12.5))
-                            .foregroundStyle(on ? Color.black.opacity(0.55) : Color.intent.mutedForeground)
+                        Text(p.length).font(.intent(14.5))
+                            .foregroundStyle(on ? Color.intent.foreground : Color.intent.mutedForeground)
+                        Text(p.price).font(.intent(25, .medium)).tracking(-0.4)
+                            .foregroundStyle(on ? Color.intent.sessionsCyan : Color.intent.foreground)
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                        Text(p.perMonth.map { "\($0)/mo" } ?? "Billed monthly").font(.intent(13))
+                            .foregroundStyle(Color.intent.mutedForeground)
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 22).padding(.bottom, 16)
-                    .foregroundStyle(on ? Color.black : Color.intent.foreground)
-                    .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
-                        .fill(on ? Color.white : Color.intent.card))
+                    .frame(maxWidth: .infinity, minHeight: 150)
+                    .padding(.top, 18)
+                    .padding(.horizontal, 4)
                     .overlay(alignment: .top) {
-                        if let badge = p.badge {
-                            Text(badge).intentText(.badge).lineLimit(1).fixedSize()
-                                .padding(.horizontal, 8).padding(.vertical, 4)
-                                .foregroundStyle(Color.black)
-                                .background(Capsule().fill(Color.intent.sessionsCyan))
-                                .offset(y: -10)
+                        Text(p.badge ?? " ").intentText(.badge).lineLimit(1).fixedSize()
+                            .foregroundStyle(on ? Color.black : Color.intent.mutedForeground)
+                            .frame(maxWidth: .infinity).frame(height: 28)
+                            .background(strip.fill(on && p.badge != nil ? Color.intent.sessionsCyan : Color.clear))
+                    }
+                    .background {
+                        ZStack {
+                            shape.strokeBorder(Color.intent.input, lineWidth: 1.5)
+                            if on {
+                                shape.fill(Color.intent.sessionsCyan.opacity(0.06))
+                                    .overlay(shape.strokeBorder(Color.intent.sessionsCyan, lineWidth: 2))
+                                    .shadow(color: Color.intent.sessionsCyan.opacity(0.35), radius: 14, y: 8)
+                                    .matchedGeometryEffect(id: "planRing", in: planRing)
+                            }
                         }
                     }
-                    .contentShape(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous))
+                    .contentShape(shape)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PlanPressStyle())
+                .accessibilityLabel("\(p.length), \(p.price)" + (p.badge.map { ", \($0)" } ?? ""))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .padding(.top, 10)
+        .sensoryFeedback(.selection, trigger: m.selected)
+        .padding(.top, 4)
     }
 
     /// D's side-by-side tiles.
@@ -755,6 +776,19 @@ struct PaywallScreen: View {
         }
         .accessibilityLabel("Close")
         .opacity(closeVisible ? 1 : 0)
+    }
+}
+
+/// A plan column under the finger: presses in fast, springs back on release.
+/// Reduce Motion: no scaling.
+private struct PlanPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.95 : 1)
+            .animation(configuration.isPressed ? .easeOut(duration: 0.1) : .spring(response: 0.3, dampingFraction: 0.7),
+                       value: configuration.isPressed)
     }
 }
 
