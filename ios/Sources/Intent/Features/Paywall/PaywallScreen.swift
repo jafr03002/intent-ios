@@ -171,12 +171,12 @@ struct PaywallScreen: View {
                     mark(row.free).frame(width: 48)
                     mark(true, pro: true).frame(width: 48)
                 }
-                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, 8)
+                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, 7)
             }
         }
         .intentSurface(radius: IntentRadius.groupedList)
         .staggered(2, appeared: appeared)
-        .padding(.bottom, 16)
+        .padding(.bottom, 12)
         planCards(m).staggered(3, appeared: appeared)
     }
 
@@ -569,13 +569,13 @@ struct PaywallScreen: View {
                                         .background(Capsule().fill(on ? Color.black : Color.intent.sessionsCyan))
                                 }
                             }
-                            Text(p.trialDays > 0 ? "\(p.trialDays) days free" : "Billed \(p.kind == .annual ? "yearly" : "monthly")")
+                            Text(p.trialDays > 0 ? "\(p.trialDays) days free" : p.billed)
                                 .intentText(.optionSubtitle)
                                 .foregroundStyle(on ? Color.black.opacity(0.55) : Color.intent.mutedForeground)
                         }
                         Spacer(minLength: 0)
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text("\(p.price)/\(p.kind == .annual ? "yr" : "mo")").font(.intent(17, .medium))
+                            Text("\(p.price)/\(p.shortPeriod)").font(.intent(17, .medium))
                             if let pm = p.perMonth {
                                 Text("\(pm)/mo").intentText(.caption)
                                     .foregroundStyle(on ? Color.black.opacity(0.55) : Color.intent.mutedForeground)
@@ -583,7 +583,7 @@ struct PaywallScreen: View {
                         }
                     }
                     .padding(.horizontal, 18)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, 12)
                     .foregroundStyle(on ? Color.black : Color.intent.foreground)
                     .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous)
                         .fill(on ? Color.white : Color.intent.card))
@@ -606,7 +606,7 @@ struct PaywallScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(p.title).font(.intent(13.5, .medium))
                         Text(p.perMonth.map { "\($0)/mo" } ?? "\(p.price)/mo").font(.intent(19, .medium))
-                        Text(p.kind == .annual ? "\(p.price)/yr" : "Billed monthly").intentText(.caption)
+                        Text(p.kind == .monthly ? p.billed : "\(p.price)/\(p.shortPeriod)").intentText(.caption)
                             .foregroundStyle(on ? Color.black.opacity(0.55) : Color.intent.mutedForeground)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

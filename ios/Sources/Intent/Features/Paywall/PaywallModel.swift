@@ -104,7 +104,7 @@ enum PaywallCopy {
 
 /// One purchasable plan as the paywall shows it.
 struct PaywallPlan: Identifiable, Hashable {
-    enum Kind: String, Hashable { case annual, monthly }
+    enum Kind: String, Hashable { case annual, quarterly, monthly }
     let kind: Kind
     /// "$69.99"
     let price: String
@@ -118,8 +118,21 @@ struct PaywallPlan: Identifiable, Hashable {
     let package: Package?
 
     var id: Kind { kind }
-    var title: String { kind == .annual ? "Annual" : "Monthly" }
-    var period: String { kind == .annual ? "year" : "month" }
+    var title: String {
+        switch kind { case .annual: "Annual"; case .quarterly: "3 months"; case .monthly: "Monthly" }
+    }
+    /// "then $69.99/year"
+    var period: String {
+        switch kind { case .annual: "year"; case .quarterly: "3 months"; case .monthly: "month" }
+    }
+    /// "$69.99/yr" on the cards.
+    var shortPeriod: String {
+        switch kind { case .annual: "yr"; case .quarterly: "3 mo"; case .monthly: "mo" }
+    }
+    /// "Billed yearly"
+    var billed: String {
+        switch kind { case .annual: "Billed yearly"; case .quarterly: "Billed every 3 months"; case .monthly: "Billed monthly" }
+    }
 
     static func == (a: PaywallPlan, b: PaywallPlan) -> Bool { a.kind == b.kind && a.price == b.price }
     func hash(into h: inout Hasher) { h.combine(kind); h.combine(price) }
@@ -129,6 +142,7 @@ struct PaywallPlan: Identifiable, Hashable {
     // RevenueCat's current offering whenever it loads.
     @MainActor static let placeholders: [PaywallPlan] = [
         PaywallPlan(kind: .annual, price: "$69.99", perMonth: "$5.83", badge: "Save 61%", trialDays: 7, package: nil),
+        PaywallPlan(kind: .quarterly, price: "$34.99", perMonth: "$11.66", badge: "Save 22%", trialDays: 0, package: nil),
         PaywallPlan(kind: .monthly, price: "$14.99", perMonth: nil, badge: nil, trialDays: 0, package: nil),
     ]
 }
@@ -184,6 +198,16 @@ final class PaywallModel {
                 }
                 live.append(PaywallPlan(kind: .annual, price: p.localizedPriceString, perMonth: p.localizedPricePerMonth,
                                         badge: badge, trialDays: Self.trialDays(p), package: a))
+            }
+            if let q = offering.threeMonth {
+                let p = q.storeProduct
+                var badge: String?
+                if let m = monthlyPrice, m > 0 {
+                    let save = 1 - (p.price as NSDecimalNumber).doubleValue / ((m as NSDecimalNumber).doubleValue * 3)
+                    if save > 0.05 { badge = "Save \(Int((save * 100).rounded()))%" }
+                }
+                live.append(PaywallPlan(kind: .quarterly, price: p.localizedPriceString, perMonth: p.localizedPricePerMonth,
+                                        badge: badge, trialDays: Self.trialDays(p), package: q))
             }
             if let m = offering.monthly {
                 let p = m.storeProduct
