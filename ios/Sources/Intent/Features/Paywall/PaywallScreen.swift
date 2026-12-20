@@ -30,8 +30,10 @@ struct PaywallScreen: View {
     var onUnlocked: () -> Void = {}
     /// D's carousel turns itself every 3.8s; off for the CI screenshots.
     var autoAdvance = true
-    /// Onboarding, start day just picked: C2 leads with "Your first week is on us."
-    var firstWeek = false
+    /// Onboarding, start day just picked: C2 leads with "Unlock the full Intent app"
+    /// and, when the goal moves the scale, the graph of their road to it.
+    var onboarding = false
+    var goalPath: PaywallGoalPath?
 
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
@@ -192,16 +194,21 @@ struct PaywallScreen: View {
 
     /// C2: Free and Pro joined in one table, the Pro half outlined in white.
     @ViewBuilder private func compareCardsBody(_ m: PaywallModel) -> some View {
-        if firstWeek {
+        if onboarding {
             VStack(alignment: .leading, spacing: 10) {
-                Text(PaywallCopy.firstWeekTitle)
+                Text(PaywallCopy.unlockTitle)
                     .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
-                Text(PaywallCopy.firstWeekLine)
+                Text(PaywallCopy.unlockLine(goal: goalPath?.goalText))
                     .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .staggered(1, appeared: appeared)
-            .padding(.bottom, 24)
+            .padding(.bottom, goalPath == nil ? 24 : 8)
+            if let goalPath {
+                PaywallGoalGraph(path: goalPath)
+                    .staggered(2, appeared: appeared)
+                    .padding(.bottom, 20)
+            }
         } else {
             compareHeadline
         }

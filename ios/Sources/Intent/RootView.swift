@@ -90,7 +90,7 @@ struct RootView: View {
         case .paywallTimeline: PaywallScreen(variant: .timeline)
         case .paywallYourPlan: PaywallScreen(variant: .yourPlan)
         case .paywallCompare: PaywallScreen(variant: .compare)
-        case .paywallCompareCards: PaywallScreen(variant: .compareCards, firstWeek: true)
+        case .paywallCompareCards: PaywallScreen(variant: .compareCards, onboarding: true, goalPath: .sample)
         case .paywallCompareRows: PaywallScreen(variant: .compareRows)
         case .paywallCompareToggle: PaywallScreen(variant: .compareToggle)
         case .paywallCarousel: PaywallScreen(variant: .carousel, autoAdvance: false)

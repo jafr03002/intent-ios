@@ -81,11 +81,15 @@ struct OnboardingScreen: View {
                 OnboardingFormView(model: model)
             }
         case .paywall:
-            // Straight after the start day: the 7-day trial is their first week, ending in
-            // the first check-in. Closing carries on; the app stays usable on the free tier.
+            // Straight after the start day: "Unlock the full Intent app" over the graph of
+            // their road to the goal. Closing carries on; the app stays usable on the free tier.
             PaywallScreen(onClose: { Task { await model.afterPaywall() } },
                           onUnlocked: { Task { await model.afterPaywall() } },
-                          firstWeek: true)
+                          onboarding: true,
+                          goalPath: PaywallGoalPath.make(goal: model.form.goal,
+                                                         start: OnboardingForm.doubleOrNil(model.form.weight),
+                                                         goalWeight: model.coreProgram?.longTermGoalWeight,
+                                                         unit: model.form.weightUnit))
         case .commitment:
             if let program = model.coreProgram {
                 OnboardingCommitmentView(program: program, isSaving: model.commitPending, error: model.commitError,

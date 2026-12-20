@@ -72,9 +72,11 @@ enum PaywallCopy {
     static let freeTier = ["Workout logger", "Progress charts", "Daily tracking"]
     static let proTier = ["Everything in Free", "AI-built program", "Weekly check-ins", "Meal plan", "Nutrition logging"]
 
-    /// C2 in onboarding: the 7-day trial is the first week, ending in the first check-in.
-    static let firstWeekTitle = "Your first week\nis on us."
-    static let firstWeekLine = "Train for 7 days. On day 7, your first check-in tunes your program to you."
+    /// C2 in onboarding, over the graph of their road to the goal.
+    static let unlockTitle = "Unlock the full\nIntent app."
+    static func unlockLine(goal: String?) -> String {
+        goal.map { "Your road to \($0), coached every week." } ?? "Your plan, coached every week."
+    }
 
     /// C3: the same category, the free way and the Pro way.
     static let twoWays: [(symbol: String, title: String, free: String, pro: String)] = [
