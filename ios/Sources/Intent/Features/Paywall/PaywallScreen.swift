@@ -162,7 +162,7 @@ struct PaywallScreen: View {
                 Text("Free").intentText(.caps).foregroundStyle(Color.intent.mutedForeground).frame(width: 48)
                 Text("Pro").intentText(.caps).foregroundStyle(Color.intent.sessionsCyan).frame(width: 48)
             }
-            .padding(.horizontal, IntentSpacing.rowInset).padding(.top, 14).padding(.bottom, 6)
+            .padding(.horizontal, IntentSpacing.rowInset).padding(.top, 10).padding(.bottom, 2)
             ForEach(Array(PaywallCopy.comparison.enumerated()), id: \.offset) { i, row in
                 if i > 0 { IntentDivider().padding(.leading, IntentSpacing.rowInset) }
                 HStack {
@@ -171,28 +171,28 @@ struct PaywallScreen: View {
                     mark(row.free).frame(width: 48)
                     mark(true, pro: true).frame(width: 48)
                 }
-                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, 12)
+                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, 8)
             }
         }
         .intentSurface(radius: IntentRadius.groupedList)
         .staggered(2, appeared: appeared)
-        .padding(.bottom, 28)
-        eyebrow("Choose your plan")
+        .padding(.bottom, 16)
         planCards(m).staggered(3, appeared: appeared)
     }
 
     /// C layouts: "Unlock the full Intent app" in onboarding, "Free tracks. Pro coaches." elsewhere.
     @ViewBuilder private var compareHeadline: some View {
         if onboarding {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(PaywallCopy.unlockTitle)
                     .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
+                    .lineLimit(1).minimumScaleFactor(0.7)
                 Text(PaywallCopy.unlockLine(goal: goalText))
                     .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .staggered(1, appeared: appeared)
-            .padding(.bottom, 24)
+            .padding(.bottom, 16)
         } else {
             Text("Free tracks.\nPro coaches.")
                 .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)

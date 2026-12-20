@@ -75,7 +75,7 @@ enum PaywallCopy {
     static let proTier = ["Everything in Free", "AI-built program", "Weekly check-ins", "Meal plan", "Nutrition logging"]
 
     /// C2 in onboarding, over the graph of their road to the goal.
-    static let unlockTitle = "Unlock the full\nIntent app."
+    static let unlockTitle = "Unlock the full Intent app."
     static func unlockLine(goal: String?) -> String {
         goal.map { "Your road to \($0), coached every week." } ?? "Your plan, coached every week."
     }
