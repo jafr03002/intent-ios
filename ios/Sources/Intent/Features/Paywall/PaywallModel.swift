@@ -25,7 +25,7 @@ enum PaywallVariant: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
 
     /// The layout the app shows. Change here once a winner is picked.
-    static let live: PaywallVariant = .compareCards
+    static let live: PaywallVariant = .compare
 
     /// Shows the paywall in onboarding, straight after the start day is saved.
     /// Release builds have no RevenueCat key yet, so until App Store products exist the
@@ -63,9 +63,11 @@ enum PaywallCopy {
     static let comparison: [(title: String, free: Bool)] = [
         ("Workout logger", true),
         ("Progress charts", true),
+        ("Daily tracking", true),
         ("AI-built program", false),
         ("Weekly check-ins", false),
-        ("Meal plan + voice logging", false),
+        ("Meal plan", false),
+        ("Nutrition logging", false),
     ]
 
     /// C2's tier cards.

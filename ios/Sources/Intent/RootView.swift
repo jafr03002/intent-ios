@@ -89,8 +89,8 @@ struct RootView: View {
         case .settingsNotifications: NavigationStack { SettingsScreen(debug: .notifications) }
         case .paywallTimeline: PaywallScreen(variant: .timeline)
         case .paywallYourPlan: PaywallScreen(variant: .yourPlan)
-        case .paywallCompare: PaywallScreen(variant: .compare)
-        case .paywallCompareCards: PaywallScreen(variant: .compareCards, onboarding: true, goalPath: .sample)
+        case .paywallCompare: PaywallScreen(variant: .compare, onboarding: true, goalText: "80 kg")
+        case .paywallCompareCards: PaywallScreen(variant: .compareCards, onboarding: true, goalText: "80 kg")
         case .paywallCompareRows: PaywallScreen(variant: .compareRows)
         case .paywallCompareToggle: PaywallScreen(variant: .compareToggle)
         case .paywallCarousel: PaywallScreen(variant: .carousel, autoAdvance: false)

@@ -30,10 +30,10 @@ struct PaywallScreen: View {
     var onUnlocked: () -> Void = {}
     /// D's carousel turns itself every 3.8s; off for the CI screenshots.
     var autoAdvance = true
-    /// Onboarding, start day just picked: C2 leads with "Unlock the full Intent app"
-    /// and, when the goal moves the scale, the graph of their road to it.
+    /// Onboarding, start day just picked: C leads with "Unlock the full Intent app".
     var onboarding = false
-    var goalPath: PaywallGoalPath?
+    /// "80 kg", for "Your road to 80 kg, coached every week." (nil: no weight goal).
+    var goalText: String?
 
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
@@ -155,11 +155,7 @@ struct PaywallScreen: View {
 
     /// C: what free keeps, what Pro adds.
     @ViewBuilder private func compareBody(_ m: PaywallModel) -> some View {
-
-        Text("Free tracks.\nPro coaches.")
-            .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
-            .staggered(1, appeared: appeared)
-            .padding(.bottom, 24)
+        compareHeadline
         VStack(spacing: 0) {
             HStack {
                 Spacer()
@@ -175,7 +171,7 @@ struct PaywallScreen: View {
                     mark(row.free).frame(width: 48)
                     mark(true, pro: true).frame(width: 48)
                 }
-                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, 14)
+                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, 12)
             }
         }
         .intentSurface(radius: IntentRadius.groupedList)
@@ -185,33 +181,29 @@ struct PaywallScreen: View {
         planCards(m).staggered(3, appeared: appeared)
     }
 
-    private var compareHeadline: some View {
-        Text("Free tracks.\nPro coaches.")
-            .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
-            .staggered(1, appeared: appeared)
-            .padding(.bottom, 24)
-    }
-
-    /// C2: Free and Pro joined in one table, the Pro half outlined in white.
-    @ViewBuilder private func compareCardsBody(_ m: PaywallModel) -> some View {
+    /// C layouts: "Unlock the full Intent app" in onboarding, "Free tracks. Pro coaches." elsewhere.
+    @ViewBuilder private var compareHeadline: some View {
         if onboarding {
             VStack(alignment: .leading, spacing: 10) {
                 Text(PaywallCopy.unlockTitle)
                     .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
-                Text(PaywallCopy.unlockLine(goal: goalPath?.goalText))
+                Text(PaywallCopy.unlockLine(goal: goalText))
                     .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .staggered(1, appeared: appeared)
-            .padding(.bottom, goalPath == nil ? 24 : 8)
-            if let goalPath {
-                PaywallGoalGraph(path: goalPath)
-                    .staggered(2, appeared: appeared)
-                    .padding(.bottom, 20)
-            }
+            .padding(.bottom, 24)
         } else {
-            compareHeadline
+            Text("Free tracks.\nPro coaches.")
+                .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
+                .staggered(1, appeared: appeared)
+                .padding(.bottom, 24)
         }
+    }
+
+    /// C2: Free and Pro joined in one table, the Pro half outlined in white.
+    @ViewBuilder private func compareCardsBody(_ m: PaywallModel) -> some View {
+        compareHeadline
         // One joined table, as in C: Free on the left, Pro on the right, outlined.
         let proHalf = UnevenRoundedRectangle(
             topLeadingRadius: 0, bottomLeadingRadius: 0,
