@@ -61,6 +61,27 @@ final class FirstCheckinModel {
         return FirstCheckinFlow.canAdvance(currentStep, answers, context: context)
     }
 
+    /// The red line in the days page's hint spot; nil shows the friendly hint.
+    var trainingDaysError: String?
+
+    /// Continue's enabled look. Once "No" is picked on the days page it stays
+    /// tappable even on a bad pick, so the tap can say what's wrong.
+    var continueTappable: Bool {
+        canAdvance || (currentStep == .trainingDays && answers.scheduleFits == false)
+    }
+
+    /// Continue was tapped: true when the step may advance. On the days page a bad
+    /// pick puts its reason in `trainingDaysError` and holds the step.
+    func validateContinue() -> Bool {
+        guard let context else { return false }
+        if currentStep == .trainingDays, let problem = FirstCheckinFlow.trainingDaysProblem(answers, context: context) {
+            trainingDaysError = problem
+            return false
+        }
+        trainingDaysError = nil
+        return canAdvance
+    }
+
     func load() async {
         do {
             let context = try await service.load()

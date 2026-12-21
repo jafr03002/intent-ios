@@ -174,9 +174,11 @@ private struct FirstCheckinContent: View {
                     .buttonStyle(.intentPrimary)
                     .disabled(model.isSubmitting || !model.canAdvance)
                 } else {
-                    Button(onOpener ? "Start" : "Continue") { go(to: model.safeStep + 1) }
-                        .buttonStyle(.intentPrimary)
-                        .disabled(!model.canAdvance)
+                    Button(onOpener ? "Start" : "Continue") {
+                        if model.validateContinue() { go(to: model.safeStep + 1) }
+                    }
+                    .buttonStyle(.intentPrimary)
+                    .disabled(!model.continueTappable)
                 }
             }
         }
@@ -220,11 +222,14 @@ private struct FirstCheckinContent: View {
                 VStack(alignment: .leading, spacing: 24) {
                     if model.answers.scheduleFits == false {
                         FirstCheckinDayPicker(days: $model.answers.trainingWeekdays,
-                                              programDays: context.programDays.count)
+                                              error: $model.trainingDaysError)
                             .transition(.opacity)
                     }
                     FirstCheckinYesNo(value: $model.answers.scheduleFits)
                 }
+                // Any change to the answer takes the red line back to the hint.
+                .onChange(of: model.answers.trainingWeekdays) { _, _ in model.trainingDaysError = nil }
+                .onChange(of: model.answers.scheduleFits) { _, _ in model.trainingDaysError = nil }
             }
         case .sessionLength:
             FirstCheckinPage("Did the sessions fit your time?") {
@@ -504,9 +509,12 @@ private struct FirstCheckinLevelSlider: View {
 
 // MARK: - Training days (onboarding's day step)
 
+/// The chips, the count, and one line under them: the coach's hint, or in its
+/// place in red why Continue can't go on yet (`error`, set by the model on a
+/// Continue tap or here on a seventh-day tap).
 private struct FirstCheckinDayPicker: View {
     @Binding var days: [String]
-    let programDays: Int
+    @Binding var error: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -525,16 +533,24 @@ private struct FirstCheckinDayPicker: View {
                     let selected = days.contains(d.value)
                     let atCap = days.count >= FirstCheckinFlow.trainingDayRange.upperBound
                     OnboardingChip(title: d.label, selected: selected) {
-                        days = FirstCheckinFlow.toggleWeekday(d.value, in: days)
+                        if !selected && atCap {
+                            error = FirstCheckinFlow.tooManyDaysMessage
+                        } else {
+                            days = FirstCheckinFlow.toggleWeekday(d.value, in: days)
+                        }
                     }
                     .opacity(!selected && atCap ? 0.4 : 1)
                 }
             }
             .padding(.bottom, 14)
-            Text(FirstCheckinFlow.trainingDaysCaption(picked: days, programDays: programDays))
-                .font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+            Text(error ?? FirstCheckinFlow.trainingDaysHint)
+                .font(.intent(13))
+                .foregroundStyle(error == nil ? Color.intent.mutedForeground : Color.intent.destructive)
                 .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(.opacity)
+                .animation(.easeOut(duration: 0.15), value: error)
         }
+        .sensoryFeedback(trigger: error) { _, new in new == nil ? nil : SensoryFeedback.error }
     }
 }
 
@@ -554,9 +570,16 @@ private struct FirstCheckinCutPicker: View {
                     .contentTransition(.numericText())
                     .animation(.easeOut(duration: 0.2), value: minutes)
                 Spacer()
-                Text("min / session").intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
+                // The cut is the coach's estimate, not a stopwatch: said once, quietly.
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text("min / session").intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
+                    Text("estimated").font(.intent(12)).foregroundStyle(Color.intent.mutedForeground.opacity(0.7))
+                }
             }
-            .padding(.bottom, 16)
+            .padding(.bottom, 6)
+            Text("Drag the slider to adjust.")
+                .font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                .padding(.bottom, 12)
             CheckinStepSlider(value: $minutes, range: length.minCut...length.maxCut, step: length.step,
                               label: "Minutes to cut from each session")
                 .frame(height: 44)

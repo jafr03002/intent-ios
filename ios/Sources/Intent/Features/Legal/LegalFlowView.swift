@@ -73,7 +73,7 @@ struct LegalFlowView: View {
     private var acceptStep: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Before you start").onboardingTitle()
-            Text("Intent is an AI coach. It gives general fitness guidance, not medical advice. Check with a doctor before starting a new plan.")
+            Text("Intent is an AI coach. It gives general fitness guidance, not medical advice.")
                 .onboardingLede()
             // The disclaimer is always shown in full, above the boxes that accept it:
             // nobody can tick "I accept" without it having been on screen.
