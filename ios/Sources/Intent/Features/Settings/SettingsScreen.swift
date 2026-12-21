@@ -48,6 +48,7 @@ struct SettingsScreen: View {
     @State private var colorWrites: [String: Task<Void, Never>] = [:]
 
     @State private var showDeleteConfirm = false
+    @State private var showPaywall = false
     @State private var isDeleting = false
     @State private var isOpeningPortal = false
     @State private var alert: SettingsAlert?
@@ -95,6 +96,13 @@ struct SettingsScreen: View {
         // No nav bar: keep a black band under the status bar so scrolled content doesn't run behind the clock.
         .overlay(alignment: .top) {
             Color.intent.background.ignoresSafeArea(edges: .top).frame(height: 0)
+        }
+        .fullScreenCover(isPresented: $showPaywall) {
+            PaywallScreen(onClose: { showPaywall = false }, onUnlocked: {
+                showPaywall = false
+                Task { await data.load(services.api) }
+            })
+            .environment(services)
         }
         .sheet(item: $exportFile) { file in
             SettingsShareSheet(url: file.url).ignoresSafeArea()
@@ -385,22 +393,26 @@ struct SettingsScreen: View {
                     }
                 }
                 if !data.isPro {
-                    // PAYMENTS PLACEHOLDER: the web opens a Stripe checkout here
-                    // (createCheckoutSession). StoreKit vs Stripe isn't decided, so the
-                    // native app has no purchase flow yet - this row does nothing.
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Upgrade to Pro").font(.intent(15))
-                            Text("Unlimited programs, weekly AI adjustments and full progress tracking.")
-                                .font(.intent(12.5))
+                    // Opens the Intent Pro paywall (RevenueCat / StoreKit).
+                    Button { showPaywall = true } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Upgrade to Pro").font(.intent(15))
+                                Text("Weekly coaching, your AI program and meal plan.")
+                                    .font(.intent(12.5))
+                                    .foregroundStyle(Color.intent.mutedForeground)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(Color.intent.mutedForeground)
-                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        IntentBadge("Coming soon").fixedSize()
+                        .foregroundStyle(Color.intent.foreground)
+                        .frame(minHeight: 52)
+                        .padding(.vertical, 6)
+                        .contentShape(Rectangle())
                     }
-                    .frame(minHeight: 52)
-                    .padding(.vertical, 6)
+                    .buttonStyle(.plain)
                     .settingsRowChrome()
                 } else {
                     SettingsActionRow(title: "Manage billing", systemImage: "arrow.up.right.square", isPending: isOpeningPortal) {

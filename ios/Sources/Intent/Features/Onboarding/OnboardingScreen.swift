@@ -80,6 +80,16 @@ struct OnboardingScreen: View {
             } else {
                 OnboardingFormView(model: model)
             }
+        case .paywall:
+            // Straight after the start day: "Unlock the full Intent app", their goal weight
+            // in the line under it. Closing carries on; the app stays usable on the free tier.
+            let movesScale = model.form.goal == "gain_weight" || model.form.goal == "lose_weight"
+            PaywallScreen(onClose: { Task { await model.afterPaywall() } },
+                          onUnlocked: { Task { await model.afterPaywall() } },
+                          onboarding: true,
+                          goalText: movesScale ? model.coreProgram?.longTermGoalWeight.map {
+                              "\(OnboardingDeckFormat.number($0)) \(model.form.weightUnit)"
+                          } : nil)
         case .commitment:
             if let program = model.coreProgram {
                 OnboardingCommitmentView(program: program, isSaving: model.commitPending, error: model.commitError,

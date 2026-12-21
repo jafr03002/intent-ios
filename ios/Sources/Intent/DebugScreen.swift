@@ -133,6 +133,16 @@ enum DebugScreen: String, CaseIterable {
     case settingsNotifications = "settings-notifications"
     case reminderAsk = "reminder-ask"
 
+    // [paywall] Intent Pro, the layouts under test (C2–C4 are takes on C) (PaywallVariant).
+    case paywallTimeline = "paywall-a"
+    case paywallYourPlan = "paywall-b"
+    case paywallCompare = "paywall-c"
+    case paywallCompareCards = "paywall-c2"
+    case paywallCompareRows = "paywall-c3"
+    case paywallCompareToggle = "paywall-c4"
+    case paywallCarousel = "paywall-d"
+    case paywallSingle = "paywall-e"
+
     // [legal] LEGAL-1a: before you start, the health check (Yes on the question, so the
     // follow-up shows), the doctor screen (Yes on both, so the no-deficit line shows)
     case legalAccept = "legal-accept"
