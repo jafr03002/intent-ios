@@ -116,7 +116,7 @@ struct DashboardHeroActionLabel: View {
 
 /// The hero's bottom row on a rest day: calm, no big white play disc. Genie naps,
 /// the line says when the next session is, and "Train anyway" stays one tap away
-/// (to the program page, as Start workout does) - a rest day never blocks training.
+/// (to the Program tab, as Start workout does) - a rest day never blocks training.
 struct DashboardRestDayRow: View {
     /// "Rest day. Next session Thu."
     let line: String
@@ -124,6 +124,8 @@ struct DashboardRestDayRow: View {
     let nextLabel: String?
     /// The session "Train anyway" would open (for VoiceOver).
     let anywayLabel: String?
+    /// "Train anyway": the dashboard switches to the Program tab.
+    let onTrainAnyway: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
@@ -142,9 +144,7 @@ struct DashboardRestDayRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            NavigationLink {
-                ProgramScreen()
-            } label: {
+            Button(action: onTrainAnyway) {
                 Text("Train anyway")
             }
             .buttonStyle(DashboardSmallPillStyle(primary: false))

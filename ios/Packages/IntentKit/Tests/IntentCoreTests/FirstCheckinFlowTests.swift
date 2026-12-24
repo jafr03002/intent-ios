@@ -73,6 +73,32 @@ private let context = FirstCheckinContext(
     #expect(FirstCheckinFlow.canAdvance(.foodPreferences, a, context: context))
 }
 
+@Test func daysProblemExplainsABadPick() {
+    var a = FirstCheckinAnswers(context: context)
+    a.scheduleFits = true
+    #expect(FirstCheckinFlow.trainingDaysProblem(a, context: context) == nil)
+    a.scheduleFits = false
+    // Pre-picked with today's days: unchanged after a "No" can't go on.
+    #expect(FirstCheckinFlow.trainingDaysProblem(a, context: context)?.contains("Yes") == true)
+    #expect(!FirstCheckinFlow.canAdvance(.trainingDays, a, context: context))
+    a.trainingWeekdays = ["thu", "mon"]
+    #expect(FirstCheckinFlow.trainingDaysProblem(a, context: context)?.contains("Yes") == true)
+    a.trainingWeekdays = []
+    #expect(FirstCheckinFlow.trainingDaysProblem(a, context: context) == "Pick at least two days to continue.")
+    a.trainingWeekdays = ["mon"]
+    #expect(FirstCheckinFlow.trainingDaysProblem(a, context: context)?.contains("one more") == true)
+    a.trainingWeekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+    #expect(FirstCheckinFlow.trainingDaysProblem(a, context: context) == FirstCheckinFlow.tooManyDaysMessage)
+    a.trainingWeekdays = ["mon", "fri"]
+    #expect(FirstCheckinFlow.trainingDaysProblem(a, context: context) == nil)
+    #expect(FirstCheckinFlow.canAdvance(.trainingDays, a, context: context))
+    // A rotating program has no days to repeat.
+    var rotating = context
+    rotating.trainingWeekdays = nil
+    a.trainingWeekdays = ["mon", "thu"]
+    #expect(FirstCheckinFlow.trainingDaysProblem(a, context: rotating) == nil)
+}
+
 @Test func weekdayToggleSortsAndCapsAtSix() {
     #expect(FirstCheckinFlow.toggleWeekday("mon", in: ["thu"]) == ["mon", "thu"])
     #expect(FirstCheckinFlow.toggleWeekday("thu", in: ["mon", "thu"]) == ["mon"])

@@ -17,11 +17,11 @@ public enum LegalTexts {
     public static let noDeficitQuestions: Set<Int> = [2]
 
     public static let disclaimerPoints: [String] = [
-        "Intent gives general fitness and nutrition guidance, made by an AI from what you tell it. It is not a doctor, physiotherapist or dietitian, and it doesn't diagnose, treat or prevent any illness or injury.",
-        "Check with a doctor before starting a new training or nutrition plan, especially if you have a health condition or an injury, are pregnant or have recently given birth, take medication, or haven't trained in a long time.",
+        "Intent gives general fitness and nutrition guidance, made by an AI from what you tell it. It isn't a doctor, physiotherapist or dietitian, and doesn't diagnose, treat or prevent any illness or injury.",
+        "If you have a health condition or an injury, are pregnant or recently gave birth, or take medication, check with a doctor before you start, and before any medical decision.",
         "Stop and get medical help if you feel chest pain, faintness, severe shortness of breath, or sharp or worsening pain.",
-        "Pain isn't something to push through. If an exercise hurts, stop it and tell Intent at your next check-in. For an injury, see a physiotherapist or doctor: Intent can avoid loading a painful area, but it can't treat it.",
-        "Calorie and step targets are estimates for healthy adults, not a diet prescription. If you have, or have had, an eating disorder, please work with a healthcare professional instead of following calorie targets.",
+        "Don't push through pain. If an exercise hurts, stop it and tell Intent at your next check-in. For an injury, see a physiotherapist or doctor: Intent can work around a painful area, but can't treat it.",
+        "Calorie and step targets are estimates for healthy adults, not a diet prescription. If you have, or have had, an eating disorder, work with a healthcare professional instead of following calorie targets.",
         "You're responsible for training safely: using equipment correctly, choosing weights you can control, and asking for help when unsure.",
         "The AI can make mistakes. If something looks wrong, don't follow it, and tell us.",
     ]

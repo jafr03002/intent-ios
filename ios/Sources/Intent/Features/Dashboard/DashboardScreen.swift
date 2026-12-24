@@ -30,6 +30,11 @@ struct DashboardScreen: View {
     @State private var showLastDayNote = false
     @State private var openCheckin = false
     @State private var openFirstCheckin = false
+    /// Standalone hosts only: the program page pushed (in the tab shell the hero
+    /// switches to the Program tab instead, see `openProgram`).
+    @State private var showProgram = false
+    /// The tab shell's launcher, for switching tabs (absent in standalone hosts).
+    @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     private let debug = DashboardDebugOptions.fromLaunchArguments()
 
     /// - Parameter model: the tab shell's, kept across tab switches so coming back to
@@ -47,6 +52,7 @@ struct DashboardScreen: View {
             .navigationDestination(isPresented: $showCalendar) { CalendarScreen() }
             .navigationDestination(isPresented: $openCheckin) { CheckinScreen() }
             .navigationDestination(isPresented: $openFirstCheckin) { FirstCheckinScreen() }
+            .navigationDestination(isPresented: $showProgram) { ProgramScreen() }
             .fullScreenCover(item: $checkinPopup) { popup in
                 checkinPopupView(popup)
             }
@@ -372,9 +378,7 @@ struct DashboardScreen: View {
 
             Group {
                 if model.program == nil {
-                    NavigationLink {
-                        ProgramScreen()
-                    } label: {
+                    Button(action: openProgram) {
                         DashboardHeroActionLabel(
                             title: model.isIndependent ? "Build your program" : "Build my program",
                             subtitle: model.isIndependent ? "Set up your training days" : "I'll write it from your answers",
@@ -384,13 +388,12 @@ struct DashboardScreen: View {
                 } else if model.todayPlan.isRestDay {
                     DashboardRestDayRow(line: DashboardLogic.restDayLine(model.todayPlan),
                                         nextLabel: model.todayPlan.nextSessionDay?.label,
-                                        anywayLabel: model.anywayDay?.label)
+                                        anywayLabel: model.anywayDay?.label,
+                                        onTrainAnyway: openProgram)
                 } else if let next = model.nextDay {
                     // To the program page, not straight into the logger: a session only
                     // starts from the day's Start workout button there.
-                    NavigationLink {
-                        ProgramScreen()
-                    } label: {
+                    Button(action: openProgram) {
                         DashboardHeroActionLabel(title: "Start workout", subtitle: next.label, systemImage: "play.fill")
                     }
                     .buttonStyle(DashboardSurfaceButtonStyle())
@@ -400,6 +403,17 @@ struct DashboardScreen: View {
             .padding(.bottom, 8)
         }
         .intentSurface(radius: IntentRadius.hero)
+    }
+
+    /// The hero's way to the program page (Build / Start workout / Train anyway): the
+    /// Program tab itself, so the tab bar lights Program, not Home with the page pushed
+    /// on top. Standalone hosts (no tab shell, so no `selectTab`) push it instead.
+    private func openProgram() {
+        if let selectTab = launcher?.selectTab {
+            selectTab(.program)
+        } else {
+            showProgram = true
+        }
     }
 
     private func heroStat(_ value: String, _ label: String) -> some View {

@@ -216,7 +216,7 @@ public enum FirstCheckinFlow {
         case .week, .notes: true
         case .technique: a.techniqueConfidence > 0
         case .trainingDays:
-            a.scheduleFits == true || (a.scheduleFits == false && trainingDayRange.contains(a.trainingWeekdays.count))
+            a.scheduleFits == true || (a.scheduleFits == false && trainingDaysProblem(a, context: context) == nil)
         case .sessionLength: a.sessionLengthFits != nil
         case .foodPreferences:
             a.hasNutritionPreferences == false
@@ -270,6 +270,27 @@ public enum FirstCheckinFlow {
         if days.contains(day) { return days.filter { $0 != day } }
         guard days.count < trainingDayRange.upperBound else { return days }
         return sortedWeekdays(days + [day])
+    }
+
+    /// The line under the day chips while nothing is wrong.
+    public static let trainingDaysHint = "Pick the days that suit you and I'll adjust the program."
+
+    /// Shown in red in the hint's place when a seventh day is tapped (the chips
+    /// cap at six, so it can only come from that tap).
+    public static let tooManyDaysMessage = "Six days is the most I'll plan. Untap one to pick another."
+
+    /// Why the days picked after a "No" can't go to the coach, in the words shown
+    /// in red in the hint's place when Continue is tapped; nil when they can.
+    public static func trainingDaysProblem(_ a: FirstCheckinAnswers, context: FirstCheckinContext) -> String? {
+        guard a.scheduleFits == false else { return nil }
+        let n = a.trainingWeekdays.count
+        if n == 0 { return "Pick at least two days to continue." }
+        if n < trainingDayRange.lowerBound { return "Pick one more day. I need at least two." }
+        if n > trainingDayRange.upperBound { return tooManyDaysMessage }
+        if let current = context.trainingWeekdays, !current.isEmpty, Set(current) == Set(a.trainingWeekdays) {
+            return "Those are the days you have now. Change one, or tap Yes if they fit."
+        }
+        return nil
     }
 
     /// The caption under the day chips. A count other than the program's means the
