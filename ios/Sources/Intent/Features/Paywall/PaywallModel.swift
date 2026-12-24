@@ -80,6 +80,10 @@ enum PaywallCopy {
         goal.map { "Your road to \($0), coached every week." } ?? "Your plan, coached every week."
     }
 
+    /// C outside onboarding (Settings): one-line title and a plain line under it.
+    static let upgradeTitle = "Upgrade to Pro"
+    static let upgradeLine = "Your own program and meal plan, updated every week."
+
     /// C3: the same category, the free way and the Pro way.
     static let twoWays: [(symbol: String, title: String, free: String, pro: String)] = [
         ("dumbbell", "Program", "You build it yourself", "Built around your body and goal"),

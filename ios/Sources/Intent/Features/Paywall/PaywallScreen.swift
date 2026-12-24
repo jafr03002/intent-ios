@@ -56,7 +56,11 @@ struct PaywallScreen: View {
             if variant == .single {
                 IntentEclipseBackdrop()
             } else {
-                OnboardingLetterWash(bookend: true)
+                // The dashboard's live metallic wash, placed like the check-in popups'.
+                DashboardWash()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 520)
+                    .ignoresSafeArea(edges: .top)
             }
             if let model { content(model) }
             topBar
@@ -182,25 +186,27 @@ struct PaywallScreen: View {
         planColumns(m).staggered(3, appeared: appeared)
     }
 
-    /// C layouts: "Unlock the full Intent app" in onboarding, "Free tracks. Pro coaches." elsewhere.
+    /// C layouts: "Unlock the full Intent app" in onboarding, "Upgrade to Pro" elsewhere (Settings).
     @ViewBuilder private var compareHeadline: some View {
-        if onboarding {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(PaywallCopy.unlockTitle)
-                    .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(onboarding ? PaywallCopy.unlockTitle : PaywallCopy.upgradeTitle)
+                .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            if onboarding {
                 Text(PaywallCopy.unlockLine(goal: goalText))
                     .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true)
+            } else {
+                // Settings: a quieter line under the title, a step smaller and dimmer.
+                Text(PaywallCopy.upgradeLine)
+                    .font(.intent(12.5))
+                    .foregroundStyle(Color.intent.mutedForeground.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .staggered(1, appeared: appeared)
-            .padding(.bottom, 16)
-        } else {
-            Text("Free tracks.\nPro coaches.")
-                .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
-                .staggered(1, appeared: appeared)
-                .padding(.bottom, 24)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .staggered(1, appeared: appeared)
+        .padding(.bottom, 16)
     }
 
     /// C2: Free and Pro joined in one table, the Pro half outlined in white.
@@ -617,7 +623,7 @@ struct PaywallScreen: View {
                     VStack(spacing: 6) {
                         Text(p.length).font(.intent(14.5))
                             .foregroundStyle(on ? Color.intent.foreground : Color.intent.mutedForeground)
-                        Text(p.price).font(.intent(25, .medium)).tracking(-0.4)
+                        Text(p.price).font(.intent(21.5, .medium)).tracking(-0.2)
                             .foregroundStyle(on ? Color.intent.sessionsCyan : Color.intent.foreground)
                             .lineLimit(1).minimumScaleFactor(0.75)
                         Text(p.perMonth.map { "\($0)/mo" } ?? "Billed monthly").font(.intent(13))
@@ -626,7 +632,7 @@ struct PaywallScreen: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 150)
                     .padding(.top, 18)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, 10)
                     .overlay(alignment: .top) {
                         Text(p.badge ?? " ").intentText(.badge).lineLimit(1).fixedSize()
                             .foregroundStyle(on ? Color.black : Color.intent.mutedForeground)
