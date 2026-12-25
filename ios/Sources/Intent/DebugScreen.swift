@@ -146,6 +146,8 @@ enum DebugScreen: String, CaseIterable {
     case paywallCompareToggle = "paywall-c4"
     case paywallCarousel = "paywall-d"
     case paywallSingle = "paywall-e"
+    /// The live layout when the App Store's prices can't be loaded.
+    case paywallNoPrices = "paywall-no-prices"
 
     // [legal] LEGAL-1a: before you start, the health check (Yes on the question, so the
     // follow-up shows), the doctor screen (Yes on both, so the no-deficit line shows)

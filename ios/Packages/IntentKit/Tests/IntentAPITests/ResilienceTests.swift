@@ -153,7 +153,7 @@ final class ScriptedTransport: ClientTransport, @unchecked Sendable {
         let client = await client(transport)
         _ = try await logged(client)
         transport.set([.answer(401, #"{"error":"Unauthorized"}"#)])
-        guard case .undocumented(401, _) = try await client.api.getWorkoutStats() else { Issue.record("expected 401"); return }
+        #expect(await failure { _ = try await client.api.getWorkoutStats().ok.body.json } == .signedOut)
         #expect(await client.connection.isSessionExpired)
     }
 
@@ -275,6 +275,11 @@ final class ScriptedTransport: ClientTransport, @unchecked Sendable {
         #expect(IntentAPIError.neverSent(URLError(.cannotFindHost)))
     }
 
+    /// What a screen reading this way would tell its user.
+    private func failure(_ read: () async throws -> Void) async -> IntentFailure.Kind? {
+        do { try await read(); return nil } catch { return IntentFailure(error).kind }
+    }
+
     // MARK: Mock faults
 
     @Test func faultScenarios() async throws {
@@ -293,8 +298,9 @@ final class ScriptedTransport: ClientTransport, @unchecked Sendable {
         #expect(await saved.connection.savedSince != nil)
         await #expect(throws: (any Error).self) { try await saved.api.updateProfile(body: .json(.init(name: "B"))) }
 
-        guard case .undocumented(500, _) = try await mock("server-error").api.getProfile() else { Issue.record("expected 500"); return }
-        guard case .undocumented(401, _) = try await mock("expired").api.getProfile() else { Issue.record("expected 401"); return }
+        #expect(await failure { _ = try await mock("server-error").api.getProfile().ok.body.json } == .server)
+        #expect(await failure { _ = try await mock("expired").api.getProfile().ok.body.json } == .signedOut)
+        #expect(await failure { _ = try await mock("offline").api.getProfile().ok.body.json } == .offline)
 
         let limited = mock("ai-limit+checkin").api
         #expect(try await limited.listPrograms().ok.body.json.count == 4)

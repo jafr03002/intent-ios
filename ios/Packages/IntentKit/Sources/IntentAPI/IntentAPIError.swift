@@ -38,6 +38,9 @@ public enum IntentAPIError: Error, Sendable, Equatable {
     public static func from(_ error: any Error) -> IntentAPIError {
         if let error = error as? IntentAPIError { return error }
         if let error = error as? ClientError {
+            // Each middleware wraps the error of the one inside it.
+            if let inner = error.underlyingError as? ClientError { return from(inner) }
+            if let known = error.underlyingError as? IntentAPIError { return known }
             if let status = error.response?.status.code {
                 return status == 401 ? .unauthorized : .http(statusCode: status, message: nil)
             }

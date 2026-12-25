@@ -38,7 +38,8 @@ final class NutritionModel {
     static let resizeKey = "nutrition.resizeRemainingMeals"
 
     private(set) var day: Day?
-    private(set) var loadFailed = false
+    /// The day couldn't be read and there's none on screen.
+    private(set) var loadFailure: IntentFailure?
     /// Recommended litres of water a day, from the profile (nil without a body weight).
     private(set) var waterLitres: Double?
     private(set) var sending = false
@@ -155,14 +156,16 @@ final class NutritionModel {
             // the real day back), or Genie's logs would land on the real meals.
             guard !demoActive else { return }
             day = fetched
-            loadFailed = false
+            loadFailure = nil
             if !placedOnFirstMeal {
                 placedOnFirstMeal = true
                 // Open on the first meal not logged yet (people eat out of order, so it's only a start).
                 currentMeal = meals.indices.first { !isLogged(meal: $0) } ?? 0
             }
         } catch {
-            loadFailed = day == nil
+            // Left mid-way: a cancelled read says nothing about the day.
+            if Task.isCancelled { return }
+            loadFailure = day == nil ? IntentFailure(error) : nil
         }
     }
 
@@ -225,7 +228,7 @@ final class NutritionModel {
         do {
             day = try await client.api.undoNutritionOp(body: .json(.init(opId: opId))).ok.body.json
         } catch {
-            toast = Toast(text: "Couldn't undo that", opId: nil)
+            toast = Toast(text: "Couldn't undo that. \(IntentFailure(error).short)", opId: nil)
         }
     }
 
@@ -241,8 +244,8 @@ final class NutritionModel {
             toast = Toast(text: result.summary, opId: result.opId)
             return true
         } catch {
-            let limit = (error as? IntentAPIError)?.aiLimitMessage
-            toast = Toast(text: limit ?? "Couldn't log that. Try again.", opId: nil)
+            let failure = IntentFailure(error)
+            toast = Toast(text: failure.kind == .limit ? failure.short : "Couldn't log that. \(failure.short)", opId: nil)
             return false
         }
     }

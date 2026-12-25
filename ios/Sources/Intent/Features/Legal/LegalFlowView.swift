@@ -210,7 +210,7 @@ struct LegalFlowView: View {
             }
         } catch {
             appLog.error("acceptLegal failed: \(String(describing: error), privacy: .public)")
-            self.error = "Couldn't save your answers. \(IntentAPIError.from(error).localizedDescription)"
+            self.error = "Couldn't save your answers. \(IntentFailure(error).short)"
         }
     }
 }

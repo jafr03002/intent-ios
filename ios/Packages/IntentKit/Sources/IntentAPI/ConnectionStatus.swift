@@ -109,8 +109,12 @@ public final class ConnectionStatus {
 }
 
 /// Reports every answer that isn't a memory hit to `ConnectionStatus`.
+///
+/// A read that came back 401 or 5xx is thrown as an `IntentAPIError`: screens read with
+/// `getX().ok.body.json`, and that shorthand's own error doesn't say which status it was.
 struct ConnectionMiddleware: ClientMiddleware {
     let status: ConnectionStatus
+
 
     func intercept(
         _ request: HTTPRequest,
@@ -125,8 +129,13 @@ struct ConnectionMiddleware: ClientMiddleware {
                 await status.note(.savedCopy(savedAt))
             } else if result.0.status.code == 401 {
                 await status.note(.unauthorized)
+                if request.method == .get { throw IntentAPIError.unauthorized }
             } else if result.0.status.code >= 500 {
                 await status.note(.failed)
+                if request.method == .get {
+                    throw await IntentAPIError.undocumented(
+                        statusCode: result.0.status.code, .init(headerFields: result.0.headerFields, body: result.1))
+                }
             } else {
                 await status.note(.live)
             }

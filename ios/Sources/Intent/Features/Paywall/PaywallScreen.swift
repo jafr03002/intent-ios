@@ -34,6 +34,8 @@ struct PaywallScreen: View {
     var onboarding = false
     /// "80 kg", for "Your road to 80 kg, coached every week." (nil: no weight goal).
     var goalText: String?
+    /// CI's screenshot of the App Store not answering.
+    var pricesFail = false
 
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
@@ -68,7 +70,7 @@ struct PaywallScreen: View {
         .hidesIntentTabBar()
         .task {
             guard model == nil else { return }
-            let m = PaywallModel(isMock: services.isMock, onUnlocked: onUnlocked)
+            let m = PaywallModel(isMock: services.isMock, pricesFail: pricesFail, onUnlocked: onUnlocked)
             model = m
             appeared = true
             await m.load()
@@ -626,18 +628,21 @@ struct PaywallScreen: View {
                         Text(p.price).font(.intent(21.5, .medium)).tracking(-0.2)
                             .foregroundStyle(on ? Color.intent.sessionsCyan : Color.intent.foreground)
                             .lineLimit(1).minimumScaleFactor(0.75)
+                            .redacted(reason: m.pricesHidden ? .placeholder : [])
                         Text(p.perMonth.map { "\($0)/mo" } ?? "Billed monthly").font(.intent(13))
                             .foregroundStyle(Color.intent.mutedForeground)
                             .lineLimit(1).minimumScaleFactor(0.8)
+                            .redacted(reason: m.pricesHidden && p.perMonth != nil ? .placeholder : [])
                     }
                     .frame(maxWidth: .infinity, minHeight: 150)
                     .padding(.top, 18)
                     .padding(.horizontal, 10)
                     .overlay(alignment: .top) {
-                        Text(p.badge ?? " ").intentText(.badge).lineLimit(1).fixedSize()
+                        let badge = m.pricesHidden ? nil : p.badge
+                        Text(badge ?? " ").intentText(.badge).lineLimit(1).fixedSize()
                             .foregroundStyle(on ? Color.black : Color.intent.mutedForeground)
                             .frame(maxWidth: .infinity).frame(height: 28)
-                            .background(strip.fill(on && p.badge != nil ? Color.intent.sessionsCyan : Color.clear))
+                            .background(strip.fill(on && badge != nil ? Color.intent.sessionsCyan : Color.clear))
                     }
                     .background {
                         ZStack {
@@ -653,7 +658,8 @@ struct PaywallScreen: View {
                     .contentShape(shape)
                 }
                 .buttonStyle(PlanPressStyle())
-                .accessibilityLabel("\(p.length), \(p.price)" + (p.badge.map { ", \($0)" } ?? ""))
+                .accessibilityLabel(m.pricesHidden ? "\(p.length), price not loaded"
+                    : ([p.length, p.price] + [p.perMonth.map { "\($0) a month" }, p.badge].compactMap { $0 }).joined(separator: ", "))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -745,7 +751,7 @@ struct PaywallScreen: View {
                 }
             }
             .buttonStyle(.intentPrimary)
-            .disabled(m.isPurchasing || m.isRestoring)
+            .disabled(m.isPurchasing || m.isRestoring || m.prices == .loading)
             Group {
                 if let error = m.error {
                     Text(error).foregroundStyle(Color.intent.destructive)
@@ -779,6 +785,7 @@ struct PaywallScreen: View {
                 .foregroundStyle(Color.intent.foreground.opacity(0.8))
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(Color.white.opacity(0.1)))
+                .touchTarget(visible: 34)
         }
         .accessibilityLabel("Close")
         .opacity(closeVisible ? 1 : 0)

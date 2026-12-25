@@ -57,8 +57,10 @@ struct CalendarScreen: View {
                         if let notice = state.calibrationNotice {
                             noticeCard(notice, icon: "info.circle")
                         }
-                        if data.loadFailed && !data.isLoading {
-                            noticeCard("Couldn't load your sessions. Pull down to try again.", icon: "exclamationmark.circle")
+                        if let failure = data.loadFailure {
+                            LoadFailureRow(text: "I couldn't load your sessions. \(failure.short)") {
+                                await data.load(services.api)
+                            }
                         }
                         let sessions = state.sessions(on: selectedDate)
                         if sessions.count > 1 {
@@ -104,6 +106,7 @@ struct CalendarScreen: View {
             await data.load(services.api)
             await applyDebug()
         }
+        .reloadsWhenBackOnline { await data.load(services.api) }
     }
 
     static let lensSpring = Animation.spring(response: 0.42, dampingFraction: 0.74)
@@ -136,7 +139,10 @@ struct CalendarScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Calendar").intentText(.screenTitle)
             ProgressFlowRow(spacing: 12, lineSpacing: 8) {
-                Text("\(state.sessionsInMonth) session\(state.sessionsInMonth == 1 ? "" : "s") in \(CalendarMonth.monthName(month0))")
+                // No "0 sessions" for a month that couldn't be read.
+                Text(data.loadFailure == nil
+                     ? "\(state.sessionsInMonth) session\(state.sessionsInMonth == 1 ? "" : "s") in \(CalendarMonth.monthName(month0))"
+                     : CalendarMonth.monthName(month0))
                     .font(.intent(13.5))
                     .foregroundStyle(Color.white.opacity(0.7))
                     .lineLimit(1)

@@ -96,6 +96,7 @@ struct RootView: View {
         case .paywallCompareToggle: PaywallScreen(variant: .compareToggle)
         case .paywallCarousel: PaywallScreen(variant: .carousel, autoAdvance: false)
         case .paywallSingle: PaywallScreen(variant: .single)
+        case .paywallNoPrices: PaywallScreen(pricesFail: true)
         case .reminderAsk: ReminderAskView(startDate: Date().addingTimeInterval(3 * 86_400)) {}
         case .legalAccept: LegalFlowView(onDone: { _ in })
         case .legalScreening: LegalFlowView(onDone: { _ in }, initialStep: .screening, initialYes: [1])

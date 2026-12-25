@@ -216,6 +216,8 @@ public enum IntentSpacing {
 public enum IntentMetrics {
     /// `border` / `border-b border-border`: 1 CSS px, which is 1pt on iPhone.
     public static let hairline: CGFloat = 1
+    /// Apple's minimum touch target.
+    public static let touchTarget: CGFloat = 44
     /// `h-[52px]`: pill buttons and pill inputs.
     public static let controlHeight: CGFloat = 52
     /// `h-[50px] w-[50px]`: round icon buttons.

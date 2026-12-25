@@ -4,12 +4,16 @@ import IntentCore
 import Observation
 
 /// Everything the dashboard reads, loaded together (the web fires the same queries
-/// from pages/dashboard.tsx and WeekStrip.tsx). Missing data (a 404, an error) reads
-/// as absent, as `query.data` would on the web.
+/// from pages/dashboard.tsx and WeekStrip.tsx). Data the server doesn't have (a 404) reads
+/// as absent; data that couldn't be read keeps what was shown, or fails the page.
 @MainActor
 @Observable
 final class DashboardModel {
     var isLoaded = false
+    /// Why there's nothing to show yet: the profile, the program or the session list
+    /// couldn't be read. Without them the page would greet a stranger and offer to build
+    /// a program they already have.
+    private(set) var loadFailure: IntentFailure?
 
     var profile: IntentSchemas.UserProfile?
     var program: IntentSchemas.Program?
@@ -56,17 +60,17 @@ final class DashboardModel {
         let weekStart = DashboardLogic.weekStripStartDateString(now: now)
         let today = DashboardLogic.todayDateString(now: now)
         let api = client.api
-        async let profile = try? await api.getProfile().ok.body.json
-        async let program = try? await api.getCurrentProgram().ok.body.json
-        async let programs = try? await api.listPrograms().ok.body.json
-        async let stats = try? await api.getWorkoutStats().ok.body.json
-        async let latest = try? await api.getLatestCheckin().ok.body.json
+        async let profile = loadResult { try await Self.fetchProfile(api) }
+        async let program = loadResult { try await Self.fetchProgram(api) }
+        async let programs = loadResult { try await api.listPrograms().ok.body.json }
+        async let stats = loadResult { try await api.getWorkoutStats().ok.body.json }
+        async let latest = loadResult { try await Self.fetchLatestCheckin(api) }
         async let due = try? await api.getCheckinDue().ok.body.json
-        async let prs = try? await api.getPersonalRecords().ok.body.json
-        async let workouts = try? await api.listWorkouts(query: .init(limit: 200)).ok.body.json
-        async let week = try? await api.getDailyLogsWeek(query: .init(startDate: weekStart)).ok.body.json
-        async let goal = try? await api.getGoalProgress().ok.body.json
-        async let colors = try? await api.getCalendarColors().ok.body.json
+        async let prs = loadResult { try await api.getPersonalRecords().ok.body.json }
+        async let workouts = loadResult { try await api.listWorkouts(query: .init(limit: 200)).ok.body.json }
+        async let week = loadResult { try await api.getDailyLogsWeek(query: .init(startDate: weekStart)).ok.body.json }
+        async let goal = loadResult { try await Self.fetchGoal(api) }
+        async let colors = loadResult { try await api.getCalendarColors().ok.body.json }
 
         let fetchedProfile = await profile
         let fetchedProgram = await program
@@ -85,26 +89,65 @@ final class DashboardModel {
         // The day moves on even when nothing could be read: saves go to `today`.
         self.weekStart = weekStart
         self.today = today
-        // A refresh that couldn't even read the profile (offline) keeps what's shown.
-        if isLoaded, fetchedProfile == nil { return }
+        let failure = fetchedProfile.failure ?? fetchedProgram.failure ?? fetchedWorkouts.failure
+        if !hasShownData, let failure {
+            loadFailure = failure
+            return
+        }
+        loadFailure = nil
+        hasShownData = true
 
-        self.profile = fetchedProfile
-        self.program = fetchedProgram
-        self.programs = fetchedPrograms ?? []
-        self.stats = fetchedStats
-        self.latestCheckin = fetchedLatest
+        // A read that failed keeps what's shown; only an answer can change or empty it.
+        if case .success(let value) = fetchedProfile { self.profile = value }
+        if case .success(let value) = fetchedProgram { self.program = value }
+        if case .success(let value) = fetchedPrograms { self.programs = value }
+        if case .success(let value) = fetchedStats { self.stats = value }
+        if case .success(let value) = fetchedLatest { self.latestCheckin = value }
         self.checkinDue = fetchedDue
-        self.personalRecords = fetchedPrs ?? []
-        self.workouts = fetchedWorkouts ?? []
-        self.week = fetchedWeek
-        self.goal = fetchedGoal
-        var overrides: [String: String] = [:]
-        for c in fetchedColors ?? [] { overrides[c.dayLabel] = c.hexColor }
-        self.colorOverrides = overrides
-        remindersDataComplete = fetchedProfile != nil && fetchedWorkouts != nil
-            && (fetchedProgram != nil || fetchedPrograms != nil)
+        if case .success(let value) = fetchedPrs { self.personalRecords = value }
+        if case .success(let value) = fetchedWorkouts { self.workouts = value }
+        if case .success(let value) = fetchedWeek { self.week = value }
+        if case .success(let value) = fetchedGoal { self.goal = value }
+        if case .success(let value) = fetchedColors {
+            var overrides: [String: String] = [:]
+            for c in value { overrides[c.dayLabel] = c.hexColor }
+            self.colorOverrides = overrides
+        }
+        remindersDataComplete = fetchedProfile.value != nil && fetchedWorkouts.value != nil
+            && (fetchedProgram.failure == nil || fetchedPrograms.value != nil)
         loadedGeneration = generation
         isLoaded = true
+    }
+
+    /// Set by the first complete load, and kept when `isLoaded` is cleared for a fresh one.
+    @ObservationIgnored private var hasShownData = false
+
+    // MARK: Reads where "there is none" is an answer (a failure throws)
+
+    nonisolated private static func fetchProfile(_ api: Client) async throws -> IntentSchemas.UserProfile? {
+        switch try await api.getProfile() {
+        case .ok(let ok): return try ok.body.json
+        case .notFound: return nil
+        case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
+        }
+    }
+
+    nonisolated private static func fetchProgram(_ api: Client) async throws -> IntentSchemas.Program? {
+        switch try await api.getCurrentProgram() {
+        case .ok(let ok): return try ok.body.json
+        case .notFound: return nil
+        case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
+        }
+    }
+
+    nonisolated private static func fetchLatestCheckin(_ api: Client) async throws -> IntentSchemas.Checkin? {
+        guard case .ok(let ok) = try await api.getLatestCheckin() else { return nil }
+        return try ok.body.json
+    }
+
+    nonisolated private static func fetchGoal(_ api: Client) async throws -> IntentSchemas.GoalProgress? {
+        guard case .ok(let ok) = try await api.getGoalProgress() else { return nil }
+        return try ok.body.json
     }
 
     /// Whether the page on screen can stay up while `load` refreshes it: loaded, and
@@ -117,18 +160,18 @@ final class DashboardModel {
 
     func reloadGoalAndProfile(_ client: IntentAPIClient) async {
         let api = client.api
-        async let goal = try? await api.getGoalProgress().ok.body.json
+        async let goal = loadResult { try await Self.fetchGoal(api) }
         async let profile = try? await api.getProfile().ok.body.json
-        self.goal = await goal
+        if case .success(let value) = await goal { self.goal = value }
         if let p = await profile { self.profile = p }
     }
 
     func reloadProgram(_ client: IntentAPIClient) async {
         let api = client.api
-        async let program = try? await api.getCurrentProgram().ok.body.json
+        async let program = loadResult { try await Self.fetchProgram(api) }
         async let programs = try? await api.listPrograms().ok.body.json
         async let profile = try? await api.getProfile().ok.body.json
-        self.program = await program
+        if case .success(let value) = await program { self.program = value }
         self.programs = await programs ?? self.programs
         if let p = await profile { self.profile = p }
     }

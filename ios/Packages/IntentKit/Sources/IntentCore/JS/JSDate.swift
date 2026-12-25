@@ -133,14 +133,6 @@ enum JSDate {
     /// `T` or a space, optional seconds/fraction and an optional `Z`/`±HH:MM`/`±HHMM`
     /// offset (read as local time without one). V8's legacy fallback parser accepts
     /// more ("Aug 12 2026", "2026-8-1"); those return NaN here.
-    /// For showing a logged day. A bare "YYYY-MM-DD" is a calendar day, so it means that
-    /// day in `tz`; `new Date` (and `parse`) reads it as UTC midnight, which is still the
-    /// day before anywhere west of Greenwich. Timestamps parse as usual.
-    static func parseDay(_ raw: String, _ tz: TimeZone) -> Double {
-        let text = JS.trim(raw)
-        return text.utf8.count == 10 ? Calibration.parseLocalDateMs(text, tz) : parse(text, tz)
-    }
-
     static func parse(_ raw: String, _ tz: TimeZone) -> Double {
         let s = Array(JS.trim(raw).utf8)
         var i = 0

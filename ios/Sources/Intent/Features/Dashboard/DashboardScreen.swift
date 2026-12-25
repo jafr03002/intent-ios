@@ -72,12 +72,17 @@ struct DashboardScreen: View {
             }
             // A workout that had been waiting is on the server now, or the network is back
             // after something here came from the phone's saved copy.
-            .onChange(of: launcher?.uploads.landed ?? 0) { _, _ in Task { await model.load(client) } }
-            .reloadsWhenBackOnline { await model.load(client) }
+            .onChange(of: launcher?.uploads.landed ?? 0) { _, _ in Task { await reload() } }
+            .reloadsWhenBackOnline { await reload() }
             .onNewDay {
                 guard model.isLoaded, model.today != DashboardLogic.todayDateString() else { return }
                 await model.load(client)
             }
+    }
+
+    private func reload() async {
+        await model.load(client)
+        if model.isLoaded { await Reminders.shared.reschedule(from: model) }
     }
 
     private func showSaved(_ text: String) {
@@ -100,7 +105,12 @@ struct DashboardScreen: View {
     }
 
     @ViewBuilder private var content: some View {
-        if !model.isLoaded {
+        if let failure = model.loadFailure {
+            page {
+                IntentBrandMark()
+                LoadFailureView(failure: failure) { await reload() }
+            }
+        } else if !model.isLoaded {
             page { DashboardSkeleton() }
         } else if model.isPreCalibrationLocked, let program = model.program {
             page {

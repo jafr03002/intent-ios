@@ -42,11 +42,12 @@ done
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 SHA=$(git rev-parse HEAD)
 
-find_run() { # $1 = event, $2 = what its title carries
-  # Push runs are matched by the mirror commit's "[src <sha12>]", dispatched ones by our tag.
-  gh run list -R "$REPO" --workflow "$WORKFLOW" --branch "$BRANCH" --event "$1" --limit 30 \
-    --json databaseId,displayTitle,createdAt \
-    --jq "[.[] | select(.displayTitle | contains(\"[$2]\"))] | sort_by(.createdAt) | last | .databaseId // empty"
+find_run() { # $1 = event, $2 = what it carries in brackets
+  # Push runs are matched by the mirror commit's "[src <sha12>]", dispatched ones by our tag
+  # (run-name). The commit's message, not the run's title: GitHub cuts titles at 72 characters.
+  gh api "repos/$REPO/actions/workflows/$WORKFLOW/runs?branch=$BRANCH&event=$1&per_page=30" \
+    --jq "[.workflow_runs[] | select((if .event == \"push\" then .head_commit.message else .display_title end)
+          | contains(\"[$2]\"))] | sort_by(.created_at) | last | .id // empty"
 }
 
 if [ -z "$RUN_ID" ]; then

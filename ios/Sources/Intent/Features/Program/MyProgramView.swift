@@ -14,6 +14,7 @@ struct MyProgramView: View {
 
     @State private var program: Program?
     @State private var loading = true
+    @State private var loadFailure: IntentFailure?
     @State private var building = false
     @State private var editing = false
     @State private var durationStats: [DayDurationStat] = []
@@ -40,6 +41,10 @@ struct MyProgramView: View {
     @ViewBuilder private var content: some View {
         if loading {
             ProgramLoading()
+        } else if let loadFailure, program == nil {
+            // Not "No program yet": there may well be one.
+            LoadFailureView(failure: loadFailure) { await reloadAfterFailure() }
+                .reloadsWhenBackOnline { await reloadAfterFailure() }
         } else if let program, !(debug == .newProgram) {
             if editing {
                 titleBlock("Edit program", "Change days, exercises, sets and muscles. Past sessions stay as they were.")
@@ -126,9 +131,16 @@ struct MyProgramView: View {
     private func loadProgram() async {
         do {
             program = try await ProgramAPI.currentProgram(services.api, lineage: .manual)
+            loadFailure = nil
         } catch {
             appLog.error("program: manual program load failed: \(String(describing: error), privacy: .public)")
+            loadFailure = IntentFailure(error)
         }
+    }
+
+    private func reloadAfterFailure() async {
+        await loadProgram()
+        if loadFailure == nil { autoResumeDraft() }
     }
 
     /// Reopens the builder mid-edit when a draft holds changes the program doesn't

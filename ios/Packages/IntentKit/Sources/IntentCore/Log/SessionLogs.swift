@@ -29,7 +29,7 @@ public enum SessionLogs {
     /// unreadable date. Note en-GB's September is "Sept".
     public static func formatShortDate(_ date: String?, timeZone: TimeZone = .current) -> String? {
         guard let date, !date.isEmpty else { return nil }
-        let t = JSDate.parseDay(date, timeZone)
+        let t = Calibration.parseLocalDateMs(date, timeZone)
         guard let p = JSDate.localParts(t, timeZone) else { return nil }
         return "\(p.day) \(enGBShortMonths[p.month0])"
     }

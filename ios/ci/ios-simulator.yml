@@ -1,7 +1,7 @@
 name: iOS Simulator
 # Dispatched runs carry sim.sh's tag, so several can be started at once and told apart.
 # (Blank for a push, which keeps the commit's title.)
-run-name: ${{ inputs.tag && format('{0} [{1}]', inputs.screens, inputs.tag) || '' }}
+run-name: ${{ inputs.tag && format('[{0}] {1}', inputs.tag, inputs.screens) || '' }}
 
 # The Mac connector: builds the native app on a macOS runner, runs it on an iPhone
 # simulator and uploads screenshots + logs as the "ios-sim" artifact, plus an unsigned

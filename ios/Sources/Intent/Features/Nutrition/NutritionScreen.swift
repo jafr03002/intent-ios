@@ -74,8 +74,8 @@ struct NutritionScreen: View {
                 calorieCard
                 mealSection
                 if !model.extras.isEmpty { extrasSection }
-            } else if model.loadFailed {
-                loadError
+            } else if let failure = model.loadFailure {
+                LoadFailureView(failure: failure) { await model.load(client) }
             } else {
                 NutritionSkeleton()
             }
@@ -87,6 +87,7 @@ struct NutritionScreen: View {
             await presentTourChapterIfPending()
         }
         .onNewDay { await model.moveToToday(client) }
+        .reloadsWhenBackOnline { await model.load(client) }
         .onChange(of: tour?.actionToken ?? 0) { _, _ in handleTourAction() }
         .task(id: tourStepID) { await runTourStep(tourStepID) }
         // Genie's example day never outlives the tour: wiped when the tour ends any
@@ -477,17 +478,6 @@ struct NutritionScreen: View {
         }
     }
 
-    private var loadError: some View {
-        VStack(spacing: 12) {
-            Text("Couldn't load today's meals.")
-                .font(.intent(14))
-                .foregroundStyle(Color.intent.mutedForeground)
-            Button("Try again") { Task { await model.load(client) } }
-                .buttonStyle(.intentSecondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 40)
-    }
 
     // MARK: Dictation dock
 

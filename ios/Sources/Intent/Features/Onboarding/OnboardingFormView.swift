@@ -433,9 +433,8 @@ struct OnboardingFormView: View {
             .background(RoundedRectangle(cornerRadius: IntentRadius.groupedList, style: .continuous).fill(Color.intent.card))
             .padding(.bottom, 24)
 
-            if model.createError || model.job.isError {
-                Text("Something went wrong. Please try again."
-                     + (model.createError ? model.createErrorDetail.map { "\n\($0)" } ?? "" : ""))
+            if let error = model.finishError {
+                Text(error)
                     .font(.intent(12.5)).foregroundStyle(Color.intent.destructive)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 14)

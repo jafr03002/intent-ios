@@ -22,7 +22,9 @@ struct OnboardingDeckView: View {
     let startWeight: Double?
     let injuries: String?
     let showRegenerateNudge: Bool
-    let error: Bool
+    /// Why the last rebuild failed; nil when it didn't.
+    let error: String?
+    static let rebuildFailed = "I couldn't rebuild your program just now. Try again?"
     let onSatisfied: () -> Void
     let onSubmitFeedback: (OnboardingFeedback) -> Void
 
@@ -31,7 +33,7 @@ struct OnboardingDeckView: View {
 
     init(program: IntentCore.Program, goal: String, weightUnit: String, name: String?, priorityMuscles: [String],
          startWeight: Double? = nil, injuries: String? = nil,
-         showRegenerateNudge: Bool, error: Bool, initialPage: Int = 0, initialTweaking: Bool = false,
+         showRegenerateNudge: Bool, error: String?, initialPage: Int = 0, initialTweaking: Bool = false,
          onSatisfied: @escaping () -> Void, onSubmitFeedback: @escaping (OnboardingFeedback) -> Void) {
         self.program = program; self.goal = goal; self.weightUnit = weightUnit; self.name = name
         self.priorityMuscles = priorityMuscles; self.startWeight = startWeight; self.injuries = injuries
@@ -261,8 +263,8 @@ struct OnboardingDeckView: View {
             OnboardingSay([.plain("Once you're training, I'll keep tuning it from your real sessions.")],
                           size: 20, lineHeight: 1.4)
                 .padding(.top, 16)
-            if error {
-                Text("I couldn't rebuild your program just now. Try again?")
+            if let error {
+                Text(error)
                     .font(.intent(13)).foregroundStyle(Color.intent.destructive)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 14)

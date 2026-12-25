@@ -35,11 +35,16 @@ struct ProgressScreen: View {
         ScrollViewReader { proxy in
             IntentPage {
                 header
-                strengthSection.id("strength")
-                bodyweightSection.id("bodyweight")
-                volumeSection.id("volume")
-                recordsSection.id("records")
+                if let failure = data.loadFailure {
+                    LoadFailureView(failure: failure) { await data.load(services.api) }
+                } else {
+                    strengthSection.id("strength")
+                    bodyweightSection.id("bodyweight")
+                    volumeSection.id("volume")
+                    recordsSection.id("records")
+                }
             }
+            .reloadsWhenBackOnline { await data.load(services.api) }
             .task {
                 await data.load(services.api)
                 await applyDebug(proxy)
@@ -80,6 +85,19 @@ struct ProgressScreen: View {
                     cardMessage("Select an exercise to see strength progress")
                 } else if data.strengthLoading && data.strength.isEmpty {
                     ProgressChartSkeleton()
+                } else if let failure = data.strengthFailure {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(failure.short)
+                            .font(.intent(14))
+                            .foregroundStyle(Color.intent.mutedForeground)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("Try again") {
+                            Task { await data.loadStrength(selectedExercise, client: services.api) }
+                        }
+                        .font(.intent(14, .medium))
+                        .foregroundStyle(Color.intent.foreground)
+                        .frame(minHeight: 44)
+                    }
                 } else if let first, let last {
                     capsLabel("Max weight")
                     HStack(alignment: .lastTextBaseline, spacing: 12) {

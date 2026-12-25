@@ -94,9 +94,6 @@ struct SessionLogsParityTests {
 
     @Test func formatShortDate() throws {
         for c in f["formatShortDate"].array {
-            // On purpose unlike the web here: a bare date is that calendar day in every
-            // time zone (see `aLoggedDayReadsTheSameEverywhere`), not UTC midnight.
-            if c["in"].string?.count == 10 { continue }
             let tz = try Fixture.tz(c["tz"])
             #expect(SessionLogs.formatShortDate(c["in"].string, timeZone: tz) == c["out"].string, "\(c["in"]) in \(c["tz"])")
         }

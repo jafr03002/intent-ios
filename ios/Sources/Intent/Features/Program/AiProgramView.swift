@@ -20,6 +20,7 @@ struct AiProgramView: View {
 
     @State private var program: Program?
     @State private var loading = true
+    @State private var loadFailure: IntentFailure?
     @State private var durationStats: [DayDurationStat] = []
     @State private var phase: Phase = .idle
     @State private var freshProgram: Program?
@@ -67,7 +68,7 @@ struct AiProgramView: View {
                 startWeight: profile?.weight,
                 injuries: profile?.injuries,
                 showRegenerateNudge: regenerateCount >= 3,
-                error: (poller?.isError ?? false) || updateProfileFailed,
+                error: poller?.error ?? (updateProfileFailed ? OnboardingDeckView.rebuildFailed : nil),
                 initialPage: debugDeckPage,
                 initialTweaking: debug == .feedback,
                 onSatisfied: {
@@ -117,6 +118,12 @@ struct AiProgramView: View {
                 }
                 .modifier(ProgramTourScroll(proxy: proxy))
             }
+        } else if let loadFailure {
+            // Not "No AI program yet": there may well be one.
+            IntentPage {
+                LoadFailureView(failure: loadFailure) { await loadProgram() }
+            }
+            .reloadsWhenBackOnline { await loadProgram() }
         } else {
             IntentPage { emptyState }
         }
@@ -159,10 +166,12 @@ struct AiProgramView: View {
                     Button("Build my program") { handleGenerate() }
                         .buttonStyle(.intentPrimary)
                         .fixedSize()
-                    if poller?.isError == true {
-                        Text("Something went wrong building your program. Try again.")
+                    if let error = poller?.error {
+                        Text(error)
                             .font(.intent(14, .regular))
                             .foregroundStyle(Color.intent.destructive)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -204,8 +213,10 @@ struct AiProgramView: View {
     private func loadProgram() async {
         do {
             program = try await ProgramAPI.currentProgram(services.api, lineage: .ai)
+            loadFailure = nil
         } catch {
             appLog.error("program: AI program load failed: \(String(describing: error), privacy: .public)")
+            if program == nil { loadFailure = IntentFailure(error) }
         }
         loading = false
     }

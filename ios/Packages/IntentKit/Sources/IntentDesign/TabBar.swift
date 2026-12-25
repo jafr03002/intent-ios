@@ -120,6 +120,7 @@ public struct IntentTabBar: View {
             .frame(height: IntentMetrics.tabBarHeight)
             .foregroundStyle(lit ? Color.intent.foreground : Color.intent.mutedForeground)
             .contentShape(Rectangle())
+            .largeContentChrome(tab.title, systemImage: tab.systemImage)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
@@ -160,6 +161,7 @@ public struct IntentTabBar: View {
             // swallow taps (the "middle button does nothing" bug).
             .frame(height: IntentMetrics.tabBarHeight + IntentMetrics.startDiscRise, alignment: .bottom)
             .contentShape(Rectangle())
+            .largeContentChrome(startTitle, systemImage: startSystemImage)
         }
         .buttonStyle(StartPressStyle())
         .accessibilityLabel(startTitle == "Start" ? "Start a workout" : startTitle)

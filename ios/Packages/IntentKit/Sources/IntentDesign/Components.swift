@@ -138,6 +138,23 @@ public struct IntentDivider: View {
 
 // MARK: - Buttons
 
+/// The pill buttons' size: 52pt and one line, growing to fit at the accessibility sizes.
+private struct ButtonLabelFit: ViewModifier {
+    let horizontal: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content
+            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+            .minimumScaleFactor(typeSize.isAccessibilitySize ? 0.7 : 1)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, typeSize.isAccessibilitySize ? 20 : horizontal)
+            .padding(.vertical, 8)
+            .frame(minHeight: IntentMetrics.controlHeight)
+            .frame(maxWidth: .infinity)
+    }
+}
+
 /// White pill with black caps text (`PRIMARY_BUTTON_CLASS`). Disabled turns
 /// `secondary` with muted text.
 public struct IntentPrimaryButtonStyle: ButtonStyle {
@@ -147,10 +164,7 @@ public struct IntentPrimaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .intentText(.button)
-            .lineLimit(1)
-            .padding(.horizontal, 32)
-            .frame(height: IntentMetrics.controlHeight)
-            .frame(maxWidth: .infinity)
+            .modifier(ButtonLabelFit(horizontal: 32))
             .foregroundStyle(isEnabled ? Color.intent.primaryForeground : Color.intent.mutedForeground)
             .background(
                 Capsule().fill(isEnabled ? Color.intent.primary.opacity(configuration.isPressed ? 0.9 : 1) : Color.intent.secondary)
@@ -168,10 +182,7 @@ public struct IntentOutlineButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .intentText(.buttonSecondary)
-            .lineLimit(1)
-            .padding(.horizontal, 24)
-            .frame(height: IntentMetrics.controlHeight)
-            .frame(maxWidth: .infinity)
+            .modifier(ButtonLabelFit(horizontal: 24))
             .foregroundStyle(Color.intent.foreground)
             .background(Capsule().fill(configuration.isPressed ? Color.intent.secondary : Color.clear))
             .overlay(Capsule().strokeBorder(Color.intent.foreground.opacity(0.9), lineWidth: IntentMetrics.hairline))
@@ -188,10 +199,7 @@ public struct IntentSecondaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .intentText(.buttonSecondary)
-            .lineLimit(1)
-            .padding(.horizontal, 24)
-            .frame(height: IntentMetrics.controlHeight)
-            .frame(maxWidth: .infinity)
+            .modifier(ButtonLabelFit(horizontal: 24))
             .foregroundStyle(Color.intent.secondaryForeground)
             .background(Capsule().fill(configuration.isPressed ? Color.intent.accent : Color.intent.secondary))
             .contentShape(Capsule())
@@ -316,7 +324,8 @@ public struct IntentPill: View {
         .buttonStyle(SurfaceButtonStyle(
             fill: isSelected ? .white : Color.intent.card,
             pressedFill: isSelected ? .white : Color.intent.secondary,
-            shape: Capsule()
+            shape: Capsule(),
+            touchHeight: 37
         ))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -349,11 +358,13 @@ private struct SurfaceButtonStyle<S: Shape>: ButtonStyle {
     let fill: Color
     let pressedFill: Color
     let shape: S
+    /// Drawn height, for one that's under the 44pt minimum.
+    var touchHeight: CGFloat = IntentMetrics.touchTarget
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(shape.fill(configuration.isPressed ? pressedFill : fill))
-            .contentShape(shape)
+            .touchTarget(visible: IntentMetrics.touchTarget, vertical: touchHeight)
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
@@ -404,6 +415,7 @@ public struct IntentGroupedRow<Trailing: View>: View {
     private let showsChevron: Bool
     private let action: (() -> Void)?
     private let trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(
         _ title: String,
@@ -431,25 +443,28 @@ public struct IntentGroupedRow<Trailing: View>: View {
     }
 
     private var row: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .intentText(.rowTitle)
-                    .foregroundStyle(isDestructive ? Color.intent.destructive : Color.intent.foreground)
-                    .lineLimit(1)
-                if let subtitle {
-                    Text(subtitle)
-                        .intentText(.caption)
-                        .foregroundStyle(Color.intent.mutedForeground)
-                        .lineLimit(1)
+        let large = typeSize.isAccessibilitySize
+        return HStack(spacing: 12) {
+            AdaptiveRow {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .intentText(.rowTitle)
+                        .foregroundStyle(isDestructive ? Color.intent.destructive : Color.intent.foreground)
+                        .lineLimit(large ? nil : 1)
+                    if let subtitle {
+                        Text(subtitle)
+                            .intentText(.caption)
+                            .foregroundStyle(Color.intent.mutedForeground)
+                            .lineLimit(large ? nil : 1)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                trailing
+                    .intentText(.rowValue)
+                    .foregroundStyle(Color.intent.mutedForeground)
+                    .lineLimit(large ? nil : 1)
+                    .fixedSize(horizontal: !large, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            trailing
-                .intentText(.rowValue)
-                .foregroundStyle(Color.intent.mutedForeground)
-                .lineLimit(1)
-                .fixedSize()
             if showsChevron {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .regular))

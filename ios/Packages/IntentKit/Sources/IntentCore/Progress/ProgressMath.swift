@@ -79,7 +79,7 @@ public enum ProgressMath {
 
     /// "26 Oct 2026".
     public static func shortDateWithYear(_ date: String, timeZone tz: TimeZone = .current) -> String {
-        guard let p = JSDate.localParts(JSDate.parseDay(date, tz), tz) else { return "Invalid Date" }
+        guard let p = JSDate.localParts(Calibration.parseLocalDateMs(date, tz), tz) else { return "Invalid Date" }
         return "\(p.day) \(SessionLogs.enGBShortMonths[p.month0]) \(p.year)"
     }
 

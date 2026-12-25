@@ -91,12 +91,12 @@
   {
    "tz": "Europe/Stockholm",
    "in": "2026-09-03T23:30:00Z",
-   "out": "4 Sept"
+   "out": "3 Sept"
   },
   {
    "tz": "Europe/Stockholm",
    "in": "2026-12-31T23:59:59.999Z",
-   "out": "1 Jan"
+   "out": "31 Dec"
   },
   {
    "tz": "Europe/Stockholm",
@@ -126,7 +126,7 @@
   {
    "tz": "America/Los_Angeles",
    "in": "2026-08-12",
-   "out": "11 Aug"
+   "out": "12 Aug"
   },
   {
    "tz": "America/Los_Angeles",
@@ -151,7 +151,7 @@
   {
    "tz": "America/Los_Angeles",
    "in": "2026-10-25T00:30:00+02:00",
-   "out": "24 Oct"
+   "out": "25 Oct"
   },
   {
    "tz": "Pacific/Auckland",
@@ -171,12 +171,12 @@
   {
    "tz": "Pacific/Auckland",
    "in": "2026-09-03T23:30:00Z",
-   "out": "4 Sept"
+   "out": "3 Sept"
   },
   {
    "tz": "Pacific/Auckland",
    "in": "2026-12-31T23:59:59.999Z",
-   "out": "1 Jan"
+   "out": "31 Dec"
   },
   {
    "tz": "Pacific/Auckland",
@@ -211,12 +211,12 @@
   {
    "tz": "Asia/Kolkata",
    "in": "2026-09-03T23:30:00Z",
-   "out": "4 Sept"
+   "out": "3 Sept"
   },
   {
    "tz": "Asia/Kolkata",
    "in": "2026-12-31T23:59:59.999Z",
-   "out": "1 Jan"
+   "out": "31 Dec"
   },
   {
    "tz": "Asia/Kolkata",
@@ -271,7 +271,7 @@
   {
    "tz": "UTC",
    "in": "2026-10-25T00:30:00+02:00",
-   "out": "24 Oct"
+   "out": "25 Oct"
   }
  ],
  "dayStructureKey": [

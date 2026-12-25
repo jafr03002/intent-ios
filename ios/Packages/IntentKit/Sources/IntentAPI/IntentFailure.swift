@@ -84,6 +84,18 @@ public struct IntentFailure: Error, Sendable, Equatable {
         }
     }
 
+    /// Under a button that starts something with its own words for "it failed": those stay,
+    /// unless the reason is one the person can do something about.
+    public func starting(or message: String) -> String { kind == .server ? message : short }
+
+    /// Why a save failed. The server's reason for refusing what was entered is written for
+    /// people ("Goal weight must be ..."); a validator's own dump is not.
+    public static func savingLine(_ error: any Error) -> String {
+        if case .http(400, let message?) = IntentAPIError.from(error),
+           !message.isEmpty, message.count < 200, message.first != "[", message.first != "{" { return message }
+        return IntentFailure(error).short
+    }
+
     /// Asking again can help. A used-up allowance is the one that can't be retried away.
     public var canRetry: Bool { kind != .limit }
 }
