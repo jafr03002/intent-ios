@@ -120,6 +120,31 @@ struct SettingsActionRow: View {
     }
 }
 
+/// A switch with a wrapping line under its title.
+struct SettingsToggleRow: View {
+    let title: String
+    let subtitle: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.intent(15))
+                    .foregroundStyle(Color.intent.foreground)
+                Text(subtitle)
+                    .font(.intent(12.5))
+                    .foregroundStyle(Color.intent.mutedForeground)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(Color.intent.sessionsCyan)
+        .frame(minHeight: 52)
+        .padding(.vertical, 6)
+        .settingsRowChrome(trailing: 16)
+    }
+}
+
 struct SettingsRowButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
