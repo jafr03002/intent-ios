@@ -1,3 +1,4 @@
+import IntentAPI
 import IntentCore
 import IntentDesign
 import SwiftUI
@@ -15,9 +16,47 @@ struct CheckinCloseButton: View {
                 .foregroundStyle(Color.intent.mutedForeground)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(Color.intent.card))
+                .touchTarget(visible: 40)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close check-in")
+    }
+}
+
+/// The check-in couldn't open: what happened, "Try again", and the way out.
+struct CheckinLoadFailure: View {
+    let failure: IntentFailure
+    let close: () -> Void
+    let retry: () async -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                CheckinCloseButton(action: close)
+                Spacer()
+            }
+            .padding(.top, 16)
+            ScrollView {
+                LoadFailureView(failure: failure, retry: retry)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
+        }
+        .padding(.horizontal, IntentSpacing.gutter)
+        .reloadsWhenBackOnline(retry)
+    }
+}
+
+extension IntentFailure {
+    /// Under the send button: what went wrong, and that the answers are safe.
+    var checkinLine: String {
+        switch kind {
+        case .offline: "You're offline. Your answers are saved on this phone, so you can send them when you have a connection."
+        case .slow: "I didn't get an answer in time. Your answers are saved on this phone. Try again in a moment."
+        case .server: "Something went wrong on my side. Your answers are saved on this phone. Try again in a moment."
+        case .signedOut: "You've been signed out. Your answers are saved on this phone, and they'll be here when you sign in again."
+        case .limit: serverMessage ?? "Try again later. Your answers are saved on this phone."
+        }
     }
 }
 
@@ -37,6 +76,7 @@ struct CheckinQuestion<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title)
                 .intentText(.screenTitle)
+                .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
             if let hint {
                 Text(hint)
@@ -55,21 +95,28 @@ struct CheckinQuestion<Content: View>: View {
 struct CheckinScale: View {
     @Binding var value: Int
     let labels: [String]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        // Five labels side by side stop fitting at the accessibility sizes: a list then.
+        let large = typeSize.isAccessibilitySize
+        let options = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+        let option = large ? AnyLayout(HStackLayout(spacing: 14)) : AnyLayout(VStackLayout(spacing: 8))
+        options {
             ForEach(Array(labels.enumerated()), id: \.offset) { i, label in
                 let n = i + 1
                 let selected = value == n
                 Button { value = n } label: {
-                    VStack(spacing: 8) {
+                    option {
                         Circle()
                             .fill(selected ? Color.white : Color.intent.card)
                             .aspectRatio(1, contentMode: .fit)
-                            .frame(maxWidth: 60)
+                            .frame(maxWidth: large ? 48 : 60)
                             .overlay {
                                 Text("\(n)")
                                     .font(.intent(24, .light))
+                                    .gridTextSize()
                                     .monospacedDigit()
                                     .foregroundStyle(selected ? Color.black : Color.intent.mutedForeground)
                             }
@@ -78,7 +125,7 @@ struct CheckinScale: View {
                             .multilineTextAlignment(.center)
                             .foregroundStyle(selected ? Color.intent.foreground : Color.intent.mutedForeground)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -209,7 +256,8 @@ struct CheckinStepSlider: View {
                 if next != value { value = next }
             })
         }
-        .frame(height: 28)
+        // 44pt to touch, in the 28pt the thumb takes.
+        .frame(height: 44).padding(.vertical, -8)
         .accessibilityElement()
         .accessibilityLabel(label)
         .accessibilityValue("\(value)")

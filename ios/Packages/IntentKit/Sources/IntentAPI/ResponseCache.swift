@@ -119,14 +119,31 @@ actor ResponseCache {
 
     /// Ends a flight: hands the answer to everyone waiting on it, and keeps a 200.
     /// A flight cleared by `invalidate` meanwhile is ignored (its answer may predate a write).
+    /// An answer from this phone's saved reads is shared but not kept: the next screen
+    /// should try the server again.
     func finish(_ key: String, flight id: Int, entry: Entry?) {
         guard let flight = inFlight[key], flight.id == id else { return }
         inFlight[key] = nil
-        if let entry, entry.response.status.code == 200, ttl > .zero {
-            if entries.count >= 128 { pruneExpired() }
-            entries[key] = entry
-        }
+        if let entry, entry.response.intentSavedAt == nil { keep(key, entry) }
         for waiter in flight.waiters { waiter.resume(returning: entry) }
+    }
+
+    /// An answer that arrived after its screen was shown a saved copy. False when a write
+    /// happened meanwhile, so it may already be out of date.
+    func keepLate(_ key: String, response: HTTPResponse, body: Data?, generation: Int) -> Bool {
+        guard generation == self.generation else { return false }
+        keep(key, Entry(response: response, body: body, storedAt: ContinuousClock().now))
+        return true
+    }
+
+    private func keep(_ key: String, _ entry: Entry) {
+        guard entry.response.status.code == 200, ttl > .zero else { return }
+        if entries.count >= 128 { pruneExpired() }
+        entries[key] = entry
+    }
+
+    static func key(_ request: HTTPRequest, baseURL: URL, operationID: String) -> String {
+        "\(operationID) \(baseURL.absoluteString)\(request.path ?? "")"
     }
 
     /// Forgets everything. Waiters on an in-flight read are released to send their own.
@@ -175,7 +192,10 @@ struct ResponseCacheMiddleware: ClientMiddleware {
             }
         }
 
-        let key = "\(operationID) \(baseURL.absoluteString)\(request.path ?? "")"
+        // A caller that has to know what the server holds right now.
+        if IntentAPIClient.wantsLiveAnswer { return try await next(request, body, baseURL) }
+
+        let key = ResponseCache.key(request, baseURL: baseURL, operationID: operationID)
         switch await cache.lookup(key) {
         case .hit(let entry):
             return entry.output

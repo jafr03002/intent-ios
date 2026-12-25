@@ -198,10 +198,16 @@ struct OnboardingPageDots: View {
                     .frame(width: i == index ? 24 : 6, height: 6)
                     .contentShape(Rectangle().inset(by: -8))
                     .onTapGesture { onSelect?(i) }
-                    .accessibilityLabel("Page \(i + 1)")
             }
         }
         .animation(.easeOut(duration: 0.2), value: index)
+        // One element to VoiceOver, swiped up and down: six 6pt dots are not worth six stops.
+        .accessibilityElement()
+        .accessibilityLabel("Page \(index + 1) of \(count)")
+        .accessibilityAdjustableAction { direction in
+            let next = direction == .increment ? index + 1 : index - 1
+            if (0..<count).contains(next) { onSelect?(next) }
+        }
     }
 }
 

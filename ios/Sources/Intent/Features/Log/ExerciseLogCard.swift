@@ -26,6 +26,7 @@ struct ExerciseLogCard: View {
     let onUpdateNotes: (String) -> Void
     let onToggleNotes: () -> Void
     let onHelp: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -64,11 +65,13 @@ struct ExerciseLogCard: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
                 Text(LogScreenRules.exerciseMeta(ex, showTargets: showTargets, calibration: calibration))
                     .intentText(.caps)
                     .foregroundStyle(Color.intent.mutedForeground)
-                    .lineLimit(1)
+                    // Two lines on the smallest iPhone, where the sets and reps would be cut.
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if showHelp {
                     Button(action: onHelp) {
@@ -78,19 +81,21 @@ struct ExerciseLogCard: View {
                         }
                         .foregroundStyle(Color.intent.mutedForeground)
                         .padding(.horizontal, 10)
-                        .frame(height: 28)
+                        .frame(minHeight: 28)
                         .background(Capsule().fill(Color.intent.secondary))
+                        .touchTarget(visible: 44, vertical: 28)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("How to perform \(ex.name)")
-                    .fixedSize()
+                    .hugsText()
                 }
             }
             Text(ex.name)
                 .font(.intent(22, .light))
                 .tracking(-0.015 * 22)
+                .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(Color.intent.foreground)
-                .lineLimit(1)
+                .oneLine()
         }
         .padding(.horizontal, 20)
         .padding(.top, 18)
@@ -100,7 +105,7 @@ struct ExerciseLogCard: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let prevNote {
-                (Text(LogScreenRules.lastNotePrefix(prevNote)).foregroundStyle(Color.intent.mutedForeground.opacity(0.6))
+                (Text(LogScreenRules.lastNotePrefix(prevNote)).foregroundStyle(Color.intent.mutedForeground)
                  + Text(prevNote.text).foregroundStyle(Color.intent.mutedForeground))
                     .font(.intent(11.5))
                     .lineSpacing(1)
@@ -118,8 +123,9 @@ struct ExerciseLogCard: View {
                 }
                 .foregroundStyle(ex.notes.isEmpty && !ex.showNotes ? Color.intent.mutedForeground : Color.intent.foreground)
                 .padding(.horizontal, 14)
-                .frame(height: 34)
+                .frame(minHeight: 34)
                 .background(Capsule().fill(Color.intent.secondary))
+                .touchTarget(visible: 44, vertical: 34)
             }
             .buttonStyle(.plain)
             if ex.showNotes {
@@ -210,22 +216,25 @@ struct LogWarmUpRow: View {
     let text: String
     /// Rows after the first are split by a dashed hairline, so they read as secondary.
     let dashedTop: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 0) {
+        let large = typeSize.isAccessibilitySize
+        AdaptiveRow(spacing: large ? 2 : 0) {
             Text("Warm-up \(index)")
                 .font(.intent(10)).tracking(1).textCase(.uppercase)
-                .lineLimit(1)
-                .frame(width: 72, alignment: .leading)
+                .oneLine()
+                .frame(minWidth: 72, alignment: .leading)
             Text(text)
                 .font(.intent(12).monospacedDigit())
-                .lineLimit(1)
-                .padding(.leading, 14)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .overlay(alignment: .leading) { IntentDivider(.vertical) }
+                .oneLine()
+                .padding(.leading, large ? 0 : 14)
+                .frame(maxWidth: .infinity, maxHeight: large ? nil : .infinity, alignment: .leading)
+                .overlay(alignment: .leading) { if !large { IntentDivider(.vertical) } }
         }
         .foregroundStyle(Color.intent.mutedForeground)
-        .frame(height: 32)
+        .padding(.vertical, large ? 10 : 0)
+        .frame(height: large ? nil : 32)
         .padding(.horizontal, 20)
         .overlay(alignment: .top) {
             if dashedTop {
@@ -292,13 +301,14 @@ private struct SetNumberColumn: View {
                     Image(systemName: "trophy")
                         .font(.system(size: 11, weight: .light))
                         .foregroundStyle(Color.intent.sessionsCyan)
+                        .accessibilityLabel("personal record")
                         .transition(.scale)
                 }
             }
             Text("Set").font(.intent(10)).tracking(1).textCase(.uppercase)
                 .foregroundStyle(Color.intent.mutedForeground)
         }
-        .frame(width: 52, alignment: .leading)
+        .frame(minWidth: 52, alignment: .leading)
         .animation(.spring(response: 0.3, dampingFraction: 0.5), value: isPr)
     }
 }
@@ -316,10 +326,14 @@ struct LogSetRow: View {
     let target: SetTarget?
     var focus: FocusState<LogFieldID?>.Binding
     let onChange: (SetField, Double) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 0) {
+            // Three number columns don't fit once the digits outgrow them: one per line then.
+            let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: 0))
+            layout {
                 SetNumberColumn(number: set.setNumber, completed: set.completed, isPr: set.isNewPr)
                 cell(weightUnit, field: .weight, value: set.weight, decimal: true)
                 if isUnilateral {
@@ -345,12 +359,14 @@ struct LogSetRow: View {
                            accessibilityLabel: accessibilityLabel(field)) { onChange(field, $0) }
             Text(label).font(.intent(10)).tracking(1).textCase(.uppercase)
                 .foregroundStyle(Color.intent.mutedForeground)
-                .lineLimit(1)
+                .oneLine()
         }
-        .padding(.leading, 14)
+        .padding(.leading, stacked ? 0 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .leading) { IntentDivider(.vertical) }
+        .overlay(alignment: .leading) { if !stacked { IntentDivider(.vertical) } }
     }
+
+    private var stacked: Bool { typeSize >= .xxxLarge }
 
     private func accessibilityLabel(_ field: SetField) -> String {
         switch field {
@@ -363,7 +379,9 @@ struct LogSetRow: View {
 
     @ViewBuilder private var hint: some View {
         if let target {
-            HStack(spacing: 6) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(ProgressFlowRow(spacing: 10, lineSpacing: 6))
+                : AnyLayout(HStackLayout(spacing: 6))
+            layout {
                 Text("Target").font(.intent(10.5)).tracking(0.84).textCase(.uppercase)
                     .foregroundStyle(Color.intent.mutedForeground)
                 Text(LogScreenRules.targetText(target, weightUnit: weightUnit, isUnilateral: isUnilateral))
@@ -384,13 +402,13 @@ struct LogSetRow: View {
                         .background(Capsule().fill(Color.intent.secondary))
                 }
             }
-            .lineLimit(1)
+            .oneLine()
             .padding(.top, 8)
             .accessibilityHint(prevStr.map { "Last time: \($0)" } ?? "")
         } else if let prevStr {
             (Text("LAST TIME  ").font(.intent(10.5)).tracking(0.84).foregroundStyle(Color.intent.mutedForeground)
              + Text(prevStr).font(.intent(10.5, .medium)).tracking(0.2).foregroundStyle(Color.intent.foreground))
-                .lineLimit(1)
+                .oneLine()
                 .padding(.top, 8)
         }
     }
@@ -419,6 +437,8 @@ struct LogNumberField: View {
         TextField("", text: $text, prompt: Text("–").foregroundStyle(Color.intent.mutedForeground.opacity(0.4)))
             .font(.intent(26, .light).monospacedDigit())
             .tracking(-0.52)
+            // "102.5" is a hair wider than its column on the smallest iPhone.
+            .minimumScaleFactor(0.7)
             .foregroundStyle(Color.intent.foreground)
             .keyboardType(decimal ? .decimalPad : .numberPad)
             .focused(focus, equals: id)
@@ -453,7 +473,7 @@ struct LogCalibrationSetRow: View {
             SetNumberColumn(number: set.setNumber, completed: set.completed)
             (Text("GUIDE  ").font(.intent(10.5)).tracking(0.84).foregroundStyle(Color.intent.mutedForeground)
              + Text(guide).font(.intent(10.5, .medium)).tracking(0.2).foregroundStyle(Color.intent.foreground))
-                .lineLimit(1)
+                .oneLine()
                 .padding(.leading, 14)
                 .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
                 .overlay(alignment: .leading) { IntentDivider(.vertical) }
@@ -465,7 +485,7 @@ struct LogCalibrationSetRow: View {
                     .background(Circle().fill(set.completed ? Color.white : Color.clear))
                     .overlay(Circle().strokeBorder(set.completed ? Color.white : Color.intent.mutedForeground.opacity(0.5),
                                                    lineWidth: 1.5))
-                    .contentShape(Circle())
+                    .touchTarget(visible: 40)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Set \(set.setNumber) \(set.completed ? "done" : "not done")")

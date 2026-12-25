@@ -22,16 +22,19 @@ struct OnboardingDeckView: View {
     let startWeight: Double?
     let injuries: String?
     let showRegenerateNudge: Bool
-    let error: Bool
+    /// Why the last rebuild failed; nil when it didn't.
+    let error: String?
+    static let rebuildFailed = "I couldn't rebuild your program just now. Try again?"
     let onSatisfied: () -> Void
     let onSubmitFeedback: (OnboardingFeedback) -> Void
 
     @State private var page: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var tweaking: Bool
 
     init(program: IntentCore.Program, goal: String, weightUnit: String, name: String?, priorityMuscles: [String],
          startWeight: Double? = nil, injuries: String? = nil,
-         showRegenerateNudge: Bool, error: Bool, initialPage: Int = 0, initialTweaking: Bool = false,
+         showRegenerateNudge: Bool, error: String?, initialPage: Int = 0, initialTweaking: Bool = false,
          onSatisfied: @escaping () -> Void, onSubmitFeedback: @escaping (OnboardingFeedback) -> Void) {
         self.program = program; self.goal = goal; self.weightUnit = weightUnit; self.name = name
         self.priorityMuscles = priorityMuscles; self.startWeight = startWeight; self.injuries = injuries
@@ -233,18 +236,20 @@ struct OnboardingDeckView: View {
                         (Text(PresentationDeck.muscleLabel(row.muscle))
                             .foregroundStyle(prioritised ? Color.intent.foreground : Color.intent.foreground.opacity(0.8))
                          + Text(prioritised ? " ·" : "").foregroundStyle(Color.intent.sessionsCyan))
-                            .font(.intent(13.5)).lineLimit(1)
-                            .frame(width: 104, alignment: .leading)
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(Color.intent.card)
-                                Capsule().fill(prioritised ? Color.white : Color.intent.mutedForeground)
-                                    .frame(width: geo.size.width * CGFloat(row.sets) / CGFloat(maxSets))
+                            .font(.intent(13.5)).oneLine()
+                            .frame(minWidth: 104, maxWidth: typeSize.isAccessibilitySize ? .infinity : 104, alignment: .leading)
+                        if !typeSize.isAccessibilitySize {
+                            GeometryReader { geo in
+                                ZStack(alignment: .leading) {
+                                    Capsule().fill(Color.intent.card)
+                                    Capsule().fill(prioritised ? Color.white : Color.intent.mutedForeground)
+                                        .frame(width: geo.size.width * CGFloat(row.sets) / CGFloat(maxSets))
+                                }
                             }
+                            .frame(height: 3)
                         }
-                        .frame(height: 3)
                         Text("\(row.sets)").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
-                            .frame(width: 24, alignment: .trailing)
+                            .frame(minWidth: 24, alignment: .trailing)
                     }
                     .padding(.vertical, 10)
                     .overlay(alignment: .bottom) { if i < volume.count - 1 { IntentDivider() } }
@@ -261,9 +266,9 @@ struct OnboardingDeckView: View {
             OnboardingSay([.plain("Once you're training, I'll keep tuning it from your real sessions.")],
                           size: 20, lineHeight: 1.4)
                 .padding(.top, 16)
-            if error {
-                Text("I couldn't rebuild your program just now. Try again?")
-                    .font(.intent(13)).foregroundStyle(Color.intent.destructive)
+            if let error {
+                Text(error)
+                    .font(.intent(13)).foregroundStyle(Color.intent.destructiveText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 14)
                     .background(RoundedRectangle(cornerRadius: IntentRadius.notice, style: .continuous).fill(Color.intent.card))
@@ -319,6 +324,7 @@ struct OnboardingJourneyRail: View {
                 Text("\(OnboardingDeckFormat.number(weight)) \(unit)")
                     .font(.intent(goal ? 64 : 46, .light)).tracking(goal ? -2.6 : -1.6)
                     .lineLimit(1).minimumScaleFactor(0.6)
+                    .gridTextSize()
                 switch kind {
                 case .start:
                     Text("now").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
@@ -388,14 +394,16 @@ private struct OnboardingSessionRow: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(day.label).font(.intent(21, .light)).tracking(-0.21).lineLimit(1)
-                            .foregroundStyle(Color.intent.foreground)
-                        Text(day.focus).font(.intent(13)).lineLimit(1).foregroundStyle(Color.intent.mutedForeground)
+                    AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(day.label).font(.intent(21, .light)).tracking(-0.21).oneLine()
+                                .foregroundStyle(Color.intent.foreground)
+                            Text(day.focus).font(.intent(13)).oneLine().foregroundStyle(Color.intent.mutedForeground)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text("\(day.exercises.count) exercises").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                            .hugsText()
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Text("\(day.exercises.count) exercises").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
-                        .fixedSize()
                     Image(systemName: "chevron.down").font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Color.intent.mutedForeground)
                         .rotationEffect(.degrees(open ? 180 : 0))
@@ -407,10 +415,10 @@ private struct OnboardingSessionRow: View {
             if open {
                 VStack(spacing: 2) {
                     ForEach(Array(day.exercises.enumerated()), id: \.offset) { _, ex in
-                        HStack(spacing: 12) {
-                            Text(ex.name).lineLimit(1).foregroundStyle(Color.intent.foreground.opacity(0.85))
+                        AdaptiveRow(spacing: 12) {
+                            Text(ex.name).oneLine().foregroundStyle(Color.intent.foreground.opacity(0.85))
                             Spacer()
-                            Text("\(ex.sets) × \(ex.reps)").foregroundStyle(Color.intent.mutedForeground).fixedSize()
+                            Text("\(ex.sets) × \(ex.reps)").foregroundStyle(Color.intent.mutedForeground).hugsText()
                         }
                         .font(.intent(13.5))
                         .padding(.vertical, 4)

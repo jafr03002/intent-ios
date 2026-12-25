@@ -43,7 +43,7 @@ struct CalendarSessionSheet: View {
                                 Image(systemName: "trash").font(.system(size: 14, weight: .light))
                                 Text("Delete session").font(.intent(14))
                             }
-                            .foregroundStyle(Color.intent.destructive)
+                            .foregroundStyle(Color.intent.destructiveText)
                             .padding(.vertical, 8)
                             .padding(.top, 16)
                         }
@@ -77,10 +77,10 @@ struct CalendarSessionSheet: View {
                     Circle().fill(color).frame(width: 8, height: 8)
                     Text(session.dayLabel ?? "Workout")
                         .intentText(.sectionTitle)
-                        .lineLimit(1)
+                        .oneLine()
                 }
                 (Text(CalendarMonth.longDate(session.date))
-                    + Text(" · \(CalendarMonth.modeLabel(session))").foregroundColor(Color.intent.mutedForeground.opacity(0.6)))
+                    + Text(" · \(CalendarMonth.modeLabel(session))").foregroundColor(Color.intent.mutedForeground))
                     .font(.intent(12.5))
                     .foregroundStyle(Color.intent.mutedForeground)
                 if let duration = session.durationSeconds {
@@ -89,7 +89,7 @@ struct CalendarSessionSheet: View {
                             Image(systemName: "clock").font(.system(size: 12, weight: .light))
                             if let started = session.startedAt, !started.isEmpty {
                                 Text(SessionDuration.formatStartTime(started))
-                                Text("·").foregroundStyle(Color.intent.mutedForeground.opacity(0.6))
+                                Text("·").foregroundStyle(Color.intent.mutedForeground)
                             }
                             Text(SessionDuration.formatSessionLength(Double(duration)))
                         }
@@ -98,7 +98,7 @@ struct CalendarSessionSheet: View {
                         if !SessionDuration.countsTowardAverage(session) {
                             Text("Not counted toward your average")
                                 .font(.intent(11))
-                                .foregroundStyle(Color.intent.mutedForeground.opacity(0.7))
+                                .foregroundStyle(Color.intent.mutedForeground)
                         }
                     }
                 }
@@ -109,6 +109,7 @@ struct CalendarSessionSheet: View {
                     .font(.system(size: 16, weight: .light))
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(Color.intent.secondary))
+                    .touchTarget(visible: 40)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close session")
@@ -131,7 +132,7 @@ struct CalendarSessionSheet: View {
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(Color.intent.secondary))
             VStack(alignment: .leading, spacing: 2) {
-                Text(ex.name).font(.intent(15)).lineLimit(1).opacity(done ? 1 : 0.6)
+                Text(ex.name).font(.intent(15)).oneLine().opacity(done ? 1 : 0.6)
                 HStack(spacing: 0) {
                     Text(meta?.label ?? "Checklist").foregroundStyle(accent)
                     if let target = ex.targetSeconds, target > 0 {
@@ -143,7 +144,7 @@ struct CalendarSessionSheet: View {
                 }
                 .font(.intent(12.5))
                 .foregroundStyle(Color.intent.mutedForeground)
-                .lineLimit(1)
+                .oneLine()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -153,13 +154,13 @@ struct CalendarSessionSheet: View {
         let prevSets = CalendarMonth.previousSets(for: ex.name, before: session, in: allWorkouts)
         let realSets = ex.sets.filter { !SessionLogs.isEmptySet($0) }
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 IntentBadge(ex.muscle)
                 if prevSets == nil && !isCalibration {
                     Text("First time logging this exercise")
                         .font(.intent(11))
                         .foregroundStyle(Color.intent.mutedForeground)
-                        .lineLimit(1)
+                        .oneLine()
                 }
             }
             Text(ex.name).font(.intent(17)).padding(.top, 8)
@@ -190,24 +191,26 @@ struct CalendarSessionSheet: View {
 
     private func setRow(_ s: LoggedSet, previous: [LoggedSet]?, last: Bool) -> some View {
         let delta = CalendarMonth.setDelta(s, previous: previous)
-        return HStack(spacing: 12) {
-            Text("Set \(s.setNumber)")
-                .font(.intent(10.5))
-                .tracking(1.05)
-                .textCase(.uppercase)
-                .foregroundStyle(Color.intent.mutedForeground)
-                .frame(width: 44, alignment: .leading)
-            Text(CalendarMonth.setLabel(s))
-                .font(.intent(14))
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
-            if s.isNewPr == true {
-                HStack(spacing: 4) {
-                    Image(systemName: "trophy").font(.system(size: 11, weight: .light))
-                    Text("PR").intentText(.badge)
+        return AdaptiveRow(spacing: 12) {
+            HStack(spacing: 12) {
+                Text("Set \(s.setNumber)")
+                    .font(.intent(10.5))
+                    .tracking(1.05)
+                    .textCase(.uppercase)
+                    .foregroundStyle(Color.intent.mutedForeground)
+                    .frame(minWidth: 44, alignment: .leading)
+                Text(CalendarMonth.setLabel(s))
+                    .font(.intent(14))
+                    .monospacedDigit()
+                    .oneLine()
+                    .hugsText()
+                if s.isNewPr == true {
+                    HStack(spacing: 4) {
+                        Image(systemName: "trophy").font(.system(size: 11, weight: .light))
+                        Text("PR").intentText(.badge)
+                    }
+                    .foregroundStyle(Color.intent.sessionsCyan)
                 }
-                .foregroundStyle(Color.intent.sessionsCyan)
             }
             Spacer(minLength: 0)
             if let delta {
@@ -218,8 +221,8 @@ struct CalendarSessionSheet: View {
                 }
                 .font(.intent(12))
                 .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
+                .oneLine()
+                .hugsText()
             }
         }
         .padding(.vertical, 10)
@@ -237,7 +240,7 @@ struct CalendarSessionSheet: View {
 
     /// Cyan for increases only; a drop is plain muted text.
     private func deltaColor(_ d: Double) -> Color {
-        d > 0 ? Color.intent.sessionsCyan : d < 0 ? Color.intent.mutedForeground : Color.intent.mutedForeground.opacity(0.6)
+        d > 0 ? Color.intent.sessionsCyan : Color.intent.mutedForeground
     }
 
     private func noteCard(_ text: String) -> some View {
@@ -273,15 +276,15 @@ struct CalendarSessionSheet: View {
             if deleteFailed {
                 Text("Something went wrong. Please try again.")
                     .font(.intent(14))
-                    .foregroundStyle(Color.intent.destructive)
+                    .foregroundStyle(Color.intent.destructiveText)
             }
-            HStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 Button("Cancel") { showDeleteConfirm = false }
                     .buttonStyle(.intentOutline)
                 Button {
                     Task { await runDelete() }
                 } label: {
-                    Text(deleting ? "Deleting…" : "Delete").foregroundStyle(Color.intent.destructive)
+                    Text(deleting ? "Deleting…" : "Delete").foregroundStyle(Color.intent.destructiveText)
                 }
                 .buttonStyle(.intentSecondary)
                 .accessibilityIdentifier("confirm-delete-session")
@@ -289,9 +292,9 @@ struct CalendarSessionSheet: View {
             .disabled(deleting)
         }
         .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 220, alignment: .leading)
         .foregroundStyle(Color.intent.foreground)
-        .presentationDetents([.height(220)])
+        .sheetHeight(220)
         .presentationBackground(Color.intent.card)
         .presentationCornerRadius(30)
         .interactiveDismissDisabled(deleting)

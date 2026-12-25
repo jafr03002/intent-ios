@@ -78,6 +78,7 @@ struct CalendarMonthGrid: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .gridTextSize()
         .contentShape(Rectangle())
         .onTapGesture { onTap(day.date) }
         .accessibilityElement(children: .ignore)
@@ -184,6 +185,7 @@ struct CalendarPhaseBands: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .dynamicTypeSize(...DynamicTypeSize.large) // sits in the 4pt between two weeks
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

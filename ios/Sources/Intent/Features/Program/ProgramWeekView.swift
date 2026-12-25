@@ -8,6 +8,7 @@ import SwiftUI
 /// The week strip (`ScheduleStrip`) is parked on the web, so it isn't here either.
 struct ProgramWeekView: View {
     @Environment(AppServices.self) private var services
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let program: Program
     /// Only the active mode's lineage can start a workout.
@@ -113,7 +114,7 @@ struct ProgramWeekView: View {
                         .foregroundStyle(Color.intent.sessionsCyan)
                         .frame(width: 60, height: 60)
                         .background(Circle().fill(Color.black.opacity(0.35)))
-                    Spacer(minLength: 0)
+                    Spacer(minLength: typeSize.isAccessibilitySize ? 24 : 0)
                     Text("Day \(day.dayNumber)")
                         .font(.intent(12, .regular))
                         .tracking(12 * 0.12)
@@ -122,19 +123,19 @@ struct ProgramWeekView: View {
                     Text(day.focus)
                         .intentText(.heroTitle)
                         .foregroundStyle(Color.white)
-                        .lineLimit(1)
+                        .oneLine()
                         .padding(.top, 4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.top, 18)
             .padding(.bottom, 20)
-            .frame(height: 196)
+            .frame(height: typeSize.isAccessibilitySize ? nil : 196)
             .background(alignment: .topLeading) { ProgramHeroWatermark() }
             .background { ProgramHeroGlass() }
             .clipped()
 
-            HStack(alignment: .top, spacing: 0) {
+            AdaptiveRow(alignment: .top, spacing: typeSize.isAccessibilitySize ? 8 : 0) {
                 stat(String(lifts.count), "Exercises", leadingRule: false)
                 stat(String(ProgramWeek.totalSets(day)), "Sets", leadingRule: true)
                 if let duration {
@@ -193,9 +194,9 @@ struct ProgramWeekView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, leadingRule ? 14 : 0)
+        .padding(.leading, leadingRule && !typeSize.isAccessibilitySize ? 14 : 0)
         .overlay(alignment: .leading) {
-            if leadingRule { IntentDivider(.vertical) }
+            if leadingRule && !typeSize.isAccessibilitySize { IntentDivider(.vertical) }
         }
     }
 
@@ -287,23 +288,23 @@ struct ProgramRosterRow: View {
     let exercise: Exercise
 
     var body: some View {
-        HStack(spacing: 12) {
+        AdaptiveRow(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(exercise.name)
                     .intentText(.rowTitle)
                     .foregroundStyle(Color.intent.foreground)
-                    .lineLimit(1)
+                    .oneLine()
                 subtitle
                     .font(.intent(12.5, .regular))
-                    .lineLimit(1)
+                    .oneLine()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let trailing = ProgramWeek.rosterTrailing(exercise) {
                 Text(trailing)
                     .intentText(.rowValue)
                     .foregroundStyle(Color.intent.mutedForeground)
-                    .lineLimit(1)
-                    .fixedSize()
+                    .oneLine()
+                    .hugsText()
             }
         }
         .padding(.vertical, IntentSpacing.rowVertical)

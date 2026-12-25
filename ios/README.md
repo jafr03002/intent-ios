@@ -26,6 +26,7 @@ ios/
     IntentAuth                  Clerk (clerk-ios) behind AuthSession / SignInView
   scripts/
     sim.sh                      drive the CI simulator from Windows (see below)
+    sizes.sh                    every main screen on small/standard/large phones + largest text
     phone.sh                    install the CI-built ipa on the iPhone via xtool
     generate-api.sh             regenerate IntentAPI/Generated from openapi.yaml
     core-fixtures/              regenerate IntentCore parity fixtures from the TS
@@ -47,9 +48,16 @@ artifact (`summary.md`, `screens/<name>.png`, `build.log`, `os-log.txt`, `crashe
 git push && bash ios/scripts/sim.sh            # wait for the push run of HEAD, download to ios/out-ci
 bash ios/scripts/sim.sh --screens log,start    # dispatch a run with chosen screens (faster: no ipa)
 bash ios/scripts/sim.sh --screens dashboard --scenario calibration   # another fixture scenario
+bash ios/scripts/sim.sh --screens program@offline,home@expired       # a scenario per screen
+bash ios/scripts/sim.sh --screens home --device "iPhone SE (3rd generation)"
+bash ios/scripts/sim.sh --screens home --text largest --contrast     # Dynamic Type, Increase Contrast
 bash ios/scripts/sim.sh --screens home --mock 0                      # real API + real sign-in screen
 bash ios/scripts/sim.sh --run <id>             # fetch an existing run
+bash ios/scripts/sizes.sh                      # all sizes, three runs at a time -> ios/out-ci/<size>/
 ```
+
+Dispatched runs can go side by side; give each its own `--out`. "The job was not acquired by
+Runner" means GitHub had no free Mac: `gh run rerun <id>`, nothing is wrong with the code.
 
 A run takes ~6-12 minutes; tools with a 10-minute command limit should run `sim.sh` in
 the background. Read the PNGs to check your work.
@@ -75,6 +83,26 @@ of an 8-week bulk, history for weeks 1-2 + this Monday) comes from
 client: add a call for it in `Tests/IntentAPITests/FixtureTransportTests.swift`.
 Writes (POST/PATCH) are stateless: they return their fixture and change nothing.
 
+Folders worth knowing: `brand-new` (an account with nothing in it yet). Faults work with any
+folder, as `offline`, `offline-saved` (offline, with an earlier visit's data on the phone),
+`server-error`, `expired` (session), `ai-limit` and `slow`, on their own or `offline+checkin`.
+
+## When the network fails
+
+- **Reading.** `ResilientTransport` retries reads (GET) only; a write is never repeated blindly,
+  since the first try may have been saved. Each good answer is kept on the phone (`SavedReads`),
+  so an opened screen still opens offline. A screen with nothing to show uses
+  `LoadFailureView` / `LoadFailureRow` (`Shell/LoadFailure.swift`): why, and "Try again".
+  Take the reason from `IntentFailure`; don't write another error text. Never show a failed
+  load as an empty state.
+- **Finishing a workout.** It's stored in `WorkoutOutbox` first and sent second
+  (`WorkoutUploader`). Every try sends the same body with the workout's id (`clientId`) and
+  its real start and finish; the server saves an id once. Only a workout that an older app
+  version tried to send without an id is looked up on the server first. If the server refuses
+  it, it stays on the phone until the user deletes it.
+- **Check-ins.** Answers are kept as a draft (`CheckinDraftStore`) until the server has them.
+- A new screen that loads data needs all three states in CI: `x`, `x@offline`, `x@brand-new`.
+
 ## Conventions
 
 - Swift 6 language mode, iOS 17+, iPhone portrait, dark only.
@@ -85,6 +113,13 @@ Writes (POST/PATCH) are stateless: they return their fixture and change nothing.
 - Port behaviour faithfully from the web page you are replacing; pure logic belongs in
   IntentCore (with parity tests), view state in the feature folder. If the web has a bug,
   port it and list it - don't silently fix it in one client.
+- **Text sizes.** Use `.intentText()` / `.font(.intent())`, never a fixed-size text font. For one-line
+  text use `.oneLine()`, for `.fixedSize()` use `.hugsText()`, for a label next to a value use
+  `AdaptiveRow`, for a sheet `.sheetHeight()`; give controls `minHeight`, not `height`. Only
+  fixed grids get `.gridTextSize()`. Icon buttons get `.touchTarget(visible:)` (44pt) and an
+  accessibility label.
+- **Contrast.** Grey words are `mutedForeground` without an opacity; red words are
+  `destructiveText` (`destructive` is for buttons and outlines).
 - Screens read services with `@Environment(AppServices.self)`; API via
   `services.api.api.<operation>()`. Never create another `AuthSession`.
 - Every screen family has a `DebugScreen` case so CI screenshots it; add variants

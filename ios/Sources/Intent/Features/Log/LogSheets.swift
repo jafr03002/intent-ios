@@ -8,7 +8,7 @@ import SwiftUI
 
 extension View {
     func logSheetChrome(height: CGFloat) -> some View {
-        presentationDetents([.height(height)])
+        sheetHeight(height)
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(IntentRadius.hero)
             .presentationBackground(Color.intent.card)
@@ -33,17 +33,17 @@ struct LogConfirmSheet: View {
                 Text(message).intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
                 Button(action: onCancel) {
                     Text(cancelLabel).font(.intent(14, .medium))
-                        .frame(maxWidth: .infinity).frame(height: 48)
+                        .frame(maxWidth: .infinity).pillLabel(minHeight: 48)
                         .foregroundStyle(Color.intent.foreground)
                         .background(Capsule().fill(Color.intent.secondary))
                 }
                 .buttonStyle(.plain)
                 Button(action: onConfirm) {
                     Text(confirmLabel).font(.intent(14, .semibold))
-                        .frame(maxWidth: .infinity).frame(height: 48)
+                        .frame(maxWidth: .infinity).pillLabel(minHeight: 48)
                         .foregroundStyle(destructive ? Color.intent.destructiveForeground : Color.intent.primaryForeground)
                         .background(Capsule().fill(destructive ? Color.intent.destructive : Color.intent.primary))
                 }
@@ -67,6 +67,7 @@ struct WorkoutFinishSheet: View {
     let prs: [SessionPr]
     let footnote: String?
     let onFinish: (String?) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var note = ""
 
     /// Fits the content: the base sheet, plus the PR block (capped - it scrolls
@@ -111,7 +112,7 @@ struct WorkoutFinishSheet: View {
                     if saving { ProgressView().tint(.black) }
                     Text("Save and finish").font(.intent(14, .semibold))
                 }
-                .frame(maxWidth: .infinity).frame(height: 48)
+                .frame(maxWidth: .infinity).pillLabel(minHeight: 48)
                 .foregroundStyle(Color.intent.primaryForeground)
                 .background(Capsule().fill(Color.intent.primary.opacity(saving ? 0.6 : 1)))
             }
@@ -120,7 +121,8 @@ struct WorkoutFinishSheet: View {
             .padding(.top, 16)
             Button { onFinish(nil) } label: {
                 Text("Nothing to add").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
-                    .frame(maxWidth: .infinity).frame(height: 40)
+                    .frame(maxWidth: .infinity).frame(minHeight: 40)
+                    .touchTarget(visible: 44, vertical: 40)
             }
             .buttonStyle(.plain)
             .disabled(saving)
@@ -143,13 +145,17 @@ struct WorkoutFinishSheet: View {
                             .foregroundStyle(Color.intent.sessionsCyan)
                             .frame(width: 28, height: 28)
                             .background(Circle().fill(Color.intent.sessionsCyan.opacity(0.12)))
-                        Text(pr.name).font(.intent(13.5)).foregroundStyle(Color.intent.foreground).lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(pr.detail).font(.intent(13.5, .medium)).monospacedDigit()
-                            .foregroundStyle(Color.intent.sessionsCyan).lineLimit(1).fixedSize()
+                        AdaptiveRow(spacing: 0) {
+                            Text(pr.name).font(.intent(13.5)).foregroundStyle(Color.intent.foreground).oneLine()
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(pr.detail).font(.intent(13.5, .medium)).monospacedDigit()
+                                .foregroundStyle(Color.intent.sessionsCyan).oneLine().hugsText()
+                                .padding(.leading, typeSize.isAccessibilitySize ? 0 : 8)
+                        }
                     }
                     .padding(.horizontal, 14)
-                    .frame(height: Self.prRowHeight)
+                    .padding(.vertical, 6)
+                    .frame(minHeight: Self.prRowHeight)
                     .overlay(alignment: .top) { if index > 0 { IntentDivider() } }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("New personal record: \(pr.name), \(pr.detail)")
@@ -157,7 +163,9 @@ struct WorkoutFinishSheet: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(height: CGFloat(min(prs.count, 4)) * Self.prRowHeight)
+        // At the accessibility sizes the rows grow, and the sheet itself scrolls instead.
+        .frame(height: typeSize.isAccessibilitySize ? nil : CGFloat(min(prs.count, 4)) * Self.prRowHeight)
+        .fixedSize(horizontal: false, vertical: typeSize.isAccessibilitySize)
         .background(Color.intent.secondary, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
@@ -187,7 +195,7 @@ struct LogEmptyState: View {
             Button(action: action) {
                 Text(cta).intentText(.button)
                     .padding(.horizontal, 32)
-                    .frame(height: IntentMetrics.controlHeight)
+                    .pillLabel(minHeight: IntentMetrics.controlHeight)
                     .foregroundStyle(Color.intent.primaryForeground)
                     .background(Capsule().fill(Color.intent.primary))
             }

@@ -34,9 +34,12 @@ struct PaywallScreen: View {
     var onboarding = false
     /// "80 kg", for "Your road to 80 kg, coached every week." (nil: no weight goal).
     var goalText: String?
+    /// CI's screenshot of the App Store not answering.
+    var pricesFail = false
 
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: PaywallModel?
     @State private var appeared = false
@@ -68,7 +71,7 @@ struct PaywallScreen: View {
         .hidesIntentTabBar()
         .task {
             guard model == nil else { return }
-            let m = PaywallModel(isMock: services.isMock, onUnlocked: onUnlocked)
+            let m = PaywallModel(isMock: services.isMock, pricesFail: pricesFail, onUnlocked: onUnlocked)
             model = m
             appeared = true
             await m.load()
@@ -165,8 +168,8 @@ struct PaywallScreen: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                Text("Free").intentText(.caps).foregroundStyle(Color.intent.mutedForeground).frame(width: 48)
-                Text("Pro").intentText(.caps).foregroundStyle(Color.intent.sessionsCyan).frame(width: 48)
+                Text("Free").intentText(.caps).foregroundStyle(Color.intent.mutedForeground).gridTextSize().frame(width: 48)
+                Text("Pro").intentText(.caps).foregroundStyle(Color.intent.sessionsCyan).gridTextSize().frame(width: 48)
             }
             .padding(.horizontal, IntentSpacing.rowInset).padding(.top, 10).padding(.bottom, 2)
             ForEach(Array(PaywallCopy.comparison.enumerated()), id: \.offset) { i, row in
@@ -191,16 +194,17 @@ struct PaywallScreen: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(onboarding ? PaywallCopy.unlockTitle : PaywallCopy.upgradeTitle)
                 .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.7)
             if onboarding {
+                // On the wash the usual grey is 2.5:1; white at 70%, as on the calendar, is 5:1.
                 Text(PaywallCopy.unlockLine(goal: goalText))
-                    .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
+                    .intentText(.lede).foregroundStyle(Color.white.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                // Settings: a quieter line under the title, a step smaller and dimmer.
+                // Settings: a quieter line under the title, a step smaller.
                 Text(PaywallCopy.upgradeLine)
                     .font(.intent(12.5))
-                    .foregroundStyle(Color.intent.mutedForeground.opacity(0.75))
+                    .foregroundStyle(Color.white.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -626,18 +630,22 @@ struct PaywallScreen: View {
                         Text(p.price).font(.intent(21.5, .medium)).tracking(-0.2)
                             .foregroundStyle(on ? Color.intent.sessionsCyan : Color.intent.foreground)
                             .lineLimit(1).minimumScaleFactor(0.75)
+                            .redacted(reason: m.pricesHidden ? .placeholder : [])
                         Text(p.perMonth.map { "\($0)/mo" } ?? "Billed monthly").font(.intent(13))
                             .foregroundStyle(Color.intent.mutedForeground)
                             .lineLimit(1).minimumScaleFactor(0.8)
+                            .redacted(reason: m.pricesHidden && p.perMonth != nil ? .placeholder : [])
                     }
+                    .gridTextSize()
                     .frame(maxWidth: .infinity, minHeight: 150)
                     .padding(.top, 18)
                     .padding(.horizontal, 10)
                     .overlay(alignment: .top) {
-                        Text(p.badge ?? " ").intentText(.badge).lineLimit(1).fixedSize()
+                        let badge = m.pricesHidden ? nil : p.badge
+                        Text(badge ?? " ").intentText(.badge).lineLimit(1).fixedSize().gridTextSize()
                             .foregroundStyle(on ? Color.black : Color.intent.mutedForeground)
                             .frame(maxWidth: .infinity).frame(height: 28)
-                            .background(strip.fill(on && p.badge != nil ? Color.intent.sessionsCyan : Color.clear))
+                            .background(strip.fill(on && badge != nil ? Color.intent.sessionsCyan : Color.clear))
                     }
                     .background {
                         ZStack {
@@ -653,7 +661,8 @@ struct PaywallScreen: View {
                     .contentShape(shape)
                 }
                 .buttonStyle(PlanPressStyle())
-                .accessibilityLabel("\(p.length), \(p.price)" + (p.badge.map { ", \($0)" } ?? ""))
+                .accessibilityLabel(m.pricesHidden ? "\(p.length), price not loaded"
+                    : ([p.length, p.price] + [p.perMonth.map { "\($0) a month" }, p.badge].compactMap { $0 }).joined(separator: ", "))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -735,6 +744,7 @@ struct PaywallScreen: View {
         VStack(spacing: 12) {
             if variant == .carousel { planTiles(m).padding(.bottom, 4) }
             Text(m.termsLine).font(.intent(13.5)).foregroundStyle(Color.intent.foreground)
+                .multilineTextAlignment(.center)
                 .contentTransition(.opacity)
             Button {
                 Task { await m.purchase() }
@@ -745,10 +755,10 @@ struct PaywallScreen: View {
                 }
             }
             .buttonStyle(.intentPrimary)
-            .disabled(m.isPurchasing || m.isRestoring)
+            .disabled(m.isPurchasing || m.isRestoring || m.prices == .loading)
             Group {
                 if let error = m.error {
-                    Text(error).foregroundStyle(Color.intent.destructive)
+                    Text(error).foregroundStyle(Color.intent.destructiveText)
                 } else {
                     HStack(spacing: 6) {
                         Image(systemName: "checkmark").font(.system(size: 10, weight: .semibold))
@@ -759,17 +769,24 @@ struct PaywallScreen: View {
             }
             .intentText(.caption)
             HStack(spacing: 20) {
-                Button(m.isRestoring ? "Restoring…" : "Restore purchases") { Task { await m.restore() } }
-                Button("Terms") { openURL(PaywallCopy.termsURL) }
-                Button("Privacy") { openURL(PaywallCopy.privacyURL) }
+                footerLink(m.isRestoring ? "Restoring…" : "Restore purchases") { Task { await m.restore() } }
+                footerLink("Terms") { openURL(PaywallCopy.termsURL) }
+                footerLink("Privacy") { openURL(PaywallCopy.privacyURL) }
             }
             .font(.intent(12))
             .foregroundStyle(Color.intent.mutedForeground)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1) // three links on one line
         }
+        // Never squeezed by the page above it: the page scrolls.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, IntentSpacing.gutter)
         .padding(.top, 12)
         .padding(.bottom, 6)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: m.selected)
+    }
+
+    private func footerLink(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Text(title).touchTarget(visible: 44, vertical: 15) }
     }
 
     private var closeButton: some View {
@@ -779,6 +796,7 @@ struct PaywallScreen: View {
                 .foregroundStyle(Color.intent.foreground.opacity(0.8))
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(Color.white.opacity(0.1)))
+                .touchTarget(visible: 34)
         }
         .accessibilityLabel("Close")
         .opacity(closeVisible ? 1 : 0)

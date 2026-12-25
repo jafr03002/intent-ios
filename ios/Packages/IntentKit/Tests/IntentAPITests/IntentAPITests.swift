@@ -100,15 +100,25 @@ final class MockTransport: ClientTransport, @unchecked Sendable {
     // MARK: Errors
 
     @Test func mapsUndocumentedStatuses() async throws {
+        // A write hands the status to its caller.
         let transport = MockTransport { _ in (401, #"{"error":"Unauthorized"}"#) }
-        let output = try await IntentAPIClient(transport: transport).api.getWorkoutStats()
+        let client = IntentAPIClient(transport: transport)
+        let output = try await client.api.updateProfile(body: .json(.init(name: "A")))
         guard case .undocumented(let code, let payload) = output else {
             Issue.record("expected undocumented, got \(output)")
             return
         }
         #expect(await IntentAPIError.undocumented(statusCode: code, payload) == .unauthorized)
 
+        // A read throws it, so `getX().ok.body.json` says what went wrong.
+        func readError(_ client: IntentAPIClient) async -> IntentAPIError? {
+            do { _ = try await client.api.getWorkoutStats().ok.body.json; return nil } catch { return .from(error) }
+        }
+        #expect(await readError(client) == .unauthorized)
+
         let failing = MockTransport { _ in (500, #"{"error":"Internal server error"}"#) }
+        #expect(await readError(IntentAPIClient(transport: failing))
+            == .http(statusCode: 500, message: "Internal server error"))
         let probe = await IntentAPIClient(transport: failing).probeHealth()
         #expect(probe.statusCode == 500)
         #expect(probe.error == .http(statusCode: 500, message: "Internal server error"))
@@ -152,8 +162,8 @@ final class MockTransport: ClientTransport, @unchecked Sendable {
 
         let failing = MockTransport { _ in (500, #"{"error":"boom"}"#) }
         let client = IntentAPIClient(transport: failing)
-        _ = try await client.api.getWorkoutStats()
-        _ = try await client.api.getWorkoutStats()
+        _ = try? await client.api.getWorkoutStats()
+        _ = try? await client.api.getWorkoutStats()
         #expect(failing.recorded.count == 2)
     }
 

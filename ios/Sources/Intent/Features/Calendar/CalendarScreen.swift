@@ -48,7 +48,7 @@ struct CalendarScreen: View {
                     monthSwitcher(state)
                     VStack(alignment: .leading, spacing: 24) {
                         VStack(spacing: 6) {
-                            weekdayHeader
+                            weekdayHeader.gridTextSize()
                             CalendarMonthGrid(
                                 padding: state.padding, days: state.days, selected: selectedDate,
                                 onTap: { tap($0, state: state) },
@@ -57,8 +57,10 @@ struct CalendarScreen: View {
                         if let notice = state.calibrationNotice {
                             noticeCard(notice, icon: "info.circle")
                         }
-                        if data.loadFailed && !data.isLoading {
-                            noticeCard("Couldn't load your sessions. Pull down to try again.", icon: "exclamationmark.circle")
+                        if let failure = data.loadFailure {
+                            LoadFailureRow(text: "I couldn't load your sessions. \(failure.short)") {
+                                await data.load(services.api)
+                            }
                         }
                         let sessions = state.sessions(on: selectedDate)
                         if sessions.count > 1 {
@@ -104,6 +106,7 @@ struct CalendarScreen: View {
             await data.load(services.api)
             await applyDebug()
         }
+        .reloadsWhenBackOnline { await data.load(services.api) }
     }
 
     static let lensSpring = Animation.spring(response: 0.42, dampingFraction: 0.74)
@@ -134,12 +137,15 @@ struct CalendarScreen: View {
 
     private func titleBlock(_ state: CalendarViewState) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Calendar").intentText(.screenTitle)
+            Text("Calendar").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
             ProgressFlowRow(spacing: 12, lineSpacing: 8) {
-                Text("\(state.sessionsInMonth) session\(state.sessionsInMonth == 1 ? "" : "s") in \(CalendarMonth.monthName(month0))")
+                // No "0 sessions" for a month that couldn't be read.
+                Text(data.loadFailure == nil
+                     ? "\(state.sessionsInMonth) session\(state.sessionsInMonth == 1 ? "" : "s") in \(CalendarMonth.monthName(month0))"
+                     : CalendarMonth.monthName(month0))
                     .font(.intent(13.5))
                     .foregroundStyle(Color.white.opacity(0.7))
-                    .lineLimit(1)
+                    .oneLine()
                 if let range = state.todayRange {
                     HStack(spacing: 6) {
                         Circle().fill(CalendarPaint.phase(range.phase)).frame(width: 6, height: 6)
@@ -149,7 +155,7 @@ struct CalendarScreen: View {
                         }
                     }
                     .intentText(.badge)
-                    .lineLimit(1)
+                    .oneLine()
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(Capsule().fill(Color.white.opacity(0.08)))
@@ -166,6 +172,7 @@ struct CalendarScreen: View {
             Text(CalendarMonth.monthTitle(year: year, month0: month0))
                 .font(.intent(17))
                 .tracking(-0.17)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(Color.white)
                 .id(CalendarMonth.monthTitle(year: year, month0: month0))
                 .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 6)),
@@ -182,7 +189,7 @@ struct CalendarScreen: View {
                 .font(.system(size: 18, weight: .light))
                 .foregroundStyle(Color.white.opacity(0.7))
                 .frame(width: 40, height: 40)
-                .contentShape(Circle())
+                .touchTarget(visible: 40)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -228,9 +235,9 @@ struct CalendarScreen: View {
                     HStack(spacing: 12) {
                         Circle().fill(CalendarPaint.color(hex: state.colorHex(label))).frame(width: 8, height: 8)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(label).intentText(.rowTitle).lineLimit(1)
+                            Text(label).intentText(.rowTitle).oneLine()
                             HStack(spacing: 6) {
-                                Text(CalendarMonth.sessionSummary(session)).lineLimit(1)
+                                Text(CalendarMonth.sessionSummary(session)).oneLine()
                                 if hasNotes {
                                     Image(systemName: "text.bubble").font(.system(size: 10)).accessibilityLabel("Has notes")
                                 }

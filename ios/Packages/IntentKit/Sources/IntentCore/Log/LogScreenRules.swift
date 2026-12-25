@@ -101,6 +101,13 @@ public enum LogScreenRules {
                           description: "\(loggedCount) exercise\(loggedCount == 1 ? "" : "s") logged.")
     }
 
+    /// The same moment without a connection: the workout is done and safe, just not on
+    /// the server yet.
+    public static func waitingToast(prCount: Int) -> SavedToast {
+        SavedToast(title: "Saved on your phone", description: "It uploads by itself when you're back online.",
+                   prLine: prCount > 0 ? "\(prCount) new PR\(prCount > 1 ? "s" : "")." : nil)
+    }
+
     /// Every set flagged as a PR this session, in logger order, for the finish
     /// sheet's trophy rows. Count matches `sessionPrCount`.
     public static func sessionPrs(_ logs: [DraftExercise], weightUnit: String) -> [SessionPr] {

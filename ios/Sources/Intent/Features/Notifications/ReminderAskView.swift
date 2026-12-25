@@ -20,6 +20,7 @@ struct ReminderAskView: View {
                 .accessibilityHidden(true)
             Text("Want a reminder on training days?")
                 .intentText(.screenTitle)
+                .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
             Text("You start \(startPhrase). We'll nudge you before each session.")
                 .intentText(.lede)

@@ -1,4 +1,5 @@
 import Foundation
+import IntentAPI
 import IntentCore
 import Observation
 
@@ -28,28 +29,61 @@ struct FirstCheckinOutcome: Equatable {
     }
 }
 
+/// What GET /first-check-in says.
+struct FirstCheckinStatus {
+    /// Nil once the first week is over (the form is closed).
+    var context: FirstCheckinContext?
+    var inFirstWeek: Bool
+    /// The newest first check-in this week: an "ill" one, which leaves the form open.
+    var latestId: Int?
+    var latestOutcome: FirstCheckinOutcome?
+}
+
 /// Where the first check-in reads its form context and sends its answers.
 /// `LiveFirstCheckinService` (in mock mode it reads the first-checkin fixtures).
 @MainActor
 protocol FirstCheckinService {
-    func load() async throws -> FirstCheckinContext
-    func submit(_ submission: FirstCheckinSubmission, context: FirstCheckinContext) async throws -> FirstCheckinOutcome
+    /// - Parameter live: straight from the server, never a saved copy.
+    func load(live: Bool) async throws -> FirstCheckinStatus
+    /// Starts the coach's review; the answer is the job's id.
+    func start(_ submission: FirstCheckinSubmission) async throws -> String
+    /// Waits for a review. `askFirst`: an earlier visit's may be long done.
+    func result(jobId: String, askFirst: Bool, context: FirstCheckinContext?) async throws -> FirstCheckinOutcome
 }
 
 @MainActor
 @Observable
 final class FirstCheckinModel {
     var context: FirstCheckinContext?
-    var loadFailed = false
-    var step = 0
-    var answers = FirstCheckinAnswers()
+    var loadFailure: IntentFailure?
+    /// The first week is over: there's nothing to fill in.
+    private(set) var isClosed = false
+    /// Picking up a review an earlier visit left running.
+    private(set) var resuming = false
+    /// Every change is kept on the phone until the coach has answered (`CheckinDraft`).
+    var step = 0 { didSet { if step != oldValue { saveDraft() } } }
+    var answers = FirstCheckinAnswers() { didSet { if answers != oldValue { saveDraft() } } }
     var outcome: FirstCheckinOutcome?
     var isSubmitting = false
     var error: String?
 
     @ObservationIgnored private let service: any FirstCheckinService
+    @ObservationIgnored private let drafts: CheckinDraftStore<FirstCheckinAnswers>?
+    /// Set once the answers have been sent: the newest first check-in there was just before.
+    @ObservationIgnored private var sentAfterCheckinId: Int?
+    @ObservationIgnored private var jobId: String?
 
-    init(service: any FirstCheckinService) { self.service = service }
+    /// - Parameter drafts: nil keeps nothing (debug states).
+    init(service: any FirstCheckinService, drafts: CheckinDraftStore<FirstCheckinAnswers>? = nil) {
+        self.service = service
+        self.drafts = drafts
+    }
+
+    private func saveDraft() {
+        // Before the form is up, the only "change" is filling in its starting values.
+        guard context != nil, outcome == nil else { return }
+        drafts?.save(answers, step: step, sentAfterCheckinId: sentAfterCheckinId, jobId: jobId)
+    }
 
     var steps: [FirstCheckinStep] { FirstCheckinFlow.steps }
     var progress: Double { FirstCheckinFlow.progress(step: safeStep) }
@@ -83,26 +117,77 @@ final class FirstCheckinModel {
     }
 
     func load() async {
+        let draft = drafts?.load()
+        sentAfterCheckinId = draft?.sentAfterCheckinId
+        jobId = draft?.jobId
+        if let jobId, context == nil {
+            // Sent on an earlier visit: the coach's answer comes before anything else.
+            resuming = true
+            defer { resuming = false }
+            if let answer = try? await service.result(jobId: jobId, askFirst: true, context: nil) {
+                show(answer)
+                return
+            }
+            if Task.isCancelled { return }
+        }
         do {
-            let context = try await service.load()
+            let status = try await service.load(live: false)
+            loadFailure = nil
+            if hasLanded(status) { show(status.latestOutcome ?? .taken); return }
+            guard let context = status.context else { isClosed = true; return }
+            self.context = nil // no draft writes while the form is being filled in
+            answers = draft?.answers ?? FirstCheckinAnswers(context: context)
+            step = draft?.step ?? 0
             self.context = context
-            answers = FirstCheckinAnswers(context: context)
         } catch {
-            loadFailed = true
+            loadFailure = IntentFailure(error)
         }
     }
 
+    /// The first week ends with the check-in being taken; an "ill" one leaves it open but
+    /// is there to be seen.
+    private func hasLanded(_ status: FirstCheckinStatus) -> Bool {
+        guard sentAfterCheckinId != nil else { return false }
+        return !status.inFirstWeek
+            || CheckinSend.hasLanded(latestCheckinId: status.latestId, sentAfterCheckinId: sentAfterCheckinId)
+    }
+
+    private func show(_ answer: FirstCheckinOutcome) {
+        outcome = answer
+        error = nil
+        drafts?.clear()
+    }
+
     func submit() async {
-        guard let context else { return }
+        guard let context, !isSubmitting else { return }
         isSubmitting = true
         error = nil
         defer { isSubmitting = false }
         do {
-            outcome = try await service.submit(FirstCheckinFlow.submission(answers), context: context)
+            // A send whose answer got lost may well have been taken: look before sending.
+            let status = try await service.load(live: true)
+            if hasLanded(status) { show(status.latestOutcome ?? .taken); return }
+            // Written down before the answers leave the phone.
+            sentAfterCheckinId = status.latestId ?? 0
+            jobId = nil
+            saveDraft()
+            let id = try await service.start(FirstCheckinFlow.submission(answers))
+            jobId = id
+            saveDraft()
+            show(try await service.result(jobId: id, askFirst: false, context: context))
+        } catch is CancellationError {
+            // Left the screen: the review carries on, and the next visit picks it up.
         } catch let failure as LiveFirstCheckinService.Failure {
+            jobId = nil
+            saveDraft()
             self.error = failure.message
         } catch {
-            self.error = "Your check-in couldn't be sent. Please try again."
+            self.error = IntentFailure(error).checkinLine
         }
     }
+}
+
+extension FirstCheckinOutcome {
+    /// The check-in got through but its answer was lost on the way.
+    static let taken = FirstCheckinOutcome(ill: false, message: CheckinFlow.takenMessage)
 }

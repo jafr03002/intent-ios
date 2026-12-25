@@ -8,6 +8,7 @@ import SwiftUI
 /// gate, the muscle reminder, and a draft mirrored to UserDefaults while dirty.
 struct ProgramBuilderView: View {
     @Environment(AppServices.self) private var services
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The program being edited; nil creates the (one) manual program.
     let editProgram: Program?
@@ -52,12 +53,12 @@ struct ProgramBuilderView: View {
             if let error = state.fieldError {
                 Text(error.message)
                     .font(.intent(14, .regular))
-                    .foregroundStyle(Color.intent.destructive)
+                    .foregroundStyle(Color.intent.destructiveText)
             }
             if let saveError {
                 Text(saveError)
                     .font(.intent(14, .regular))
-                    .foregroundStyle(Color.intent.destructive)
+                    .foregroundStyle(Color.intent.destructiveText)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.intent.destructive.opacity(0.1),
@@ -89,7 +90,7 @@ struct ProgramBuilderView: View {
                 .font(.intent(15, .regular))
                 .foregroundStyle(Color.intent.foreground)
                 .padding(.horizontal, 16)
-                .frame(height: 48)
+                .frame(minHeight: 48)
                 .intentSurface(radius: IntentRadius.xl)
         }
     }
@@ -99,14 +100,14 @@ struct ProgramBuilderView: View {
         let tones = DayColors.dayTones(hex)
         let labelInvalid = state.fieldError?.field == .label && state.fieldError?.day == di
         return VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 Text("Day \(di + 1)")
                     .font(.intent(12, .semibold))
                     .foregroundStyle(Color.programHSL(HSLColor(h: tones.hsl.h, s: min(tones.hsl.s, 80), l: max(tones.hsl.l, 70))))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(Capsule().fill(Color.programHex(hex).opacity(0.14)))
-                    .fixedSize()
+                    .hugsText()
                 TextField("", text: Binding(get: { state.days[programSafe: di]?.label ?? "" },
                                             set: { state.setDayLabel(di, String($0.prefix(FieldLimits.maxDayLabel))) }),
                           prompt: Text("Day \(di + 1) name (e.g. Push, Upper A)").foregroundStyle(Color.intent.mutedForeground))
@@ -122,7 +123,7 @@ struct ProgramBuilderView: View {
                         }
                         iconAction("trash", "Delete day", destructive: true) { state.removeDay(di) }
                     }
-                    .fixedSize()
+                    .hugsText()
                 }
             }
 
@@ -136,7 +137,7 @@ struct ProgramBuilderView: View {
                 }
             }
 
-            HStack(spacing: 20) {
+            AdaptiveRow(spacing: 20) {
                 textAction("Add exercise") { state.addExercise(di) }
                 textAction("Add checklist item") { state.addChecklistItem(di) }
             }
@@ -157,7 +158,7 @@ struct ProgramBuilderView: View {
         let nameInvalid = err?.field == .name && err?.day == di && err?.exercise == ei
         let setsInvalid = err?.field == .sets && err?.day == di && err?.exercise == ei
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 8) {
+            AdaptiveRow(alignment: .top, spacing: 8) {
                 numberBadge(ei + 1, tint: Color.intent.mutedForeground, fill: Color.intent.accent)
                     .padding(.top, 10)
                 ProgramExerciseNameField(
@@ -175,7 +176,7 @@ struct ProgramBuilderView: View {
                 .frame(minWidth: 0, maxWidth: .infinity)
                 rowActions(di, ei, count: count).padding(.top, 4)
             }
-            HStack(alignment: .top, spacing: 8) {
+            AdaptiveRow(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     ProgramFieldLabel(text: "Primary muscle worked")
                     musclePicker(exerciseBinding(di, ei, \.muscle), placeholder: "Select…")
@@ -185,7 +186,7 @@ struct ProgramBuilderView: View {
                     ProgramFieldLabel(text: "Sets", centered: true)
                     numberField(exerciseBinding(di, ei, \.sets), placeholder: "Sets", invalid: setsInvalid)
                 }
-                .frame(width: 64)
+                .frame(width: typeSize.isAccessibilitySize ? nil : 64)
                 VStack(spacing: 4) {
                     ProgramFieldLabel(text: "Reps", centered: true)
                     TextField("", text: exerciseBinding(di, ei, \.reps, limit: FieldLimits.maxReps),
@@ -195,7 +196,7 @@ struct ProgramBuilderView: View {
                         .foregroundStyle(Color.intent.foreground)
                         .programFieldBox()
                 }
-                .frame(width: 72)
+                .frame(width: typeSize.isAccessibilitySize ? nil : 72)
             }
             VStack(alignment: .leading, spacing: 4) {
                 ProgramFieldLabel(text: "Secondary muscle worked (optional)")
@@ -210,7 +211,7 @@ struct ProgramBuilderView: View {
                     Text("Unilateral (one side at a time)")
                         .font(.intent(12, .regular))
                 }
-                .foregroundStyle(Color.intent.mutedForeground.opacity(ex.isUnilateral ? 1 : 0.8))
+                .foregroundStyle(Color.intent.mutedForeground)
             }
             .buttonStyle(.plain)
         }
@@ -226,7 +227,7 @@ struct ProgramBuilderView: View {
         let accent = Color.programChart(ChecklistItems.accent)
         let measured = ex.targetType == .count || ex.targetType == .distance
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 numberBadge(ei + 1, tint: accent, fill: accent.opacity(0.15))
                 Image(systemName: "checklist")
                     .font(.system(size: 11, weight: .semibold))
@@ -275,7 +276,7 @@ struct ProgramBuilderView: View {
                             .foregroundStyle(Color.intent.foreground)
                             .programFieldBox()
                     }
-                    .frame(width: 64)
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 64)
                 }
                 if ex.targetType == .distance {
                     VStack(spacing: 4) {
@@ -286,13 +287,13 @@ struct ProgramBuilderView: View {
                             }
                         } label: { menuLabel(ex.targetUnit, centered: true) }
                     }
-                    .frame(width: 60)
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 60)
                 }
                 VStack(spacing: 4) {
                     ProgramFieldLabel(text: "Rounds", centered: true)
                     numberField(exerciseBinding(di, ei, \.sets), placeholder: "1", invalid: setsInvalid)
                 }
-                .frame(width: measured ? 60 : 96)
+                .frame(width: typeSize.isAccessibilitySize ? nil : measured ? 60 : 96)
             }
             VStack(alignment: .leading, spacing: 4) {
                 ProgramFieldLabel(text: "Category (optional)")
@@ -343,6 +344,7 @@ struct ProgramBuilderView: View {
         Text("\(n)")
             .font(.intent(11, .medium))
             .foregroundStyle(tint)
+            .gridTextSize()
             .frame(width: 20, height: 20)
             .background(Circle().fill(fill))
     }
@@ -353,7 +355,7 @@ struct ProgramBuilderView: View {
             iconAction("arrow.down", "Move down", disabled: ei == count - 1, small: true) { state.moveExercise(di, ei, by: 1) }
             iconAction("trash", "Remove", destructive: true, small: true) { state.removeExercise(di, ei) }
         }
-        .fixedSize()
+        .hugsText()
     }
 
     private func iconAction(_ systemImage: String, _ label: String, disabled: Bool = false, destructive: Bool = false,
@@ -363,7 +365,7 @@ struct ProgramBuilderView: View {
                 .font(.system(size: small ? 13 : 15, weight: .light))
                 .foregroundStyle(Color.intent.mutedForeground)
                 .frame(width: small ? 28 : 34, height: small ? 30 : 36)
-                .contentShape(Rectangle())
+                .touchTarget(visible: 44, vertical: small ? 30 : 36)
         }
         .buttonStyle(.plain)
         .disabled(disabled)
@@ -376,6 +378,7 @@ struct ProgramBuilderView: View {
             Label(title, systemImage: "plus")
                 .font(.intent(12.5, .regular))
                 .foregroundStyle(Color.intent.mutedForeground)
+                .touchTarget(visible: 44, vertical: 18)
         }
         .buttonStyle(.plain)
     }
@@ -385,7 +388,7 @@ struct ProgramBuilderView: View {
             Text(text)
                 .font(.intent(14, .regular))
                 .foregroundStyle(muted ? Color.intent.mutedForeground : Color.intent.foreground)
-                .lineLimit(1)
+                .oneLine()
             if !centered { Spacer(minLength: 4) }
             Image(systemName: "chevron.up.chevron.down")
                 .font(.system(size: 10))
@@ -423,7 +426,7 @@ struct ProgramBuilderView: View {
                 .font(.intent(14, .regular))
                 .foregroundStyle(Color.intent.mutedForeground)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
+                .frame(minHeight: 48)
                 .overlay(
                     RoundedRectangle(cornerRadius: IntentRadius.xl, style: .continuous)
                         .strokeBorder(Color.intent.border, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
@@ -434,11 +437,11 @@ struct ProgramBuilderView: View {
     }
 
     private var saveRow: some View {
-        HStack(spacing: 8) {
+        AdaptiveRow(spacing: 8) {
             if onCancel != nil {
                 Button("Cancel", action: handleCancel)
                     .buttonStyle(.intentOutline)
-                    .frame(width: 120)
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 120)
                     .accessibilityIdentifier("button-cancel-builder")
             }
             Button(action: handleSave) {
@@ -459,10 +462,10 @@ struct ProgramBuilderView: View {
                 .font(.intent(14, .regular))
                 .foregroundStyle(Color.intent.foreground)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 Button("Go back") { showMuscleConfirm = false }
                     .buttonStyle(.intentOutline)
-                    .frame(width: 120)
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 120)
                 Button {
                     Task { await performSave() }
                 } label: {

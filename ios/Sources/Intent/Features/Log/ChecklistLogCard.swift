@@ -58,31 +58,34 @@ struct ChecklistItemLogCard: View {
                     } else if ex.completedRounds > 0 {
                         Text("\(ex.completedRounds)/\(ex.targetRounds)")
                             .font(.intent(11, .medium).monospacedDigit())
+                            .gridTextSize()
                             .foregroundStyle(Color.intent.mutedForeground)
                     }
                 }
                 .frame(width: 36, height: 36)
-                .contentShape(Circle())
+                .touchTarget(visible: 36)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(LogScreenRules.checklistTickLabel(ex))
             .accessibilityAddTraits(allDone ? .isSelected : [])
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ex.name)
-                    .intentText(.rowTitle)
-                    .strikethrough(allDone)
-                    .foregroundStyle(allDone ? Color.intent.mutedForeground : Color.intent.foreground)
-                    .lineLimit(1)
-                subtitle
-                    .font(.intent(12.5))
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            AdaptiveRow(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ex.name)
+                        .intentText(.rowTitle)
+                        .strikethrough(allDone)
+                        .foregroundStyle(allDone ? Color.intent.mutedForeground : Color.intent.foreground)
+                        .oneLine()
+                    subtitle
+                        .font(.intent(12.5))
+                        .oneLine()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-            if !timed, let target {
-                Text(target).intentText(.rowValue).foregroundStyle(Color.intent.mutedForeground)
-                    .lineLimit(1).fixedSize()
+                if !timed, let target {
+                    Text(target).intentText(.rowValue).foregroundStyle(Color.intent.mutedForeground)
+                        .oneLine().hugsText()
+                }
             }
         }
         .padding(.vertical, 14)
@@ -123,6 +126,7 @@ struct TimedChecklistCard: View {
     let onReset: () -> Void
 
     @State private var dragFraction: Double?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var axis: Axis?
     @State private var cardWidth: CGFloat = 1
 
@@ -130,16 +134,19 @@ struct TimedChecklistCard: View {
     private var committing: Bool { (dragFraction ?? 0) >= LogScreenRules.swipeCommitFraction }
 
     var body: some View {
-        GeometryReader { geo in
-            let fraction = dragFraction ?? LogScreenRules.timedFillFraction(remaining: remaining, total: total)
-            Rectangle()
-                .fill(Color.intent.secondary)
-                .frame(width: geo.size.width * fraction)
-                .animation(dragFraction == nil ? .linear(duration: 0.24) : nil, value: fraction)
-        }
-        .allowsHitTesting(false)
-        .overlay(alignment: .topLeading) { content }
-        .frame(height: 92)
+        content
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+            .background(alignment: .topLeading) {
+                GeometryReader { geo in
+                    let fraction = dragFraction ?? LogScreenRules.timedFillFraction(remaining: remaining, total: total)
+                    Rectangle()
+                        .fill(Color.intent.secondary)
+                        .frame(width: geo.size.width * fraction)
+                        .animation(dragFraction == nil ? .linear(duration: 0.24) : nil, value: fraction)
+                }
+                .allowsHitTesting(false)
+            }
         .background(Color.intent.card)
         .clipShape(RoundedRectangle(cornerRadius: IntentRadius.groupedList, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: IntentRadius.groupedList, style: .continuous))
@@ -151,46 +158,53 @@ struct TimedChecklistCard: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                Button(action: { isRunning ? onPause() : onStart() }) {
-                    Image(systemName: isRunning ? "pause.fill" : "play.fill")
-                        .font(.system(size: 15, weight: .regular))
-                        .offset(x: isRunning ? 0 : 1)
-                        .foregroundStyle(.black)
-                        .frame(width: 40, height: 40)
-                        .background(Circle().fill(Color.white))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isRunning ? "Pause \(name)" : "Start \(name)")
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name).intentText(.rowTitle).foregroundStyle(Color.intent.foreground).lineLimit(1)
-                    (Text(label).font(.intent(12.5, .medium)).foregroundStyle(accent)
-                     + Text(" · \(ChecklistItems.formatDuration(Double(total)))\(roundLabel.map { " · \($0)" } ?? "")")
-                        .font(.intent(12.5)).foregroundStyle(Color.intent.mutedForeground))
-                        .lineLimit(1)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                if isRunning || isPaused {
-                    Button(action: onReset) {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 13, weight: .light))
-                            .foregroundStyle(Color.intent.mutedForeground)
-                            .frame(width: 32, height: 32)
-                            .background(Circle().fill(Color.intent.secondary))
+            AdaptiveRow(spacing: 12) {
+                HStack(spacing: 12) {
+                    Button(action: { isRunning ? onPause() : onStart() }) {
+                        Image(systemName: isRunning ? "pause.fill" : "play.fill")
+                            .font(.system(size: 15, weight: .regular))
+                            .offset(x: isRunning ? 0 : 1)
+                            .foregroundStyle(.black)
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(Color.white))
+                            .touchTarget(visible: 40)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Reset \(name)")
+                    .accessibilityLabel(isRunning ? "Pause \(name)" : "Start \(name)")
+                    .accessibilityValue("\(ChecklistItems.formatDuration(Double(remaining))) left")
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name).intentText(.rowTitle).foregroundStyle(Color.intent.foreground).oneLine()
+                        (Text(label).font(.intent(12.5, .medium)).foregroundStyle(accent)
+                         + Text(" · \(ChecklistItems.formatDuration(Double(total)))\(roundLabel.map { " · \($0)" } ?? "")")
+                            .font(.intent(12.5)).foregroundStyle(Color.intent.mutedForeground))
+                            .oneLine()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Text(ChecklistItems.formatDuration(Double(remaining)))
-                    .font(.intent(26, .light).monospacedDigit())
-                    .tracking(-0.52)
-                    .foregroundStyle(Color.intent.foreground)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .accessibilityHidden(true)
+                HStack(spacing: 12) {
+                    if isRunning || isPaused {
+                        Button(action: onReset) {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 13, weight: .light))
+                                .foregroundStyle(Color.intent.mutedForeground)
+                                .frame(width: 32, height: 32)
+                                .background(Circle().fill(Color.intent.secondary))
+                                .touchTarget(visible: 32)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Reset \(name)")
+                    }
+
+                    Text(ChecklistItems.formatDuration(Double(remaining)))
+                        .font(.intent(26, .light).monospacedDigit())
+                        .tracking(-0.52)
+                        .foregroundStyle(Color.intent.foreground)
+                        .oneLine()
+                        .hugsText()
+                        .accessibilityHidden(true)
+                }
             }
             .padding(.leading, 16)
             .padding(.trailing, 20)
@@ -211,8 +225,8 @@ struct TimedChecklistCard: View {
             .font(.intent(10.5))
             .tracking(1.05)
             .textCase(.uppercase)
-            .foregroundStyle(Color.intent.mutedForeground.opacity(0.7))
-            .padding(.leading, 68)
+            .foregroundStyle(Color.intent.mutedForeground)
+            .padding(.leading, typeSize.isAccessibilitySize ? 16 : 68)
             .padding(.top, 6)
         }
     }

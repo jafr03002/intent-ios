@@ -99,13 +99,13 @@ public enum SetEditing {
 
     /// The POST /workouts body for a finished session, exactly as log.tsx builds it.
     ///
-    /// NOTE (ported faithfully from the web): `date` is the **UTC** calendar date of
-    /// `now` (`new Date().toISOString().split("T")[0]`), not the user's local date,
-    /// so a session finished shortly after local midnight east of UTC (or in the
-    /// evening west of it) is filed under a different day than the user sees.
+    /// `date` is the user's own calendar day (in `timeZone`), and the day the session
+    /// STARTED: one begun at 23:20 and finished at 00:30 belongs to the evening the user
+    /// trained. (It used to be the UTC date of the finish, which filed that session, and
+    /// any evening one in the US, under the wrong day.)
     public static func buildWorkoutLogInput(logs: [DraftExercise], activeDay: ProgramDay?, programWeekNumber: Int?,
                                             startedAt: Double?, now: Double, isCalibration: Bool,
-                                            note: String?) -> WorkoutLogInput {
+                                            note: String?, timeZone: TimeZone = .current) -> WorkoutLogInput {
         let exercises: [LoggedExercise] = logs.filter { !JS.trim($0.name).isEmpty }.map { ex in
             let notes: String? = ex.notes.isEmpty ? nil : ex.notes
             if ex.kind == .checklist {
@@ -127,7 +127,7 @@ public enum SetEditing {
         }
         let started = startedAt.flatMap { $0 == 0 ? nil : $0 }
         return WorkoutLogInput(
-            date: String(JSDate.isoString(now).prefix(10)),
+            date: ProgramScheduleReader.dateString(started ?? now, timeZone),
             dayNumber: activeDay?.dayNumber ?? 1,
             weekNumber: programWeekNumber ?? 1,
             dayLabel: activeDay?.label,

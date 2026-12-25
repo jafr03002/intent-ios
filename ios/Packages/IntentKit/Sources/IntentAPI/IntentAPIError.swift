@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import OpenAPIRuntime
 
 /// What went wrong with an API call, in terms a screen can act on.
@@ -35,6 +38,9 @@ public enum IntentAPIError: Error, Sendable, Equatable {
     public static func from(_ error: any Error) -> IntentAPIError {
         if let error = error as? IntentAPIError { return error }
         if let error = error as? ClientError {
+            // Each middleware wraps the error of the one inside it.
+            if let inner = error.underlyingError as? ClientError { return from(inner) }
+            if let known = error.underlyingError as? IntentAPIError { return known }
             if let status = error.response?.status.code {
                 return status == 401 ? .unauthorized : .http(statusCode: status, message: nil)
             }
@@ -51,6 +57,31 @@ public enum IntentAPIError: Error, Sendable, Equatable {
             return nil
         }
         return status
+    }
+
+    /// The URLSession error behind a failed call, however deep it's wrapped (the client's
+    /// error, or a token that couldn't be renewed). Nil when it was something else.
+    public static func urlErrorCode(_ error: any Error) -> URLError.Code? {
+        if let error = error as? ClientError { return urlErrorCode(error.underlyingError) }
+        if let error = error as? IntentTokenUnavailable { return urlErrorCode(error.underlying) }
+        if let error = error as? URLError { return error.code }
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain { return URLError.Code(rawValue: ns.code) }
+        return (ns.userInfo[NSUnderlyingErrorKey] as? NSError).flatMap {
+            $0.domain == NSURLErrorDomain ? URLError.Code(rawValue: $0.code) : nil
+        }
+    }
+
+    /// The request can't have reached the server, so repeating it can't do anything twice.
+    /// False means "don't know": a timeout or a dropped connection may have landed.
+    public static func neverSent(_ error: any Error) -> Bool {
+        if let error = error as? ClientError { return neverSent(error.underlyingError) }
+        if error is IntentTokenUnavailable { return true }
+        switch urlErrorCode(error) {
+        case .notConnectedToInternet, .cannotFindHost, .dnsLookupFailed, .cannotConnectToHost,
+             .dataNotAllowed, .internationalRoamingOff: return true
+        default: return false
+        }
     }
 
     private struct ErrorBody: Decodable { let error: String }

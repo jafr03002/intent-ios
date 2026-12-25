@@ -41,6 +41,7 @@ struct LiveStartDiscOverlay: View {
                 Color.clear.frame(maxWidth: .infinity)
                 Color.clear.frame(maxWidth: .infinity)
             }
+            .dynamicTypeSize(...DynamicTypeSize.xLarge) // as the bar under it
             .padding(.horizontal, 4)
             .frame(maxWidth: 448)
             .frame(height: IntentMetrics.tabBarHeight + IntentMetrics.startDiscRise)

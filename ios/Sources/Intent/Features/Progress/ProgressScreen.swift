@@ -20,6 +20,7 @@ enum ProgressDebug {
 /// number, muted delta, minimal axis-less chart.
 struct ProgressScreen: View {
     @Environment(AppServices.self) private var services
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var data = ProgressData()
     @State private var selectedExercise = ""
     @State private var volumeView: VolumeView = .latest
@@ -35,11 +36,16 @@ struct ProgressScreen: View {
         ScrollViewReader { proxy in
             IntentPage {
                 header
-                strengthSection.id("strength")
-                bodyweightSection.id("bodyweight")
-                volumeSection.id("volume")
-                recordsSection.id("records")
+                if let failure = data.loadFailure {
+                    LoadFailureView(failure: failure) { await data.load(services.api) }
+                } else {
+                    strengthSection.id("strength")
+                    bodyweightSection.id("bodyweight")
+                    volumeSection.id("volume")
+                    recordsSection.id("records")
+                }
             }
+            .reloadsWhenBackOnline { await data.load(services.api) }
             .task {
                 await data.load(services.api)
                 await applyDebug(proxy)
@@ -56,7 +62,7 @@ struct ProgressScreen: View {
     private var header: some View {
         let recent = ProgressMath.recentPrCount(data.records, now: Date())
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Progress").intentText(.screenTitle)
+            Text("Progress").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
             ProgressFlowRow {
                 Text("Strength, volume, bodyweight and records")
                     .font(.intent(13.5))
@@ -80,9 +86,22 @@ struct ProgressScreen: View {
                     cardMessage("Select an exercise to see strength progress")
                 } else if data.strengthLoading && data.strength.isEmpty {
                     ProgressChartSkeleton()
+                } else if let failure = data.strengthFailure {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(failure.short)
+                            .font(.intent(14))
+                            .foregroundStyle(Color.intent.mutedForeground)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("Try again") {
+                            Task { await data.loadStrength(selectedExercise, client: services.api) }
+                        }
+                        .font(.intent(14, .medium))
+                        .foregroundStyle(Color.intent.foreground)
+                        .frame(minHeight: 44)
+                    }
                 } else if let first, let last {
                     capsLabel("Max weight")
-                    HStack(alignment: .lastTextBaseline, spacing: 12) {
+                    AdaptiveRow(alignment: .lastTextBaseline, spacing: 12) {
                         bigNumber(ProgressMath.fmt(last.maxWeight), unit: data.weightUnit)
                         Spacer(minLength: 0)
                         if data.strength.count > 1 {
@@ -112,7 +131,7 @@ struct ProgressScreen: View {
                 Text(selectedExercise.isEmpty ? "Select exercise..." : selectedExercise)
                     .font(.intent(14))
                     .foregroundStyle(Color.intent.foreground)
-                    .lineLimit(1)
+                    .oneLine()
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.down")
@@ -121,7 +140,8 @@ struct ProgressScreen: View {
             }
             .padding(.leading, 20)
             .padding(.trailing, 16)
-            .frame(height: 48)
+            .padding(.vertical, 6)
+            .frame(minHeight: 48)
             .background(Capsule().fill(Color.intent.secondary))
             .contentShape(Capsule())
         }
@@ -140,7 +160,7 @@ struct ProgressScreen: View {
                 ProgressChartSkeleton()
             } else if let first, let last {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .top, spacing: 12) {
+                    AdaptiveRow(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 6) {
                             capsLabel("Current")
                             bigNumber(ProgressMath.fmt(last.weight), unit: data.weightUnit)
@@ -150,13 +170,13 @@ struct ProgressScreen: View {
                         }
                         Spacer(minLength: 0)
                         if let goal = data.goalWeight {
-                            VStack(alignment: .trailing, spacing: 6) {
+                            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 6) {
                                 Text("Goal").intentText(.caps).foregroundStyle(Color.intent.sessionsCyan)
                                 bigNumber(ProgressMath.fmt(goal), unit: data.weightUnit, muted: true)
                                 Text(ProgressMath.goalLine(current: last.weight, goalWeight: goal, unit: data.weightUnit))
                                     .font(.intent(12.5))
                                     .foregroundStyle(Color.intent.mutedForeground)
-                                    .lineLimit(1)
+                                    .oneLine()
                             }
                         }
                     }
@@ -196,7 +216,7 @@ struct ProgressScreen: View {
                     .scrollIndicators(.hidden)
                     .padding(.bottom, 20)
 
-                    HStack(alignment: .lastTextBaseline, spacing: 12) {
+                    AdaptiveRow(alignment: .lastTextBaseline, spacing: 12) {
                         VStack(alignment: .leading, spacing: 6) {
                             capsLabel("Total sets")
                             bigNumber("\(latestTotal)", unit: "sets")
@@ -210,7 +230,7 @@ struct ProgressScreen: View {
                              + Text(" vs week \(prior.week)"))
                                 .font(.intent(12.5))
                                 .foregroundStyle(Color.intent.mutedForeground)
-                                .lineLimit(1)
+                                .oneLine()
                         }
                     }
                     .padding(.bottom, 20)
@@ -240,6 +260,7 @@ struct ProgressScreen: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
                 .background(Capsule().fill(on ? Color.white : Color.intent.secondary))
+                .touchTarget(visible: 44, vertical: 37)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -249,29 +270,33 @@ struct ProgressScreen: View {
         HStack(spacing: 12) {
             Text(m.label)
                 .font(.intent(13))
-                .lineLimit(1)
-                .frame(width: 88, alignment: .leading)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.intent.secondary)
-                    Capsule()
-                        .fill(lead ? Color.intent.foreground : Color.intent.mutedForeground.opacity(0.5))
-                        .frame(width: topSets > 0 ? geo.size.width * CGFloat(m.sets) / CGFloat(topSets) : 0)
+                .oneLine()
+                .frame(minWidth: 88, maxWidth: typeSize.isAccessibilitySize ? .infinity : 88, alignment: .leading)
+            // The bar gives its room to the name at the accessibility sizes; the number says the same.
+            if !typeSize.isAccessibilitySize {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.intent.secondary)
+                        Capsule()
+                            .fill(lead ? Color.intent.foreground : Color.intent.mutedForeground.opacity(0.5))
+                            .frame(width: topSets > 0 ? geo.size.width * CGFloat(m.sets) / CGFloat(topSets) : 0)
+                    }
                 }
+                .frame(height: 6)
             }
-            .frame(height: 6)
             Text("\(m.sets)")
                 .font(.intent(13))
                 .monospacedDigit()
-                .frame(width: 24, alignment: .trailing)
+                .frame(minWidth: 24, alignment: .trailing)
             Text(hasPrior ? ProgressMath.signed(Double(m.change)) : "")
                 .font(.intent(11.5))
                 .monospacedDigit()
                 .foregroundStyle(m.change > 0 ? Color.intent.sessionsCyan : Color.intent.mutedForeground)
-                .lineLimit(1)
-                .frame(width: 28, alignment: .trailing)
+                .oneLine()
+                .frame(minWidth: 28, alignment: .trailing)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(m.label), \(m.sets) sets" + (hasPrior && m.change != 0 ? ", \(ProgressMath.signed(Double(m.change))) from last week" : ""))
     }
 
     // MARK: Records
@@ -306,10 +331,10 @@ struct ProgressScreen: View {
                 .foregroundStyle(recent ? Color.intent.sessionsCyan : Color.intent.mutedForeground)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(recent ? Color.intent.sessionsCyan.opacity(0.1) : Color.intent.secondary))
-            HStack(spacing: 12) {
+            AdaptiveRow(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
-                        Text(pr.exercise).intentText(.rowTitle).lineLimit(1)
+                    AdaptiveRow(spacing: 8) {
+                        Text(pr.exercise).intentText(.rowTitle).oneLine()
                         if recent {
                             Text("New")
                                 .font(.intent(10, .medium))
@@ -319,21 +344,21 @@ struct ProgressScreen: View {
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 2)
                                 .background(Capsule().fill(Color.intent.sessionsCyan.opacity(0.1)))
-                                .fixedSize()
+                                .hugsText()
                         }
                     }
                     Text(ProgressMath.shortDateWithYear(pr.date))
                         .intentText(.caption)
                         .foregroundStyle(Color.intent.mutedForeground)
-                        .lineLimit(1)
+                        .oneLine()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 (Text("\(JSNumber.string(pr.maxWeight)) \(data.weightUnit)").foregroundColor(Color.intent.foreground)
                  + Text(pr.reps.map { $0 != 0 ? " × \($0)" : "" } ?? ""))
                     .font(.intent(15))
                     .foregroundStyle(Color.intent.mutedForeground)
-                    .lineLimit(1)
-                    .fixedSize()
+                    .oneLine()
+                    .hugsText()
             }
             .padding(.vertical, 14)
             .padding(.trailing, 20)
@@ -356,11 +381,11 @@ struct ProgressScreen: View {
     }
 
     private func sectionTitle(_ title: String, meta: String?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title).intentText(.sectionTitle)
+        AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).intentText(.sectionTitle).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if let meta {
-                Text(meta).font(.intent(12.5)).foregroundStyle(Color.intent.mutedForeground).lineLimit(1)
+                Text(meta).font(.intent(12.5)).foregroundStyle(Color.intent.mutedForeground).oneLine()
             }
         }
         .padding(.bottom, 12)
@@ -387,8 +412,8 @@ struct ProgressScreen: View {
                 .foregroundStyle(muted ? Color.intent.mutedForeground : Color.intent.foreground)
             Text(unit).font(.intent(14)).foregroundStyle(Color.intent.mutedForeground)
         }
-        .lineLimit(1)
-        .fixedSize()
+        .oneLine()
+        .hugsText()
     }
 
     private func sinceText(_ delta: String, since date: String) -> some View {
@@ -396,7 +421,7 @@ struct ProgressScreen: View {
          + Text(" since \(ProgressMath.shortDate(date))"))
             .font(.intent(12.5))
             .foregroundStyle(Color.intent.mutedForeground)
-            .lineLimit(1)
+            .oneLine()
     }
 
     private func dateRange(_ from: String, _ to: String) -> some View {

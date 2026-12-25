@@ -60,7 +60,9 @@ private struct LogContent: View {
 
     var body: some View {
         Group {
-            if model.program != nil && model.isLocked {
+            if let failure = model.loadFailure {
+                page { LoadFailureView(failure: failure) { await model.load() } }
+            } else if model.program != nil && model.isLocked {
                 LogLoadingView()
                     .alert("You can't log workouts yet", isPresented: .constant(true)) {
                         Button("Cancel", role: .cancel) { leave(to: .home) }
@@ -94,6 +96,7 @@ private struct LogContent: View {
                 logger
             }
         }
+        .reloadsWhenBackOnline { if model.loadFailure != nil { await model.load() } }
         .task(id: model.hasRunningTimer) {
             // The session clock (1 s) and, only while a countdown runs, 250 ms.
             let step: Duration = model.hasRunningTimer ? .milliseconds(250) : .seconds(1)
@@ -211,6 +214,7 @@ private struct LogContent: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(model.activeDay?.label ?? "Workout")
                         .intentText(.screenTitle)
+                        .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(Color.intent.foreground)
                     HStack(spacing: 8) {
                         if model.isCalibration {
@@ -303,7 +307,7 @@ private struct LogContent: View {
             }
             .intentText(.button)
             .frame(maxWidth: .infinity)
-            .frame(height: IntentMetrics.controlHeight)
+            .pillLabel(minHeight: IntentMetrics.controlHeight)
             .foregroundStyle(Color.intent.primaryForeground)
             .background(Capsule().fill(Color.intent.primary.opacity(model.saving ? 0.6 : 1)))
         }
@@ -325,17 +329,18 @@ private struct LogContent: View {
                         Text("New personal record").font(.intent(10.5)).tracking(1.26).textCase(.uppercase)
                             .foregroundStyle(Color.intent.mutedForeground)
                         Text("\(flash.exercise) - \(LogScreenRules.formatNumber(flash.weight)) \(model.weightUnit)")
-                            .font(.intent(13.5, .medium)).foregroundStyle(Color.intent.foreground).lineLimit(1)
+                            .font(.intent(13.5, .medium)).foregroundStyle(Color.intent.foreground).oneLine()
                     }
                 }
                 .padding(.leading, 10).padding(.trailing, 20).padding(.vertical, 10)
                 .background(Capsule().fill(Color.intent.secondary.opacity(0.95)))
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.slideFade(.top))
             }
         }
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .animation(.easeOut(duration: 0.2), value: model.prFlashes)
+        .announces(model.prFlashes.last.map { "New personal record. \($0.exercise), \(LogScreenRules.formatNumber($0.weight)) \(model.weightUnit)" })
         .allowsHitTesting(false)
     }
 }

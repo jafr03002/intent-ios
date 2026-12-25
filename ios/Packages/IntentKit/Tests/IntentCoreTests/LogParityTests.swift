@@ -36,7 +36,10 @@ struct WorkoutSessionParityTests {
             let clock = Clock(0)
             let store = InMemoryKeyValueStore()
             var announcements = 0
-            let sessions = WorkoutSessionStore(store: store, now: { clock.now }, onActiveSessionChange: { announcements += 1 })
+            // The web drops every draft after 24 h; the app keeps one with logged sets for
+            // a week (`loggedWorkIsKeptForAWeek`), so the web's limit is passed in here.
+            let sessions = WorkoutSessionStore(store: store, now: { clock.now }, loggedDraftMaxAgeMs: WorkoutSession.draftMaxAgeMs,
+                                               onActiveSessionChange: { announcements += 1 })
             for step in scenario["steps"].array {
                 clock.now = step["now"].double!
                 let args = step["args"].array

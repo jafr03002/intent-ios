@@ -210,7 +210,7 @@ struct LegalFlowView: View {
             }
         } catch {
             appLog.error("acceptLegal failed: \(String(describing: error), privacy: .public)")
-            self.error = "Couldn't save your answers. \(IntentAPIError.from(error).localizedDescription)"
+            self.error = "Couldn't save your answers. \(IntentFailure(error).short)"
         }
     }
 }
@@ -270,6 +270,7 @@ private struct LegalYesNo: View {
                 .foregroundStyle(picked ? Color.black : Color.intent.mutedForeground)
                 .padding(.horizontal, 12).padding(.vertical, 7)
                 .background(Capsule().fill(picked ? (amber ? Color.intent.chart3 : Color.intent.foreground) : .clear))
+                .touchTarget(visible: 44, vertical: 28)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(picked ? [.isSelected] : [])

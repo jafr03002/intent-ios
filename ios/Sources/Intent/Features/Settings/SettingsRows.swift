@@ -42,21 +42,22 @@ struct SettingsFieldRow<Field: View>: View {
     let label: String
     var error: String?
     @ViewBuilder let field: Field
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
-            HStack(spacing: 12) {
+            AdaptiveRow(spacing: 12) {
                 Text(label)
                     .font(.intent(15))
-                    .frame(width: 80, alignment: .leading)
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 80, alignment: .leading)
                 field
             }
             .frame(minHeight: 52)
-            .padding(.vertical, 2)
+            .padding(.vertical, typeSize.isAccessibilitySize ? 10 : 2)
             if let error {
                 Text(error)
                     .font(.intent(12.5))
-                    .foregroundStyle(Color.intent.destructive)
+                    .foregroundStyle(Color.intent.destructiveText)
                     .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, -4)
@@ -84,8 +85,8 @@ struct SettingsActionRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.intent(15))
-                        .foregroundStyle(isDestructive ? Color.intent.destructive : Color.intent.foreground)
-                        .lineLimit(1)
+                        .foregroundStyle(isDestructive ? Color.intent.destructiveText : Color.intent.foreground)
+                        .oneLine()
                     if let subtitle {
                         Text(subtitle)
                             .font(.intent(12.5))
@@ -98,7 +99,7 @@ struct SettingsActionRow: View {
                     Text(trailing)
                         .font(.intent(15))
                         .foregroundStyle(Color.intent.mutedForeground)
-                        .fixedSize()
+                        .hugsText()
                 }
                 Group {
                     if isPending {
@@ -147,7 +148,7 @@ struct SettingsConfirmSheet<Confirm: View>: View {
                 .foregroundStyle(Color.intent.mutedForeground)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
-            HStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 Button("Cancel", action: onCancel)
                     .buttonStyle(SettingsSheetButtonStyle(kind: .outline))
                 confirm
@@ -166,16 +167,19 @@ struct SettingsConfirmSheet<Confirm: View>: View {
 struct SettingsSheetButtonStyle: ButtonStyle {
     enum Kind { case outline, primary, destructive }
     let kind: Kind
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.intent(13, .semibold))
-            .lineLimit(1)
+            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             .minimumScaleFactor(0.8)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 10)
+            .padding(.vertical, 4)
             .frame(maxWidth: .infinity)
-            .frame(height: 40)
+            .frame(minHeight: 40)
             .foregroundStyle(foreground)
             .background(Capsule().fill(fill.opacity(configuration.isPressed ? 0.9 : 1)))
             .overlay {
@@ -183,7 +187,7 @@ struct SettingsSheetButtonStyle: ButtonStyle {
                     Capsule().strokeBorder(Color.intent.foreground.opacity(0.9), lineWidth: IntentMetrics.hairline)
                 }
             }
-            .contentShape(Capsule())
+            .touchTarget(visible: 44, vertical: 40)
             .opacity(isEnabled ? 1 : 0.6)
     }
 
@@ -218,7 +222,7 @@ struct SettingsUnitToggle: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(unit == u ? Color.white : Color.clear))
-                        .contentShape(Capsule())
+                        .touchTarget(visible: 44, vertical: 24)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(unit == u ? .isSelected : [])
@@ -226,7 +230,7 @@ struct SettingsUnitToggle: View {
         }
         .padding(2)
         .background(Capsule().fill(Color.intent.secondary))
-        .fixedSize()
+        .hugsText()
         .accessibilityLabel("Weight unit")
     }
 }
