@@ -7,8 +7,8 @@ import Sentry
 /// What leaves the phone: which line of our code crashed or hung, the app version, the
 /// iPhone model and the iOS version, and for one launch in ten how long the launch took.
 /// What never does: anything the user typed or saw, who they are, screenshots, taps,
-/// screens visited, or network requests. There is no id in a report, not even a random
-/// one, so two crashes on the same phone can't be told apart.
+/// screens visited, or network requests. A report carries no id for the user or the phone,
+/// so nobody can tell which crashes came from the same person.
 ///
 /// Every setting that could collect more is written out below even where it's off by
 /// default, and the SDK version is pinned (project.yml), so an update can't turn one on.
@@ -71,11 +71,8 @@ enum ErrorReporting {
         options.sendDefaultPii = false
         options.enableAutoSessionTracking = false
 
+        // Launch timings pass through here too. From version 10 they get a hook of their own.
         options.beforeSend = { scrubbed($0) }
-        options.beforeSendTransaction = { transaction, _ in
-            _ = scrubbed(transaction)
-            return transaction
-        }
     }
 
     /// The last stop before a report is sent: clears every field that could describe a
