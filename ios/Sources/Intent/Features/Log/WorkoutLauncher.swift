@@ -309,7 +309,7 @@ struct LogToastStack: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(toast.title)
                             .font(.intent(14, .medium))
-                            .foregroundStyle(toast.isError ? Color.intent.destructive : Color.intent.foreground)
+                            .foregroundStyle(toast.isError ? Color.intent.destructiveText : Color.intent.foreground)
                         description(toast)
                             .intentText(.caption)
                             .foregroundStyle(Color.intent.mutedForeground)

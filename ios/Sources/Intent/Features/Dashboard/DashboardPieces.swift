@@ -48,7 +48,7 @@ struct DashboardTitle: View {
             .intentText(.screenTitle)
             .accessibilityAddTraits(.isHeader)
             .foregroundStyle(Color.intent.foreground)
-            .lineLimit(1)
+            .oneLine()
             .truncationMode(.tail)
     }
 }
@@ -70,12 +70,12 @@ struct DashboardPhasePill: View {
             Text(PhaseColors.label(phase))
         }
         .intentText(.badge)
-        .lineLimit(1)
+        .oneLine()
         .foregroundStyle(Color.intent.foreground)
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
         .background(Capsule().fill(Color.intent.secondary))
-        .fixedSize()
+        .hugsText()
     }
 }
 
@@ -99,7 +99,7 @@ struct DashboardHeroActionLabel: View {
                 Text(subtitle)
                     .intentText(.caption)
                     .foregroundStyle(Color.intent.mutedForeground)
-                    .lineLimit(1)
+                    .oneLine()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: systemImage)
@@ -129,28 +129,30 @@ struct DashboardRestDayRow: View {
     let onTrainAnyway: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            GenieView(size: 36, mood: .sleep)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(line)
-                    .font(.intent(15))
-                    .foregroundStyle(Color.intent.foreground)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let nextLabel {
-                    Text("\(nextLabel) is next.")
-                        .intentText(.caption)
-                        .foregroundStyle(Color.intent.mutedForeground)
-                        .lineLimit(1)
+        AdaptiveRow(spacing: 12) {
+            HStack(spacing: 12) {
+                GenieView(size: 36, mood: .sleep)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(line)
+                        .font(.intent(15))
+                        .foregroundStyle(Color.intent.foreground)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let nextLabel {
+                        Text("\(nextLabel) is next.")
+                            .intentText(.caption)
+                            .foregroundStyle(Color.intent.mutedForeground)
+                            .oneLine()
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onTrainAnyway) {
                 Text("Train anyway")
             }
             .buttonStyle(DashboardSmallPillStyle(primary: false))
             .accessibilityHint(anywayLabel.map { "Opens your program at \($0)" } ?? "Opens your program")
-            .fixedSize()
+            .hugsText()
         }
         .padding(.vertical, 14)
         .padding(.leading, 16)
@@ -206,7 +208,7 @@ struct DashboardSmallPillStyle: ButtonStyle {
             .font(.intent(12, .semibold))
             .tracking(0.72)
             .textCase(.uppercase)
-            .lineLimit(1)
+            .oneLine()
             .padding(.horizontal, 16)
             .frame(minHeight: 36)
             .foregroundStyle(primary ? Color.intent.primaryForeground : Color.intent.foreground)

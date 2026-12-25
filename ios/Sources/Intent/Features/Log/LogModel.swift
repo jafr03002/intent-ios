@@ -253,7 +253,7 @@ final class LogModel {
             // to a failed request would be far worse than an extra tap on Finish.
             appLog.error("createWorkout failed: \(reason, privacy: .public)")
             showFinishSheet = false
-            toast(LogToast(title: "Couldn't save your workout", description: "Your session is still here. Please try again.",
+            toast(LogToast(title: "Couldn't save your workout", description: "\(WorkoutUpload.refusal(reason)) It's still open here, with everything you logged.",
                            isError: true))
             return
         }

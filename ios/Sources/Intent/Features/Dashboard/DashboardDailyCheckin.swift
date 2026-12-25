@@ -14,6 +14,7 @@ struct DashboardDailyCheckin: View {
     let client: IntentAPIClient
     /// Shows the confirmation pill at the top of the screen.
     var onSaved: (String) -> Void = { _ in }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Set once Apple Health supplies steps. Nothing writes it yet: the HealthKit
     /// import is a separate piece of work.
@@ -81,12 +82,12 @@ struct DashboardDailyCheckin: View {
 
     private func row(_ label: String, field: Field, text: Binding<String>, placeholder: String,
                      decimal: Bool, unit: String?, error: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
             Text(label)
                 .font(.intent(16))
                 .foregroundStyle(Color.intent.foreground)
                 .accessibilityHidden(true)
-            Spacer(minLength: 12)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 12) }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 TextField("", text: text, prompt: Text(placeholder).foregroundColor(Color.intent.mutedForeground.opacity(0.5)))
                     .keyboardType(decimal ? .decimalPad : .numberPad)
@@ -100,12 +101,12 @@ struct DashboardDailyCheckin: View {
                     // Digits only, capped; a Swedish decimal pad's "82,5" becomes 82.5.
                     .inputRule(text, InputRule.number(field == .weight ? FieldLimits.weight(unit: weightUnit) : FieldLimits.steps))
                 if let unit {
-                    Text(unit).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground).fixedSize()
+                    Text(unit).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground).hugsText()
                         .accessibilityHidden(true)
                 }
             }
             .padding(.bottom, 6)
-            .frame(width: 120)
+            .frame(width: typeSize.isAccessibilitySize ? nil : 120)
             .overlay(alignment: .bottom) {
                 Rectangle()
                     .fill(error ? Color.intent.destructive
@@ -121,7 +122,7 @@ struct DashboardDailyCheckin: View {
     private func message(_ text: String) -> some View {
         Text(text)
             .font(.intent(12, .medium))
-            .foregroundStyle(Color.intent.destructive)
+            .foregroundStyle(Color.intent.destructiveText)
             .padding(.top, 6)
     }
 

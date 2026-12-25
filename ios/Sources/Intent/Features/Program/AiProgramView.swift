@@ -155,7 +155,7 @@ struct AiProgramView: View {
             ) {
                 Button("Set up AI coaching") { openOnboarding = true }
                     .buttonStyle(.intentPrimary)
-                    .fixedSize()
+                    .hugsText()
             }
         } else if isAiModeActive {
             ProgramCenteredMessage(
@@ -165,11 +165,11 @@ struct AiProgramView: View {
                 VStack(spacing: 16) {
                     Button("Build my program") { handleGenerate() }
                         .buttonStyle(.intentPrimary)
-                        .fixedSize()
+                        .hugsText()
                     if let error = poller?.error {
                         Text(error)
                             .font(.intent(14, .regular))
-                            .foregroundStyle(Color.intent.destructive)
+                            .foregroundStyle(Color.intent.destructiveText)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -182,7 +182,7 @@ struct AiProgramView: View {
             ) {
                 Button("Open Settings") { openSettings = true }
                     .buttonStyle(.intentOutline)
-                    .fixedSize()
+                    .hugsText()
             }
         }
     }

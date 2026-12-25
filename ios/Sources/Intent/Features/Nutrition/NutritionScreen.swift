@@ -39,6 +39,7 @@ enum NutritionDebug: Equatable {
 /// dictated meal gets a short AI title; confirmations are a one-line pill with Undo.
 struct NutritionScreen: View {
     @Environment(AppServices.self) private var services
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model = NutritionModel()
     @State private var speech = NutritionSpeech()
     @State private var note = ""
@@ -154,16 +155,19 @@ struct NutritionScreen: View {
                             .foregroundStyle(Color.intent.mutedForeground)
                             .rotationEffect(.degrees(model.bandOpen ? 180 : 0))
                     }
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(NutritionFormat.grouped(eaten))
-                            .font(.intent(40, .light))
-                            .tracking(-1.2)
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                        if let target {
-                            Text("/ \(NutritionFormat.grouped(target))")
-                                .font(.intent(14))
-                                .foregroundStyle(Color.intent.mutedForeground)
+                    AdaptiveRow(alignment: .firstTextBaseline, spacing: 6) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(NutritionFormat.grouped(eaten))
+                                .font(.intent(40, .light))
+                                .tracking(-1.2)
+                                .monospacedDigit()
+                                .contentTransition(.numericText())
+                                .gridTextSize()
+                            if let target {
+                                Text("/ \(NutritionFormat.grouped(target))")
+                                    .font(.intent(14))
+                                    .foregroundStyle(Color.intent.mutedForeground)
+                            }
                         }
                         Spacer(minLength: 8)
                         if let target {
@@ -171,7 +175,7 @@ struct NutritionScreen: View {
                             Text(left >= 0 ? "\(NutritionFormat.grouped(left)) left" : "\(NutritionFormat.grouped(-left)) over")
                                 .font(.intent(13))
                                 .foregroundStyle(Color.intent.mutedForeground)
-                                .lineLimit(1)
+                                .oneLine()
                         }
                     }
                     .padding(.top, 6)
@@ -196,13 +200,15 @@ struct NutritionScreen: View {
             }
             if let litres = model.waterLitres {
                 IntentDivider()
-                HStack(spacing: 8) {
-                    Image(systemName: "drop")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color.intent.mutedForeground)
-                    Text("Water")
-                        .intentText(.caps)
-                        .foregroundStyle(Color.intent.mutedForeground)
+                AdaptiveRow(spacing: 8) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "drop")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Color.intent.mutedForeground)
+                        Text("Water")
+                            .intentText(.caps)
+                            .foregroundStyle(Color.intent.mutedForeground)
+                    }
                     Spacer()
                     Text("≈ \(litres.formatted(.number.precision(.fractionLength(1)))) L a day")
                         .font(.intent(13))
@@ -299,11 +305,13 @@ struct NutritionScreen: View {
                 } label: {
                     HStack(spacing: 12) {
                         NutritionMealIcon(icon: meal.icon, picked: picked)
-                        Text(option.name)
-                            .font(.intent(15))
-                            .lineLimit(1)
-                        if model.isYesterdayPick(meal: index, option: option) {
-                            NutritionTag(text: "Yesterday", picked: picked)
+                        AdaptiveRow(spacing: 12) {
+                            Text(option.name)
+                                .font(.intent(15))
+                                .oneLine()
+                            if model.isYesterdayPick(meal: index, option: option) {
+                                NutritionTag(text: "Yesterday", picked: picked)
+                            }
                         }
                         Spacer(minLength: 0)
                     }
@@ -334,6 +342,7 @@ struct NutritionScreen: View {
             }
             .padding(.leading, 14)
             .padding(.trailing, 8)
+            .padding(.vertical, 8)
             .frame(minHeight: 66)
 
             if open {
@@ -342,18 +351,20 @@ struct NutritionScreen: View {
                 // live in the total, so the open card stays short enough to keep the other
                 // options on screen.
                 let estimated = !adjustments.isEmpty
-                HStack(spacing: 12) {
+                let line = typeSize.isAccessibilitySize ? AnyLayout(ProgressFlowRow(spacing: 14, lineSpacing: 2))
+                    : AnyLayout(HStackLayout(spacing: 12))
+                line {
                     Text("\(estimated ? "~" : "")\(NutritionFormat.grouped(total.kcal)) kcal").foregroundStyle(ink)
                     Text("P \(NutritionFormat.grouped(total.protein))")
                     Text("C \(NutritionFormat.grouped(total.carbs))")
                     Text("F \(NutritionFormat.grouped(total.fat))")
-                    Spacer(minLength: 0)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .font(.intent(12.5))
                 .foregroundStyle(muted)
                 .monospacedDigit()
-                .lineLimit(1)
-                .padding(.leading, 66)
+                .oneLine()
+                .padding(.leading, typeSize.isAccessibilitySize ? 18 : 66)
                 .padding(.trailing, 18)
                 .padding(.bottom, 12)
                 .transition(.opacity)
@@ -362,13 +373,15 @@ struct NutritionScreen: View {
                 Rectangle().fill(rule).frame(height: IntentMetrics.hairline)
                 VStack(spacing: 8) {
                     ForEach(foods) { food in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Text(food.name).lineLimit(1)
-                            Spacer(minLength: 8)
-                            Text("\(NutritionFormat.grouped(food.grams)) \(food.unit)")
-                                .foregroundStyle(muted)
-                            Text(NutritionFormat.grouped(food.macros.kcal))
-                                .frame(minWidth: 40, alignment: .trailing)
+                        AdaptiveRow(alignment: .firstTextBaseline, spacing: 10) {
+                            Text(food.name).oneLine()
+                            Spacer(minLength: typeSize.isAccessibilitySize ? 0 : 8)
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                Text("\(NutritionFormat.grouped(food.grams)) \(food.unit)")
+                                    .foregroundStyle(muted)
+                                Text(NutritionFormat.grouped(food.macros.kcal))
+                                    .frame(minWidth: 40, alignment: .trailing)
+                            }
                         }
                         .font(.intent(14))
                         .monospacedDigit()
@@ -383,9 +396,9 @@ struct NutritionScreen: View {
 
             ForEach(adjustments, id: \.id) { change in
                 Rectangle().fill(rule).frame(height: IntentMetrics.hairline)
-                HStack {
+                AdaptiveRow(spacing: 8) {
                     Text(change.label).foregroundStyle(ink)
-                    Spacer()
+                    Spacer(minLength: 0)
                     Text("\(change.kcal >= 0 ? "+" : "−")~\(NutritionFormat.grouped(abs(change.kcal))) kcal")
                         .foregroundStyle(muted)
                         .monospacedDigit()
@@ -406,13 +419,15 @@ struct NutritionScreen: View {
         let total = entry.kcal + adjustments.map(\.kcal).reduce(0, +)
         return VStack(alignment: .leading, spacing: 8) {
             VStack(spacing: 0) {
-                HStack(spacing: 12) {
-                    Image(systemName: "text.bubble")
-                        .font(.system(size: 16, weight: .light))
-                        .foregroundStyle(Color.intent.foreground)
-                        .frame(width: 40, height: 40)
-                        .background(Circle().fill(Color.black))
-                    Text(entry.label).font(.intent(15)).lineLimit(1)
+                AdaptiveRow(spacing: 12) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "text.bubble")
+                            .font(.system(size: 16, weight: .light))
+                            .foregroundStyle(Color.intent.foreground)
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(Color.black))
+                        Text(entry.label).font(.intent(15)).oneLine()
+                    }
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 3) {
                         Text("~\(NutritionFormat.grouped(total))").font(.intent(23, .light)).monospacedDigit()
@@ -421,12 +436,13 @@ struct NutritionScreen: View {
                 }
                 .padding(.leading, 14)
                 .padding(.trailing, 18)
+                .padding(.vertical, 8)
                 .frame(minHeight: 66)
                 ForEach(adjustments, id: \.id) { change in
                     Rectangle().fill(Color(white: 0.86)).frame(height: IntentMetrics.hairline)
-                    HStack {
+                    AdaptiveRow(spacing: 8) {
                         Text(change.label)
-                        Spacer()
+                        Spacer(minLength: 0)
                         Text("\(change.kcal >= 0 ? "+" : "−")~\(NutritionFormat.grouped(abs(change.kcal))) kcal")
                             .foregroundStyle(Color(white: 0.36))
                     }
@@ -532,7 +548,7 @@ struct NutritionScreen: View {
             // Inside the one-line pill a counter at rest would squeeze the placeholder,
             // so it shows while typing (focused or text in the box), not while listening.
             if (noteFocused || hasText) && !recording {
-                IntentCharacterCount(note, max: FieldLimits.maxDictation).fixedSize()
+                IntentCharacterCount(note, max: FieldLimits.maxDictation).hugsText()
             }
             Button {
                 if speech.isRecording {
@@ -999,12 +1015,13 @@ private struct NutritionMacroRow: View {
     var muted = Color.intent.mutedForeground
     var rule = Color.intent.border
     var estimated = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 0) {
+        AdaptiveRow(spacing: 0) {
             ForEach(Array(cells.enumerated()), id: \.offset) { i, cell in
                 HStack(spacing: 0) {
-                    if i > 0 { Rectangle().fill(rule).frame(width: IntentMetrics.hairline) }
+                    if i > 0, !typeSize.isAccessibilitySize { Rectangle().fill(rule).frame(width: IntentMetrics.hairline) }
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(alignment: .firstTextBaseline, spacing: 0) {
                             Text("\(estimated ? "~" : "")\(NutritionFormat.grouped(cell.1))")
@@ -1108,7 +1125,7 @@ private struct NutritionTag: View {
             .padding(.vertical, 2)
             .background(Capsule().fill(picked ? Color(white: 0.89) : Color.intent.secondary))
             .foregroundStyle(picked ? Color(white: 0.36) : Color.intent.mutedForeground)
-            .fixedSize()
+            .hugsText()
     }
 }
 
@@ -1117,11 +1134,12 @@ private struct NutritionTag: View {
 private struct NutritionToast: View {
     let toast: NutritionModel.Toast
     let onUndo: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     static func isLong(_ text: String) -> Bool { text.count > 40 }
 
     var body: some View {
-        let long = Self.isLong(toast.text)
+        let long = Self.isLong(toast.text) || typeSize.isAccessibilitySize
         let shape = long ? AnyShape(RoundedRectangle(cornerRadius: 20, style: .continuous)) : AnyShape(Capsule())
         return HStack(spacing: 10) {
             Image(systemName: toast.opId == nil && !toast.confirmation ? "exclamationmark" : "checkmark")
@@ -1131,7 +1149,7 @@ private struct NutritionToast: View {
                 .background(Circle().fill(Color.intent.foreground))
             Text(toast.text)
                 .font(.intent(14))
-                .lineLimit(long ? 5 : 1)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : long ? 5 : 1)
                 .truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: long)
                 .padding(.vertical, long ? 6 : 0)
@@ -1178,13 +1196,14 @@ private struct NutritionCalendarSheet: View {
                     .foregroundStyle(day.date == today ? Color.black : Color.intent.foreground)
                 }
             }
+            .gridTextSize()
             Text("Coming soon: pick a day to see what you logged.")
                 .font(.intent(13))
                 .foregroundStyle(Color.intent.mutedForeground)
             Spacer(minLength: 0)
         }
         .padding(24)
-        .presentationDetents([.height(250)])
+        .sheetHeight(250)
         .presentationBackground(Color.intent.card)
     }
 

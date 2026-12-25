@@ -1,5 +1,8 @@
 #if canImport(SwiftUI) // Apple-only module; compiles empty on Linux so `swift test` works in WSL
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 // Port of `appColors` in artifacts/traintent/src/theme/tokens.ts, kept 1:1: same
 // names (kebab-case on the web, camelCase here) and the same HSL triples, so a
@@ -91,10 +94,23 @@ public enum IntentColorToken: String, CaseIterable, Sendable {
         }
     }
 
+    /// What the greys become with Increase Contrast on (Settings > Accessibility): text well
+    /// past 7:1 on every surface, and card edges and fields that stand out. iOS only.
+    public var increasedContrastHSL: String? {
+        switch self {
+        case .mutedForeground: "240 2% 78%"
+        case .border, .cardBorder, .popoverBorder, .sidebarBorder: "240 3% 45%"
+        case .input: "240 3% 52%"
+        default: nil
+        }
+    }
+
     /// The token as sRGB components (0...1), converted the same way as `hex()` on the web.
-    public var rgb: (red: Double, green: Double, blue: Double) {
+    public var rgb: (red: Double, green: Double, blue: Double) { Self.rgb(hsl) }
+
+    private static func rgb(_ hsl: String) -> (red: Double, green: Double, blue: Double) {
         let parts = hsl.split(separator: " ").map { Double($0.replacingOccurrences(of: "%", with: "")) ?? 0 }
-        return Self.hslToRGB(h: parts[0], s: parts[1] / 100, l: parts[2] / 100)
+        return hslToRGB(h: parts[0], s: parts[1] / 100, l: parts[2] / 100)
     }
 
     /// `#rrggbb`, matching `hex(token)` in tokens.ts.
@@ -108,8 +124,17 @@ public enum IntentColorToken: String, CaseIterable, Sendable {
     }
 
     public var color: Color {
-        let (r, g, b) = rgb
-        return Color(.sRGB, red: r, green: g, blue: b, opacity: 1)
+        let normal = rgb
+        #if canImport(UIKit)
+        if let high = increasedContrastHSL.map(Self.rgb) {
+            // A dynamic colour, so every screen follows the setting without asking for it.
+            return Color(uiColor: UIColor { traits in
+                let c = traits.accessibilityContrast == .high ? high : normal
+                return UIColor(red: c.red, green: c.green, blue: c.blue, alpha: 1)
+            })
+        }
+        #endif
+        return Color(.sRGB, red: normal.red, green: normal.green, blue: normal.blue, opacity: 1)
     }
 
     static func hslToRGB(h: Double, s: Double, l: Double) -> (red: Double, green: Double, blue: Double) {
@@ -149,7 +174,11 @@ public struct IntentPalette: Sendable {
     public let mutedForeground = IntentColorToken.mutedForeground.color
     public let accent = IntentColorToken.accent.color
     public let accentForeground = IntentColorToken.accentForeground.color
+    /// Red buttons, outlines and fills. For red words use `destructiveText`.
     public let destructive = IntentColorToken.destructive.color
+    /// Red words: a lighter red (#e25050) that reads at 4.5:1 or better on black and cards.
+    /// iOS only; the button red stays, since white on this one would drop to 3.7:1.
+    public let destructiveText = Color(.sRGB, red: 0xe2 / 255, green: 0x50 / 255, blue: 0x50 / 255, opacity: 1)
     public let destructiveForeground = IntentColorToken.destructiveForeground.color
     public let input = IntentColorToken.input.color
     public let ring = IntentColorToken.ring.color

@@ -79,6 +79,7 @@ struct CheckinScreen: View {
 
 private struct CheckinContent: View {
     @Bindable var model: CheckinModel
+    @Environment(\.dynamicTypeSize) private var typeSize
     let close: () -> Void
     let seeProgram: () -> Void
 
@@ -125,7 +126,7 @@ private struct CheckinContent: View {
                         if let error = model.sendError {
                             Text(error)
                                 .font(.intent(13, .medium))
-                                .foregroundStyle(Color.intent.destructive)
+                                .foregroundStyle(Color.intent.destructiveText)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.leading, 4)
                                 .padding(.top, 24)
@@ -144,7 +145,7 @@ private struct CheckinContent: View {
     }
 
     private var dock: some View {
-        HStack(spacing: 12) {
+        AdaptiveRow(spacing: 12) {
             if model.safeStep > 0 {
                 Button { go(to: model.safeStep - 1) } label: {
                     HStack(spacing: 6) {
@@ -153,7 +154,7 @@ private struct CheckinContent: View {
                     }
                 }
                 .buttonStyle(.intentOutline)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
             }
             if model.isLastStep {
                 Button { Task { await model.submit() } } label: {
@@ -419,15 +420,17 @@ private struct CheckinSessionsSummary: View {
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(logged ? Color.intent.sessionsCyan : Color.intent.mutedForeground)
                     .frame(width: 16)
-                Text(label)
-                    .font(.intent(15))
-                    .foregroundStyle(logged ? Color.intent.foreground : Color.intent.mutedForeground)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(trailing)
-                    .font(.intent(13))
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .fixedSize()
+                AdaptiveRow(spacing: 12) {
+                    Text(label)
+                        .font(.intent(15))
+                        .foregroundStyle(logged ? Color.intent.foreground : Color.intent.mutedForeground)
+                        .oneLine()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(trailing)
+                        .font(.intent(13))
+                        .foregroundStyle(Color.intent.mutedForeground)
+                        .hugsText()
+                }
             }
             .padding(.vertical, 15)
             .padding(.trailing, 20)

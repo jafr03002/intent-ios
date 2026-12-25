@@ -8,6 +8,7 @@ import SwiftUI
 /// The review's dock reads "Build my program" with a quiet "Not now" under it.
 struct OnboardingFormView: View {
     @Bindable var model: OnboardingModel
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// True while the injuries note is still being typed: Continue waits a beat after
     /// the last keystroke so the severity cards that appear under it get seen before
@@ -189,7 +190,7 @@ struct OnboardingFormView: View {
                                 Text("Goal weight:").foregroundStyle(Color.black.opacity(0.6))
                                 Text(model.form.goalWeight.isEmpty ? "Not set" : "\(model.form.goalWeight) \(model.form.weightUnit)")
                                     .font(.intent(13, .medium))
-                                    .foregroundStyle(goalWeightError != nil ? Color.intent.destructive : Color.black)
+                                    .foregroundStyle(goalWeightError != nil ? Color.intent.destructiveText : Color.black)
                                 Text("Edit").underline().foregroundStyle(Color.black)
                                     .touchTarget(visible: 28, vertical: 18)
                                     .onTapGesture { model.editGoalWeight() }
@@ -203,7 +204,7 @@ struct OnboardingFormView: View {
                 }
             }
             if let goalWeightError {
-                Text(goalWeightError).font(.intent(13, .medium)).foregroundStyle(Color.intent.destructive)
+                Text(goalWeightError).font(.intent(13, .medium)).foregroundStyle(Color.intent.destructiveText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
             }
@@ -394,11 +395,11 @@ struct OnboardingFormView: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: 12) {
+                        AdaptiveRow(spacing: 12) {
                             Text("Minutes each day:").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
                             OnboardingPillField(placeholder: "e.g. 25", text: $model.form.cardioMinutes, label: "Cardio minutes",
                                                 invalid: f.cardioMinutesError != nil, keyboard: .numberPad, suffix: "min", rule: .number(FieldLimits.cardioMinutes))
-                                .frame(width: 128)
+                                .frame(width: typeSize.isAccessibilitySize ? nil : 128)
                                 .disabled(!hasCardio)
                         }
                         if let e = f.cardioMinutesError { OnboardingErrorText(text: e) }
@@ -419,11 +420,11 @@ struct OnboardingFormView: View {
             VStack(spacing: 0) {
                 let rows = model.form.reviewRows
                 ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
-                    HStack(alignment: .top, spacing: 16) {
-                        Text(row.label).foregroundStyle(Color.intent.mutedForeground).fixedSize()
+                    AdaptiveRow(alignment: .top, spacing: 16) {
+                        Text(row.label).foregroundStyle(Color.intent.mutedForeground).hugsText()
                         Text(row.value).foregroundStyle(Color.intent.foreground)
-                            .multilineTextAlignment(.trailing)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                            .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .trailing)
                     }
                     .font(.intent(14))
                     .padding(.vertical, 14)
@@ -437,7 +438,7 @@ struct OnboardingFormView: View {
 
             if let error = model.finishError {
                 Text(error)
-                    .font(.intent(12.5)).foregroundStyle(Color.intent.destructive)
+                    .font(.intent(12.5)).foregroundStyle(Color.intent.destructiveText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 14)
                     .background(RoundedRectangle(cornerRadius: IntentRadius.notice, style: .continuous)
@@ -454,6 +455,7 @@ struct OnboardingFormView: View {
 /// The "What weight do you want to reach?" bottom sheet.
 struct OnboardingGoalWeightSheet: View {
     @Bindable var model: OnboardingModel
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -464,7 +466,7 @@ struct OnboardingGoalWeightSheet: View {
                 .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
-            HStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 OnboardingPillField(placeholder: "Target \(model.form.weightUnit)",
                                     text: Binding(get: { model.goalWeightDraft },
                                                   set: { model.goalWeightDraft = $0; model.goalWeightSaveError = nil }),
@@ -475,21 +477,31 @@ struct OnboardingGoalWeightSheet: View {
             }
             .padding(.top, 20)
             if let error = model.goalWeightSaveError {
-                Text(error).font(.intent(13, .medium)).foregroundStyle(Color.intent.destructive)
+                Text(error).font(.intent(13, .medium)).foregroundStyle(Color.intent.destructiveText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
             }
-            GeometryReader { geo in
-                HStack(spacing: 10) {
-                    Button("Skip") { model.skipGoalWeight() }
-                        .buttonStyle(.intentOutline)
-                        .frame(width: (geo.size.width - 10) / 2.4)
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 10) {
                     Button("Save target") { model.saveGoalWeight() }
                         .buttonStyle(.intentPrimary)
+                    Button("Skip") { model.skipGoalWeight() }
+                        .buttonStyle(.intentOutline)
                 }
+                .padding(.top, 24)
+            } else {
+                GeometryReader { geo in
+                    HStack(spacing: 10) {
+                        Button("Skip") { model.skipGoalWeight() }
+                            .buttonStyle(.intentOutline)
+                            .frame(width: (geo.size.width - 10) / 2.4)
+                        Button("Save target") { model.saveGoalWeight() }
+                            .buttonStyle(.intentPrimary)
+                    }
+                }
+                .frame(height: IntentMetrics.controlHeight)
+                .padding(.top, 24)
             }
-            .frame(height: IntentMetrics.controlHeight)
-            .padding(.top, 24)
         }
         .foregroundStyle(Color.intent.foreground)
         .tint(Color.intent.sessionsCyan)
@@ -497,7 +509,7 @@ struct OnboardingGoalWeightSheet: View {
         .padding(.top, 32)
         .padding(.bottom, 16)
         .frame(maxHeight: .infinity, alignment: .top)
-        .presentationDetents([.height(model.goalWeightSaveError == nil ? 300 : 360)])
+        .sheetHeight(model.goalWeightSaveError == nil ? 300 : 360)
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.intent.card)
         .presentationCornerRadius(30)

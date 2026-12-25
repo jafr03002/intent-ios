@@ -144,7 +144,7 @@ struct UploadDebugHost: View {
                 let input = SetEditing.buildWorkoutLogInput(logs: [], activeDay: nil, programWeekNumber: 3, startedAt: now - 3_600_000,
                                                             now: now, isCalibration: false, note: nil)
                 if var item = outbox.add(input, userId: userId), rejected {
-                    item.rejection = "Example"
+                    item.rejection = "Calibration sessions can only be logged during the calibration phase"
                     outbox.update(item, userId: userId)
                 }
             }

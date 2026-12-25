@@ -115,6 +115,24 @@ import Testing
         #expect([0, 1, 2, 3, 4, 5, 9].map(WorkoutUpload.retryDelay) == [15, 15, 30, 60, 120, 300, 300])
     }
 
+    /// A calibration session that only gets signal after the first check-in: the server
+    /// refuses it for good. It stays on the phone, and the user is told why.
+    @Test func aRefusedWorkoutStaysOnThePhone() throws {
+        let disk = InMemoryKeyValueStore()
+        var item = try #require(WorkoutOutbox(store: disk).add(input(startedAt: started), userId: "u", id: "a"))
+        #expect(WorkoutUpload.verdict(status: 400) == .rejected)
+        // The server's words (POST /workouts).
+        item.rejection = "Calibration sessions can only be logged during the calibration phase"
+        WorkoutOutbox(store: disk).update(item, userId: "u")
+        let later = WorkoutOutbox(store: disk).pending(userId: "u")
+        #expect(later == [item])
+        #expect(later.first?.input.exercisesLogged.first?.sets.first?.weight == 80)
+        #expect(WorkoutUpload.statusLine(later) == "1 workout couldn't be saved")
+        #expect(WorkoutUpload.refusal(later.first?.rejection) == "Your first week is already wrapped up, so I can't add this session to it.")
+        #expect(WorkoutUpload.refusal("Invalid date") == "I couldn't save this one.")
+        #expect(WorkoutUpload.refusal(nil) == "I couldn't save this one.")
+    }
+
     @Test func statusLine() {
         let item = PendingWorkout(id: "a", input: input(startedAt: started), finishedAt: finished)
         var refused = item

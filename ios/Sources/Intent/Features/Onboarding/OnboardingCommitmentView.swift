@@ -106,7 +106,7 @@ struct OnboardingCommitmentView: View {
                 onNext: { onConfirm(date(centred)) }
             ) {
                 if let error {
-                    Text(error).font(.intent(13)).foregroundStyle(Color.intent.destructive).padding(.top, 12)
+                    Text(error).font(.intent(13)).foregroundStyle(Color.intent.destructiveText).padding(.top, 12)
                 }
             }
         }
@@ -174,6 +174,7 @@ struct OnboardingCommitmentView: View {
             }
             .padding(.horizontal, 24)
             .frame(height: Self.rowHeight)
+            .gridTextSize()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

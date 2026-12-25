@@ -79,7 +79,7 @@ private struct FirstCheckinContent: View {
                 if model.resuming { ProgressView().tint(Color.intent.mutedForeground) }
                 Text(model.resuming ? "Your AI coach is reviewing your week..." : "Your first check-in isn't open right now.")
                     .font(.intent(14)).multilineTextAlignment(.center)
-                Button("Close", action: close).buttonStyle(.intentOutline).fixedSize()
+                Button("Close", action: close).buttonStyle(.intentOutline).hugsText()
             }
             .foregroundStyle(Color.intent.mutedForeground)
             .padding(IntentSpacing.gutter)
@@ -149,7 +149,7 @@ private struct FirstCheckinContent: View {
             if let error = model.error {
                 Text(error)
                     .font(.intent(13, .medium))
-                    .foregroundStyle(Color.intent.destructive)
+                    .foregroundStyle(Color.intent.destructiveText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 12)
@@ -530,6 +530,7 @@ private struct FirstCheckinDayPicker: View {
             HStack(alignment: .lastTextBaseline) {
                 Text("\(days.count)")
                     .font(.intent(72, .light))
+                    .gridTextSize()
                     .tracking(-2.8)
                     .contentTransition(.numericText())
                     .animation(.easeOut(duration: 0.2), value: days.count)
@@ -554,7 +555,7 @@ private struct FirstCheckinDayPicker: View {
             .padding(.bottom, 14)
             Text(error ?? FirstCheckinFlow.trainingDaysHint)
                 .font(.intent(13))
-                .foregroundStyle(error == nil ? Color.intent.mutedForeground : Color.intent.destructive)
+                .foregroundStyle(error == nil ? Color.intent.mutedForeground : Color.intent.destructiveText)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.opacity)
                 .animation(.easeOut(duration: 0.15), value: error)
@@ -574,6 +575,7 @@ private struct FirstCheckinCutPicker: View {
             HStack(alignment: .lastTextBaseline, spacing: 8) {
                 Text("−\(minutes)")
                     .font(.intent(72, .light))
+                    .gridTextSize()
                     .tracking(-2.8)
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -582,7 +584,7 @@ private struct FirstCheckinCutPicker: View {
                 // The cut is the coach's estimate, not a stopwatch: said once, quietly.
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("min / session").intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
-                    Text("estimated").font(.intent(12)).foregroundStyle(Color.intent.mutedForeground.opacity(0.7))
+                    Text("estimated").font(.intent(12)).foregroundStyle(Color.intent.mutedForeground)
                 }
             }
             .padding(.bottom, 6)

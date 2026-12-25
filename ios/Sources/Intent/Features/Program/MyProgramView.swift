@@ -92,7 +92,7 @@ struct MyProgramView: View {
                 ) {
                     Button("Create your program") { building = true }
                         .buttonStyle(.intentPrimary)
-                        .fixedSize()
+                        .hugsText()
                         .accessibilityIdentifier("button-create-program")
                 }
             }

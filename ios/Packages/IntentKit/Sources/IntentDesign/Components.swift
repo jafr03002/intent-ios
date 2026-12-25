@@ -451,7 +451,7 @@ public struct IntentGroupedRow<Trailing: View>: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .intentText(.rowTitle)
-                        .foregroundStyle(isDestructive ? Color.intent.destructive : Color.intent.foreground)
+                        .foregroundStyle(isDestructive ? Color.intent.destructiveText : Color.intent.foreground)
                         .lineLimit(large ? nil : 1)
                     if let subtitle {
                         Text(subtitle)
@@ -510,7 +510,7 @@ public struct IntentCharacterCount: View {
         Text("\(count)/\(max)")
             .font(.intent(11))
             .monospacedDigit()
-            .foregroundStyle(count >= max ? Color.intent.chart3 : Color.intent.mutedForeground.opacity(0.7))
+            .foregroundStyle(count >= max ? Color.intent.chart3 : Color.intent.mutedForeground)
             .accessibilityLabel("\(count) of \(max) characters")
     }
 }

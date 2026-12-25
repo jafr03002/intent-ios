@@ -206,6 +206,7 @@ struct ShellStatusLine: View {
         }
         .frame(maxWidth: .infinity)
         .animation(.easeOut(duration: 0.2), value: line)
+        .announces(line?.text)
         .confirmationDialog("This workout couldn't be saved", isPresented: $reviewing, titleVisibility: .visible) {
             Button("Try again") { uploads.retryAll() }
             Button("Delete the workout", role: .destructive) {
@@ -213,7 +214,7 @@ struct ShellStatusLine: View {
             }
             Button("Keep it for later", role: .cancel) {}
         } message: {
-            Text("It's still on your phone. You can try again, or delete it.")
+            Text("\(WorkoutUpload.refusal(uploads.pending.compactMap(\.rejection).first)) It's still on your phone, and it stays there until you delete it.")
         }
     }
 

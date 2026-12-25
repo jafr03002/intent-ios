@@ -39,6 +39,7 @@ struct PaywallScreen: View {
 
     @Environment(AppServices.self) private var services
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: PaywallModel?
     @State private var appeared = false
@@ -167,8 +168,8 @@ struct PaywallScreen: View {
         VStack(spacing: 0) {
             HStack {
                 Spacer()
-                Text("Free").intentText(.caps).foregroundStyle(Color.intent.mutedForeground).frame(width: 48)
-                Text("Pro").intentText(.caps).foregroundStyle(Color.intent.sessionsCyan).frame(width: 48)
+                Text("Free").intentText(.caps).foregroundStyle(Color.intent.mutedForeground).gridTextSize().frame(width: 48)
+                Text("Pro").intentText(.caps).foregroundStyle(Color.intent.sessionsCyan).gridTextSize().frame(width: 48)
             }
             .padding(.horizontal, IntentSpacing.rowInset).padding(.top, 10).padding(.bottom, 2)
             ForEach(Array(PaywallCopy.comparison.enumerated()), id: \.offset) { i, row in
@@ -193,7 +194,7 @@ struct PaywallScreen: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(onboarding ? PaywallCopy.unlockTitle : PaywallCopy.upgradeTitle)
                 .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.7)
             if onboarding {
                 Text(PaywallCopy.unlockLine(goal: goalText))
                     .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
@@ -202,7 +203,7 @@ struct PaywallScreen: View {
                 // Settings: a quieter line under the title, a step smaller and dimmer.
                 Text(PaywallCopy.upgradeLine)
                     .font(.intent(12.5))
-                    .foregroundStyle(Color.intent.mutedForeground.opacity(0.75))
+                    .foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -634,12 +635,13 @@ struct PaywallScreen: View {
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .redacted(reason: m.pricesHidden && p.perMonth != nil ? .placeholder : [])
                     }
+                    .gridTextSize()
                     .frame(maxWidth: .infinity, minHeight: 150)
                     .padding(.top, 18)
                     .padding(.horizontal, 10)
                     .overlay(alignment: .top) {
                         let badge = m.pricesHidden ? nil : p.badge
-                        Text(badge ?? " ").intentText(.badge).lineLimit(1).fixedSize()
+                        Text(badge ?? " ").intentText(.badge).lineLimit(1).fixedSize().gridTextSize()
                             .foregroundStyle(on ? Color.black : Color.intent.mutedForeground)
                             .frame(maxWidth: .infinity).frame(height: 28)
                             .background(strip.fill(on && badge != nil ? Color.intent.sessionsCyan : Color.clear))
@@ -741,6 +743,7 @@ struct PaywallScreen: View {
         VStack(spacing: 12) {
             if variant == .carousel { planTiles(m).padding(.bottom, 4) }
             Text(m.termsLine).font(.intent(13.5)).foregroundStyle(Color.intent.foreground)
+                .multilineTextAlignment(.center)
                 .contentTransition(.opacity)
             Button {
                 Task { await m.purchase() }
@@ -754,7 +757,7 @@ struct PaywallScreen: View {
             .disabled(m.isPurchasing || m.isRestoring || m.prices == .loading)
             Group {
                 if let error = m.error {
-                    Text(error).foregroundStyle(Color.intent.destructive)
+                    Text(error).foregroundStyle(Color.intent.destructiveText)
                 } else {
                     HStack(spacing: 6) {
                         Image(systemName: "checkmark").font(.system(size: 10, weight: .semibold))
@@ -771,7 +774,10 @@ struct PaywallScreen: View {
             }
             .font(.intent(12))
             .foregroundStyle(Color.intent.mutedForeground)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1) // three links on one line
         }
+        // Never squeezed by the page above it: the page scrolls.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, IntentSpacing.gutter)
         .padding(.top, 12)
         .padding(.bottom, 6)

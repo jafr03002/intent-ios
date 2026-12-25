@@ -23,6 +23,63 @@ public extension View {
     }
 }
 
+public extension View {
+    /// One line at the usual text sizes; as many as it takes at the accessibility sizes,
+    /// where cutting off "Chest & back" would leave "Che…".
+    func oneLine() -> some View { modifier(OneLine()) }
+
+    /// Keeps its natural width at the usual text sizes (`fixedSize()`), and wraps at the
+    /// accessibility sizes, where natural width would push the page off the screen.
+    func hugsText() -> some View { modifier(HugsText()) }
+
+    /// For numbers in a fixed grid (a month, a week, a set's columns): the cell can't grow,
+    /// so the text stops where it would no longer fit. The details behind it do grow.
+    /// Also for display numbers that are huge at the standard size already.
+    func gridTextSize() -> some View { dynamicTypeSize(...DynamicTypeSize.xxLarge) }
+
+    /// The app's text range: up to 235% of the standard body size (accessibility 3).
+    /// Apple asks for at least 200%; the two sizes above it leave two or three words a line.
+    func intentTextRange() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility3) }
+}
+
+public extension View {
+    /// A bottom sheet of a fixed height. It grows with the text (full height at the
+    /// accessibility sizes) and scrolls, so its buttons are always within reach.
+    func sheetHeight(_ height: CGFloat) -> some View { modifier(SheetHeight(height: height)) }
+
+    /// A pill's label: centred, at least `height` tall, and taller when its text wraps.
+    func pillLabel(minHeight height: CGFloat) -> some View {
+        multilineTextAlignment(.center).padding(.vertical, 6).frame(minHeight: height)
+    }
+}
+
+private struct SheetHeight: ViewModifier {
+    let height: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        // Always a ScrollView: swapping it in on a size change would reset the sheet's fields.
+        ScrollView { content }
+            .scrollBounceBehavior(.basedOnSize)
+            .intentTextRange()
+            .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(typeSize > .large ? height * 1.3 : height)])
+    }
+}
+
+private struct OneLine: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    func body(content: Content) -> some View {
+        content.lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+    }
+}
+
+private struct HugsText: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    func body(content: Content) -> some View {
+        content.fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+    }
+}
+
 public extension AnyTransition {
     /// Slides in from an edge while fading; with Reduce Motion on, only fades.
     @MainActor static func slideFade(_ edge: Edge) -> AnyTransition {

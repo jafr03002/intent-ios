@@ -5,6 +5,10 @@ struct RootView: View {
     let screen: DebugScreen
 
     var body: some View {
+        content.intentTextRange()
+    }
+
+    @ViewBuilder private var content: some View {
         switch screen {
         case .home: AppRootView()
 

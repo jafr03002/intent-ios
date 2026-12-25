@@ -41,7 +41,7 @@ struct OnboardingLabel: View {
 struct OnboardingErrorText: View {
     let text: String
     var body: some View {
-        Text(text).font(.intent(13, .medium)).foregroundStyle(Color.intent.destructive)
+        Text(text).font(.intent(13, .medium)).foregroundStyle(Color.intent.destructiveText)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.leading, 4).padding(.top, 8)
     }
@@ -129,12 +129,12 @@ struct OnboardingChip: View {
         Button(action: action) {
             Text(title)
                 .font(.intent(14, selected || invalid ? .medium : .regular))
-                .lineLimit(1)
+                .oneLine()
                 .padding(.horizontal, 17)
                 .padding(.vertical, 10)
                 .frame(maxWidth: height == nil ? nil : .infinity)
                 .frame(height: height)
-                .foregroundStyle(invalid ? Color.intent.destructive : selected ? Color.black : Color.intent.mutedForeground)
+                .foregroundStyle(invalid ? Color.intent.destructiveText : selected ? Color.black : Color.intent.mutedForeground)
                 .background(Capsule().fill(fill))
                 .contentShape(Capsule())
         }
@@ -165,12 +165,18 @@ struct OnboardingWrap: Layout {
         for row in arrange(width: bounds.width, subviews: subviews) {
             var x = bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = fitted(subviews[index], width: bounds.width)
                 subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }
             y += row.height + spacing
         }
+    }
+
+    /// Its own size, or wrapped to the full width when it's wider than that (large text).
+    private func fitted(_ subview: LayoutSubview, width: CGFloat) -> CGSize {
+        let own = subview.sizeThatFits(.unspecified)
+        return own.width > width ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) : own
     }
 
     private struct Row { var indices: [Int] = []; var width: CGFloat = 0; var height: CGFloat = 0 }
@@ -179,7 +185,7 @@ struct OnboardingWrap: Layout {
         var rows: [Row] = []
         var row = Row()
         for (i, subview) in subviews.enumerated() {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = fitted(subview, width: width)
             if !row.indices.isEmpty && row.width + spacing + size.width > width {
                 rows.append(row)
                 row = Row()
@@ -235,11 +241,11 @@ struct OnboardingPillField: View {
                 .inputRule($text, effectiveRule)
             if let suffix {
                 Text(suffix).font(.intent(14)).foregroundStyle(Color.intent.mutedForeground)
-                    .lineLimit(1).fixedSize()
+                    .oneLine().hugsText()
             }
         }
         .padding(.horizontal, 20)
-        .frame(height: IntentMetrics.controlHeight)
+        .frame(minHeight: IntentMetrics.controlHeight)
         .background(Capsule().fill(fill))
         .overlay(Capsule().strokeBorder(ring, lineWidth: 1))
         .contentShape(Capsule())

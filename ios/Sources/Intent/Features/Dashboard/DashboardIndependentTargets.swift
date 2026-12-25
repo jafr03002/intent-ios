@@ -13,6 +13,7 @@ struct DashboardIndependentTargets: View {
     let profile: IntentSchemas.UserProfile
 
     @State private var editing: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var phase: IndependentPhase = .maintenance
     @State private var goalWeight = ""
     @State private var calories = ""
@@ -55,13 +56,13 @@ struct DashboardIndependentTargets: View {
         let accent = dashboardColor(PhaseColors.hues[savedPhase.shortTermPhase]!)
         let hasAny = profile.dailyCalorieTarget != nil || profile.dailyStepTarget != nil || !(profile.cardioDays ?? []).isEmpty
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
+            AdaptiveRow(spacing: 12) {
                 HStack(spacing: 8) {
                     Circle().fill(accent).frame(width: 8, height: 8)
                     Text(opt.tag).font(.intent(12, .semibold)).tracking(0.6).textCase(.uppercase).foregroundStyle(accent)
-                        .fixedSize()
+                        .hugsText()
                     Text("· \(opt.heading.lowercased())").font(.intent(12)).foregroundStyle(Color.intent.mutedForeground)
-                        .lineLimit(1)
+                        .oneLine()
                 }
                 Spacer(minLength: 0)
                 Button { openEditor() } label: {
@@ -109,7 +110,7 @@ struct DashboardIndependentTargets: View {
                                 }
                                 if let m = profile.cardioMinutes {
                                     Text("· \(m) min each").font(.intent(12, .medium)).foregroundStyle(Color.intent.mutedForeground)
-                                        .fixedSize()
+                                        .hugsText()
                                 }
                             }
                         }
@@ -134,12 +135,12 @@ struct DashboardIndependentTargets: View {
     private func valueText(_ value: String, unit: String) -> some View {
         (Text(value).font(.intent(14, .semibold)).foregroundColor(Color.intent.foreground)
             + Text(" \(unit)").font(.intent(12, .medium)).foregroundColor(Color.intent.mutedForeground))
-            .lineLimit(1)
+            .oneLine()
     }
 
     private func row<V: View>(_ label: String, divider: Bool, @ViewBuilder value: () -> V) -> some View {
-        HStack(spacing: 12) {
-            Text(label).font(.intent(14)).foregroundStyle(Color.intent.mutedForeground).fixedSize()
+        AdaptiveRow(spacing: 12) {
+            Text(label).font(.intent(14)).foregroundStyle(Color.intent.mutedForeground).hugsText()
             Spacer(minLength: 0)
             value()
         }
@@ -214,7 +215,7 @@ struct DashboardIndependentTargets: View {
                     HStack(spacing: 8) {
                         Text("Goal weight").font(.intent(13)).foregroundStyle(Color.intent.foreground)
                         Text("Required").font(.intent(9.5)).tracking(0.95).textCase(.uppercase)
-                            .foregroundStyle(showGoalError ? Color.intent.destructive : Color.intent.mutedForeground)
+                            .foregroundStyle(showGoalError ? Color.intent.destructiveText : Color.intent.mutedForeground)
                     }
                     pillField("Target \(weightUnit)", text: $goalWeight, unit: weightUnit, fill: Color.intent.card, decimal: true)
                     if showGoalError, let goalError {
@@ -269,7 +270,7 @@ struct DashboardIndependentTargets: View {
             .scrollIndicators(.hidden)
             .padding(.top, 8)
             pillField("min", text: $cardioMinutes, unit: "min", error: cardioMinutesError != nil, height: 44)
-                .frame(width: 128)
+                .frame(width: typeSize.isAccessibilitySize ? nil : 128)
                 .padding(.top, 12)
             if let cardioMinutesError {
                 errorText(cardioMinutesError).padding(.top, 8)
@@ -281,8 +282,8 @@ struct DashboardIndependentTargets: View {
                 errorText("Couldn't save your targets. Please try again.").padding(.top, 8)
             }
 
-            HStack(spacing: 8) {
-                Spacer()
+            AdaptiveRow(spacing: 8) {
+                Spacer(minLength: 0)
                 Button("Cancel") { editing = false }
                     .buttonStyle(DashboardSmallPillStyle(primary: false))
                     .disabled(isSaving)
@@ -328,7 +329,7 @@ struct DashboardIndependentTargets: View {
     }
 
     private func errorText(_ text: String) -> some View {
-        Text(text).font(.intent(12, .medium)).foregroundStyle(Color.intent.destructive)
+        Text(text).font(.intent(12, .medium)).foregroundStyle(Color.intent.destructiveText)
     }
 
     private func pillField(_ placeholder: String, text: Binding<String>, unit: String, fill: Color = Color.intent.secondary,
@@ -342,10 +343,10 @@ struct DashboardIndependentTargets: View {
                 // Digits only, capped (6 fits the largest target, 100,000 steps; the
                 // range itself is checked by rangeError); "82,5" becomes 82.5.
                 .inputRule(text, decimal ? .decimal(maxDigits: 4) : .integer(maxDigits: 6))
-            Text(unit).font(.intent(12)).foregroundStyle(Color.intent.mutedForeground).fixedSize()
+            Text(unit).font(.intent(12)).foregroundStyle(Color.intent.mutedForeground).hugsText()
         }
         .padding(.horizontal, 20)
-        .frame(height: height)
+        .frame(minHeight: height)
         .background(Capsule().fill(fill))
         .overlay { if error { Capsule().strokeBorder(Color.intent.destructive, lineWidth: 1) } }
     }

@@ -115,7 +115,7 @@ struct ProgramFieldLabel: View {
             .font(.intent(11, .regular))
             .foregroundStyle(Color.intent.mutedForeground)
             .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
-            .lineLimit(1)
+            .oneLine()
     }
 }
 

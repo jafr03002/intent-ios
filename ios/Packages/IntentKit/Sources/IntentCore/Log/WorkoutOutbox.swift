@@ -143,6 +143,15 @@ public enum WorkoutUpload {
         }
     }
 
+    /// Why the server turned a workout down, in the coach's words. A calibration session is
+    /// only taken during the first week, so one uploaded after the first check-in is refused
+    /// however often it's sent: the user has to hear that, not "try again".
+    public static func refusal(_ reason: String?) -> String {
+        reason?.contains("calibration phase") == true
+            ? "Your first week is already wrapped up, so I can't add this session to it."
+            : "I couldn't save this one."
+    }
+
     /// Seconds until the next automatic try while the app is open.
     public static func retryDelay(attempts: Int) -> Double {
         let delays: [Double] = [15, 30, 60, 120, 300]

@@ -96,11 +96,11 @@ struct ProgramLibraryRow: View {
     let exercise: LibraryExercise
 
     var body: some View {
-        HStack(spacing: 10) {
+        AdaptiveRow(spacing: 10) {
             Text(exercise.name)
                 .font(.intent(14, .regular))
                 .foregroundStyle(Color.intent.foreground)
-                .lineLimit(1)
+                .oneLine()
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 5) {
                 Circle().fill(Color.programHSL(exercise.muscle.color)).frame(width: 6, height: 6)
@@ -108,7 +108,7 @@ struct ProgramLibraryRow: View {
             }
             .font(.intent(12, .regular))
             .foregroundStyle(Color.intent.mutedForeground)
-            .fixedSize()
+            .hugsText()
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)

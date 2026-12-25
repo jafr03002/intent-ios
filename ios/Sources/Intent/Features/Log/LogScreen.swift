@@ -307,7 +307,7 @@ private struct LogContent: View {
             }
             .intentText(.button)
             .frame(maxWidth: .infinity)
-            .frame(height: IntentMetrics.controlHeight)
+            .pillLabel(minHeight: IntentMetrics.controlHeight)
             .foregroundStyle(Color.intent.primaryForeground)
             .background(Capsule().fill(Color.intent.primary.opacity(model.saving ? 0.6 : 1)))
         }
@@ -329,7 +329,7 @@ private struct LogContent: View {
                         Text("New personal record").font(.intent(10.5)).tracking(1.26).textCase(.uppercase)
                             .foregroundStyle(Color.intent.mutedForeground)
                         Text("\(flash.exercise) - \(LogScreenRules.formatNumber(flash.weight)) \(model.weightUnit)")
-                            .font(.intent(13.5, .medium)).foregroundStyle(Color.intent.foreground).lineLimit(1)
+                            .font(.intent(13.5, .medium)).foregroundStyle(Color.intent.foreground).oneLine()
                     }
                 }
                 .padding(.leading, 10).padding(.trailing, 20).padding(.vertical, 10)

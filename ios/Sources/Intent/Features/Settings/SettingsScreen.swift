@@ -321,7 +321,7 @@ struct SettingsScreen: View {
                 .pickerStyle(.menu)
                 .labelsHidden()
                 .tint(Color.intent.mutedForeground)
-                .fixedSize()
+                .hugsText()
             }
         }
     }

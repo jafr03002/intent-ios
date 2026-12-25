@@ -94,7 +94,7 @@ struct CalibrationBriefingScreen: View {
                         Text(point.body).font(.intent(17, .light)).lineSpacing(5)
                             .foregroundStyle(Color.intent.mutedForeground).padding(.top, 16)
                         Text("Tap to continue").intentText(.caps)
-                            .foregroundStyle(Color.intent.mutedForeground.opacity(0.7)).padding(.top, 64)
+                            .foregroundStyle(Color.intent.mutedForeground).padding(.top, 64)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }

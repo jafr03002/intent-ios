@@ -11,7 +11,8 @@
 #
 # Env: SCREENS="home,log"  DEVICE="iPhone 16 Pro" (optional)  SETTLE_SECONDS=4
 #      MOCK=1 (fixture backend, default)  SCENARIO=default (fixture scenario folder)
-#      TEXT_SIZE=accessibility-extra-extra-extra-large (Dynamic Type; optional)
+#      TEXT_SIZE=accessibility-extra-extra-extra-large (Dynamic Type; optional). "+contrast"
+#      after it, or on its own, also turns on Increase Contrast.
 # A screen can name its own scenario: SCREENS="log,program@offline,settings@server-error"
 # (screenshots land as program@offline.png).
 set -uo pipefail
@@ -104,6 +105,11 @@ APP="build/Build/Products/Debug-iphonesimulator/Intent.app"
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 xcrun simctl ui "$UDID" appearance dark || true
+case "$TEXT_SIZE" in *+contrast)
+  xcrun simctl ui "$UDID" increase_contrast enabled || status=1
+  echo "- increase contrast: $(xcrun simctl ui "$UDID" increase_contrast)" >> "$SUMMARY"
+  TEXT_SIZE="${TEXT_SIZE%+contrast}" ;;
+esac
 if [ -n "$TEXT_SIZE" ]; then
   xcrun simctl ui "$UDID" content_size "$TEXT_SIZE" || status=1
   echo "- text size: $(xcrun simctl ui "$UDID" content_size)" >> "$SUMMARY"
