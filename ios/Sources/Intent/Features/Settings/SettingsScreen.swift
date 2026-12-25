@@ -77,6 +77,8 @@ struct SettingsScreen: View {
                     subscriptionSection.id("subscription")
                     privacySection.id("privacy")
                     accountSection.id("account")
+                } else if let failure = data.loadFailure {
+                    LoadFailureView(failure: failure) { await reload() }
                 } else {
                     // Blank fields would invite typing that the load then overwrites.
                     SettingsSkeleton()
@@ -89,6 +91,7 @@ struct SettingsScreen: View {
                 await applyDebug(proxy)
             }
         }
+        .reloadsWhenBackOnline { await reload() }
         .task { await Reminders.shared.refreshPermission() }
         // Back from iOS Settings, where notifications may have been switched on.
         .onChange(of: scenePhase) { _, phase in
@@ -116,12 +119,17 @@ struct SettingsScreen: View {
         }
     }
 
+    private func reload() async {
+        await data.load(services.api)
+        fillFields()
+    }
+
     // MARK: Header
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             // "You", matching the tab it lives under.
-            Text("You").intentText(.screenTitle)
+            Text("You").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
             if let email = services.auth.state.user?.email {
                 Text(email)
                     .font(.intent(15))
@@ -209,9 +217,13 @@ struct SettingsScreen: View {
         } catch {
             appLog.error("settings: profile save failed: \(String(describing: error), privacy: .public)")
             // A profile saved before the ranges existed can still hold an impossible
-            // value, which the server now rejects on the way back in.
+            // value, which the server now rejects on the way back in. Anything else is
+            // the connection's or the server's fault, not what was typed.
+            var refused = false
+            if case .http(400, _) = IntentAPIError.from(error) { refused = true }
             alert = SettingsAlert(title: "Couldn't save your profile",
-                                  message: "Check that your age and weight look right, then try again.")
+                                  message: refused ? "Check that your age and weight look right, then try again."
+                                                   : IntentFailure(error).short)
             return
         }
         saved = true
@@ -311,7 +323,7 @@ struct SettingsScreen: View {
                 .pickerStyle(.menu)
                 .labelsHidden()
                 .tint(Color.intent.mutedForeground)
-                .fixedSize()
+                .hugsText()
             }
         }
     }
@@ -323,8 +335,8 @@ struct SettingsScreen: View {
         do {
             try await data.switchMode(to: target, client: services.api)
         } catch {
-            // Web: an unhandled rejection - the sheet just stays open. Kept.
             appLog.error("settings: mode switch failed: \(String(describing: error), privacy: .public)")
+            alert = SettingsAlert(title: "Couldn't switch mode", message: IntentFailure(error).short)
             return
         }
         showModeConfirm = false
@@ -375,6 +387,9 @@ struct SettingsScreen: View {
             guard !Task.isCancelled else { return }
             do { try await data.upsertColor(label: label, hex: hex, client: client) } catch {
                 appLog.error("settings: colour save failed: \(String(describing: error), privacy: .public)")
+                // Back to the stored colour: the calendar would show that one anyway.
+                if colorMap[label] == hex { colorMap[label] = nil }
+                alert = SettingsAlert(title: "Couldn't save that colour", message: IntentFailure(error).short)
             }
         }
     }
@@ -385,6 +400,11 @@ struct SettingsScreen: View {
         IntentGroupedSection("Subscription") {
             if data.subscriptionLoading {
                 IntentGroupedRow("Loading...")
+            } else if data.subscriptionFailed {
+                SettingsActionRow(title: "Couldn't load your plan", subtitle: "Tap to try again.",
+                                  systemImage: "arrow.clockwise") {
+                    Task { await reload() }
+                }
             } else {
                 IntentGroupedRow("Plan") {
                     HStack(spacing: 12) {
@@ -432,6 +452,7 @@ struct SettingsScreen: View {
             if let url = try await data.portalURL(client: services.api) { openURL(url) }
         } catch {
             appLog.error("settings: portal failed: \(String(describing: error), privacy: .public)")
+            alert = SettingsAlert(title: "Couldn't open billing", message: IntentFailure(error).short)
         }
     }
 
@@ -509,13 +530,13 @@ struct SettingsScreen: View {
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             // The generated type encodes its additionalProperties (one key per section) too.
             let data = try encoder.encode(export)
-            let day = String(export.exportedAt.prefix(10))
+            let day = Calibration.localDateString(Date())
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("intent-export-\(day).json")
             try data.write(to: url, options: .atomic)
             exportFile = SettingsExportFile(url: url)
         } catch {
             appLog.error("settings: export failed: \(String(describing: error), privacy: .public)")
-            alert = SettingsAlert(title: "Couldn't export your data", message: "Please try again.")
+            alert = SettingsAlert(title: "Couldn't export your data", message: IntentFailure(error).short)
         }
     }
 
@@ -530,7 +551,7 @@ struct SettingsScreen: View {
             showWithdrawConfirm = false
             services.needsLegalAcceptance = true
         } catch {
-            alert = SettingsAlert(title: "Couldn't withdraw consent", message: "Please try again.")
+            alert = SettingsAlert(title: "Couldn't withdraw consent", message: IntentFailure(error).short)
         }
     }
 
@@ -538,7 +559,12 @@ struct SettingsScreen: View {
     private var accountSection: some View {
         IntentGroupedSection("Account") {
             SettingsActionRow(title: "Sign out") {
-                Task { try? await services.auth.signOut() }
+                Task {
+                    do { try await services.auth.signOut() } catch {
+                        alert = SettingsAlert(title: "Couldn't sign you out",
+                                              message: "I couldn't reach the sign-in service. Try again in a moment.")
+                    }
+                }
             }
             SettingsActionRow(title: "Delete account", subtitle: "Permanently delete your account and all data.", isDestructive: true) {
                 showDeleteConfirm = true
@@ -567,11 +593,20 @@ struct SettingsScreen: View {
     private func deleteAccount() async {
         isDeleting = true
         defer { isDeleting = false }
+        let userId = services.auth.state.user?.id
         do {
             try await data.deleteAccount(client: services.api)
         } catch {
-            alert = SettingsAlert(title: "Couldn't delete your data", message: "Nothing was deleted. Please try again.")
+            // Never "nothing was deleted": the answer may be what got lost. Asking twice is safe.
+            alert = SettingsAlert(title: "Couldn't confirm that your data was deleted", message: IntentFailure(error).short)
             return
+        }
+        // What this phone kept for them: saved pages, workouts waiting to upload, check-in answers.
+        await services.api.useSavedReads(for: nil)
+        if let userId {
+            LocalFileStore.standard().removeValues(containing: userId)
+            let defaults = UserDefaults.standard
+            for key in defaults.dictionaryRepresentation().keys where key.contains(userId) { defaults.removeObject(forKey: key) }
         }
         // Then the Clerk user itself, as the web's `user.delete()` (Apple requires real
         // in-app account deletion). Signing out covers the case where that fails.
@@ -653,7 +688,7 @@ private struct SettingsSaveButtonStyle: ButtonStyle {
             .textCase(.uppercase)
             .foregroundStyle(Color.intent.primaryForeground)
             .padding(.horizontal, 24)
-            .frame(height: 44)
+            .frame(minHeight: 44)
             .background(Capsule().fill(Color.intent.primary.opacity(configuration.isPressed ? 0.9 : 1)))
             .contentShape(Capsule())
             .opacity(isEnabled ? 1 : 0.6)
@@ -683,8 +718,9 @@ private struct SettingsColorWell: View {
             .labelsHidden()
             // Invisible but still hit-testable, so the disc is the button.
             .opacity(0.02)
-            .frame(width: 28, height: 28)
+            .frame(width: 44, height: 44)
         }
+        .padding(-8)
     }
 }
 

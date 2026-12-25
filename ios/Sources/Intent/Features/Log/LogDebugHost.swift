@@ -57,7 +57,8 @@ struct LogDebugHost: View {
             : services.api
         // A separate store, so seeded sessions never leak into other screens' screenshots.
         let debugDefaults = UserDefaults(suiteName: "com.jakobfreij.Intent.debug-log") ?? .standard
-        let launcher = WorkoutLauncher(api: api, keyValueStore: LogUserDefaultsStore(defaults: debugDefaults))
+        let launcher = WorkoutLauncher(api: api, keyValueStore: LogUserDefaultsStore(defaults: debugDefaults),
+                                       outboxStore: InMemoryKeyValueStore())
         await launcher.attach(services)
         let store = launcher.store!
         guard let userId = launcher.userId, let program = launcher.program else {
@@ -116,5 +117,38 @@ struct LogDebugHost: View {
         }
         launcher.refreshActive()
         self.launcher = launcher
+    }
+}
+
+/// Home while a finished workout is still on the phone: waiting (run it with a scenario
+/// such as `upload-waiting@offline-saved`) or turned down by the server.
+struct UploadDebugHost: View {
+    var rejected = false
+    @Environment(AppServices.self) private var services
+    @State private var launcher: WorkoutLauncher?
+
+    var body: some View {
+        Group {
+            if let launcher {
+                MainTabView(initialTab: .home, launcher: launcher)
+            } else {
+                Color.intent.background.ignoresSafeArea()
+            }
+        }
+        .task {
+            guard launcher == nil else { return }
+            let store = InMemoryKeyValueStore()
+            if let userId = try? await LogAPI.profile(services.api.api)?.userId {
+                let outbox = WorkoutOutbox(store: store)
+                let now = logNowMs()
+                let input = SetEditing.buildWorkoutLogInput(logs: [], activeDay: nil, programWeekNumber: 3, startedAt: now - 3_600_000,
+                                                            now: now, isCalibration: false, note: nil)
+                if var item = outbox.add(input, userId: userId), rejected {
+                    item.rejection = "Calibration sessions can only be logged during the calibration phase"
+                    outbox.update(item, userId: userId)
+                }
+            }
+            launcher = WorkoutLauncher(keyValueStore: InMemoryKeyValueStore(), outboxStore: store)
+        }
     }
 }

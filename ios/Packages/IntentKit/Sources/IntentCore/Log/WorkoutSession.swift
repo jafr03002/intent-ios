@@ -77,6 +77,14 @@ public struct WorkoutDraft: Codable, Sendable, Equatable {
     public init(logs: [DraftExercise], savedAt: Double, startedAt: Double? = nil) {
         self.logs = logs; self.savedAt = savedAt; self.startedAt = startedAt
     }
+
+    /// Anything the user would miss: a set done or filled in, a round ticked, a note.
+    public var hasLoggedWork: Bool {
+        logs.contains { ex in
+            ex.completedRounds > 0 || !ex.notes.isEmpty
+                || ex.sets.contains { $0.completed || $0.reps > 0 || $0.repsLeft > 0 || $0.repsRight > 0 }
+        }
+    }
 }
 
 public struct ActiveSessionPointer: Codable, Sendable, Equatable, Hashable {
@@ -114,8 +122,11 @@ public final class InMemoryKeyValueStore: KeyValueStore, @unchecked Sendable {
 }
 
 public enum WorkoutSession {
-    /// Drafts older than a day are discarded.
+    /// Drafts older than a day are discarded, as on the web, when nothing was logged in them.
     public static let draftMaxAgeMs: Double = 24 * 60 * 60 * 1000
+    /// A draft with logged sets is kept for a week: someone who trained, forgot to tap
+    /// Finish and opened the app the next evening used to find the session gone.
+    public static let loggedDraftMaxAgeMs: Double = 7 * draftMaxAgeMs
 
     /// Keyed on programId + day only: `weekNumber` is a live calendar calculation
     /// that can roll over mid-session, so it can't identify a draft.
@@ -136,23 +147,28 @@ public struct WorkoutSessionStore {
     /// Called whenever the pointer is written or cleared (the web's
     /// `traintent:active-session-changed` window event), so e.g. a tab bar can react.
     public var onActiveSessionChange: (() -> Void)?
+    /// How long a draft with logged sets is kept (the parity tests pass the web's 24 h).
+    public var loggedDraftMaxAgeMs: Double
 
     public init(store: KeyValueStore, now: @escaping () -> Double = { (Date().timeIntervalSince1970 * 1000).rounded() },
+                loggedDraftMaxAgeMs: Double = WorkoutSession.loggedDraftMaxAgeMs,
                 onActiveSessionChange: (() -> Void)? = nil) {
         self.store = store
         self.now = now
+        self.loggedDraftMaxAgeMs = loggedDraftMaxAgeMs
         self.onActiveSessionChange = onActiveSessionChange
     }
 
     private static let encoder = JSONEncoder()
     private static let decoder = JSONDecoder()
 
-    /// Nil when missing, unreadable, without a `logs` array, or older than a day.
+    /// Nil when missing, unreadable, without a `logs` array, or too old (see
+    /// `WorkoutSession.draftMaxAgeMs`).
     public func loadDraft(key: String) -> WorkoutDraft? {
         guard let raw = store.string(forKey: key), !raw.isEmpty, let data = raw.data(using: .utf8),
               let draft = try? Self.decoder.decode(WorkoutDraft.self, from: data) else { return nil }
-        if now() - draft.savedAt > WorkoutSession.draftMaxAgeMs { return nil }
-        return draft
+        let maxAge = draft.hasLoggedWork ? loggedDraftMaxAgeMs : WorkoutSession.draftMaxAgeMs
+        return now() - draft.savedAt > maxAge ? nil : draft
     }
 
     public func saveDraft(key: String, logs: [DraftExercise], startedAt: Double?) {

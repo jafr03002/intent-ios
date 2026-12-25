@@ -68,11 +68,17 @@ struct CheckinScreen: View {
             // leave a review running for the next.
             defaults: services.isMock ? nil : .standard
         )
-        let model = CheckinModel(job: job)
+        let model = CheckinModel(client: client, job: job, drafts: drafts)
         self.model = model
         Task { await model.resumeIfNeeded() }
-        await model.load(client)
+        await model.load()
         await debug.apply(to: model)
+    }
+
+    /// Half-filled answers, per account. Mock runs keep none.
+    private var drafts: CheckinDraftStore<CheckinAnswers>? {
+        guard !services.isMock, let userId = services.auth.state.user?.id else { return nil }
+        return CheckinDraftStore(store: LocalFileStore.standard(), kind: .weekly, userId: userId)
     }
 }
 
@@ -80,6 +86,7 @@ struct CheckinScreen: View {
 
 private struct CheckinContent: View {
     @Bindable var model: CheckinModel
+    @Environment(\.dynamicTypeSize) private var typeSize
     let close: () -> Void
     let seeProgram: () -> Void
 
@@ -95,6 +102,8 @@ private struct CheckinContent: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let gate = model.gate, !gate.isOpen {
             CheckinClosedView(gate: gate, close: close)
+        } else if let failure = model.loadFailure {
+            CheckinLoadFailure(failure: failure, close: close) { await model.load() }
         } else {
             form
         }
@@ -121,10 +130,11 @@ private struct CheckinContent: View {
                             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(x: 12)),
                                                     removal: .opacity.combined(with: .offset(x: -12))))
 
-                        if let error = model.job.error {
+                        if let error = model.sendError {
                             Text(error)
                                 .font(.intent(13, .medium))
-                                .foregroundStyle(Color.intent.destructive)
+                                .foregroundStyle(Color.intent.destructiveText)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .padding(.leading, 4)
                                 .padding(.top, 24)
                         }
@@ -142,7 +152,7 @@ private struct CheckinContent: View {
     }
 
     private var dock: some View {
-        HStack(spacing: 12) {
+        AdaptiveRow(spacing: 12) {
             if model.safeStep > 0 {
                 Button { go(to: model.safeStep - 1) } label: {
                     HStack(spacing: 6) {
@@ -151,11 +161,11 @@ private struct CheckinContent: View {
                     }
                 }
                 .buttonStyle(.intentOutline)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
             }
             if model.isLastStep {
                 Button { Task { await model.submit() } } label: {
-                    if model.job.isPending {
+                    if model.isSending {
                         HStack(spacing: 8) {
                             ProgressView().controlSize(.small).tint(Color.intent.mutedForeground)
                             Text("Reviewing your week...").truncationMode(.tail)
@@ -165,7 +175,7 @@ private struct CheckinContent: View {
                     }
                 }
                 .buttonStyle(.intentPrimary)
-                .disabled(model.job.isPending)
+                .disabled(model.isSending)
             } else {
                 Button("Continue") { go(to: model.safeStep + 1) }
                     .buttonStyle(.intentPrimary)
@@ -207,7 +217,11 @@ private struct CheckinContent: View {
             }
         case .sessions:
             CheckinQuestion("Your training week") {
-                CheckinSessionsSummary(isLoading: model.adherenceLoading, adherence: model.adherence)
+                if model.adherenceFailed {
+                    LoadFailureRow(text: "I couldn't load your sessions.") { await model.reloadAdherence() }
+                } else {
+                    CheckinSessionsSummary(isLoading: model.adherenceLoading, adherence: model.adherence)
+                }
             }
         case .missedReason:
             if let adherence = model.adherence {
@@ -263,7 +277,7 @@ private struct CheckinResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: IntentSpacing.section) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Check-in submitted").intentText(.screenTitle)
+                    Text("Check-in submitted").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
                     Text("Your AI coach has reviewed your week.")
                         .intentText(.lede)
                         .foregroundStyle(Color.intent.mutedForeground)
@@ -319,7 +333,7 @@ private struct CheckinClosedView: View {
                 CheckinCloseButton(action: close)
             }
             VStack(alignment: .leading, spacing: 10) {
-                Text("Not yet").intentText(.screenTitle)
+                Text("Not yet").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
                 Text(lede)
                     .intentText(.lede)
                     .foregroundStyle(Color.intent.mutedForeground)
@@ -413,15 +427,17 @@ private struct CheckinSessionsSummary: View {
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(logged ? Color.intent.sessionsCyan : Color.intent.mutedForeground)
                     .frame(width: 16)
-                Text(label)
-                    .font(.intent(15))
-                    .foregroundStyle(logged ? Color.intent.foreground : Color.intent.mutedForeground)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(trailing)
-                    .font(.intent(13))
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .fixedSize()
+                AdaptiveRow(spacing: 12) {
+                    Text(label)
+                        .font(.intent(15))
+                        .foregroundStyle(logged ? Color.intent.foreground : Color.intent.mutedForeground)
+                        .oneLine()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(trailing)
+                        .font(.intent(13))
+                        .foregroundStyle(Color.intent.mutedForeground)
+                        .hugsText()
+                }
             }
             .padding(.vertical, 15)
             .padding(.trailing, 20)

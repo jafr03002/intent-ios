@@ -15,17 +15,51 @@ final class CheckinModel {
     /// the form meanwhile). A failed programs call leaves it nil, as on the web.
     var gate: CheckinGate?
 
-    var step = 0
-    var answers = CheckinAnswers()
+    /// The program or the latest check-in couldn't be read, so there's no telling
+    /// whether the check-in is open.
+    var loadFailure: IntentFailure?
+
+    /// Every change is kept on the phone until the coach has answered (see
+    /// `CheckinDraft`): a lost connection or a closed app never costs what was typed.
+    var step = 0 { didSet { if step != oldValue { saveDraft() } } }
+    var answers = CheckinAnswers() { didSet { if answers != oldValue { saveDraft() } } }
     var resultMessage: String?
+    /// Why the answers couldn't be sent, under the button.
+    var sendError: String?
+    /// Checking whether an earlier send got through, before sending again.
+    private(set) var isChecking = false
+    var isSending: Bool { job.isPending || isChecking }
     /// A job from an earlier visit is being picked up instead of asking the week again.
     var resuming = false
 
     let job: CheckinJobRunner
+    @ObservationIgnored private let client: IntentAPIClient
+    @ObservationIgnored private let drafts: CheckinDraftStore<CheckinAnswers>?
+    /// Set once the answers have been sent: the newest check-in the server had just before.
+    @ObservationIgnored private var sentAfterCheckinId: Int?
+    @ObservationIgnored private var jobId: String?
 
-    init(job: CheckinJobRunner) {
+    /// - Parameter drafts: nil keeps nothing (debug states).
+    init(client: IntentAPIClient, job: CheckinJobRunner, drafts: CheckinDraftStore<CheckinAnswers>? = nil) {
+        self.client = client
         self.job = job
+        self.drafts = drafts
         resuming = job.resumable != nil
+        if let draft = drafts?.load() {
+            sentAfterCheckinId = draft.sentAfterCheckinId
+            jobId = draft.jobId
+            answers = draft.answers
+            step = draft.step
+        }
+        job.onStarted = { [weak self] id in
+            self?.jobId = id
+            self?.saveDraft()
+        }
+    }
+
+    private func saveDraft() {
+        guard resultMessage == nil else { return }
+        drafts?.save(answers, step: step, sentAfterCheckinId: sentAfterCheckinId, jobId: jobId)
     }
 
     var steps: [CheckinStep] {
@@ -36,18 +70,42 @@ final class CheckinModel {
     var isLastStep: Bool { safeStep == steps.count - 1 }
     var canAdvance: Bool { CheckinFlow.canAdvance(currentStep, answers) }
 
-    func load(_ client: IntentAPIClient) async {
-        let api = client.api
-        async let adherenceReq = Self.fetchAdherence(api)
-        async let programsReq = Self.fetchPrograms(api)
-        async let latestReq = Self.fetchLatest(api)
+    /// The week's logged sessions couldn't be read (a 404 is an answer: nothing planned).
+    private(set) var adherenceFailed = false
 
-        adherence = await adherenceReq
+    func load() async {
+        let api = client.api
+        async let adherenceReq = loadResult { try await Self.fetchAdherence(api) }
+        async let programsReq = loadResult { try await api.listPrograms().ok.body.json }
+        async let latestReq = loadResult { try await Self.fetchLatest(api) }
+
+        let fetchedAdherence = await adherenceReq
+        if case .success(let value) = fetchedAdherence { adherence = value }
+        adherenceFailed = adherence == nil && fetchedAdherence.failure != nil
         adherenceLoading = false
         let programs = await programsReq
         let latest = await latestReq
-        if let programs {
+        switch (programs, latest) {
+        case (.success(let programs), .success(let latest)):
+            loadFailure = nil
+            if let latest, !resuming, !isSending,
+               CheckinSend.hasLanded(latestCheckinId: latest.id, sentAfterCheckinId: sentAfterCheckinId) {
+                // Sent last time and answered while the app was away.
+                await showLanded()
+            }
             gate = Calibration.checkinGate(programs.map(Self.phaseRow), latestCheckinAt: latest?.submittedAt)
+        default:
+            if case .failure(let error) = programs { appLog.error("checkin: listPrograms failed: \(String(describing: error), privacy: .public)") }
+            if gate == nil { loadFailure = programs.failure ?? latest.failure }
+        }
+    }
+
+    func reloadAdherence() async {
+        let api = client.api
+        let fetched = await loadResult { try await Self.fetchAdherence(api) }
+        if case .success(let value) = fetched {
+            adherence = value
+            adherenceFailed = false
         }
     }
 
@@ -59,6 +117,30 @@ final class CheckinModel {
     }
 
     func submit() async {
+        guard !isSending else { return }
+        sendError = nil
+        isChecking = true
+        // A send whose answer got lost may well have been taken. The newest check-in on
+        // the server tells: if it's newer than the one from before sending, it's this one.
+        let latest: IntentSchemas.Checkin?
+        do {
+            let api = client.api
+            latest = try await IntentAPIClient.live { try await Self.fetchLatest(api) }
+        } catch {
+            isChecking = false
+            sendError = IntentFailure(error).checkinLine
+            return
+        }
+        if CheckinSend.hasLanded(latestCheckinId: latest?.id, sentAfterCheckinId: sentAfterCheckinId) {
+            await showLanded()
+            isChecking = false
+            return
+        }
+        isChecking = false
+        // Written down before the answers leave the phone.
+        sentAfterCheckinId = latest?.id ?? 0
+        jobId = nil
+        saveDraft()
         let a = answers
         let input = IntentSchemas.CheckinInput(
             energy: a.energy,
@@ -84,28 +166,48 @@ final class CheckinModel {
             let result = try await work()
             // The web invalidates the current-program query here; screens on iOS
             // reload when they appear.
-            resultMessage = result.aiMessage
+            show(result.aiMessage)
         } catch {
-            // A failure shows in the error line (job.error). Leaving mid-review isn't
-            // one: the job carries on and resumes next visit.
+            // Leaving mid-review isn't a failure: the job carries on and resumes next visit.
+            sendError = job.error
         }
     }
 
-    // MARK: Requests (nil = failed or absent)
-
-    nonisolated private static func fetchAdherence(_ api: Client) async -> IntentSchemas.SessionAdherence? {
-        try? await api.getCheckinAdherence().ok.body.json
+    /// The check-in was taken without this phone hearing back. The review's message is
+    /// still with its job; without the job's id, say that it went through.
+    private func showLanded() async {
+        var message: String?
+        if let jobId { message = await job.message(jobId: jobId) }
+        show(message ?? CheckinFlow.takenMessage)
     }
 
-    nonisolated private static func fetchPrograms(_ api: Client) async -> [IntentSchemas.Program]? {
-        do { return try await api.listPrograms().ok.body.json } catch {
-            appLog.error("checkin: listPrograms failed: \(String(describing: error), privacy: .public)")
-            return nil
+    /// The coach has answered: nothing left to keep.
+    private func show(_ message: String) {
+        resultMessage = message
+        sendError = nil
+        drafts?.clear()
+    }
+
+    // MARK: Requests (nil = the server has none; anything else that goes wrong throws)
+
+    nonisolated private static func fetchAdherence(_ api: Client) async throws -> IntentSchemas.SessionAdherence? {
+        switch try await api.getCheckinAdherence() {
+        case .ok(let ok): return try ok.body.json
+        case .notFound: return nil
+        case .undocumented(let code, let payload):
+            if code == 404 { return nil }
+            throw await IntentAPIError.undocumented(statusCode: code, payload)
         }
     }
 
-    nonisolated private static func fetchLatest(_ api: Client) async -> IntentSchemas.Checkin? {
-        try? await api.getLatestCheckin().ok.body.json
+    nonisolated private static func fetchLatest(_ api: Client) async throws -> IntentSchemas.Checkin? {
+        switch try await api.getLatestCheckin() {
+        case .ok(let ok): return try ok.body.json
+        case .notFound: return nil
+        case .undocumented(let code, let payload):
+            if code == 404 { return nil }
+            throw await IntentAPIError.undocumented(statusCode: code, payload)
+        }
     }
 
     nonisolated private static func phaseRow(_ p: IntentSchemas.Program) -> PhaseRow {
@@ -135,6 +237,8 @@ final class CheckinJobRunner {
     private(set) var error: String?
     /// Read once: whether an earlier visit left a job running.
     let resumable: StoredJob?
+    /// The server took the answers and is reviewing them under this id.
+    @ObservationIgnored var onStarted: ((String) -> Void)?
 
     @ObservationIgnored private let client: IntentAPIClient
     @ObservationIgnored private let pollInterval: Duration
@@ -173,20 +277,26 @@ final class CheckinJobRunner {
             }
         } catch {
             isPending = false
-            self.error = Self.serverMessage(error) ?? AiJobPolicy.checkinFailureMessage
+            self.error = Self.startFailure(error)
             throw error
         }
         let job = StoredJob(jobId: jobId, startedAt: (Date().timeIntervalSince1970 * 1000).rounded())
         writeStoredJob(job)
+        onStarted?(jobId)
         let result = try await follow(job)
         writeStoredJob(nil)
         return result
     }
 
+    /// The coach's message from a finished review, if the server still has it.
+    func message(jobId: String) async -> String? {
+        try? await client.api.getCheckinJob(path: .init(jobId: jobId)).ok.body.json.result?.aiMessage
+    }
+
     /// Picks up the job an earlier visit left running. Only call when `resumable` is set.
     func resume() async throws -> IntentSchemas.CheckinResult {
         guard let resumable else { throw IntentAPIError.transport("No job to resume") }
-        let result = try await follow(resumable)
+        let result = try await follow(resumable, askFirst: true)
         writeStoredJob(nil)
         return result
     }
@@ -198,15 +308,18 @@ final class CheckinJobRunner {
         wakeUp = nil
     }
 
-    private func follow(_ job: StoredJob) async throws -> IntentSchemas.CheckinResult {
+    /// - Parameter askFirst: an earlier visit's job may be long done, so ask before napping.
+    private func follow(_ job: StoredJob, askFirst: Bool = false) async throws -> IntentSchemas.CheckinResult {
         generation += 1
         let mine = generation
         isPending = true
         error = nil
         defer { if generation == mine { isPending = false } }
         do {
+            var skipNap = askFirst
             while true {
-                try await nap()
+                if !skipNap { try await nap() }
+                skipNap = false
                 let snapshot: IntentSchemas.CheckinJob
                 do {
                     switch try await client.api.getCheckinJob(path: .init(jobId: job.jobId)) {
@@ -261,9 +374,11 @@ final class CheckinJobRunner {
 
     private struct JobFailure: Error { let message: String }
 
-    private static func serverMessage(_ error: any Error) -> String? {
-        if case .http(400, let message?) = error as? IntentAPIError { return message }
-        return nil
+    private static func startFailure(_ error: any Error) -> String {
+        if case .http(400, let message) = error as? IntentAPIError {
+            return message ?? "Your check-in isn't open right now. Close it and try again."
+        }
+        return IntentFailure(error).checkinLine
     }
 
     // MARK: Storage

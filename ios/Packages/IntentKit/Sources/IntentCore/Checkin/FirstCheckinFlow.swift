@@ -99,7 +99,7 @@ public struct FirstCheckinContext: Sendable, Equatable {
 // MARK: - Answers
 
 /// Everything the form collects. nil / 0 = not answered yet.
-public struct FirstCheckinAnswers: Sendable, Equatable {
+public struct FirstCheckinAnswers: Codable, Sendable, Equatable {
     public var techniqueConfidence = 0
 
     public var scheduleFits: Bool?

@@ -16,6 +16,7 @@ import SwiftUI
 /// `.sessions-wash` fallback is drawn instead).
 struct DashboardScreen: View {
     @Environment(AppServices.self) private var services
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Nil outside MainTabView (standalone debug hosts): no tour then.
     @Environment(DashboardTourController.self) private var tour: DashboardTourController?
     @State private var model: DashboardModel
@@ -70,6 +71,19 @@ struct DashboardScreen: View {
                 // session, a new program or a check-in all change them).
                 if model.isLoaded { await Reminders.shared.reschedule(from: model) }
             }
+            // A workout that had been waiting is on the server now, or the network is back
+            // after something here came from the phone's saved copy.
+            .onChange(of: launcher?.uploads.landed ?? 0) { _, _ in Task { await reload() } }
+            .reloadsWhenBackOnline { await reload() }
+            .onNewDay {
+                guard model.isLoaded, model.today != DashboardLogic.todayDateString() else { return }
+                await model.load(client)
+            }
+    }
+
+    private func reload() async {
+        await model.load(client)
+        if model.isLoaded { await Reminders.shared.reschedule(from: model) }
     }
 
     private func showSaved(_ text: String) {
@@ -92,7 +106,12 @@ struct DashboardScreen: View {
     }
 
     @ViewBuilder private var content: some View {
-        if !model.isLoaded {
+        if let failure = model.loadFailure {
+            page {
+                IntentBrandMark()
+                LoadFailureView(failure: failure) { await reload() }
+            }
+        } else if !model.isLoaded {
             page { DashboardSkeleton() }
         } else if model.isPreCalibrationLocked, let program = model.program {
             page {
@@ -219,6 +238,8 @@ struct DashboardScreen: View {
                 .animation(.easeOut(duration: 0.25), value: showLastDayNote)
             }
             DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
+                // A new day starts with empty fields, not yesterday's numbers.
+                .id(model.today)
                 .tourAnchor(.dailyCheckin)
                 .id(DashboardAnchor.checkin.id)
             if !model.isIndependent, let program = model.program, program.aiGenerated,
@@ -330,7 +351,7 @@ struct DashboardScreen: View {
     }
 
     private var greeting: some View {
-        HStack(alignment: .bottom, spacing: 12) {
+        AdaptiveRow(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 DashboardEyebrow(text: DashboardLogic.greeting())
                 DashboardTitle(text: displayName)
@@ -419,7 +440,7 @@ struct DashboardScreen: View {
     private func heroStat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
             Text(value).intentText(.statNumber).monospacedDigit().foregroundStyle(Color.intent.foreground)
-            Text(label).intentText(.caps).foregroundStyle(Color.intent.mutedForeground).lineLimit(1)
+            Text(label).intentText(.caps).foregroundStyle(Color.intent.mutedForeground).oneLine()
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 8)
@@ -431,20 +452,22 @@ struct DashboardScreen: View {
     /// check-in", "2 min" - and from the day after it fell due, a soft grey "due 2
     /// days ago" (never red, no badge). "first" opens the first check-in's own form.
     private func checkinCard(kind: String, title: String, subtitle: String) -> some View {
-        HStack(spacing: 12) {
-            ZStack {
-                Circle().fill(Color.intent.secondary)
-                if let sun = IntentBrand.sunImage {
-                    sun.resizable().scaledToFit().frame(width: 18, height: 18)
+        AdaptiveRow(spacing: 12) {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().fill(Color.intent.secondary)
+                    if let sun = IntentBrand.sunImage {
+                        sun.resizable().scaledToFit().frame(width: 18, height: 18)
+                    }
                 }
+                .frame(width: 40, height: 40)
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.intent(15, .medium)).foregroundStyle(Color.intent.foreground)
+                    Text(subtitle).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(width: 40, height: 40)
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.intent(15, .medium)).foregroundStyle(Color.intent.foreground)
-                Text(subtitle).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
             NavigationLink("Start") {
                 if kind == "first" { FirstCheckinScreen() } else { CheckinScreen() }
             }
@@ -460,14 +483,14 @@ struct DashboardScreen: View {
 
     private func narrative(_ program: IntentSchemas.Program) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
                 HStack(spacing: 8) {
                     if let phase = program.shortTermPhase?.rawValue {
                         Circle().fill(dashboardPhaseColor(phase)).frame(width: 6, height: 6)
                     }
                     Text(program.shortTermPhase.map { PhaseColors.label($0.rawValue).capitalized } ?? "This week")
                         .intentText(.sectionTitle)
-                        .lineLimit(1)
+                        .oneLine()
                 }
                 Spacer(minLength: 0)
                 if program.shortTermPhase == .calibration {
@@ -475,12 +498,12 @@ struct DashboardScreen: View {
                     Text("Your first week")
                         .intentText(.caption)
                         .foregroundStyle(Color.intent.mutedForeground)
-                        .fixedSize()
+                        .hugsText()
                 } else if let week = program.weekInPhase {
                     Text("Week \(week)\(program.phaseTotalWeeks.map { " of \($0)" } ?? "")")
                         .intentText(.caption)
                         .foregroundStyle(Color.intent.mutedForeground)
-                        .fixedSize()
+                        .hugsText()
                 }
             }
             .padding(.bottom, IntentSpacing.sectionTitle)
@@ -514,7 +537,7 @@ struct DashboardScreen: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 if let goal = model.goal {
-                    HStack(alignment: .bottom, spacing: 12) {
+                    AdaptiveRow(alignment: .bottom, spacing: 12) {
                         VStack(alignment: .leading, spacing: 8) {
                             (Text(DashboardFormat.fixed1(goal.currentTrendWeight)).font(.intent(40, .light)).tracking(-1.2)
                                 + Text(" \(unit)").font(.intent(15)).foregroundColor(Color.intent.mutedForeground))
@@ -524,12 +547,12 @@ struct DashboardScreen: View {
                         }
                         Spacer(minLength: 0)
                         if let toGo = DashboardLogic.toGo(trendWeight: goal.currentTrendWeight, goalWeight: goal.goalWeight) {
-                            VStack(alignment: .trailing, spacing: 4) {
+                            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
                                 Text("\(DashboardFormat.fixed1(toGo)) \(unit)").font(.intent(20, .light)).tracking(-0.2)
                                     .monospacedDigit().foregroundStyle(Color.intent.foreground)
                                 Text("to go").intentText(.caps).foregroundStyle(Color.intent.mutedForeground)
                             }
-                            .fixedSize()
+                            .hugsText()
                         }
                     }
                     if let goalWeight = goal.goalWeight, let pct = goal.percentToGoal {
@@ -544,7 +567,7 @@ struct DashboardScreen: View {
                         .clipShape(Capsule())
                         .padding(.top, 20)
                         .padding(.bottom, 10)
-                        HStack(alignment: .top, spacing: 8) {
+                        AdaptiveRow(alignment: .top, spacing: 8) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text("\(DashboardFormat.js(goal.startWeight)) \(unit)").font(.intent(13, .medium))
                                     .foregroundStyle(Color.intent.foreground)
@@ -553,12 +576,12 @@ struct DashboardScreen: View {
                             Spacer(minLength: 0)
                             Text("\(Int(pct.rounded()))% there").frame(maxHeight: .infinity)
                             Spacer(minLength: 0)
-                            VStack(alignment: .trailing, spacing: 0) {
+                            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
                                 Text("\(DashboardFormat.js(goalWeight)) \(unit)").font(.intent(13, .medium))
                                     .foregroundStyle(Color.intent.foreground)
                                 Text(goal.targetDate.map { "~\(DashboardFormat.date($0, "MMM d")) at this rate" } ?? "still calibrating")
                             }
-                            .multilineTextAlignment(.trailing)
+                            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .font(.intent(11.5))

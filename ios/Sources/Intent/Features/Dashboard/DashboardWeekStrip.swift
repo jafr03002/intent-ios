@@ -35,16 +35,17 @@ struct DashboardWeekStrip: View {
 
             let days = model.weekDays
             arc(days)
+                .gridTextSize()
                 .frame(maxWidth: 440)
                 .frame(height: Arc.height)
                 .padding(.top, 12)
 
             // A rotating cycle isn't pinned to weekdays, so name the sequence instead.
             if model.coreSchedule?.mode != .fixed, !model.coreProgramDays.isEmpty {
-                (Text("In order: ").foregroundColor(Color.white.opacity(0.4))
+                (Text("In order: ").foregroundColor(Color.white.opacity(0.55))
                     + Text(model.coreProgramDays.map(\.label).joined(separator: " → ")).foregroundColor(Color.white.opacity(0.55)))
                     .font(.intent(11))
-                    .lineLimit(1)
+                    .oneLine()
                     .frame(maxWidth: .infinity)
                     .padding(.top, 4)
             }
@@ -121,7 +122,7 @@ private struct DashboardWeekDay: View {
     private var numberColor: Color {
         if day.done { return .black }
         if day.isToday || day.label != nil { return .white }
-        return Color.white.opacity(0.4)
+        return Color.white.opacity(0.55)
     }
 }
 
@@ -184,7 +185,7 @@ struct DashboardDayDetailSheet: View {
                             Circle().fill(colorFor(planned.label)).opacity(0.6).frame(width: 10, height: 10)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(planned.label).intentText(.rowTitle)
-                                    .foregroundStyle(Color.intent.foreground.opacity(0.8)).lineLimit(1)
+                                    .foregroundStyle(Color.intent.foreground.opacity(0.8)).oneLine()
                                 Text("On your program for this day").intentText(.caption)
                                     .foregroundStyle(Color.intent.mutedForeground)
                             }
@@ -208,7 +209,7 @@ struct DashboardDayDetailSheet: View {
                                 .tracking(-0.18)
                                 .monospacedDigit()
                                 .foregroundStyle(Color.intent.foreground)
-                                .lineLimit(1)
+                                .oneLine()
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 16)
@@ -231,7 +232,7 @@ struct DashboardDayDetailSheet: View {
             HStack(spacing: 12) {
                 Circle().fill(colorFor(label)).frame(width: 10, height: 10)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(label).intentText(.rowTitle).foregroundStyle(Color.intent.foreground).lineLimit(1)
+                    Text(label).intentText(.rowTitle).foregroundStyle(Color.intent.foreground).oneLine()
                     Text("\(count) exercise\(count == 1 ? "" : "s")").intentText(.caption)
                         .foregroundStyle(Color.intent.mutedForeground)
                 }

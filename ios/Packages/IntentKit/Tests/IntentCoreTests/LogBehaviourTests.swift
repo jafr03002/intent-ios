@@ -117,14 +117,11 @@ struct SetEditingTests {
         logs[1].notes = "left weaker"
         logs[2].completedRounds = 1
         logs.append(DraftExercise(name: "   ", muscle: "x"))
-        // 23:30 local in Stockholm on Oct 24 is still Oct 24 in UTC; 00:30 local on
-        // Oct 25 (22:30Z) is filed as Oct 24 - the web's UTC-date behaviour.
-        let finish = 1_792_881_000_000.0 // 2026-10-24T22:30:00Z = 00:30 local on the 25th
-        let started = finish - 3_725_400
+        let finish = 1_792_881_000_000.0 // 2026-10-24T22:30:00Z = 00:30 in Stockholm on the 25th
+        let started = finish - 3_725_400 // 23:27 there on the 24th
         let input = SetEditing.buildWorkoutLogInput(logs: logs, activeDay: day(2, []), programWeekNumber: 3, startedAt: started,
-                                                    now: finish, isCalibration: false, note: nil)
+                                                    now: finish, isCalibration: false, note: nil, timeZone: stockholm)
         #expect(input.date == "2026-10-24")
-        #expect(Calibration.localDateString(Date(timeIntervalSince1970: finish / 1000), timeZone: stockholm) == "2026-10-25")
         #expect(input.dayNumber == 2 && input.weekNumber == 3 && input.dayLabel == "Day 2")
         #expect(input.startedAt == "2026-10-24T21:27:54.600Z")
         #expect(input.durationSeconds == 3725)
@@ -142,6 +139,36 @@ struct SetEditingTests {
         #expect(calib.dayNumber == 1 && calib.weekNumber == 1 && calib.dayLabel == nil)
         #expect(calib.startedAt == nil && calib.durationSeconds == nil)
         #expect(calib.loggingMode == .calibration && calib.notes == "felt fine")
+    }
+
+    /// A workout belongs to the user's own calendar day, the one it was started on.
+    @Test func workoutsAreFiledOnTheUsersOwnDay() {
+        func date(startedAt: String?, finishedAt: String, _ zone: String) -> String {
+            let tz = TimeZone(identifier: zone)!
+            return SetEditing.buildWorkoutLogInput(logs: [], activeDay: nil, programWeekNumber: nil,
+                                                   startedAt: startedAt.map { JSDate.parse($0, tz) },
+                                                   now: JSDate.parse(finishedAt, tz), isCalibration: false,
+                                                   note: nil, timeZone: tz).date
+        }
+        // Just after midnight in Stockholm (00:10 to 00:30 on the 25th): UTC still says the 24th.
+        #expect(date(startedAt: "2026-10-24T22:10:00Z", finishedAt: "2026-10-24T22:30:00Z", "Europe/Stockholm") == "2026-10-25")
+        #expect(date(startedAt: nil, finishedAt: "2026-10-24T22:30:00Z", "Europe/Stockholm") == "2026-10-25")
+        // An evening in Los Angeles (18:30 to 19:30 on the 24th): UTC already says the 25th.
+        #expect(date(startedAt: "2026-10-25T01:30:00Z", finishedAt: "2026-10-25T02:30:00Z", "America/Los_Angeles") == "2026-10-24")
+        #expect(date(startedAt: nil, finishedAt: "2026-10-25T02:30:00Z", "America/Los_Angeles") == "2026-10-24")
+        // Overnight (23:20 on the 24th to 00:40 on the 25th): the evening it started.
+        #expect(date(startedAt: "2026-10-24T21:20:00Z", finishedAt: "2026-10-24T22:40:00Z", "Europe/Stockholm") == "2026-10-24")
+        #expect(date(startedAt: "2026-10-25T06:20:00Z", finishedAt: "2026-10-25T07:40:00Z", "America/Los_Angeles") == "2026-10-24")
+    }
+
+    /// And the day it was filed on is the day every screen shows, in every time zone.
+    @Test func aLoggedDayReadsTheSameEverywhere() {
+        for zone in ["Europe/Stockholm", "America/Los_Angeles", "Pacific/Auckland", "Asia/Kolkata", "UTC"] {
+            let tz = TimeZone(identifier: zone)!
+            #expect(SessionLogs.formatShortDate("2026-10-24", timeZone: tz) == "24 Oct", "\(zone)")
+            #expect(ProgressMath.shortDateWithYear("2026-10-24", timeZone: tz) == "24 Oct 2026", "\(zone)")
+            #expect(CalendarMonth.longDate("2026-10-24", timeZone: tz) == "Saturday 24 October 2026", "\(zone)")
+        }
     }
 }
 
@@ -279,6 +306,25 @@ struct WorkoutSessionControllerTests {
         var c = WorkoutSessionController(sessions: env.sessions)
         c.sync(program: program(days: [day(1, [bench])]), userId: "u", request: LogRequest(targetDayNumber: 1))
         #expect(c.hasSession == false)
+    }
+
+    @Test func loggedWorkIsKeptForAWeek() {
+        let env = Env()
+        env.sessions.startSession(userId: "u", programId: 7, dayNumber: 1)
+        var c = WorkoutSessionController(sessions: env.sessions)
+        let plan = program(days: [day(1, [bench])])
+        c.sync(program: plan, userId: "u", request: LogRequest(targetDayNumber: 1))
+        var logs = c.logs
+        logs[0].sets[0] = DraftSet(setNumber: 1, weight: 80, reps: 8, completed: true)
+        c.setLogs(logs, userId: "u")
+        env.clock.now += 3 * WorkoutSession.draftMaxAgeMs
+        var later = WorkoutSessionController(sessions: env.sessions)
+        later.sync(program: plan, userId: "u", request: LogRequest(targetDayNumber: 1))
+        #expect(later.hasSession == true && later.logs.first?.sets.first?.weight == 80)
+        env.clock.now += WorkoutSession.loggedDraftMaxAgeMs + 1
+        var gone = WorkoutSessionController(sessions: env.sessions)
+        gone.sync(program: plan, userId: "u", request: LogRequest(targetDayNumber: 1))
+        #expect(gone.hasSession == false)
     }
 
     @Test func requestParsing() {

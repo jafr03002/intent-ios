@@ -12,24 +12,36 @@ struct LiveFirstCheckinService: FirstCheckinService {
 
     struct Failure: Error { let message: String }
 
-    func load() async throws -> FirstCheckinContext {
-        let status = try await client.api.getFirstCheckInStatus().ok.body.json
-        guard let form = status.formContext else { throw Failure(message: "Not in calibration") }
+    func load(live: Bool) async throws -> FirstCheckinStatus {
+        let api = client.api
+        let read: @Sendable () async throws -> IntentSchemas.FirstCheckInStatus = {
+            switch try await api.getFirstCheckInStatus() {
+            case .ok(let ok): return try ok.body.json
+            case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
+            }
+        }
+        let status = live ? try await IntentAPIClient.live(read) : try await read()
         // Post-session notes: the note left on each first-week session's finish screen.
         let notes = status.sessions.filter { !($0.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
-        return Self.context(form, postSessionNotes: notes)
+        let context = status.formContext.map { Self.context($0, postSessionNotes: notes) }
+        return FirstCheckinStatus(context: context, inFirstWeek: status.inFirstWeek, latestId: status.latest?.id,
+                                  latestOutcome: status.latest.map { Self.outcome($0, meals: context?.meals ?? []) })
     }
 
-    func submit(_ s: FirstCheckinSubmission, context: FirstCheckinContext) async throws -> FirstCheckinOutcome {
-        let jobId: String
+    func start(_ s: FirstCheckinSubmission) async throws -> String {
         switch try await client.api.startFirstCheckInJob(body: .json(Self.input(s))) {
-        case .accepted(let ok): jobId = try ok.body.json.jobId
+        case .accepted(let ok): return try ok.body.json.jobId
         case .badRequest: throw Failure(message: "Your check-in isn't open right now. Close and try again.")
         case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
         }
+    }
+
+    func result(jobId: String, askFirst: Bool, context: FirstCheckinContext?) async throws -> FirstCheckinOutcome {
         let started = Date()
+        var skipNap = askFirst
         while true {
-            try await Task.sleep(for: pollInterval)
+            if !skipNap { try await Task.sleep(for: pollInterval) }
+            skipNap = false
             let job: IntentSchemas.FirstCheckInJob
             do {
                 switch try await client.api.getFirstCheckInJob(path: .init(jobId: jobId)) {
@@ -40,12 +52,15 @@ struct LiveFirstCheckinService: FirstCheckinService {
             } catch let failure as Failure {
                 throw failure
             } catch {
+                try Task.checkCancellation()
                 // A dropped connection says nothing about the job: keep asking until
                 // the server's own time limit would have ended it.
                 if AiJobPolicy.hasGivenUp(startedAt: started) { throw Failure(message: AiJobPolicy.checkinFailureMessage) }
                 continue
             }
-            if job.status == .succeeded, let result = job.result { return Self.outcome(result.checkIn, meals: context.meals) }
+            if job.status == .succeeded, let result = job.result {
+                return Self.outcome(result.checkIn, meals: context?.meals ?? [])
+            }
             if job.status == .failed { throw Failure(message: job.error ?? AiJobPolicy.checkinFailureMessage) }
         }
     }

@@ -72,14 +72,14 @@ public enum ProgressMath {
         return "±0"
     }
 
-    /// "26 Oct" - `new Date(dateStr)` (so a bare date is UTC midnight, as on the web).
+    /// "26 Oct". A bare date is that calendar day in every time zone.
     public static func shortDate(_ date: String, timeZone tz: TimeZone = .current) -> String {
         SessionLogs.formatShortDate(date, timeZone: tz) ?? "Invalid Date"
     }
 
     /// "26 Oct 2026".
     public static func shortDateWithYear(_ date: String, timeZone tz: TimeZone = .current) -> String {
-        guard let p = JSDate.localParts(JSDate.parse(date, tz), tz) else { return "Invalid Date" }
+        guard let p = JSDate.localParts(Calibration.parseLocalDateMs(date, tz), tz) else { return "Invalid Date" }
         return "\(p.day) \(SessionLogs.enGBShortMonths[p.month0]) \(p.year)"
     }
 

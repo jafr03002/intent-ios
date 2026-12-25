@@ -125,6 +125,7 @@ struct ProgressWeeklyBars: View {
         .chartLegend(.hidden)
         .chartXSelection(value: $selected)
         .frame(height: 170)
+        .gridTextSize()
         .accessibilityLabel("Total sets per week")
         .accessibilityValue(totals.map { "Week \($0.week): \($0.sets) sets" }.joined(separator: ", "))
     }
@@ -150,5 +151,6 @@ struct ProgressCallout: View {
         .background(Color.intent.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.intent.border, lineWidth: 1))
         .fixedSize()
+        .gridTextSize()
     }
 }

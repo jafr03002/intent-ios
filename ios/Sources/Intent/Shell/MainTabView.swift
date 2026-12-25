@@ -48,6 +48,7 @@ struct MainTabView: View {
                 }
             }
             if !hideTabBar {
+                ShellStatusLine(uploads: launcher.uploads, connection: services.api.connection)
                 IntentTabBar(
                     selection: showStart ? nil : (launcher.route != nil ? .program : tab),
                     spotlit: tour.spotlitTab,

@@ -30,8 +30,10 @@ final class OnboardingModel {
     private(set) var finishAction: FinishAction?
     private(set) var createPending = false
     private(set) var createError = false
-    /// Why the save failed (status / server message), shown under the error banner.
+    /// Why the save failed, in plain words.
     private(set) var createErrorDetail: String?
+    /// What the review step says when finishing failed.
+    var finishError: String? { createError ? createErrorDetail : job.error }
     private(set) var updateError = false
     private(set) var commitPending = false
     /// Set while the accept + health-check screens (LEGAL-1a) sit between saving the
@@ -168,6 +170,7 @@ final class OnboardingModel {
     /// Everything else (Independent, "Not now") lands on the app; a program built
     /// later from the AI program page gets the same deck and start-day screens.
     func finish(generateNow: Bool) async {
+        guard !isPending else { return }
         finishAction = generateNow ? .generate : .later
         createPending = true
         createError = false
@@ -186,7 +189,7 @@ final class OnboardingModel {
                 appLog.error("createProfile saved but reply didn't decode: \(String(describing: error), privacy: .public)")
             } catch {
                 createError = true
-                createErrorDetail = IntentAPIError.from(error).localizedDescription
+                createErrorDetail = IntentFailure.savingLine(error)
                 throw error
             }
             createPending = false
@@ -287,11 +290,12 @@ final class OnboardingModel {
         phase = .presentation
     }
 
-    var deckError: Bool { job.isError || updateError }
+    var deckError: String? { job.error ?? (updateError ? OnboardingDeckView.rebuildFailed : nil) }
 
     func commit(startDate: Date) async {
-        guard let program else { return }
+        guard let program, !commitPending else { return }
         commitPending = true
+        commitError = nil
         defer { commitPending = false }
         do {
             // The API wants the local calendar day, never a UTC-midnight timestamp.

@@ -168,23 +168,36 @@ final class PaywallModel {
     var isRestoring = false
     var error: String?
 
+    /// Where the prices on screen come from. The placeholders are not the store's, so
+    /// while the real ones load, or after that failed, no price is shown at all.
+    enum Prices: Equatable { case placeholder, loading, live, failed }
+    private(set) var prices: Prices
+
     private let isMock: Bool
     private let onUnlocked: () -> Void
 
-    init(isMock: Bool, onUnlocked: @escaping () -> Void) {
+    /// `pricesFail` is for CI's screenshot of the store not answering.
+    init(isMock: Bool, pricesFail: Bool = false, onUnlocked: @escaping () -> Void) {
         self.isMock = isMock
         self.onUnlocked = onUnlocked
+        prices = pricesFail ? .failed : (!isMock && Subscriptions.isConfigured ? .loading : .placeholder)
     }
+
+    var pricesHidden: Bool { prices == .loading || prices == .failed }
 
     var selectedPlan: PaywallPlan { plans.first { $0.kind == selected } ?? plans[0] }
     var annual: PaywallPlan? { plans.first { $0.kind == .annual } }
     var monthly: PaywallPlan? { plans.first { $0.kind == .monthly } }
 
     /// "Start free trial" while the picked plan has one, else "Continue".
-    var ctaTitle: String { selectedPlan.trialDays > 0 ? "Start free trial" : "Continue" }
+    var ctaTitle: String {
+        if pricesHidden { return prices == .failed ? "Try again" : "Loading" }
+        return selectedPlan.trialDays > 0 ? "Start free trial" : "Continue"
+    }
 
     /// The billed price, at least as prominent as the trial (Apple 3.1.2).
     var termsLine: String {
+        if pricesHidden { return prices == .failed ? "I couldn't load the prices. Check your connection." : "Loading the prices" }
         let p = selectedPlan
         return p.trialDays > 0
             ? "\(p.trialDays) days free, then \(p.price)/\(p.period)"
@@ -192,12 +205,15 @@ final class PaywallModel {
     }
 
     var reassurance: String {
-        selectedPlan.trialDays > 0 ? PaywallCopy.reassurance : "Cancel anytime"
+        selectedPlan.trialDays > 0 && !pricesHidden ? PaywallCopy.reassurance : "Cancel anytime"
     }
 
     /// Swaps the placeholders for the App Store's localized prices, when RevenueCat is up.
     func load() async {
         guard !isMock, Subscriptions.isConfigured else { return }
+        if prices != .live { prices = .loading }
+        // Whatever goes wrong below, the placeholders never pass for the store's prices.
+        defer { if prices == .loading { prices = .failed } }
         do {
             guard let offering = try await Purchases.shared.offerings().current else { return }
             var live: [PaywallPlan] = []
@@ -227,7 +243,11 @@ final class PaywallModel {
                 live.append(PaywallPlan(kind: .monthly, price: p.localizedPriceString, perMonth: nil,
                                         badge: nil, trialDays: Self.trialDays(p), package: m))
             }
-            if !live.isEmpty { plans = live; if !live.contains(where: { $0.kind == selected }) { selected = live[0].kind } }
+            if !live.isEmpty {
+                plans = live
+                prices = .live
+                if !live.contains(where: { $0.kind == selected }) { selected = live[0].kind }
+            }
         } catch {
             appLog.error("paywall: offerings failed: \(error.localizedDescription, privacy: .public)")
         }
@@ -247,6 +267,8 @@ final class PaywallModel {
 
     func purchase() async {
         error = nil
+        if prices == .failed { return await load() }
+        guard prices != .loading else { return }
         guard let package = selectedPlan.package else {
             // Mock / placeholder plans: nothing to buy yet.
             if isMock { onUnlocked() } else { error = "Purchases aren't available yet." }

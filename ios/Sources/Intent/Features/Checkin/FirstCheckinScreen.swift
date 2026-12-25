@@ -50,11 +50,17 @@ struct FirstCheckinScreen: View {
         }
         let service = LiveFirstCheckinService(client: client,
                                               pollInterval: debug == .none ? AiJobPolicy.pollInterval : .milliseconds(300))
-        let model = FirstCheckinModel(service: service)
+        let model = FirstCheckinModel(service: service, drafts: drafts)
         self.model = model
         await model.load()
         if model.context != nil, model.outcome == nil { Analytics.capture(.checkinOpened(.first)) }
         await debug.apply(to: model)
+    }
+
+    /// Half-filled answers, per account. Mock runs keep none.
+    private var drafts: CheckinDraftStore<FirstCheckinAnswers>? {
+        guard !services.isMock, let userId = services.auth.state.user?.id else { return nil }
+        return CheckinDraftStore(store: LocalFileStore.standard(), kind: .first, userId: userId)
     }
 }
 
@@ -70,11 +76,14 @@ private struct FirstCheckinContent: View {
             FirstCheckinResultView(outcome: outcome, close: close, seeProgram: seeProgram)
         } else if let context = model.context {
             form(context)
-        } else if model.loadFailed {
+        } else if let failure = model.loadFailure {
+            CheckinLoadFailure(failure: failure, close: close) { await model.load() }
+        } else if model.isClosed || model.resuming {
             VStack(spacing: 12) {
-                Text("I couldn't load your first week. Close and try again in a moment.")
+                if model.resuming { ProgressView().tint(Color.intent.mutedForeground) }
+                Text(model.resuming ? "Your AI coach is reviewing your week..." : "Your first check-in isn't open right now.")
                     .font(.intent(14)).multilineTextAlignment(.center)
-                Button("Close", action: close).buttonStyle(.intentOutline).fixedSize()
+                Button("Close", action: close).buttonStyle(.intentOutline).hugsText()
             }
             .foregroundStyle(Color.intent.mutedForeground)
             .padding(IntentSpacing.gutter)
@@ -144,7 +153,7 @@ private struct FirstCheckinContent: View {
             if let error = model.error {
                 Text(error)
                     .font(.intent(13, .medium))
-                    .foregroundStyle(Color.intent.destructive)
+                    .foregroundStyle(Color.intent.destructiveText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 12)
@@ -525,6 +534,7 @@ private struct FirstCheckinDayPicker: View {
             HStack(alignment: .lastTextBaseline) {
                 Text("\(days.count)")
                     .font(.intent(72, .light))
+                    .gridTextSize()
                     .tracking(-2.8)
                     .contentTransition(.numericText())
                     .animation(.easeOut(duration: 0.2), value: days.count)
@@ -549,7 +559,7 @@ private struct FirstCheckinDayPicker: View {
             .padding(.bottom, 14)
             Text(error ?? FirstCheckinFlow.trainingDaysHint)
                 .font(.intent(13))
-                .foregroundStyle(error == nil ? Color.intent.mutedForeground : Color.intent.destructive)
+                .foregroundStyle(error == nil ? Color.intent.mutedForeground : Color.intent.destructiveText)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.opacity)
                 .animation(.easeOut(duration: 0.15), value: error)
@@ -569,6 +579,7 @@ private struct FirstCheckinCutPicker: View {
             HStack(alignment: .lastTextBaseline, spacing: 8) {
                 Text("−\(minutes)")
                     .font(.intent(72, .light))
+                    .gridTextSize()
                     .tracking(-2.8)
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -577,7 +588,7 @@ private struct FirstCheckinCutPicker: View {
                 // The cut is the coach's estimate, not a stopwatch: said once, quietly.
                 VStack(alignment: .trailing, spacing: 4) {
                     Text("min / session").intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
-                    Text("estimated").font(.intent(12)).foregroundStyle(Color.intent.mutedForeground.opacity(0.7))
+                    Text("estimated").font(.intent(12)).foregroundStyle(Color.intent.mutedForeground)
                 }
             }
             .padding(.bottom, 6)
@@ -613,7 +624,7 @@ private struct FirstCheckinResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: IntentSpacing.section) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(outcome.ill ? "Rest up" : "Week one, done").intentText(.screenTitle)
+                    Text(outcome.ill ? "Rest up" : "Week one, done").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
                     Text(outcome.ill ? "Get well first."
                                         : "Your coach has tuned your program from your first week.")
                         .intentText(.lede)

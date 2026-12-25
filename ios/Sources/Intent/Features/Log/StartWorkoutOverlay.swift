@@ -77,8 +77,8 @@ struct StartWorkoutOverlay: View {
             launcher?.startDay(row.dayNumber)
         } label: {
             VStack(alignment: .leading, spacing: 1) {
-                Text(row.title).intentText(.rowTitle).foregroundStyle(Color.intent.foreground).lineLimit(1)
-                Text(row.subtitle).intentText(.caption).foregroundStyle(Color.intent.mutedForeground).lineLimit(1)
+                Text(row.title).intentText(.rowTitle).foregroundStyle(Color.intent.foreground).oneLine()
+                Text(row.subtitle).intentText(.caption).foregroundStyle(Color.intent.mutedForeground).oneLine()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 13)

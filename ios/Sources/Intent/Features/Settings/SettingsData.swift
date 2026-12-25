@@ -21,6 +21,10 @@ final class SettingsData {
     var currentProgram: IntentSchemas.Program?
     var programs: [IntentSchemas.Program] = []
     var isLoaded = false
+    /// The profile couldn't be read and there's none from before to show.
+    private(set) var loadFailure: IntentFailure?
+    /// The plan couldn't be read: "Free" and "Upgrade" would be a guess.
+    private(set) var subscriptionFailed = false
 
     var mode: String { profile?.mode ?? "ai" }
     var isIndependent: Bool { mode == "independent" }
@@ -38,19 +42,43 @@ final class SettingsData {
 
     func load(_ client: IntentAPIClient) async {
         let api = client.api
-        async let profileReq = Self.fetch { try await api.getProfile().ok.body.json }
+        async let profileReq = loadResult { try await Self.fetchProfile(api) }
         async let subReq = Self.fetch { try await api.getSubscription().ok.body.json }
         async let colorsReq = Self.fetch { try await api.getCalendarColors().ok.body.json }
         async let currentReq = Self.fetch { try await api.getCurrentProgram().ok.body.json }
         async let programsReq = Self.fetch { try await api.listPrograms().ok.body.json }
-        profile = await profileReq
-        // A failed subscription read shows as "Free", like the web's `data?.plan`.
-        subscription = await subReq
+        let fetchedProfile = await profileReq
+        let fetchedSubscription = await subReq
+        let fetchedColors = await colorsReq
+        let fetchedCurrent = await currentReq
+        let fetchedPrograms = await programsReq
+        // Left mid-way: the reads came back cancelled, which says nothing about the data.
+        if Task.isCancelled { return }
+
+        // Blank fields over a profile that exists would invite saving them.
+        if !isLoaded, let failure = fetchedProfile.failure {
+            loadFailure = failure
+            return
+        }
+        loadFailure = nil
+        if case .success(let value) = fetchedProfile { profile = value }
+        // A read that failed keeps what's shown.
+        subscription = fetchedSubscription ?? subscription
+        subscriptionFailed = subscription == nil
         subscriptionLoading = false
-        storedColors = await colorsReq ?? []
-        currentProgram = await currentReq
-        programs = await programsReq ?? []
+        storedColors = fetchedColors ?? storedColors
+        currentProgram = fetchedCurrent ?? currentProgram
+        programs = fetchedPrograms ?? programs
         isLoaded = true
+    }
+
+    /// Nil: onboarding never saved a profile for this account.
+    nonisolated private static func fetchProfile(_ api: Client) async throws -> IntentSchemas.UserProfile? {
+        switch try await api.getProfile() {
+        case .ok(let ok): return try ok.body.json
+        case .notFound: return nil
+        case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
+        }
     }
 
     /// Mode-scoped reads after a mode switch (the web invalidates profile, current
@@ -72,6 +100,9 @@ final class SettingsData {
         let response = try await client.api.updateProfile(body: .json(body))
         // PATCH only edits a profile that exists; onboarding creates it.
         if case .undocumented(statusCode: 404, _) = response { throw SettingsSaveError.noProfile }
+        if case .undocumented(let code, let payload) = response {
+            throw await IntentAPIError.undocumented(statusCode: code, payload)
+        }
         profile = try response.ok.body.json
     }
 

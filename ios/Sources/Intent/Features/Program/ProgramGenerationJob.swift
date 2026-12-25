@@ -134,7 +134,7 @@ final class ProgramAiJobPoller<Input: Sendable, Result: Sendable> {
             jobId = try await start(input)
         } catch {
             isPending = false
-            self.error = (error as? JobFailure)?.message ?? failureMessage
+            self.error = (error as? JobFailure)?.message ?? IntentFailure(error).starting(or: failureMessage)
             throw error
         }
         let job = StoredJob(jobId: jobId, startedAt: Self.nowMs())

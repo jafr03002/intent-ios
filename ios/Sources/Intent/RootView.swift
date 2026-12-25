@@ -5,6 +5,10 @@ struct RootView: View {
     let screen: DebugScreen
 
     var body: some View {
+        content.intentTextRange()
+    }
+
+    @ViewBuilder private var content: some View {
         switch screen {
         case .home: AppRootView()
 
@@ -27,6 +31,8 @@ struct RootView: View {
         case .logFinish: LogDebugHost(variant: .finish)
         case .logEmpty: LogDebugHost(variant: .empty)
         case .briefing: LogDebugHost(variant: .briefing)
+        case .uploadWaiting: UploadDebugHost()
+        case .uploadRejected: UploadDebugHost(rejected: true)
         case .startLive: LogDebugHost(variant: .startLive)
         case .programDay: NavigationStack { ProgramScreen(debug: .day) }
         case .programEditor: NavigationStack { ProgramScreen(debug: .editor) }
@@ -39,7 +45,6 @@ struct RootView: View {
         case .programJourney: NavigationStack { ProgramScreen(debug: .deck(page: 2)) }
         case .programFeedback: NavigationStack { ProgramScreen(debug: .feedback) }
 
-        case .log: NavigationStack { LogScreen() }
         case .calendar: NavigationStack { CalendarScreen() }
         case .progress: NavigationStack { ProgressScreen() }
         case .checkin: NavigationStack { CheckinScreen() }
@@ -95,6 +100,7 @@ struct RootView: View {
         case .paywallCompareToggle: PaywallScreen(variant: .compareToggle)
         case .paywallCarousel: PaywallScreen(variant: .carousel, autoAdvance: false)
         case .paywallSingle: PaywallScreen(variant: .single)
+        case .paywallNoPrices: PaywallScreen(pricesFail: true)
         case .reminderAsk: ReminderAskView(startDate: Date().addingTimeInterval(3 * 86_400)) {}
         case .legalAccept: LegalFlowView(onDone: { _ in })
         case .legalScreening: LegalFlowView(onDone: { _ in }, initialStep: .screening, initialYes: [1])

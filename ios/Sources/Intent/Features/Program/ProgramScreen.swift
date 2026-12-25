@@ -19,10 +19,17 @@ struct ProgramScreen: View {
 
     @State private var profile: ProgramAPI.Profile?
     @State private var loaded = false
+    @State private var loadFailure: IntentFailure?
 
     var body: some View {
         Group {
-            if !loaded {
+            if let loadFailure {
+                // Which program page to show depends on the profile.
+                IntentPage {
+                    LoadFailureView(failure: loadFailure) { await loadProfile() }
+                }
+                .reloadsWhenBackOnline { await loadProfile() }
+            } else if !loaded {
                 IntentPage { ProgramLoading() }
             } else if debug.forcesMyProgram || profile?.isIndependent == true {
                 MyProgramView(profile: profile, debug: debug)
@@ -55,8 +62,10 @@ struct ProgramScreen: View {
     private func loadProfile() async {
         do {
             profile = try await ProgramAPI.profile(services.api)
+            loadFailure = nil
         } catch {
             appLog.error("program: profile load failed: \(String(describing: error), privacy: .public)")
+            if profile == nil { loadFailure = IntentFailure(error) }
         }
     }
 }

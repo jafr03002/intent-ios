@@ -114,8 +114,10 @@ struct ProgramFieldLabel: View {
         Text(text)
             .font(.intent(11, .regular))
             .foregroundStyle(Color.intent.mutedForeground)
+            // "Primary muscle worked" is a hair too wide for its column on the iPhone SE.
+            .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
-            .lineLimit(1)
+            .oneLine()
     }
 }
 

@@ -125,6 +125,7 @@ struct DashboardCalibrationWalkthrough: View {
         let reviewDate = Calibration.addDays(calibrationStart, Self.reviewFromDay - 1)
         return VStack(alignment: .leading, spacing: 0) {
             pageHead("Your review", say("After ", b: "your first week", ", ask for your review ", b2: "whenever you're ready", "."))
+            // A week of dates: fixed columns, so the text stops growing where it stops fitting.
             HStack(alignment: .top, spacing: 6) {
                 ForEach(0..<(Self.reviewFromDay - 1), id: \.self) { i in
                     let dayNumber = i + 1
@@ -162,6 +163,7 @@ struct DashboardCalibrationWalkthrough: View {
                 }
                 .frame(maxWidth: .infinity)
             }
+            .gridTextSize()
             .padding(.top, 32)
 
             VStack(spacing: 0) {
@@ -188,7 +190,7 @@ struct DashboardCalibrationWalkthrough: View {
 
     private func pageHead(_ title: String, _ sentence: Text) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).intentText(.screenTitle)
+            Text(title).intentText(.screenTitle).accessibilityAddTraits(.isHeader)
             sentence.font(.intent(20, .light)).tracking(-0.4).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -286,7 +288,7 @@ struct DashboardPreCalibrationLock: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if failed {
                     Text("I couldn't move your start date. Try again?")
-                        .font(.intent(12, .medium)).foregroundStyle(Color.intent.destructive)
+                        .font(.intent(12, .medium)).foregroundStyle(Color.intent.destructiveText)
                 }
                 Button {
                     Task {
