@@ -10,6 +10,8 @@ struct IntentApp: App {
     @State private var services: AppServices
 
     init() {
+        // First, so a crash anywhere below is reported.
+        ErrorReporting.start(isMock: ProcessInfo.processInfo.arguments.contains("-IntentMock"))
         let screen = DebugScreen.fromLaunchArguments()
         launchScreen = screen
         // Compile the dashboard wash's shader off the main thread while the rest of
