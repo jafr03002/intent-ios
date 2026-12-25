@@ -196,14 +196,15 @@ struct PaywallScreen: View {
                 .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.7)
             if onboarding {
+                // On the wash the usual grey is 2.5:1; white at 70%, as on the calendar, is 5:1.
                 Text(PaywallCopy.unlockLine(goal: goalText))
-                    .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
+                    .intentText(.lede).foregroundStyle(Color.white.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                // Settings: a quieter line under the title, a step smaller and dimmer.
+                // Settings: a quieter line under the title, a step smaller.
                 Text(PaywallCopy.upgradeLine)
                     .font(.intent(12.5))
-                    .foregroundStyle(Color.intent.mutedForeground)
+                    .foregroundStyle(Color.white.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

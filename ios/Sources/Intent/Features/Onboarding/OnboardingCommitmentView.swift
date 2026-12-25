@@ -26,8 +26,9 @@ struct OnboardingCommitmentView: View {
     private static let lastOffset = 30
     private static let rowHeight: CGFloat = 170
     private static let gateHeight: CGFloat = 110
-    /// Where the title block ends, measured from the top of the scroll area.
-    private static let headerBottom: CGFloat = 150
+    /// Where the title block ends, measured from the top of the scroll area. It moves
+    /// down when larger text or a narrow phone gives the title more lines.
+    @State private var headerBottom: CGFloat = 150
 
     init(program: IntentCore.Program, isSaving: Bool, error: String?, initialPickingOther: Bool = false,
          now: Date = Date(), onConfirm: @escaping (Date) -> Void) {
@@ -49,7 +50,7 @@ struct OnboardingCommitmentView: View {
         GeometryReader { geo in
             let height = geo.size.height
             // The snap point: halfway down the space under the title.
-            let snapCentre = Self.headerBottom + (height - Self.headerBottom) / 2
+            let snapCentre = headerBottom + (height - headerBottom) / 2
             // The same point on screen: rows measure themselves globally, which is
             // immune to the scroll view's safe-area padding.
             let globalSnap = geo.frame(in: .global).minY + snapCentre
@@ -89,6 +90,7 @@ struct OnboardingCommitmentView: View {
                               nearest != centred else { return }
                         centred = nearest
                     }
+                    .onChange(of: headerBottom) { proxy.scrollTo(recommended, anchor: .top) }
                     .task {
                         guard !didOpen else { return }
                         didOpen = true
@@ -116,6 +118,9 @@ struct OnboardingCommitmentView: View {
         VStack(alignment: .leading, spacing: 0) {
             OnboardingPageHead(title: "Start day", parts: [.fact("When do you want to start?"),
                                                            .plain(" I'll line your first week up from there.")])
+                // The days need the rest of the screen.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerBottom = max(150, $0 + 40) }
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -125,7 +130,7 @@ struct OnboardingCommitmentView: View {
 
     /// Clear under the title, solid through the middle, gone again above the button.
     private func fade(height: CGFloat) -> some View {
-        let top = Self.headerBottom
+        let top = headerBottom
         return LinearGradient(stops: [
             .init(color: .clear, location: 0),
             .init(color: .clear, location: max(0, (top - 20) / height)),
@@ -151,15 +156,9 @@ struct OnboardingCommitmentView: View {
                 .frame(minWidth: 122, alignment: .leading)
                 VStack(alignment: .leading, spacing: 4) {
                     if i == 0 || i == recommended {
-                        HStack(spacing: 8) {
-                            if i == 0 {
-                                Text("TODAY").font(.intent(10, .semibold)).tracking(1.2).foregroundStyle(Color.intent.mutedForeground)
-                            }
-                            if i == recommended {
-                                Text("RECOMMENDED").font(.intent(10, .semibold)).tracking(0.8).foregroundStyle(Color.black)
-                                    .padding(.horizontal, 8).padding(.vertical, 3)
-                                    .background(Capsule().fill(Color.intent.sessionsCyan))
-                            }
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 8) { tags(i) }
+                            VStack(alignment: .leading, spacing: 4) { tags(i) }
                         }
                         .padding(.bottom, 2)
                     }
@@ -192,6 +191,20 @@ struct OnboardingCommitmentView: View {
         }
         .accessibilityLabel("\(Self.format(d, "EEEE d MMMM")), \(session?.label ?? "rest day")\(i == 0 ? ", today" : "")\(i == recommended ? ", recommended" : "")")
         .accessibilityAddTraits(i == centred ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func tags(_ i: Int) -> some View {
+        if i == 0 {
+            Text("TODAY").font(.intent(10, .semibold)).tracking(1.2).foregroundStyle(Color.intent.mutedForeground)
+                .lineLimit(1).fixedSize()
+        }
+        if i == recommended {
+            Text("RECOMMENDED").font(.intent(10, .semibold)).tracking(0.8).foregroundStyle(Color.black)
+                .lineLimit(1).fixedSize()
+                .padding(.horizontal, 8).padding(.vertical, 3)
+                .background(Capsule().fill(Color.intent.sessionsCyan))
+        }
     }
 
     private func gate(_ open: @escaping () -> Void) -> some View {

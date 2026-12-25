@@ -214,6 +214,7 @@ struct NutritionScreen: View {
                         .font(.intent(13))
                         .monospacedDigit()
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 12)
                 .accessibilityElement(children: .combine)
@@ -308,7 +309,8 @@ struct NutritionScreen: View {
                         AdaptiveRow(spacing: 12) {
                             Text(option.name)
                                 .font(.intent(15))
-                                .oneLine()
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                             if model.isYesterdayPick(meal: index, option: option) {
                                 NutritionTag(text: "Yesterday", picked: picked)
                             }

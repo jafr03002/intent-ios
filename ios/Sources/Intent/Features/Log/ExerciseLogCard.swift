@@ -26,6 +26,7 @@ struct ExerciseLogCard: View {
     let onUpdateNotes: (String) -> Void
     let onToggleNotes: () -> Void
     let onHelp: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -68,7 +69,9 @@ struct ExerciseLogCard: View {
                 Text(LogScreenRules.exerciseMeta(ex, showTargets: showTargets, calibration: calibration))
                     .intentText(.caps)
                     .foregroundStyle(Color.intent.mutedForeground)
-                    .oneLine()
+                    // Two lines on the smallest iPhone, where the sets and reps would be cut.
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if showHelp {
                     Button(action: onHelp) {

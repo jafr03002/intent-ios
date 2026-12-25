@@ -144,6 +144,12 @@ for raw in "${LIST[@]}"; do
   sleep "$SETTLE_SECONDS"
   if [ -n "$pid" ] && ps -p "$pid" > /dev/null 2>&1; then
     xcrun simctl io "$UDID" screenshot --type=png "$OUT/screens/$s.png" > /dev/null 2>&1
+    # An all-black PNG is a few KB: the simulator was still compiling shaders. Look again.
+    for _ in 1 2 3; do
+      [ "$(stat -f%z "$OUT/screens/$s.png" 2>/dev/null || echo 0)" -ge 60000 ] && break
+      sleep "$SETTLE_SECONDS"
+      xcrun simctl io "$UDID" screenshot --type=png "$OUT/screens/$s.png" > /dev/null 2>&1
+    done
     echo "| $s | ok |" >> "$SUMMARY"
   else
     xcrun simctl io "$UDID" screenshot --type=png "$OUT/screens/$s.png" > /dev/null 2>&1

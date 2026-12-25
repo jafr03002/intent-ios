@@ -53,7 +53,7 @@ struct SettingsFieldRow<Field: View>: View {
                 field
             }
             .frame(minHeight: 52)
-            .padding(.vertical, 2)
+            .padding(.vertical, typeSize.isAccessibilitySize ? 10 : 2)
             if let error {
                 Text(error)
                     .font(.intent(12.5))

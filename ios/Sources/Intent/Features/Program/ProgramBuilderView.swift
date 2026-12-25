@@ -100,7 +100,7 @@ struct ProgramBuilderView: View {
         let tones = DayColors.dayTones(hex)
         let labelInvalid = state.fieldError?.field == .label && state.fieldError?.day == di
         return VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 Text("Day \(di + 1)")
                     .font(.intent(12, .semibold))
                     .foregroundStyle(Color.programHSL(HSLColor(h: tones.hsl.h, s: min(tones.hsl.s, 80), l: max(tones.hsl.l, 70))))
@@ -158,7 +158,7 @@ struct ProgramBuilderView: View {
         let nameInvalid = err?.field == .name && err?.day == di && err?.exercise == ei
         let setsInvalid = err?.field == .sets && err?.day == di && err?.exercise == ei
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 8) {
+            AdaptiveRow(alignment: .top, spacing: 8) {
                 numberBadge(ei + 1, tint: Color.intent.mutedForeground, fill: Color.intent.accent)
                     .padding(.top, 10)
                 ProgramExerciseNameField(
@@ -227,7 +227,7 @@ struct ProgramBuilderView: View {
         let accent = Color.programChart(ChecklistItems.accent)
         let measured = ex.targetType == .count || ex.targetType == .distance
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 numberBadge(ei + 1, tint: accent, fill: accent.opacity(0.15))
                 Image(systemName: "checklist")
                     .font(.system(size: 11, weight: .semibold))
