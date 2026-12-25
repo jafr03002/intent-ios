@@ -47,10 +47,16 @@ struct FirstCheckinScreen: View {
         }
         let service = LiveFirstCheckinService(client: client,
                                               pollInterval: debug == .none ? AiJobPolicy.pollInterval : .milliseconds(300))
-        let model = FirstCheckinModel(service: service)
+        let model = FirstCheckinModel(service: service, drafts: drafts)
         self.model = model
         await model.load()
         await debug.apply(to: model)
+    }
+
+    /// Half-filled answers, per account. Mock runs keep none.
+    private var drafts: CheckinDraftStore<FirstCheckinAnswers>? {
+        guard !services.isMock, let userId = services.auth.state.user?.id else { return nil }
+        return CheckinDraftStore(store: LocalFileStore.standard(), kind: .first, userId: userId)
     }
 }
 
@@ -66,9 +72,12 @@ private struct FirstCheckinContent: View {
             FirstCheckinResultView(outcome: outcome, close: close, seeProgram: seeProgram)
         } else if let context = model.context {
             form(context)
-        } else if model.loadFailed {
+        } else if let failure = model.loadFailure {
+            CheckinLoadFailure(failure: failure, close: close) { await model.load() }
+        } else if model.isClosed || model.resuming {
             VStack(spacing: 12) {
-                Text("I couldn't load your first week. Close and try again in a moment.")
+                if model.resuming { ProgressView().tint(Color.intent.mutedForeground) }
+                Text(model.resuming ? "Your AI coach is reviewing your week..." : "Your first check-in isn't open right now.")
                     .font(.intent(14)).multilineTextAlignment(.center)
                 Button("Close", action: close).buttonStyle(.intentOutline).fixedSize()
             }

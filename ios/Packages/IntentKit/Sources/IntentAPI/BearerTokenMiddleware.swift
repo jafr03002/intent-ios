@@ -7,6 +7,12 @@ import OpenAPIRuntime
 /// the auth module's `sessionToken()` here.
 public typealias IntentTokenProvider = @Sendable () async throws -> String?
 
+/// There was no token to send (Clerk needs the network to renew it), so the request never
+/// left the phone.
+public struct IntentTokenUnavailable: Error {
+    public let underlying: any Error
+}
+
 /// Adds `Authorization: Bearer <token>` to every request that needs auth.
 ///
 /// Operations the spec marks `security: []` are skipped, so a health check works
@@ -30,9 +36,15 @@ public struct BearerTokenMiddleware: ClientMiddleware {
     ) async throws -> (HTTPResponse, HTTPBody?) {
         var request = request
         if !Self.unauthenticatedOperations.contains(operationID),
-           let token = try await tokenProvider(), !token.isEmpty {
+           let token = try await token(), !token.isEmpty {
             request.headerFields[.authorization] = "Bearer \(token)"
         }
         return try await next(request, body, baseURL)
+    }
+
+    private func token() async throws -> String? {
+        do { return try await tokenProvider() } catch let error as CancellationError { throw error } catch {
+            throw IntentTokenUnavailable(underlying: error)
+        }
     }
 }

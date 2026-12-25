@@ -70,6 +70,14 @@ struct DashboardScreen: View {
                 // session, a new program or a check-in all change them).
                 if model.isLoaded { await Reminders.shared.reschedule(from: model) }
             }
+            // A workout that had been waiting is on the server now, or the network is back
+            // after something here came from the phone's saved copy.
+            .onChange(of: launcher?.uploads.landed ?? 0) { _, _ in Task { await model.load(client) } }
+            .reloadsWhenBackOnline { await model.load(client) }
+            .onNewDay {
+                guard model.isLoaded, model.today != DashboardLogic.todayDateString() else { return }
+                await model.load(client)
+            }
     }
 
     private func showSaved(_ text: String) {
@@ -219,6 +227,8 @@ struct DashboardScreen: View {
                 .animation(.easeOut(duration: 0.25), value: showLastDayNote)
             }
             DashboardDailyCheckin(model: model, client: client, onSaved: showSaved)
+                // A new day starts with empty fields, not yesterday's numbers.
+                .id(model.today)
                 .tourAnchor(.dailyCheckin)
                 .id(DashboardAnchor.checkin.id)
             if !model.isIndependent, let program = model.program, program.aiGenerated,

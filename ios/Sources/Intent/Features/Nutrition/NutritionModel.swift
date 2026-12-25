@@ -51,7 +51,7 @@ final class NutritionModel {
         didSet { UserDefaults.standard.set(resize, forKey: Self.resizeKey) }
     }
 
-    let date: String
+    private(set) var date: String
     private var placedOnFirstMeal = false
 
     init(date: String = DashboardLogic.todayDateString()) {
@@ -129,6 +129,18 @@ final class NutritionModel {
     }
 
     // MARK: Writing
+
+    /// Left open past midnight: what's eaten now belongs to the new day.
+    func moveToToday(_ client: IntentAPIClient) async {
+        let today = DashboardLogic.todayDateString()
+        guard date != today, !demoActive else { return }
+        date = today
+        day = nil
+        expanded = []
+        toast = nil
+        placedOnFirstMeal = false
+        await load(client)
+    }
 
     func load(_ client: IntentAPIClient) async {
         // Genie's example day is on screen: the real day comes back when it ends.

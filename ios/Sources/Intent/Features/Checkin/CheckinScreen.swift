@@ -61,11 +61,17 @@ struct CheckinScreen: View {
             // leave a review running for the next.
             defaults: services.isMock ? nil : .standard
         )
-        let model = CheckinModel(job: job)
+        let model = CheckinModel(client: client, job: job, drafts: drafts)
         self.model = model
         Task { await model.resumeIfNeeded() }
-        await model.load(client)
+        await model.load()
         await debug.apply(to: model)
+    }
+
+    /// Half-filled answers, per account. Mock runs keep none.
+    private var drafts: CheckinDraftStore<CheckinAnswers>? {
+        guard !services.isMock, let userId = services.auth.state.user?.id else { return nil }
+        return CheckinDraftStore(store: LocalFileStore.standard(), kind: .weekly, userId: userId)
     }
 }
 
@@ -88,6 +94,8 @@ private struct CheckinContent: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let gate = model.gate, !gate.isOpen {
             CheckinClosedView(gate: gate, close: close)
+        } else if let failure = model.loadFailure {
+            CheckinLoadFailure(failure: failure, close: close) { await model.load() }
         } else {
             form
         }
@@ -114,10 +122,11 @@ private struct CheckinContent: View {
                             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(x: 12)),
                                                     removal: .opacity.combined(with: .offset(x: -12))))
 
-                        if let error = model.job.error {
+                        if let error = model.sendError {
                             Text(error)
                                 .font(.intent(13, .medium))
                                 .foregroundStyle(Color.intent.destructive)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .padding(.leading, 4)
                                 .padding(.top, 24)
                         }
@@ -148,7 +157,7 @@ private struct CheckinContent: View {
             }
             if model.isLastStep {
                 Button { Task { await model.submit() } } label: {
-                    if model.job.isPending {
+                    if model.isSending {
                         HStack(spacing: 8) {
                             ProgressView().controlSize(.small).tint(Color.intent.mutedForeground)
                             Text("Reviewing your week...").truncationMode(.tail)
@@ -158,7 +167,7 @@ private struct CheckinContent: View {
                     }
                 }
                 .buttonStyle(.intentPrimary)
-                .disabled(model.job.isPending)
+                .disabled(model.isSending)
             } else {
                 Button("Continue") { go(to: model.safeStep + 1) }
                     .buttonStyle(.intentPrimary)
@@ -200,7 +209,11 @@ private struct CheckinContent: View {
             }
         case .sessions:
             CheckinQuestion("Your training week") {
-                CheckinSessionsSummary(isLoading: model.adherenceLoading, adherence: model.adherence)
+                if model.adherenceFailed {
+                    LoadFailureRow(text: "I couldn't load your sessions.") { await model.reloadAdherence() }
+                } else {
+                    CheckinSessionsSummary(isLoading: model.adherenceLoading, adherence: model.adherence)
+                }
             }
         case .missedReason:
             if let adherence = model.adherence {

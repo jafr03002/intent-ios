@@ -82,11 +82,12 @@ final class DashboardModel {
 
         // Left mid-way (the tab switched): the reads came back cancelled, not empty.
         if Task.isCancelled { return }
+        // The day moves on even when nothing could be read: saves go to `today`.
+        self.weekStart = weekStart
+        self.today = today
         // A refresh that couldn't even read the profile (offline) keeps what's shown.
         if isLoaded, fetchedProfile == nil { return }
 
-        self.weekStart = weekStart
-        self.today = today
         self.profile = fetchedProfile
         self.program = fetchedProgram
         self.programs = fetchedPrograms ?? []

@@ -49,18 +49,25 @@ final class WorkoutLauncher {
     private(set) var program: Program?
     private(set) var profile: LogProfile?
     var userId: String? { profile?.userId }
+    /// Finished workouts on their way to the server.
+    let uploads: WorkoutUploader
 
     @ObservationIgnored private(set) var client: Client?
+    @ObservationIgnored private var intent: IntentAPIClient?
     @ObservationIgnored private let apiOverride: IntentAPIClient?
     @ObservationIgnored private(set) var store: WorkoutSessionStore!
     /// Set by the tab shell so a finished/cancelled session can land on a tab.
     @ObservationIgnored var selectTab: ((IntentTabBar.Tab) -> Void)?
     @ObservationIgnored private var attached = false
 
-    /// - Parameter api: debug override (e.g. another fixture scenario); nil uses the app's client.
-    init(api: IntentAPIClient? = nil, keyValueStore: KeyValueStore = LogUserDefaultsStore()) {
+    /// - Parameters:
+    ///   - api: debug override (e.g. another fixture scenario); nil uses the app's client.
+    ///   - outboxStore: where finished workouts wait for the server.
+    init(api: IntentAPIClient? = nil, keyValueStore: KeyValueStore = LogUserDefaultsStore(),
+         outboxStore: KeyValueStore = LocalFileStore.standard()) {
         apiOverride = api
         client = api?.api
+        uploads = WorkoutUploader(store: outboxStore)
         store = WorkoutSessionStore(store: keyValueStore, onActiveSessionChange: { [weak self] in
             MainActor.assumeIsolated { self?.refreshActive() }
         })
@@ -68,14 +75,39 @@ final class WorkoutLauncher {
 
     /// Wire to the app's services (once) and load what Start needs.
     func attach(_ services: AppServices) async {
-        if client == nil { client = (apiOverride ?? services.api).api }
-        guard !attached, let client else { return }
+        let api = apiOverride ?? services.api
+        if client == nil { client = api.api }
+        guard !attached else { return }
         attached = true
+        intent = api
+        await loadBasics()
+    }
+
+    /// The profile and program behind Start. Read at launch, and again when the
+    /// connection returns if either is still missing (`onlyMissing`).
+    func loadBasics(onlyMissing: Bool = false) async {
+        guard let client, !(onlyMissing && profile != nil && program != nil) else { return }
         async let profile = try? LogAPI.profile(client)
         async let program = try? LogAPI.program(client)
-        self.profile = await profile
-        self.program = await program
+        adopt(profile: await profile, program: await program)
         refreshActive()
+    }
+
+    /// What this load, or the logger's own, found; a failed read never clears what's known.
+    func adopt(profile: LogProfile?, program: Program?) {
+        if let program { self.program = program }
+        guard let profile else { return }
+        let isNewUser = self.profile?.userId != profile.userId
+        self.profile = profile
+        guard isNewUser, let intent else { return }
+        uploads.start(api: intent, userId: profile.userId)
+        // Finished, stored for upload, and then the app was closed before the session was
+        // cleared: resuming it would log the workout twice.
+        if WorkoutUpload.isFinished(startedAt: store.activeSessionSummary(userId: profile.userId)?.startedAt,
+                                    pending: uploads.pending) {
+            store.discardActiveSession(userId: profile.userId)
+        }
+        uploads.flush()
     }
 
     /// Re-read the program (e.g. after the picker found none, or a start date moved).
@@ -131,7 +163,19 @@ final class WorkoutLauncher {
 
     /// A day picked from the picker (or the program page's Start workout).
     func startDay(_ dayNumber: Int) {
-        guard let program else { return }
+        guard let program else {
+            // The program page has its own copy; this one didn't load at launch.
+            Task {
+                await reloadProgram()
+                if program != nil {
+                    startDay(dayNumber)
+                } else {
+                    show(LogToast(title: "Couldn't start your workout", description: "Check your connection and try again.",
+                                  isError: true))
+                }
+            }
+            return
+        }
         switch LogScreenRules.pickRoute(program: program, dayNumber: dayNumber) {
         case .briefing(let day):
             briefingDay = day
@@ -225,8 +269,17 @@ private struct WorkoutLauncherChrome: ViewModifier {
                 }
             }
             .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
                 // A draft may have aged past a day while the app was away.
-                if phase == .active { launcher.refreshActive() }
+                launcher.refreshActive()
+                launcher.uploads.flush()
+            }
+            .onChange(of: services.api.connection.restored) { _, _ in
+                launcher.uploads.flush()
+                Task { await launcher.loadBasics(onlyMissing: true) }
+            }
+            .onChange(of: launcher.uploads.landed) { _, _ in
+                launcher.show(LogToast(title: "Workout uploaded", description: "Your session is saved to your account."))
             }
     }
 

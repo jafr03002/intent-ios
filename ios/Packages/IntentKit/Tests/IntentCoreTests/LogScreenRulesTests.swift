@@ -37,6 +37,12 @@ import Testing
         #expect(!LogScreenRules.allItemsComplete(logs))
     }
 
+    @Test func waitingToastSaysTheWorkoutIsSafe() {
+        let toast = LogScreenRules.waitingToast(prCount: 2)
+        #expect(toast.title == "Saved on your phone" && toast.prLine == "2 new PRs.")
+        #expect(LogScreenRules.waitingToast(prCount: 0).prLine == nil)
+    }
+
     @Test func savedToastCopy() {
         #expect(LogScreenRules.savedToast(isCalibration: true, prCount: 2, loggedCount: 5).title == "Session saved")
         #expect(LogScreenRules.savedToast(isCalibration: true, prCount: 2, loggedCount: 5).prLine == nil)

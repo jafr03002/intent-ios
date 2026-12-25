@@ -190,11 +190,10 @@ public enum CalendarMonth {
     // MARK: Session sheet
 
     /// "Monday 26 October 2026": `new Date(session.date).toLocaleDateString("en-GB",
-    /// { weekday: "long", day: "numeric", month: "long", year: "numeric" })`.
-    /// NOTE (ported faithfully): a bare YYYY-MM-DD parses as UTC midnight, so west of
-    /// Greenwich this shows the previous day.
+    /// { weekday: "long", day: "numeric", month: "long", year: "numeric" })`, except that
+    /// a bare YYYY-MM-DD is that day everywhere (see `JSDate.parseDay`).
     public static func longDate(_ date: String, timeZone tz: TimeZone = .current) -> String {
-        guard let p = JSDate.localParts(JSDate.parse(date, tz), tz) else { return "Invalid Date" }
+        guard let p = JSDate.localParts(JSDate.parseDay(date, tz), tz) else { return "Invalid Date" }
         return "\(enGBWeekdays[p.weekday]) \(p.day) \(enGBMonths[p.month0]) \(p.year)"
     }
 

@@ -17,7 +17,7 @@ struct AppRootView: View {
     /// `legal`: onboarded, but without a current acceptance of the terms, consents and
     /// health check (LEGAL-1a) - an account from before it existed, someone who left at
     /// the doctor step, withdrawn consent, or updated texts.
-    enum OnboardingGate: Equatable { case checking, needed, legal, done, failed(String) }
+    enum OnboardingGate: Equatable { case checking, needed, legal, done, failed(IntentFailure) }
 
     /// Identifies who the gate was checked for: a different account (sign out, then a
     /// new sign-up) must be checked from scratch, never inherit the last one's answer.
@@ -41,7 +41,7 @@ struct AppRootView: View {
                         onboarding = .done
                     })
                 case .done: MainTabView()
-                case .failed(let detail): failed(detail)
+                case .failed(let failure): failed(failure)
                 }
             } else if case .signedOut = services.auth.state {
                 SignInView(session: services.auth)
@@ -52,6 +52,17 @@ struct AppRootView: View {
         .task(id: CheckKey(user: services.isMock ? "mock" : services.auth.state.user?.id, attempt: attempt)) {
             // A different (or no) account: nothing read for the last one may be reused.
             await services.api.invalidateCache()
+            if !services.isMock {
+                services.api.connection.startMonitoring()
+                switch services.auth.state {
+                case .signedIn(let user): await services.api.useSavedReads(for: user.id)
+                case .signedOut:
+                    // Nothing read for an account stays behind when it signs out.
+                    await services.api.useSavedReads(for: nil)
+                    services.api.connection.reset()
+                default: break
+                }
+            }
             if !services.isMock, case .signedIn(let user) = services.auth.state {
                 await Subscriptions.identify(user.id)
             } else if case .signedOut = services.auth.state {
@@ -89,6 +100,10 @@ struct AppRootView: View {
             }
             if onboarding != checked { onboarding = checked }
         }
+        // The first check failed with no network: carry on by itself once there is one.
+        .onChange(of: services.api.connection.restored) { _, _ in
+            if case .failed = onboarding { attempt += 1 }
+        }
         .overlay {
             if !splashDone {
                 IntentSplashView(animated: true)
@@ -102,35 +117,40 @@ struct AppRootView: View {
     }
 
     /// Still checking sign-in or the profile: the splash, static, so the launch
-    /// overlay fades out onto the same screen when the checks run long.
+    /// overlay fades out onto the same screen when the checks run long. After a while it
+    /// says why: a first launch with no network waits here for the sign-in service.
     private var loading: some View {
         IntentSplashView()
+            .overlay(alignment: .bottom) { SlowStartNote(connection: services.api.connection) }
     }
 
     /// The profile check failed, so we can't tell a new user (onboarding) from an
     /// existing one (the app). Guessing "existing" used to drop brand-new users on an
     /// empty dashboard with no way into onboarding, so ask them to retry instead.
-    private func failed(_ detail: String) -> some View {
+    private func failed(_ failure: IntentFailure) -> some View {
         ZStack {
             Color.intent.background.ignoresSafeArea()
-            VStack(spacing: 14) {
-                Text("Couldn't load your profile")
-                    .font(.intent(20, .semibold)).foregroundStyle(Color.intent.foreground)
-                Text("Check your connection and try again.")
-                    .font(.intent(14)).foregroundStyle(Color.intent.mutedForeground)
-                    .multilineTextAlignment(.center)
-                Text(detail)
-                    .font(.intent(12)).foregroundStyle(Color.intent.mutedForeground.opacity(0.7))
-                    .multilineTextAlignment(.center)
-                Button("Try again") { attempt += 1 }
-                    .buttonStyle(.intentPrimary)
-                    .padding(.top, 10)
-                if !services.isMock {
-                    Button("Sign out") { Task { try? await services.auth.signOut() } }
-                        .buttonStyle(.intentOutline)
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        LoadFailureView(failure: failure) {
+                            let result = await checkOnboarding()
+                            if onboarding != result { onboarding = result }
+                        }
+                        if !services.isMock, failure.kind != .signedOut {
+                            Button("Sign out") { Task { try? await services.auth.signOut() } }
+                                .font(.intent(14))
+                                .foregroundStyle(Color.intent.mutedForeground)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .buttonStyle(.plain)
+                                .padding(.top, -64)
+                        }
+                    }
+                    .padding(.horizontal, IntentSpacing.gutter)
+                    .frame(maxWidth: .infinity, minHeight: geo.size.height)
                 }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .padding(.horizontal, 24)
         }
     }
 
@@ -148,17 +168,39 @@ struct AppRootView: View {
             case .undocumented(let code, let payload):
                 let error = await IntentAPIError.undocumented(statusCode: code, payload)
                 appLog.error("profile check: \(error.localizedDescription, privacy: .public)")
-                return .failed(error.localizedDescription)
+                return .failed(IntentFailure(error))
             }
         } catch {
             if let status = IntentAPIError.undecodableSuccessStatus(error) {
                 appLog.error("profile check: undecodable \(status) body, treating as onboarded: \(String(describing: error), privacy: .public)")
                 return .done
             }
-            let mapped = IntentAPIError.from(error)
             appLog.error("profile check failed: \(String(describing: error), privacy: .public)")
-            return .failed(mapped.localizedDescription)
+            return .failed(IntentFailure(error))
         }
+    }
+}
+
+/// Under the splash when the app has been starting for a while.
+private struct SlowStartNote: View {
+    let connection: ConnectionStatus
+    @State private var visible = false
+
+    var body: some View {
+        Text(connection.isOffline
+             ? "You're offline. I'll open as soon as you have a connection."
+             : "Still starting. This can take a moment on a slow connection.")
+            .font(.intent(13))
+            .foregroundStyle(Color.intent.mutedForeground)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 32)
+            .padding(.bottom, 48)
+            .opacity(visible ? 1 : 0)
+            .accessibilityHidden(!visible)
+            .task {
+                guard (try? await Task.sleep(for: .seconds(6))) != nil else { return }
+                withAnimation(.easeOut(duration: 0.4)) { visible = true }
+            }
     }
 }
 

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import HTTPTypes
 import OpenAPIRuntime
 
@@ -16,8 +19,12 @@ import OpenAPIRuntime
 ///   {{dow:mon:W}}  yyyy-MM-dd of that weekday (mon..sun) in the Monday-start week W weeks
 ///                  from this one (W=0 this week, -1 last week); {{dowtime:mon:W}} = 17:30 local, ISO UTC
 /// A missing fixture answers 404 `{"error":"no fixture for <op>"}` so gaps are obvious.
+///
+/// A scenario can also name something going wrong (`MockFault`), on its own or on top of
+/// another scenario: `offline`, `server-error`, `ai-limit+checkin`.
 public struct FixtureTransport: ClientTransport {
     public let scenario: String
+    public let fault: MockFault?
     public let now: @Sendable () -> Date
     public let latency: Duration
     public let timeZone: TimeZone
@@ -28,7 +35,10 @@ public struct FixtureTransport: ClientTransport {
         timeZone: TimeZone = .current,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
-        self.scenario = scenario
+        let parsed = MockFault.parse(scenario)
+        self.scenario = parsed.scenario
+        // Screens pinned to their own scenario still follow the one CI launched with.
+        self.fault = parsed.fault ?? MockFault.launched
         self.latency = latency
         self.timeZone = timeZone
         self.now = now
@@ -41,6 +51,30 @@ public struct FixtureTransport: ClientTransport {
         operationID: String
     ) async throws -> (HTTPResponse, HTTPBody?) {
         if latency > .zero { try? await Task.sleep(for: latency) }
+        switch fault {
+        case .offline:
+            throw URLError(.notConnectedToInternet)
+        case .offlineSaved:
+            guard ResponseCache.cacheableOperations.contains(operationID) else { throw URLError(.notConnectedToInternet) }
+        case .serverError:
+            return Self.json(status: 500, #"{"error":"Internal server error"}"#)
+        case .expired:
+            return Self.json(status: 401, #"{"error":"Unauthorized"}"#)
+        case .aiLimit where MockFault.aiOperations.contains(operationID):
+            return Self.json(status: 429, #"{"error":"\#(MockFault.aiLimitMessage)"}"#)
+        case .slow:
+            try await Task.sleep(for: .seconds(120))
+        case .aiLimit, nil:
+            break
+        }
+        var answer = try fixture(operationID: operationID)
+        if fault == .offlineSaved {
+            answer.0.headerFields[.intentSavedAt] = String(Int(now().timeIntervalSince1970) - 2 * 3600)
+        }
+        return answer
+    }
+
+    private func fixture(operationID: String) throws -> (HTTPResponse, HTTPBody?) {
         guard let raw = Self.loadFixture(operationID: operationID, scenario: scenario) else {
             return Self.json(status: 404, #"{"error":"no fixture for \#(operationID)"}"#)
         }

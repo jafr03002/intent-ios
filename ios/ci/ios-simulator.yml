@@ -1,4 +1,7 @@
 name: iOS Simulator
+# Dispatched runs carry sim.sh's tag, so several can be started at once and told apart.
+# (Blank for a push, which keeps the commit's title.)
+run-name: ${{ inputs.tag && format('{0} [{1}]', inputs.screens, inputs.tag) || '' }}
 
 # The Mac connector: builds the native app on a macOS runner, runs it on an iPhone
 # simulator and uploads screenshots + logs as the "ios-sim" artifact, plus an unsigned
@@ -17,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       screens:
-        description: "Comma-separated DebugScreen names to capture"
+        description: "Comma-separated DebugScreen names to capture; name@scenario for another fixture scenario"
         default: "home"
       device:
         description: "Simulator name, e.g. 'iPhone 16 Pro' (blank = newest iPhone)"
@@ -28,9 +31,17 @@ on:
       mock:
         description: "1 = fixture backend (no sign-in), 0 = real API"
         default: "1"
+      text_size:
+        description: "Dynamic Type size as simctl names it, e.g. accessibility-extra-extra-extra-large (blank = default)"
+        default: ""
+      tag:
+        description: "Set by sim.sh to find its own run"
+        default: ""
 
+# A new push replaces the running push run; dispatched runs (own tag each) never cancel
+# each other, so devices and scenarios can be captured side by side.
 concurrency:
-  group: ios-sim-${{ github.event_name }}-${{ github.ref }}
+  group: ios-sim-${{ github.event_name }}-${{ github.ref }}-${{ inputs.tag }}
   cancel-in-progress: true
 
 jobs:
@@ -56,6 +67,7 @@ jobs:
           DEVICE: ${{ inputs.device || '' }}
           SCENARIO: ${{ inputs.scenario || 'default' }}
           MOCK: ${{ inputs.mock || '1' }}
+          TEXT_SIZE: ${{ inputs.text_size || '' }}
         run: bash scripts/ci/simulator-run.sh
 
       - name: Build device ipa (unsigned)

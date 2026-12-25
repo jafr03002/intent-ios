@@ -36,7 +36,10 @@ struct WorkoutSessionParityTests {
             let clock = Clock(0)
             let store = InMemoryKeyValueStore()
             var announcements = 0
-            let sessions = WorkoutSessionStore(store: store, now: { clock.now }, onActiveSessionChange: { announcements += 1 })
+            // The web drops every draft after 24 h; the app keeps one with logged sets for
+            // a week (`loggedWorkIsKeptForAWeek`), so the web's limit is passed in here.
+            let sessions = WorkoutSessionStore(store: store, now: { clock.now }, loggedDraftMaxAgeMs: WorkoutSession.draftMaxAgeMs,
+                                               onActiveSessionChange: { announcements += 1 })
             for step in scenario["steps"].array {
                 clock.now = step["now"].double!
                 let args = step["args"].array
@@ -91,6 +94,9 @@ struct SessionLogsParityTests {
 
     @Test func formatShortDate() throws {
         for c in f["formatShortDate"].array {
+            // On purpose unlike the web here: a bare date is that calendar day in every
+            // time zone (see `aLoggedDayReadsTheSameEverywhere`), not UTC midnight.
+            if c["in"].string?.count == 10 { continue }
             let tz = try Fixture.tz(c["tz"])
             #expect(SessionLogs.formatShortDate(c["in"].string, timeZone: tz) == c["out"].string, "\(c["in"]) in \(c["tz"])")
         }

@@ -1,3 +1,4 @@
+import IntentAPI
 import IntentCore
 import IntentDesign
 import SwiftUI
@@ -18,6 +19,43 @@ struct CheckinCloseButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close check-in")
+    }
+}
+
+/// The check-in couldn't open: what happened, "Try again", and the way out.
+struct CheckinLoadFailure: View {
+    let failure: IntentFailure
+    let close: () -> Void
+    let retry: () async -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                CheckinCloseButton(action: close)
+                Spacer()
+            }
+            .padding(.top, 16)
+            ScrollView {
+                LoadFailureView(failure: failure, retry: retry)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
+        }
+        .padding(.horizontal, IntentSpacing.gutter)
+        .reloadsWhenBackOnline(retry)
+    }
+}
+
+extension IntentFailure {
+    /// Under the send button: what went wrong, and that the answers are safe.
+    var checkinLine: String {
+        switch kind {
+        case .offline: "You're offline. Your answers are saved on this phone, so you can send them when you have a connection."
+        case .slow: "I didn't get an answer in time. Your answers are saved on this phone. Try again in a moment."
+        case .server: "Something went wrong on my side. Your answers are saved on this phone. Try again in a moment."
+        case .signedOut: "You've been signed out. Your answers are saved on this phone, and they'll be here when you sign in again."
+        case .limit: serverMessage ?? "Try again later. Your answers are saved on this phone."
+        }
     }
 }
 

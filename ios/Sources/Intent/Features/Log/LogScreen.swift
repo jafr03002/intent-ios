@@ -60,7 +60,9 @@ private struct LogContent: View {
 
     var body: some View {
         Group {
-            if model.program != nil && model.isLocked {
+            if let failure = model.loadFailure {
+                page { LoadFailureView(failure: failure) { await model.load() } }
+            } else if model.program != nil && model.isLocked {
                 LogLoadingView()
                     .alert("You can't log workouts yet", isPresented: .constant(true)) {
                         Button("Cancel", role: .cancel) { leave(to: .home) }
@@ -94,6 +96,7 @@ private struct LogContent: View {
                 logger
             }
         }
+        .reloadsWhenBackOnline { if model.loadFailure != nil { await model.load() } }
         .task(id: model.hasRunningTimer) {
             // The session clock (1 s) and, only while a countdown runs, 250 ms.
             let step: Duration = model.hasRunningTimer ? .milliseconds(250) : .seconds(1)

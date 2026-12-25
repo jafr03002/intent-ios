@@ -108,8 +108,8 @@ struct CalendarMonthTests {
 
     @Test func sessionTextHelpers() {
         #expect(CalendarMonth.longDate("2026-10-26", timeZone: stockholm) == "Monday 26 October 2026")
-        // Ported web bug: a bare date is UTC midnight, the day before in New York.
-        #expect(CalendarMonth.longDate("2026-10-26", timeZone: newYork) == "Sunday 25 October 2026")
+        // A bare date is that day everywhere, not the day before west of Greenwich.
+        #expect(CalendarMonth.longDate("2026-10-26", timeZone: newYork) == "Monday 26 October 2026")
         #expect(CalendarMonth.deltaText(2.5, unit: "kg") == "+2.5kg")
         #expect(CalendarMonth.deltaText(-1, unit: " reps") == "-1 reps")
         #expect(CalendarMonth.deltaText(0, unit: "kg") == "–")

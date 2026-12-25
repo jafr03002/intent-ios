@@ -86,6 +86,7 @@ struct NutritionScreen: View {
             applyDebug()
             await presentTourChapterIfPending()
         }
+        .onNewDay { await model.moveToToday(client) }
         .onChange(of: tour?.actionToken ?? 0) { _, _ in handleTourAction() }
         .task(id: tourStepID) { await runTourStep(tourStepID) }
         // Genie's example day never outlives the tour: wiped when the tour ends any

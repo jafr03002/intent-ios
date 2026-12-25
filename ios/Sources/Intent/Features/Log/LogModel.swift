@@ -29,6 +29,8 @@ final class LogModel {
     private(set) var program: Program?
     private(set) var programLoaded = false
     private(set) var profile: LogProfile?
+    /// Set when the page can't open because the profile or program didn't load.
+    private(set) var loadFailure: IntentFailure?
     private(set) var history: [WorkoutLog]?
     private(set) var personalRecords: [PersonalRecord]?
     private(set) var lookup = SessionLogs.buildLastSessionLookup(nil)
@@ -88,14 +90,31 @@ final class LogModel {
 
     func load() async {
         let client = self.client
-        async let profile = try? LogAPI.profile(client)
-        async let program = try? LogAPI.program(client)
+        loadFailure = nil
+        // The launcher read both when the app opened: start on those, so a slow gym
+        // connection doesn't stand between the user and the first set.
+        let opened = request
+        if program == nil, let known = launcher?.program, let user = launcher?.profile {
+            program = known
+            profile = user
+            programLoaded = true
+            sync()
+        }
+        async let profile = loadResult { try await LogAPI.profile(client) }
+        async let program = loadResult { try await LogAPI.program(client) }
         async let history = try? LogAPI.history(client)
         async let prs = try? LogAPI.personalRecords(client)
 
-        self.profile = await profile
-        self.program = await program
+        let (fetchedProfile, fetchedProgram) = await (profile, program)
+        if case .success(let user) = fetchedProfile { self.profile = user }
+        if case .success(let fresh) = fetchedProgram {
+            // Another program than the one opened on: the request has to be served again.
+            if let shown = self.program, shown.id != fresh?.id { request = opened }
+            self.program = fresh
+        }
+        loadFailure = (self.profile == nil ? fetchedProfile.failure : nil) ?? (self.program == nil ? fetchedProgram.failure : nil)
         programLoaded = true
+        launcher?.adopt(profile: self.profile, program: self.program)
         sync()
         self.history = await history
         self.personalRecords = await prs
@@ -221,27 +240,45 @@ final class LogModel {
         let input = SetEditing.buildWorkoutLogInput(
             logs: logs, activeDay: activeDay, programWeekNumber: program?.weekNumber,
             startedAt: controller.startedAt, now: logNowMs(), isCalibration: isCalibration, note: note)
-        do {
-            try await LogAPI.saveWorkout(client, input)
-        } catch {
+        // The phone keeps the workout until the server has it, so no signal still means
+        // finished. Only without that (nowhere to store it) does the request decide.
+        let outcome: WorkoutUploader.Outcome
+        if let stored = await launcher?.uploads.finish(input) {
+            outcome = stored
+        } else {
+            outcome = await sendDirectly(input)
+        }
+        if case .rejected(let reason) = outcome {
             // Leave the draft and the user on the page - losing a finished session
             // to a failed request would be far worse than an extra tap on Finish.
-            appLog.error("createWorkout failed: \(String(describing: error), privacy: .public)")
+            appLog.error("createWorkout failed: \(reason, privacy: .public)")
+            showFinishSheet = false
             toast(LogToast(title: "Couldn't save your workout", description: "Your session is still here. Please try again.",
                            isError: true))
             return
         }
-        // FEAT-4: today's training reminder goes as soon as the session is saved.
-        let reminderClient = client
-        Task { await Reminders.shared.refreshSessions(reminderClient) }
         let prs = sessionPrCount
         let logged = LogScreenRules.loggedCount(logs)
         let calibration = isCalibration
         controller.endSession(userId: userId)
         showFinishSheet = false
-        let saved = LogScreenRules.savedToast(isCalibration: calibration, prCount: prs, loggedCount: logged)
+        let saved = outcome == .uploaded
+            ? LogScreenRules.savedToast(isCalibration: calibration, prCount: prs, loggedCount: logged)
+            : LogScreenRules.waitingToast(prCount: prs)
         ended(toast: LogToast(title: saved.title, description: saved.description, prLine: saved.prLine, celebrate: true),
               goTo: .home)
+    }
+
+    private func sendDirectly(_ input: WorkoutLogInput) async -> WorkoutUploader.Outcome {
+        do {
+            try await LogAPI.saveWorkout(client, input)
+            // FEAT-4: today's training reminder goes as soon as the session is saved.
+            let reminderClient = client
+            Task { await Reminders.shared.refreshSessions(reminderClient) }
+            return .uploaded
+        } catch {
+            return .rejected(String(describing: error))
+        }
     }
 
     func cancelWorkout() {

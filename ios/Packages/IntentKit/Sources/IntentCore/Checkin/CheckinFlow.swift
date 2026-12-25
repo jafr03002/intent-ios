@@ -19,7 +19,7 @@ public struct CheckinMissedReason: Sendable, Equatable {
 }
 
 /// Everything the form collects. Zero / empty / nil mean "not answered", as on the web.
-public struct CheckinAnswers: Sendable, Equatable {
+public struct CheckinAnswers: Codable, Sendable, Equatable {
     public var energy = 0
     public var sleep = 0
     public var sleepDecline = ""
@@ -36,6 +36,9 @@ public struct CheckinAnswers: Sendable, Equatable {
 }
 
 public enum CheckinFlow {
+    /// A check-in that got through while its answer was lost on the way.
+    public static let takenMessage = "Your check-in went through and I've updated your plan. Open your program to see it."
+
     public static let energyLabels = ["Drained", "Low", "OK", "Good", "Great"]
     public static let sleepLabels = ["Terrible", "Poor", "OK", "Good", "Great"]
     public static let hungerLabels = ["None", "Low", "Normal", "High", "Ravenous"]

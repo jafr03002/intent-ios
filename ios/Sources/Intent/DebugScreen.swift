@@ -63,6 +63,10 @@ enum DebugScreen: String, CaseIterable {
     case logFinish = "log-finish"
     case logEmpty = "log-empty"
     case briefing = "calibration-briefing"
+    /// A finished workout still on the phone: waiting for a connection (use it with
+    /// `@offline-saved`), or turned down by the server.
+    case uploadWaiting = "upload-waiting"
+    case uploadRejected = "upload-rejected"
     case calendar
     case progress
     case checkin

@@ -58,8 +58,8 @@ enum LogAPI {
         }
     }
 
-    static func history(_ client: Client) async throws -> [WorkoutLog] {
-        try convert(try await client.listWorkouts(query: .init(limit: 200)).ok.body.json)
+    static func history(_ client: Client, limit: Int = 200) async throws -> [WorkoutLog] {
+        try convert(try await client.listWorkouts(query: .init(limit: limit)).ok.body.json)
     }
 
     static func personalRecords(_ client: Client) async throws -> [PersonalRecord] {
@@ -68,7 +68,15 @@ enum LogAPI {
 
     static func saveWorkout(_ client: Client, _ input: WorkoutLogInput) async throws {
         let body: IntentSchemas.WorkoutLogInput = try convert(input)
-        _ = try await client.createWorkout(body: .json(body)).created
+        do {
+            switch try await client.createWorkout(body: .json(body)) {
+            case .created: return
+            case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
+            }
+        } catch where IntentAPIError.undecodableSuccessStatus(error) != nil {
+            // Saved; only the reply didn't match the spec. Sending it again would log it twice.
+            appLog.error("createWorkout saved but its reply didn't decode: \(String(describing: error), privacy: .public)")
+        }
     }
 }
 

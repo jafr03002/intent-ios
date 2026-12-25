@@ -27,6 +27,8 @@ struct RootView: View {
         case .logFinish: LogDebugHost(variant: .finish)
         case .logEmpty: LogDebugHost(variant: .empty)
         case .briefing: LogDebugHost(variant: .briefing)
+        case .uploadWaiting: UploadDebugHost()
+        case .uploadRejected: UploadDebugHost(rejected: true)
         case .startLive: LogDebugHost(variant: .startLive)
         case .programDay: NavigationStack { ProgramScreen(debug: .day) }
         case .programEditor: NavigationStack { ProgramScreen(debug: .editor) }
@@ -39,7 +41,6 @@ struct RootView: View {
         case .programJourney: NavigationStack { ProgramScreen(debug: .deck(page: 2)) }
         case .programFeedback: NavigationStack { ProgramScreen(debug: .feedback) }
 
-        case .log: NavigationStack { LogScreen() }
         case .calendar: NavigationStack { CalendarScreen() }
         case .progress: NavigationStack { ProgressScreen() }
         case .checkin: NavigationStack { CheckinScreen() }
