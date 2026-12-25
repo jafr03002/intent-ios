@@ -1,3 +1,4 @@
+import IntentCore
 import IntentDesign
 import SwiftUI
 
@@ -49,6 +50,9 @@ struct PaywallScreen: View {
     @Namespace private var planRing
 
     private var plan: PaywallPlanSummary { summary ?? .sample }
+    // For the usage statistics.
+    private var source: AnalyticsEvent.PaywallSource { onboarding ? .onboarding : .settings }
+    private var layout: AnalyticsEvent.PaywallLayout { .init(rawValue: variant.rawValue) ?? .other }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -71,6 +75,7 @@ struct PaywallScreen: View {
             let m = PaywallModel(isMock: services.isMock, onUnlocked: onUnlocked)
             model = m
             appeared = true
+            Analytics.capture(.paywallViewed(source, layout))
             await m.load()
         }
         .task {
@@ -773,7 +778,10 @@ struct PaywallScreen: View {
     }
 
     private var closeButton: some View {
-        Button(action: onClose) {
+        Button {
+            Analytics.capture(.paywallClosed(source, layout))
+            onClose()
+        } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(Color.intent.foreground.opacity(0.8))

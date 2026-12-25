@@ -43,7 +43,7 @@ struct RootView: View {
         case .calendar: NavigationStack { CalendarScreen() }
         case .progress: NavigationStack { ProgressScreen() }
         case .checkin: NavigationStack { CheckinScreen() }
-        case .onboarding, .onboardingGoal, .onboardingGoalWeight, .onboardingDays, .onboardingRest,
+        case .onboarding, .onboardingAnalytics, .onboardingGoal, .onboardingGoalWeight, .onboardingDays, .onboardingRest,
              .onboardingEquipment, .onboardingDetails, .onboardingMuscles, .onboardingTargets, .onboardingReview,
              .onboardingReviewIndependent, .onboardingGenerating, .onboardingDeck, .onboardingDeckProgram,
              .onboardingDeckJourney, .onboardingDeckVolume, .onboardingDeckHappy,

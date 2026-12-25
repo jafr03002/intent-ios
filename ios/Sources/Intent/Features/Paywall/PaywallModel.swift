@@ -1,4 +1,5 @@
 import Foundation
+import IntentCore
 import Observation
 import RevenueCat
 
@@ -137,6 +138,10 @@ struct PaywallPlan: Identifiable, Hashable {
     var length: String {
         switch kind { case .annual: "12 months"; case .quarterly: "3 months"; case .monthly: "1 month" }
     }
+    /// For the usage statistics.
+    var analyticsPlan: AnalyticsEvent.Plan {
+        switch kind { case .annual: .annual; case .quarterly: .quarterly; case .monthly: .monthly }
+    }
     /// "Billed yearly"
     var billed: String {
         switch kind { case .annual: "Billed yearly"; case .quarterly: "Billed every 3 months"; case .monthly: "Billed monthly" }
@@ -252,6 +257,7 @@ final class PaywallModel {
         do {
             let result = try await Purchases.shared.purchase(package: package)
             if !result.userCancelled, result.customerInfo.entitlements[Subscriptions.proEntitlement]?.isActive == true {
+                Analytics.capture(.subscriptionStarted(selectedPlan.analyticsPlan, trial: selectedPlan.trialDays > 0))
                 onUnlocked()
             }
         } catch {

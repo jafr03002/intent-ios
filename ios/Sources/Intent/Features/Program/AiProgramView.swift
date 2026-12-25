@@ -211,14 +211,17 @@ struct AiProgramView: View {
     }
 
     private func follow(_ job: @escaping () async throws -> Program) async {
+        let started = Date()
         do {
             let result = try await job()
+            if program == nil { Analytics.capture(.programReady(.init(seconds: Date().timeIntervalSince(started)))) }
             await loadProgram()
             freshProgram = result
             phase = .presentation
         } catch is ProgramGenerationPoller.Abandoned {
             return
         } catch {
+            if program == nil { Analytics.capture(.programFailed) }
             phase = .idle
         }
     }

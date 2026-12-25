@@ -190,6 +190,7 @@ final class OnboardingModel {
                 throw error
             }
             createPending = false
+            Analytics.capture(.onboardingCompleted(form.mode == "ai" ? .ai : .independent))
             // LEGAL-1a: no program (and no AI call) before the terms, the consents and
             // the health check. The profile is already saved, so someone who leaves to
             // see their doctor meets the same screens (AppRootView) next time.
@@ -209,6 +210,7 @@ final class OnboardingModel {
 
     /// The accept + health-check screens saved: carry on where finish() left off.
     func legalAccepted() async {
+        Analytics.capture(.consentAccepted)
         await afterLegal(generateNow: legalThenGenerate)
     }
 
@@ -222,15 +224,18 @@ final class OnboardingModel {
         do {
             if form.mode == "ai" && generateNow {
                 phase = .generating
+                let started = Date()
                 let result = try await job.run(nil)
                 setProgram(result)
                 phase = .presentation
+                Analytics.capture(.programReady(.init(seconds: Date().timeIntervalSince(started))))
             } else {
                 // The web toasts "Profile saved - generate any time from My Program"
                 // for AI-later; the shell owns toasts here, so it just moves on.
                 onFinished()
             }
         } catch {
+            if !(error is CancellationError) { Analytics.capture(.programFailed) }
             appLog.error("onboarding finish failed: \(String(describing: error), privacy: .public)")
             createPending = false
             phase = .form

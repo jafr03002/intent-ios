@@ -172,7 +172,8 @@ final class NutritionModel {
             optionId: option.id,
             foods: zip(option.foods, foods).map { .init(ingredientId: $0.0.ingredientId, grams: $0.1.grams) }
         )
-        await run { try await client.api.pickNutritionOption(body: .json(input)).ok.body.json }
+        let logged = await run { try await client.api.pickNutritionOption(body: .json(input)).ok.body.json }
+        if logged { Analytics.capture(.mealLogged(.picked)) }
     }
 
     func clear(meal index: Int, _ client: IntentAPIClient) async {
@@ -191,7 +192,7 @@ final class NutritionModel {
         guard !note.isEmpty else { return false }
         if demoActive { return demoDictate(note, meal: currentMeal) }
         let input = IntentSchemas.NutritionDictationInput(date: date, mealIndex: currentMeal, text: InputRule.capUTF16(note, max: FieldLimits.maxDictation))
-        return await run {
+        let logged = await run {
             switch try await client.api.dictateNutrition(body: .json(input)) {
             case .ok(let ok): return try ok.body.json
             case .undocumented(let code, let payload):
@@ -200,6 +201,8 @@ final class NutritionModel {
             default: throw IntentAPIError.http(statusCode: 0, message: nil)
             }
         }
+        if logged { Analytics.capture(.mealLogged(.dictated)) }
+        return logged
     }
 
     func undo(_ client: IntentAPIClient) async {
