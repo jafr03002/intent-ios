@@ -12,6 +12,11 @@ packages:
   RevenueCat:
     url: https://github.com/RevenueCat/purchases-ios-spm
     from: 5.0.0
+  # Crash reports (ErrorReporting.swift). Pinned: what the SDK collects by default can
+  # change between versions, so read the release notes before raising it.
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    exactVersion: 9.35.0
 targets:
   Intent:
     type: application
@@ -29,6 +34,8 @@ targets:
         product: IntentAuth
       - package: RevenueCat
         product: RevenueCat
+      - package: Sentry
+        product: Sentry
     scheme: {}
     settings:
       base:
@@ -42,6 +49,8 @@ targets:
         # The Nutrition tab's dictation box (NutritionSpeech).
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "Intent listens while you dictate what you ate."
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Intent turns what you say into a food log."
+        # The app only uses HTTPS, so uploads skip App Store Connect's encryption question.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
