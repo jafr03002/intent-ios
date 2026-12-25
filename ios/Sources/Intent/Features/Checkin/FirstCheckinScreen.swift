@@ -618,7 +618,7 @@ private struct FirstCheckinResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: IntentSpacing.section) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(outcome.ill ? "Rest up" : "Week one, done").intentText(.screenTitle)
+                    Text(outcome.ill ? "Rest up" : "Week one, done").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
                     Text(outcome.ill ? "Get well first."
                                         : "Your coach has tuned your program from your first week.")
                         .intentText(.lede)

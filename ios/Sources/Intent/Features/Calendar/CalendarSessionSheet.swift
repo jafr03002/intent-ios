@@ -109,6 +109,7 @@ struct CalendarSessionSheet: View {
                     .font(.system(size: 16, weight: .light))
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(Color.intent.secondary))
+                    .touchTarget(visible: 40)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close session")

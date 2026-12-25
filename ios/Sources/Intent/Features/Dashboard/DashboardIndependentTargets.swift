@@ -71,8 +71,9 @@ struct DashboardIndependentTargets: View {
                     }
                     .foregroundStyle(Color.intent.foreground)
                     .padding(.horizontal, 14)
-                    .frame(height: 32)
+                    .frame(minHeight: 32)
                     .background(Capsule().fill(Color.intent.secondary))
+                    .touchTarget(visible: 44, vertical: 32)
                 }
                 .buttonStyle(.plain)
             }

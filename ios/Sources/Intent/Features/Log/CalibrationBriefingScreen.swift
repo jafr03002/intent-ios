@@ -48,6 +48,7 @@ struct CalibrationBriefingScreen: View {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .light))
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(Color.intent.card))
+                    .touchTarget(visible: 40)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close")
@@ -59,7 +60,8 @@ struct CalibrationBriefingScreen: View {
                 }
             }
             .animation(.easeOut(duration: 0.2), value: step)
-            .accessibilityLabel("\(step + 1) of \(total)")
+            .accessibilityElement()
+            .accessibilityLabel("Page " + "\(step + 1) of \(total)")
         }
         .padding(.horizontal, IntentSpacing.gutter)
         .padding(.top, 8)
@@ -122,7 +124,8 @@ struct CalibrationBriefingScreen: View {
             if canSkip && !isLast {
                 Button { start() } label: {
                     Text("Skip to the session").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
-                        .frame(maxWidth: .infinity).frame(height: 36)
+                        .frame(maxWidth: .infinity).frame(minHeight: 36)
+                        .touchTarget(visible: 44, vertical: 36)
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 8)

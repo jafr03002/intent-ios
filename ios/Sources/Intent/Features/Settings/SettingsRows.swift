@@ -175,7 +175,7 @@ struct SettingsSheetButtonStyle: ButtonStyle {
             .minimumScaleFactor(0.8)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity)
-            .frame(height: 40)
+            .frame(minHeight: 40)
             .foregroundStyle(foreground)
             .background(Capsule().fill(fill.opacity(configuration.isPressed ? 0.9 : 1)))
             .overlay {
@@ -183,7 +183,7 @@ struct SettingsSheetButtonStyle: ButtonStyle {
                     Capsule().strokeBorder(Color.intent.foreground.opacity(0.9), lineWidth: IntentMetrics.hairline)
                 }
             }
-            .contentShape(Capsule())
+            .touchTarget(visible: 44, vertical: 40)
             .opacity(isEnabled ? 1 : 0.6)
     }
 
@@ -218,7 +218,7 @@ struct SettingsUnitToggle: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(unit == u ? Color.white : Color.clear))
-                        .contentShape(Capsule())
+                        .touchTarget(visible: 44, vertical: 24)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(unit == u ? .isSelected : [])

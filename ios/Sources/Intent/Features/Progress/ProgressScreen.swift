@@ -61,7 +61,7 @@ struct ProgressScreen: View {
     private var header: some View {
         let recent = ProgressMath.recentPrCount(data.records, now: Date())
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Progress").intentText(.screenTitle)
+            Text("Progress").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
             ProgressFlowRow {
                 Text("Strength, volume, bodyweight and records")
                     .font(.intent(13.5))
@@ -258,6 +258,7 @@ struct ProgressScreen: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
                 .background(Capsule().fill(on ? Color.white : Color.intent.secondary))
+                .touchTarget(visible: 44, vertical: 37)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -289,7 +290,8 @@ struct ProgressScreen: View {
                 .lineLimit(1)
                 .frame(width: 28, alignment: .trailing)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(m.label), \(m.sets) sets" + (hasPrior && m.change != 0 ? ", \(ProgressMath.signed(Double(m.change))) from last week" : ""))
     }
 
     // MARK: Records
@@ -375,7 +377,7 @@ struct ProgressScreen: View {
 
     private func sectionTitle(_ title: String, meta: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title).intentText(.sectionTitle)
+            Text(title).intentText(.sectionTitle).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if let meta {
                 Text(meta).font(.intent(12.5)).foregroundStyle(Color.intent.mutedForeground).lineLimit(1)

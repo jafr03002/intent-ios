@@ -188,7 +188,7 @@ struct DashboardCalibrationWalkthrough: View {
 
     private func pageHead(_ title: String, _ sentence: Text) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).intentText(.screenTitle)
+            Text(title).intentText(.screenTitle).accessibilityAddTraits(.isHeader)
             sentence.font(.intent(20, .light)).tracking(-0.4).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
         }

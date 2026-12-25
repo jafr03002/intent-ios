@@ -103,6 +103,7 @@ struct MyProgramView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .intentText(.screenTitle)
+                .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(Color.intent.foreground)
             Text(subtitle)
                 .intentText(.body)

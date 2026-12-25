@@ -269,7 +269,7 @@ private struct CheckinResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: IntentSpacing.section) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Check-in submitted").intentText(.screenTitle)
+                    Text("Check-in submitted").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
                     Text("Your AI coach has reviewed your week.")
                         .intentText(.lede)
                         .foregroundStyle(Color.intent.mutedForeground)
@@ -325,7 +325,7 @@ private struct CheckinClosedView: View {
                 CheckinCloseButton(action: close)
             }
             VStack(alignment: .leading, spacing: 10) {
-                Text("Not yet").intentText(.screenTitle)
+                Text("Not yet").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
                 Text(lede)
                     .intentText(.lede)
                     .foregroundStyle(Color.intent.mutedForeground)

@@ -78,8 +78,9 @@ struct ExerciseLogCard: View {
                         }
                         .foregroundStyle(Color.intent.mutedForeground)
                         .padding(.horizontal, 10)
-                        .frame(height: 28)
+                        .frame(minHeight: 28)
                         .background(Capsule().fill(Color.intent.secondary))
+                        .touchTarget(visible: 44, vertical: 28)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("How to perform \(ex.name)")
@@ -89,6 +90,7 @@ struct ExerciseLogCard: View {
             Text(ex.name)
                 .font(.intent(22, .light))
                 .tracking(-0.015 * 22)
+                .accessibilityAddTraits(.isHeader)
                 .foregroundStyle(Color.intent.foreground)
                 .lineLimit(1)
         }
@@ -118,8 +120,9 @@ struct ExerciseLogCard: View {
                 }
                 .foregroundStyle(ex.notes.isEmpty && !ex.showNotes ? Color.intent.mutedForeground : Color.intent.foreground)
                 .padding(.horizontal, 14)
-                .frame(height: 34)
+                .frame(minHeight: 34)
                 .background(Capsule().fill(Color.intent.secondary))
+                .touchTarget(visible: 44, vertical: 34)
             }
             .buttonStyle(.plain)
             if ex.showNotes {
@@ -292,6 +295,7 @@ private struct SetNumberColumn: View {
                     Image(systemName: "trophy")
                         .font(.system(size: 11, weight: .light))
                         .foregroundStyle(Color.intent.sessionsCyan)
+                        .accessibilityLabel("personal record")
                         .transition(.scale)
                 }
             }
@@ -465,7 +469,7 @@ struct LogCalibrationSetRow: View {
                     .background(Circle().fill(set.completed ? Color.white : Color.clear))
                     .overlay(Circle().strokeBorder(set.completed ? Color.white : Color.intent.mutedForeground.opacity(0.5),
                                                    lineWidth: 1.5))
-                    .contentShape(Circle())
+                    .touchTarget(visible: 40)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Set \(set.setNumber) \(set.completed ? "done" : "not done")")

@@ -62,7 +62,7 @@ struct ChecklistItemLogCard: View {
                     }
                 }
                 .frame(width: 36, height: 36)
-                .contentShape(Circle())
+                .touchTarget(visible: 36)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(LogScreenRules.checklistTickLabel(ex))
@@ -159,9 +159,11 @@ struct TimedChecklistCard: View {
                         .foregroundStyle(.black)
                         .frame(width: 40, height: 40)
                         .background(Circle().fill(Color.white))
+                        .touchTarget(visible: 40)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(isRunning ? "Pause \(name)" : "Start \(name)")
+                .accessibilityValue("\(ChecklistItems.formatDuration(Double(remaining))) left")
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).intentText(.rowTitle).foregroundStyle(Color.intent.foreground).lineLimit(1)
@@ -179,6 +181,7 @@ struct TimedChecklistCard: View {
                             .foregroundStyle(Color.intent.mutedForeground)
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(Color.intent.secondary))
+                            .touchTarget(visible: 32)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Reset \(name)")

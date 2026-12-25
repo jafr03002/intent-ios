@@ -46,6 +46,7 @@ struct DashboardTitle: View {
     var body: some View {
         Text(text)
             .intentText(.screenTitle)
+            .accessibilityAddTraits(.isHeader)
             .foregroundStyle(Color.intent.foreground)
             .lineLimit(1)
             .truncationMode(.tail)
@@ -207,10 +208,11 @@ struct DashboardSmallPillStyle: ButtonStyle {
             .textCase(.uppercase)
             .lineLimit(1)
             .padding(.horizontal, 16)
-            .frame(height: 36)
+            .frame(minHeight: 36)
             .foregroundStyle(primary ? Color.intent.primaryForeground : Color.intent.foreground)
             .background(Capsule().fill(primary ? Color.white.opacity(configuration.isPressed ? 0.9 : 1)
                                                : (configuration.isPressed ? Color.intent.accent : Color.intent.secondary)))
+            .touchTarget(visible: 44, vertical: 36)
             .opacity(isEnabled ? 1 : 0.5)
     }
 }

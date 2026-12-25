@@ -42,6 +42,7 @@ struct CheckinReadyPopup: View {
                     .accessibilityHidden(true)
                 Text("Your check-in is ready")
                     .font(.intent(22, .light))
+                    .accessibilityAddTraits(.isHeader)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Color.intent.foreground)
                 Text("How the week went, in two minutes.")
@@ -159,7 +160,7 @@ struct CheckinLastDayNote: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(Color.intent.mutedForeground)
                         .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
+                        .touchTarget(visible: 28)
                 }
                 .accessibilityLabel("Dismiss")
             }
@@ -171,6 +172,6 @@ struct CheckinLastDayNote: View {
             .contentShape(Rectangle())
             .onTapGesture(perform: onDismiss)
         }
-        .transition(.opacity.combined(with: .move(edge: .top)))
+        .transition(.slideFade(.top))
     }
 }

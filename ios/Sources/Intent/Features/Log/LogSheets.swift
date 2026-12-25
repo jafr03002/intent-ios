@@ -120,7 +120,8 @@ struct WorkoutFinishSheet: View {
             .padding(.top, 16)
             Button { onFinish(nil) } label: {
                 Text("Nothing to add").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
-                    .frame(maxWidth: .infinity).frame(height: 40)
+                    .frame(maxWidth: .infinity).frame(minHeight: 40)
+                    .touchTarget(visible: 44, vertical: 40)
             }
             .buttonStyle(.plain)
             .disabled(saving)

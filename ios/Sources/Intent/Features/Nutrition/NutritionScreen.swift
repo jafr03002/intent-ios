@@ -326,7 +326,7 @@ struct NutritionScreen: View {
                         .foregroundStyle(muted)
                         .rotationEffect(.degrees(open ? 180 : 0))
                         .frame(width: 34, height: 34)
-                        .contentShape(Rectangle())
+                        .touchTarget(visible: 34)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(open ? "Hide foods" : "Show foods")
@@ -487,7 +487,7 @@ struct NutritionScreen: View {
                 NutritionToast(toast: toast) {
                     Task { await model.undo(client) }
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(.slideFade(.bottom))
                 .task(id: toast.id) {
                     // A long message (an AI limit's explanation) needs time to be read.
                     try? await Task.sleep(for: .seconds(NutritionToast.isLong(toast.text) ? 8 : 4.2))
@@ -504,6 +504,7 @@ struct NutritionScreen: View {
             dictationBox
         }
         .animation(.easeOut(duration: 0.25), value: model.toast)
+        .announces(model.toast?.text)
         .padding(.horizontal, 16)
         .padding(.top, 18)
         .padding(.bottom, 10)
@@ -561,6 +562,7 @@ struct NutritionScreen: View {
                         Circle().stroke(Color.intent.foreground.opacity(0.35), lineWidth: 6).scaleEffect(1.15)
                     }
                 }
+                .touchTarget(visible: 40)
             }
             .buttonStyle(.plain)
             .disabled(model.sending || model.day == nil)
@@ -1060,6 +1062,7 @@ private struct NutritionPagerButton: View {
                 .font(.system(size: 14, weight: .medium))
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(Color.intent.card))
+                .touchTarget(visible: 34)
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color.intent.foreground)
@@ -1133,11 +1136,14 @@ private struct NutritionToast: View {
                 .fixedSize(horizontal: false, vertical: long)
                 .padding(.vertical, long ? 6 : 0)
             if toast.opId != nil {
-                Button("Undo", action: onUndo)
-                    .font(.intent(13, .medium))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(Color.intent.secondary))
+                Button(action: onUndo) {
+                    Text("Undo")
+                        .font(.intent(13, .medium))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(Color.intent.secondary))
+                        .touchTarget(visible: 44, vertical: 28)
+                }
                     .buttonStyle(.plain)
             }
         }

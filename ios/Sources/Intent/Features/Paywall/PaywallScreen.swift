@@ -765,9 +765,9 @@ struct PaywallScreen: View {
             }
             .intentText(.caption)
             HStack(spacing: 20) {
-                Button(m.isRestoring ? "Restoring…" : "Restore purchases") { Task { await m.restore() } }
-                Button("Terms") { openURL(PaywallCopy.termsURL) }
-                Button("Privacy") { openURL(PaywallCopy.privacyURL) }
+                footerLink(m.isRestoring ? "Restoring…" : "Restore purchases") { Task { await m.restore() } }
+                footerLink("Terms") { openURL(PaywallCopy.termsURL) }
+                footerLink("Privacy") { openURL(PaywallCopy.privacyURL) }
             }
             .font(.intent(12))
             .foregroundStyle(Color.intent.mutedForeground)
@@ -776,6 +776,10 @@ struct PaywallScreen: View {
         .padding(.top, 12)
         .padding(.bottom, 6)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: m.selected)
+    }
+
+    private func footerLink(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Text(title).touchTarget(visible: 44, vertical: 15) }
     }
 
     private var closeButton: some View {

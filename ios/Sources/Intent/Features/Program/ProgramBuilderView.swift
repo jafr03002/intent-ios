@@ -363,7 +363,7 @@ struct ProgramBuilderView: View {
                 .font(.system(size: small ? 13 : 15, weight: .light))
                 .foregroundStyle(Color.intent.mutedForeground)
                 .frame(width: small ? 28 : 34, height: small ? 30 : 36)
-                .contentShape(Rectangle())
+                .touchTarget(visible: 44, vertical: small ? 30 : 36)
         }
         .buttonStyle(.plain)
         .disabled(disabled)
@@ -376,6 +376,7 @@ struct ProgramBuilderView: View {
             Label(title, systemImage: "plus")
                 .font(.intent(12.5, .regular))
                 .foregroundStyle(Color.intent.mutedForeground)
+                .touchTarget(visible: 44, vertical: 18)
         }
         .buttonStyle(.plain)
     }

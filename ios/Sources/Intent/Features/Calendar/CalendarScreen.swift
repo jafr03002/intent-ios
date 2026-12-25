@@ -137,7 +137,7 @@ struct CalendarScreen: View {
 
     private func titleBlock(_ state: CalendarViewState) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Calendar").intentText(.screenTitle)
+            Text("Calendar").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
             ProgressFlowRow(spacing: 12, lineSpacing: 8) {
                 // No "0 sessions" for a month that couldn't be read.
                 Text(data.loadFailure == nil
@@ -188,7 +188,7 @@ struct CalendarScreen: View {
                 .font(.system(size: 18, weight: .light))
                 .foregroundStyle(Color.white.opacity(0.7))
                 .frame(width: 40, height: 40)
-                .contentShape(Circle())
+                .touchTarget(visible: 40)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

@@ -14,6 +14,7 @@ extension View {
     /// `TITLE_CLASS`
     func onboardingTitle() -> some View {
         intentText(.screenTitle).foregroundStyle(Color.intent.foreground).fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// `LEDE_CLASS` (mt-2.5 mb-8)
@@ -199,6 +200,8 @@ struct OnboardingWrap: Layout {
 struct OnboardingPillField: View {
     let placeholder: String
     @Binding var text: String
+    /// What VoiceOver calls the field, where the placeholder is only an example.
+    var label: String?
     var invalid = false
     var keyboard: UIKeyboardType = .default
     var fill: Color = Color.intent.card
@@ -225,6 +228,7 @@ struct OnboardingPillField: View {
                 .foregroundStyle(Color.intent.foreground)
                 .keyboardType(keyboard)
                 .focused($focused)
+                .accessibilityLabel([label ?? placeholder, suffix].compactMap { $0 }.joined(separator: ", "))
                 .submitLabel(.done)
                 .onSubmit(onSubmit)
                 .frame(maxWidth: .infinity)
@@ -320,7 +324,8 @@ struct OnboardingDaySlider: View {
                 if next != value { value = next }
             })
         }
-        .frame(height: 28)
+        // 44pt to touch, in the 28pt the thumb takes.
+        .frame(height: 44).padding(.vertical, -8)
         .accessibilityElement()
         .accessibilityLabel("Training days per week")
         .accessibilityValue("\(value)")

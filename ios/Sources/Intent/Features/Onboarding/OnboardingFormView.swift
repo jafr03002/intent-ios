@@ -156,14 +156,14 @@ struct OnboardingFormView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Age")
-                    OnboardingPillField(placeholder: "e.g. 28", text: $model.form.age, invalid: model.form.ageError != nil,
+                    OnboardingPillField(placeholder: "e.g. 28", text: $model.form.age, label: "Age", invalid: model.form.ageError != nil,
                                         keyboard: .numberPad, rule: .number(FieldLimits.age))
                     if let error = model.form.ageError { OnboardingErrorText(text: error) }
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Weight")
                     HStack(spacing: 8) {
-                        OnboardingPillField(placeholder: "e.g. 80", text: $model.form.weight,
+                        OnboardingPillField(placeholder: "e.g. 80", text: $model.form.weight, label: "Weight",
                                             invalid: model.form.weightError != nil, keyboard: .decimalPad)
                         OnboardingUnitToggle(unit: $model.form.weightUnit)
                     }
@@ -191,7 +191,9 @@ struct OnboardingFormView: View {
                                     .font(.intent(13, .medium))
                                     .foregroundStyle(goalWeightError != nil ? Color.intent.destructive : Color.black)
                                 Text("Edit").underline().foregroundStyle(Color.black)
+                                    .touchTarget(visible: 28, vertical: 18)
                                     .onTapGesture { model.editGoalWeight() }
+                                    .accessibilityLabel("Edit goal weight")
                                     .accessibilityAddTraits(.isButton)
                             }
                             .font(.intent(13))
@@ -374,13 +376,13 @@ struct OnboardingFormView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Calorie target")
-                    OnboardingPillField(placeholder: "e.g. 2200", text: $model.form.dailyCalorieTarget,
+                    OnboardingPillField(placeholder: "e.g. 2200", text: $model.form.dailyCalorieTarget, label: "Daily calories",
                                         invalid: f.calorieTargetError != nil, keyboard: .numberPad, suffix: "kcal / day", rule: .number(FieldLimits.dailyCalorieTarget))
                     if let e = f.calorieTargetError { OnboardingErrorText(text: e) }
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingLabel(text: "Step target")
-                    OnboardingPillField(placeholder: "e.g. 8000", text: $model.form.dailyStepTarget,
+                    OnboardingPillField(placeholder: "e.g. 8000", text: $model.form.dailyStepTarget, label: "Daily steps",
                                         invalid: f.stepTargetError != nil, keyboard: .numberPad, suffix: "steps / day", rule: .number(FieldLimits.dailyStepTarget))
                     if let e = f.stepTargetError { OnboardingErrorText(text: e) }
                 }
@@ -394,7 +396,7 @@ struct OnboardingFormView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(spacing: 12) {
                             Text("Minutes each day:").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
-                            OnboardingPillField(placeholder: "e.g. 25", text: $model.form.cardioMinutes,
+                            OnboardingPillField(placeholder: "e.g. 25", text: $model.form.cardioMinutes, label: "Cardio minutes",
                                                 invalid: f.cardioMinutesError != nil, keyboard: .numberPad, suffix: "min", rule: .number(FieldLimits.cardioMinutes))
                                 .frame(width: 128)
                                 .disabled(!hasCardio)

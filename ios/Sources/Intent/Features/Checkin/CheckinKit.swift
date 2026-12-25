@@ -16,6 +16,7 @@ struct CheckinCloseButton: View {
                 .foregroundStyle(Color.intent.mutedForeground)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(Color.intent.card))
+                .touchTarget(visible: 40)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close check-in")
@@ -75,6 +76,7 @@ struct CheckinQuestion<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title)
                 .intentText(.screenTitle)
+                .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
             if let hint {
                 Text(hint)
@@ -247,7 +249,8 @@ struct CheckinStepSlider: View {
                 if next != value { value = next }
             })
         }
-        .frame(height: 28)
+        // 44pt to touch, in the 28pt the thumb takes.
+        .frame(height: 44).padding(.vertical, -8)
         .accessibilityElement()
         .accessibilityLabel(label)
         .accessibilityValue("\(value)")

@@ -85,6 +85,7 @@ struct DashboardDailyCheckin: View {
             Text(label)
                 .font(.intent(16))
                 .foregroundStyle(Color.intent.foreground)
+                .accessibilityHidden(true)
             Spacer(minLength: 12)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 TextField("", text: text, prompt: Text(placeholder).foregroundColor(Color.intent.mutedForeground.opacity(0.5)))
@@ -95,10 +96,12 @@ struct DashboardDailyCheckin: View {
                     .foregroundStyle(Color.intent.foreground)
                     .focused($focus, equals: field)
                     .disabled(locked)
+                    .accessibilityLabel(unit.map { "\(label), \($0)" } ?? label)
                     // Digits only, capped; a Swedish decimal pad's "82,5" becomes 82.5.
                     .inputRule(text, InputRule.number(field == .weight ? FieldLimits.weight(unit: weightUnit) : FieldLimits.steps))
                 if let unit {
                     Text(unit).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground).fixedSize()
+                        .accessibilityHidden(true)
                 }
             }
             .padding(.bottom, 6)
@@ -113,7 +116,6 @@ struct DashboardDailyCheckin: View {
         .padding(.vertical, 12)
         .contentShape(Rectangle())
         .onTapGesture { if !locked { focus = field } }
-        .accessibilityElement(children: .combine)
     }
 
     private func message(_ text: String) -> some View {
@@ -190,11 +192,12 @@ struct DashboardSavedPill: View {
                 .background(.ultraThinMaterial, in: Capsule())
                 .overlay(Capsule().strokeBorder(Color.intent.border, lineWidth: 1))
                 .padding(.top, 6)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.slideFade(.top))
                 .id(text)
             }
         }
         .animation(.easeOut(duration: 0.25), value: text)
+        .announces(text)
         .allowsHitTesting(false)
     }
 }

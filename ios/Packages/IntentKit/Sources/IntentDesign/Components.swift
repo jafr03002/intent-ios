@@ -53,6 +53,7 @@ public struct IntentPageHeader<Meta: View, Trailing: View>: View {
                 Text(title)
                     .intentText(.screenTitle)
                     .foregroundStyle(Color.intent.foreground)
+                    .accessibilityAddTraits(.isHeader)
                     .fixedSize(horizontal: false, vertical: true)
                 if hasMeta {
                     HStack(spacing: 8) { meta }
@@ -86,6 +87,7 @@ public struct IntentSectionTitle: View {
         Text(title)
             .intentText(.sectionTitle)
             .foregroundStyle(Color.intent.foreground)
+            .accessibilityAddTraits(.isHeader)
             .padding(.bottom, IntentSpacing.sectionTitle)
     }
 }

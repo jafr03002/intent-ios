@@ -321,11 +321,12 @@ struct LogToastStack: View {
                 .background(Color.intent.secondary.opacity(0.97), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.slideFade(.top))
                 .id(toast.id)
             }
         }
         .animation(.easeOut(duration: 0.2), value: toast?.id)
+        .announces(toast.map { [$0.title, $0.prLine, $0.description].compactMap { $0 }.joined(separator: ". ") })
         .allowsHitTesting(false)
     }
 

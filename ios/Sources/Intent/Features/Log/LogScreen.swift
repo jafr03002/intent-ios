@@ -214,6 +214,7 @@ private struct LogContent: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(model.activeDay?.label ?? "Workout")
                         .intentText(.screenTitle)
+                        .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(Color.intent.foreground)
                     HStack(spacing: 8) {
                         if model.isCalibration {
@@ -333,12 +334,13 @@ private struct LogContent: View {
                 }
                 .padding(.leading, 10).padding(.trailing, 20).padding(.vertical, 10)
                 .background(Capsule().fill(Color.intent.secondary.opacity(0.95)))
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.slideFade(.top))
             }
         }
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .animation(.easeOut(duration: 0.2), value: model.prFlashes)
+        .announces(model.prFlashes.last.map { "New personal record. \($0.exercise), \(LogScreenRules.formatNumber($0.weight)) \(model.weightUnit)" })
         .allowsHitTesting(false)
     }
 }

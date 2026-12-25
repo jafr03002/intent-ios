@@ -46,6 +46,7 @@ struct ProgramExerciseNameField: View {
                         .font(.system(size: 13, weight: .light))
                         .foregroundStyle(Color.intent.mutedForeground)
                         .frame(width: 32, height: 32)
+                        .touchTarget(visible: 32)
                 }
                 .accessibilityLabel("Browse the exercise library")
             }

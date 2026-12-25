@@ -1,5 +1,8 @@
 #if canImport(SwiftUI) // Apple-only module; compiles empty on Linux so `swift test` works in WSL
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 public extension View {
     /// Apple's 44pt minimum touch target around something drawn smaller, without moving
@@ -17,6 +20,25 @@ public extension View {
     func largeContentChrome(_ title: String, systemImage: String) -> some View {
         dynamicTypeSize(...DynamicTypeSize.xLarge)
             .accessibilityShowsLargeContentViewer { Label(title, systemImage: systemImage) }
+    }
+}
+
+public extension AnyTransition {
+    /// Slides in from an edge while fading; with Reduce Motion on, only fades.
+    @MainActor static func slideFade(_ edge: Edge) -> AnyTransition {
+        #if canImport(UIKit)
+        if UIAccessibility.isReduceMotionEnabled { return .opacity }
+        #endif
+        return .move(edge: edge).combined(with: .opacity)
+    }
+}
+
+public extension View {
+    /// Reads a message out when it appears: toasts are gone before VoiceOver finds them.
+    func announces(_ text: String?) -> some View {
+        onChange(of: text, initial: true) { _, new in
+            if let new, !new.isEmpty { AccessibilityNotification.Announcement(new).post() }
+        }
     }
 }
 

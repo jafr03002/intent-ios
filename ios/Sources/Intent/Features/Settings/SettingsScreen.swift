@@ -127,7 +127,7 @@ struct SettingsScreen: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             // "You", matching the tab it lives under.
-            Text("You").intentText(.screenTitle)
+            Text("You").intentText(.screenTitle).accessibilityAddTraits(.isHeader)
             if let email = services.auth.state.user?.email {
                 Text(email)
                     .font(.intent(15))
@@ -671,7 +671,7 @@ private struct SettingsSaveButtonStyle: ButtonStyle {
             .textCase(.uppercase)
             .foregroundStyle(Color.intent.primaryForeground)
             .padding(.horizontal, 24)
-            .frame(height: 44)
+            .frame(minHeight: 44)
             .background(Capsule().fill(Color.intent.primary.opacity(configuration.isPressed ? 0.9 : 1)))
             .contentShape(Capsule())
             .opacity(isEnabled ? 1 : 0.6)
@@ -701,8 +701,9 @@ private struct SettingsColorWell: View {
             .labelsHidden()
             // Invisible but still hit-testable, so the disc is the button.
             .opacity(0.02)
-            .frame(width: 28, height: 28)
+            .frame(width: 44, height: 44)
         }
+        .padding(-8)
     }
 }
 
