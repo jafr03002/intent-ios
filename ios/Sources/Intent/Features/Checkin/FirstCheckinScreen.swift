@@ -32,6 +32,9 @@ struct FirstCheckinScreen: View {
         .toolbar(.hidden, for: .navigationBar)
         .hidesIntentTabBar()
         .task { await start() }
+        .onChange(of: model?.outcome == nil) { _, open in
+            if !open { Analytics.capture(.checkinCompleted(.first)) }
+        }
     }
 
     private func seeProgram() {
@@ -50,6 +53,7 @@ struct FirstCheckinScreen: View {
         let model = FirstCheckinModel(service: service)
         self.model = model
         await model.load()
+        if model.context != nil, model.outcome == nil { Analytics.capture(.checkinOpened(.first)) }
         await debug.apply(to: model)
     }
 }

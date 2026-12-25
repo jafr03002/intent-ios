@@ -237,6 +237,7 @@ final class LogModel {
         let prs = sessionPrCount
         let logged = LogScreenRules.loggedCount(logs)
         let calibration = isCalibration
+        Analytics.capture(.workoutLogged(.init(earlier: history?.count)))
         controller.endSession(userId: userId)
         showFinishSheet = false
         let saved = LogScreenRules.savedToast(isCalibration: calibration, prCount: prs, loggedCount: logged)

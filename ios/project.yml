@@ -17,6 +17,12 @@ packages:
   Sentry:
     url: https://github.com/getsentry/sentry-cocoa
     exactVersion: 9.35.0
+  # Usage statistics, only after a yes (Analytics.swift). Pinned for the same reason.
+  # No traits: its screen recorder, surveys and crash reporter are left out of the app.
+  PostHog:
+    url: https://github.com/PostHog/posthog-ios
+    exactVersion: 4.5.10
+    traits: []
 targets:
   Intent:
     type: application
@@ -36,6 +42,8 @@ targets:
         product: RevenueCat
       - package: Sentry
         product: Sentry
+      - package: PostHog
+        product: PostHog
     scheme: {}
     settings:
       base:

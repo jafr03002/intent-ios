@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 
 import PackageDescription
 
@@ -20,6 +20,7 @@ let package = Package(
         .package(path: "Packages/IntentKit"),
         .package(url: "https://github.com/RevenueCat/purchases-ios-spm", from: "5.0.0"),
         .package(url: "https://github.com/getsentry/sentry-cocoa", exact: "9.35.0"),
+        .package(url: "https://github.com/PostHog/posthog-ios", exact: "4.5.10", traits: []),
     ],
     targets: [
         .target(
@@ -31,6 +32,7 @@ let package = Package(
                 .product(name: "IntentAuth", package: "IntentKit"),
                 .product(name: "RevenueCat", package: "purchases-ios-spm"),
                 .product(name: "Sentry", package: "sentry-cocoa"),
+                .product(name: "PostHog", package: "posthog-ios"),
             ],
             // For App Store uploads only, which are built from project.yml.
             exclude: ["PrivacyInfo.xcprivacy"]

@@ -31,7 +31,7 @@ struct AppRootView: View {
             if services.isMock || services.auth.state.isSignedIn {
                 switch onboarding {
                 case .checking: loading
-                case .needed: OnboardingScreen(onFinished: {
+                case .needed: OnboardingScreen(asksAnalytics: Analytics.shouldAsk, onFinished: {
                     if !services.isMock, let id = services.auth.state.user?.id { OnboardingGateCache.markOnboarded(id) }
                     onboarding = .done
                 })
@@ -56,6 +56,7 @@ struct AppRootView: View {
                 await Subscriptions.identify(user.id)
             } else if case .signedOut = services.auth.state {
                 await Subscriptions.identify(nil)
+                Analytics.signedOut()
             }
             guard services.isMock || services.auth.state.isSignedIn else {
                 onboarding = .checking

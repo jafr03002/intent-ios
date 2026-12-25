@@ -57,6 +57,7 @@ struct SettingsScreen: View {
     @State private var showWithdrawConfirm = false
     @State private var isWithdrawing = false
     @State private var sendsCrashReports = ErrorReporting.isOn
+    @State private var sharesUsage = Analytics.isOn
 
     private let debug: SettingsDebug
 
@@ -452,6 +453,12 @@ struct SettingsScreen: View {
                     .onChange(of: sendsCrashReports) { _, on in
                         ErrorReporting.setOn(on, isMock: services.isMock)
                     }
+            }
+            if Analytics.isAvailable(isMock: services.isMock) {
+                SettingsToggleRow(title: "Share usage statistics",
+                                  subtitle: "Which parts of the app you use, so we can improve them. Never what you write or log, or your health data.",
+                                  isOn: $sharesUsage)
+                    .onChange(of: sharesUsage) { _, on in Analytics.answer(on) }
             }
             SettingsActionRow(title: "Withdraw health-data consent", subtitle: consentSubtitle) {
                 showWithdrawConfirm = true

@@ -35,6 +35,13 @@ struct CheckinScreen: View {
         .toolbar(.hidden, for: .navigationBar)
         .hidesIntentTabBar() // the web hides the bottom nav on the check-in
         .task { await start() }
+        .onChange(of: model?.gate?.isOpen) { _, open in
+            guard open == true, model?.resultMessage == nil, model?.resuming == false else { return }
+            Analytics.capture(.checkinOpened(.weekly))
+        }
+        .onChange(of: model?.resultMessage) { before, now in
+            if before == nil, now != nil { Analytics.capture(.checkinCompleted(.weekly)) }
+        }
         .onChange(of: scenePhase) { _, phase in
             // Timers freeze while the phone is locked: ask the moment it's back.
             if phase == .active { model?.job.wake() }

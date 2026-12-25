@@ -8,6 +8,8 @@ import SwiftUI
 /// `onFinished()` when the user lands in the app (profile saved; for AI + generate,
 /// once the start date is saved). Guided tours are not part of the native app.
 struct OnboardingScreen: View {
+    /// A new account: the usage-statistics question comes before the first one.
+    var asksAnalytics = false
     var onFinished: () -> Void = {}
     /// A `-IntentScreen onboarding-*` name: opens a given step/phase with sample
     /// answers for the CI screenshots. Nil is the real flow.
@@ -15,13 +17,19 @@ struct OnboardingScreen: View {
 
     @Environment(AppServices.self) private var services
     @State private var model: OnboardingModel?
+    @State private var analyticsAnswered = false
     @State private var debugDeckPage = 0
     @State private var debugTweaking = false
     @State private var debugPickingOther = false
 
     var body: some View {
         Group {
-            if let model {
+            if (asksAnalytics && !analyticsAnswered) || debug == "onboarding-analytics" {
+                AnalyticsAskView { yes in
+                    Analytics.answer(yes)
+                    analyticsAnswered = true
+                }
+            } else if let model {
                 content(model)
             } else {
                 Color.intent.background.ignoresSafeArea()
@@ -59,6 +67,9 @@ struct OnboardingScreen: View {
         switch model.phase {
         case .form:
             OnboardingFormView(model: model)
+                .onChange(of: model.currentStep, initial: true) { _, step in
+                    Analytics.capture(.onboardingStepViewed(step))
+                }
         case .legal:
             LegalFlowView(onDone: { _ in Task { await model.legalAccepted() } }, onBack: { model.leaveLegal() })
         case .generating:

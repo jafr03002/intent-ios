@@ -21,6 +21,7 @@ struct IntentApp: App {
         let services = AppServices()
         _services = State(initialValue: services)
         Subscriptions.configure(isMock: services.isMock)
+        Analytics.start(isMock: services.isMock)
         // FEAT-4: before launch ends, so a tap that cold-launched the app is delivered.
         Reminders.shared.install()
         appLog.info("Intent launched, screen=\(screen.rawValue, privacy: .public)")
