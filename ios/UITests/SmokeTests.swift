@@ -72,11 +72,17 @@ final class SmokeTests: XCTestCase {
 
     func testBackgroundAndReturn() {
         launch("log-midsession")
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 20), "the logger didn't load")
+        let typed = field.value as? String
         shoot("log-before")
         XCUIDevice.shared.press(.home)
-        sleep(2)
+        sleep(3)
         app.activate()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the logger is gone after coming back")
+        XCTAssertEqual(field.value as? String, typed, "the first set changed")
+        sleep(3)
         shoot("log-after")
     }
 
