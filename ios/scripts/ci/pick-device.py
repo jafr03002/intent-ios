@@ -5,7 +5,7 @@ Env: DEVICE  simulator name, iPhone or iPad (blank = newest iPhone Pro)
      IOS     system version, "17.5" or "18" (blank = the newest that runs DEVICE).
              A version the image doesn't have is downloaded from Apple (several GB).
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 
 want, ios = os.environ.get("DEVICE", "").strip(), os.environ.get("IOS", "").strip()
 
@@ -16,6 +16,17 @@ def simctl(*args):
 
 def num(version):
     return tuple(int(x) for x in version.split("."))
+
+
+def slug(name):
+    return re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-").lower()
+
+
+def type_id(runtime):
+    # By identifier too: Apple names the XR "iPhone X\u0280" (small capital R).
+    for t in runtime.get("supportedDeviceTypes", []):
+        if t["name"] == want or t["identifier"].rsplit(".", 1)[-1].strip("-").lower() == slug(want):
+            return t["identifier"]
 
 
 def runtimes():
@@ -39,12 +50,14 @@ for r in runtimes():
     if fits:
         best = max(fits, key=lambda d: ("Pro" in d["name"] and "Max" not in d["name"], d["name"]))
         udid, name = best["udid"], best["name"]
-    elif want and any(t["name"] == want for t in r.get("supportedDeviceTypes", [])):
-        udid, name = simctl("create", want, want, r["identifier"]).strip(), want
+    elif want and type_id(r):
+        udid, name = simctl("create", want, type_id(r), r["identifier"]).strip(), want
     else:
         continue
     print(udid)
     print(f"{name}\n{r['identifier']}", file=sys.stderr)
     break
 else:
+    for r in runtimes():
+        print(r["version"], [t["name"] for t in r.get("supportedDeviceTypes", [])], file=sys.stderr)
     sys.exit(f"no simulator for device '{want}' on iOS '{ios or 'any'}'")
