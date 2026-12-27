@@ -30,7 +30,7 @@ TEXT_SIZE="${TEXT_SIZE:-}"
 IOS="${IOS:-}"
 SMOKE="${SMOKE:-0}"
 [ -n "${XCODE:-}" ] && sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
-OUT="out"
+OUT="${OUT:-out}"
 rm -rf "$OUT" && mkdir -p "$OUT/screens" "$OUT/logs" "$OUT/crashes"
 SUMMARY="$OUT/summary.md"
 status=0

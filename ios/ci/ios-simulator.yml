@@ -23,7 +23,7 @@ on:
         description: "Comma-separated DebugScreen names to capture; name@scenario for another fixture scenario"
         default: "home"
       device:
-        description: "Simulator name, e.g. 'iPhone 16 Pro' (blank = newest iPhone)"
+        description: "Simulator name, e.g. 'iPhone 16 Pro' (blank = newest iPhone); several: 'iPhone XR@17.5; iPad (A16)'"
         default: ""
       scenario:
         description: "Mock fixture scenario folder (IntentAPI/Fixtures/<scenario>)"
@@ -61,7 +61,7 @@ jobs:
     if: github.repository == 'jafr03002/intent-ios'
     runs-on: ${{ inputs.runner || 'macos-latest' }}
     # A dispatched run may first download an old iOS (several GB).
-    timeout-minutes: ${{ github.event_name == 'push' && 30 || 90 }}
+    timeout-minutes: ${{ github.event_name == 'push' && 30 || 170 }}
     defaults:
       run:
         working-directory: ios
@@ -84,7 +84,7 @@ jobs:
           IOS: ${{ inputs.ios || '' }}
           XCODE: ${{ inputs.xcode || '' }}
           SMOKE: ${{ inputs.smoke || '0' }}
-        run: bash scripts/ci/simulator-run.sh
+        run: bash scripts/ci/matrix-run.sh
 
       - name: Build device ipa (unsigned)
         if: always() && github.event_name == 'push' && hashFiles('ios/Intent.xcodeproj/project.pbxproj') != ''

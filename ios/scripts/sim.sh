@@ -12,6 +12,7 @@
 #   ios/scripts/sim.sh --screens home --mock 0                      real API (sign-in screen)
 #   ios/scripts/sim.sh --device "iPhone XR" --ios 17.5 --smoke      older iOS + the tap-through tests
 #   ios/scripts/sim.sh --device "iPad (A16)" --runner xcode-27      iPad; iOS 27 needs that runner
+#   ios/scripts/sim.sh --device "iPhone XR@17.5; iPad (A16)" ...    several devices on one Mac
 #   ios/scripts/sim.sh --run 123456789         just fetch an existing run
 #   --out DIR                                  where to download (default ios/out-ci)
 #
