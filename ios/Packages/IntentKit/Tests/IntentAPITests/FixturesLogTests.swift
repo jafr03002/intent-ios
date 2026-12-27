@@ -14,12 +14,14 @@ import Testing
             date: "2026-11-01", dayNumber: 2, weekNumber: 3, dayLabel: "Lower A",
             exercisesLogged: [.init(name: "Back Squat", muscle: "Quads",
                                     sets: [.init(setNumber: 1, weight: 100, reps: 6, completed: true)])],
-            loggingMode: .full)
+            loggingMode: .full, clientId: "7E0C2B1A-0000-4000-8000-000000000001",
+            finishedAt: Date(timeIntervalSince1970: 1_793_603_600))
     }
 
     @Test func defaultLogFixturesDecode() async throws {
         let saved = try await defaultClient.api.createWorkout(body: .json(sampleInput())).created.body.json
         #expect(saved.id == 310)
+        #expect(saved.clientId == "7E0C2B1A-0000-4000-8000-000000000001")
         #expect(saved.dayLabel == "Lower A")
         #expect(saved.date.count == 10)
 

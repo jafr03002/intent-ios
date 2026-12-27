@@ -290,6 +290,10 @@ public struct WorkoutLogInput: Codable, Sendable, Equatable {
     public var loggingMode: LoggingMode
     public var startedAt: String?
     public var durationSeconds: Int?
+    /// Made by the phone, once per workout: the server saves each id once.
+    public var clientId: String?
+    /// When the session ended, however much later it's uploaded.
+    public var finishedAt: String?
 }
 
 /// `PersonalRecord`.

@@ -3,10 +3,10 @@ import Foundation
 // The finished workouts that still have to reach the server.
 //
 // Gyms are dead zones, so "Save and finish" writes the session here first and sends it
-// second: the phone holds the workout until the server has it. An upload is a POST with
-// no idempotency key, so a request that failed half-way may still have been saved. Every
-// retry therefore asks the server what it has before sending again (`isOnServer`), which
-// is Apple's own advice for non-idempotent requests (QA1941).
+// second: the phone holds the workout until the server has it. A request that failed
+// half-way may still have been saved, so each one carries the workout's id: the server
+// saves an id once and answers a repeat with the row it has. App versions before that
+// sent no id. A workout one of them tried to send is looked up first (`isOnServer`).
 
 /// A finished session waiting to be uploaded.
 public struct PendingWorkout: Codable, Sendable, Equatable, Identifiable {
@@ -23,11 +23,13 @@ public struct PendingWorkout: Codable, Sendable, Equatable, Identifiable {
     public var lastAttemptAt: Double?
     /// The server turned it down for good (a 4xx). It stays until the user decides.
     public var rejection: String?
+    /// Every upload that may have landed carried the id. Nil in what older versions stored.
+    public var sentWithId: Bool?
 
     public init(id: String, input: WorkoutLogInput, finishedAt: Double, attempts: Int = 0,
-                lastAttemptAt: Double? = nil, rejection: String? = nil) {
+                lastAttemptAt: Double? = nil, rejection: String? = nil, sentWithId: Bool? = nil) {
         self.id = id; self.input = input; self.finishedAt = finishedAt; self.attempts = attempts
-        self.lastAttemptAt = lastAttemptAt; self.rejection = rejection
+        self.lastAttemptAt = lastAttemptAt; self.rejection = rejection; self.sentWithId = sentWithId
     }
 }
 
@@ -85,16 +87,20 @@ public enum WorkoutUpload {
     /// After an upload that may have landed, the server gets this long to finish writing it
     /// before it's asked whether it has it.
     public static let settleMs: Double = 15_000
-    /// The server replaces the submitted duration with "now - startedAt" once the two differ
-    /// by more than 60 s. An upload later than this leaves `startedAt` out, so a workout
-    /// uploaded the next morning isn't saved as a 14-hour session.
-    public static let lateMs: Double = 45_000
 
-    /// The body to send now.
-    public static func body(_ item: PendingWorkout, now: Double) -> WorkoutLogInput {
+    /// The body to send, the same on every try. The server works out the length, the
+    /// training week and the first-week check from `finishedAt`, not from the upload.
+    public static func body(_ item: PendingWorkout) -> WorkoutLogInput {
         var input = item.input
-        if input.durationSeconds != nil, now - item.finishedAt > lateMs { input.startedAt = nil }
+        input.clientId = item.id
+        input.finishedAt = JSDate.isoString(item.finishedAt)
         return input
+    }
+
+    /// Whether to ask the server for this workout before sending it: only when an older
+    /// app version may have uploaded it without its id, which the server can't match.
+    public static func mustLookFirst(_ item: PendingWorkout) -> Bool {
+        item.lastAttemptAt != nil && item.sentWithId != true
     }
 
     /// Whether the server already has this workout, from its newest logs.
@@ -105,7 +111,8 @@ public enum WorkoutUpload {
     static func isSame(_ input: WorkoutLogInput, _ log: WorkoutLog) -> Bool {
         guard log.date == input.date, log.dayNumber == input.dayNumber else { return false }
         if let sent = input.startedAt, let saved = log.startedAt { return instant(sent) == instant(saved) }
-        // Uploaded late (without its start time), or a session that never had one.
+        // Uploaded late by an older app version (without its start time), or a session
+        // that never had one.
         guard log.startedAt == nil || input.startedAt == nil else { return false }
         return log.durationSeconds == input.durationSeconds && content(log.exercisesLogged) == content(input.exercisesLogged)
     }
@@ -143,12 +150,13 @@ public enum WorkoutUpload {
         }
     }
 
-    /// Why the server turned a workout down, in the coach's words. A calibration session is
-    /// only taken during the first week, so one uploaded after the first check-in is refused
-    /// however often it's sent: the user has to hear that, not "try again".
+    /// Why the server turned a workout down, in the coach's words. A calibration session
+    /// may arrive late, but it has to be finished before the first check-in, and the user
+    /// still has to be in AI mode. Otherwise it's refused however often it's sent: the user
+    /// has to hear that, not "try again".
     public static func refusal(_ reason: String?) -> String {
         reason?.contains("calibration phase") == true
-            ? "Your first week is already wrapped up, so I can't add this session to it."
+            ? "I can only add a first-week session if you finished it before your first check-in and you're still in AI mode."
             : "I couldn't save this one."
     }
 

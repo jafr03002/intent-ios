@@ -1328,6 +1328,10 @@ extension Components {
             public var id: Swift.Int
             /// - Remark: Generated from `#/components/schemas/WorkoutLog/userId`.
             public var userId: Swift.String
+            /// The id the client uploaded it with, if any.
+            ///
+            /// - Remark: Generated from `#/components/schemas/WorkoutLog/clientId`.
+            public var clientId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/WorkoutLog/date`.
             public var date: Swift.String
             /// - Remark: Generated from `#/components/schemas/WorkoutLog/dayNumber`.
@@ -1379,6 +1383,7 @@ extension Components {
             /// - Parameters:
             ///   - id:
             ///   - userId:
+            ///   - clientId: The id the client uploaded it with, if any.
             ///   - date:
             ///   - dayNumber:
             ///   - weekNumber:
@@ -1394,6 +1399,7 @@ extension Components {
             public init(
                 id: Swift.Int,
                 userId: Swift.String,
+                clientId: Swift.String? = nil,
                 date: Swift.String,
                 dayNumber: Swift.Int,
                 weekNumber: Swift.Int,
@@ -1409,6 +1415,7 @@ extension Components {
             ) {
                 self.id = id
                 self.userId = userId
+                self.clientId = clientId
                 self.date = date
                 self.dayNumber = dayNumber
                 self.weekNumber = weekNumber
@@ -1425,6 +1432,7 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case id
                 case userId
+                case clientId
                 case date
                 case dayNumber
                 case weekNumber
@@ -1466,6 +1474,14 @@ extension Components {
             public var startedAt: Foundation.Date?
             /// - Remark: Generated from `#/components/schemas/WorkoutLogInput/durationSeconds`.
             public var durationSeconds: Swift.Int?
+            /// Made by the client, once per workout (a UUID). Sending the same id again returns the workout already saved instead of creating another.
+            ///
+            /// - Remark: Generated from `#/components/schemas/WorkoutLogInput/clientId`.
+            public var clientId: Swift.String?
+            /// When the session ended on the client's clock. Send it with startedAt: the length, the training week and whether it was a calibration session are then judged by that moment instead of the upload's. Not stored: startedAt and durationSeconds already say it.
+            ///
+            /// - Remark: Generated from `#/components/schemas/WorkoutLogInput/finishedAt`.
+            public var finishedAt: Foundation.Date?
             /// Creates a new `WorkoutLogInput`.
             ///
             /// - Parameters:
@@ -1479,6 +1495,8 @@ extension Components {
             ///   - calibrationFeedback:
             ///   - startedAt:
             ///   - durationSeconds:
+            ///   - clientId: Made by the client, once per workout (a UUID). Sending the same id again returns the workout already saved instead of creating another.
+            ///   - finishedAt: When the session ended on the client's clock. Send it with startedAt: the length, the training week and whether it was a calibration session are then judged by that moment instead of the upload's. Not stored: startedAt and durationSeconds already say it.
             public init(
                 date: Swift.String,
                 dayNumber: Swift.Int,
@@ -1489,7 +1507,9 @@ extension Components {
                 loggingMode: Components.Schemas.WorkoutLogInput.LoggingModePayload? = nil,
                 calibrationFeedback: Components.Schemas.CalibrationSessionFeedback? = nil,
                 startedAt: Foundation.Date? = nil,
-                durationSeconds: Swift.Int? = nil
+                durationSeconds: Swift.Int? = nil,
+                clientId: Swift.String? = nil,
+                finishedAt: Foundation.Date? = nil
             ) {
                 self.date = date
                 self.dayNumber = dayNumber
@@ -1501,6 +1521,8 @@ extension Components {
                 self.calibrationFeedback = calibrationFeedback
                 self.startedAt = startedAt
                 self.durationSeconds = durationSeconds
+                self.clientId = clientId
+                self.finishedAt = finishedAt
             }
             public enum CodingKeys: String, CodingKey {
                 case date
@@ -1513,6 +1535,8 @@ extension Components {
                 case calibrationFeedback
                 case startedAt
                 case durationSeconds
+                case clientId
+                case finishedAt
             }
         }
         /// - Remark: Generated from `#/components/schemas/SessionDurationStat`.

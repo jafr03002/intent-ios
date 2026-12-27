@@ -96,9 +96,10 @@ folder, as `offline`, `offline-saved` (offline, with an earlier visit's data on 
   Take the reason from `IntentFailure`; don't write another error text. Never show a failed
   load as an empty state.
 - **Finishing a workout.** It's stored in `WorkoutOutbox` first and sent second
-  (`WorkoutUploader`). Every try after the first asks the server for its newest workouts and
-  looks for this one before sending again. If the server refuses it, it stays on the phone
-  until the user deletes it.
+  (`WorkoutUploader`). Every try sends the same body with the workout's id (`clientId`) and
+  its real start and finish; the server saves an id once. Only a workout that an older app
+  version tried to send without an id is looked up on the server first. If the server refuses
+  it, it stays on the phone until the user deletes it.
 - **Check-ins.** Answers are kept as a draft (`CheckinDraftStore`) until the server has them.
 - A new screen that loads data needs all three states in CI: `x`, `x@offline`, `x@brand-new`.
 

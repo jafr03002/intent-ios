@@ -72,11 +72,12 @@ import Testing
         #expect(!WorkoutUpload.isOnServer(item, logs: []))
     }
 
-    /// Uploaded late, so without its start time: matched by duration and what was lifted.
-    @Test func aLateUploadIsRecognisedToo() {
+    /// Uploaded late by an older app version, so without its start time: matched by
+    /// duration and what was lifted.
+    @Test func anOlderVersionsLateUploadIsRecognisedToo() {
         let item = PendingWorkout(id: "a", input: input(startedAt: started), finishedAt: finished)
-        let sent = WorkoutUpload.body(item, now: finished + 3_600_000)
-        #expect(sent.startedAt == nil)
+        var sent = item.input
+        sent.startedAt = nil
         #expect(sent.durationSeconds == 3600)
         #expect(WorkoutUpload.isOnServer(item, logs: [saved(sent)]))
         var heavier = saved(sent)
@@ -87,12 +88,47 @@ import Testing
         #expect(!WorkoutUpload.isOnServer(item, logs: [longer]))
     }
 
-    @Test func aPromptUploadKeepsItsStartTime() {
-        let item = PendingWorkout(id: "a", input: input(startedAt: started), finishedAt: finished)
-        #expect(WorkoutUpload.body(item, now: finished + 5_000) == item.input)
-        // Nothing to protect without a duration.
-        let clockless = PendingWorkout(id: "b", input: input(startedAt: nil), finishedAt: finished)
-        #expect(WorkoutUpload.body(clockless, now: finished + 9_000_000) == clockless.input)
+    /// However late and however often: the same id, the real start and the real finish.
+    @Test func everyTrySendsTheSameBody() {
+        var item = PendingWorkout(id: "7E0C2B1A-0000-4000-8000-000000000001", input: input(startedAt: started),
+                                  finishedAt: finished)
+        let first = WorkoutUpload.body(item)
+        #expect(first.clientId == item.id)
+        #expect(first.finishedAt == JSDate.isoString(finished))
+        #expect(first.startedAt == JSDate.isoString(started))
+        #expect(first.durationSeconds == 3600)
+        #expect(first.date == item.input.date)
+        item.attempts = 4
+        item.lastAttemptAt = finished + 40 * 86_400_000
+        #expect(WorkoutUpload.body(item) == first)
+    }
+
+    /// The id a workout gets has to pass the server's pattern, `^[A-Za-z0-9-]{8,64}$`.
+    @Test func theIdSuitsTheServer() throws {
+        let item = try #require(WorkoutOutbox(store: InMemoryKeyValueStore()).add(input(startedAt: started), userId: "u"))
+        #expect(item.id.wholeMatch(of: /[A-Za-z0-9-]{8,64}/) != nil)
+    }
+
+    @Test func onlyAnOlderVersionsTryIsLookedUpFirst() {
+        var item = PendingWorkout(id: "a", input: input(startedAt: started), finishedAt: finished)
+        #expect(!WorkoutUpload.mustLookFirst(item))
+        item.lastAttemptAt = finished
+        #expect(WorkoutUpload.mustLookFirst(item))
+        item.sentWithId = true
+        #expect(!WorkoutUpload.mustLookFirst(item))
+    }
+
+    /// What the previous app version left on the phone still reads, and is looked up first.
+    @Test func anOlderVersionsQueueStillReads() throws {
+        let disk = InMemoryKeyValueStore()
+        disk.set("""
+        [{"id":"a","finishedAt":1793603600000,"attempts":1,"lastAttemptAt":1793603601000,
+          "input":{"date":"2026-11-02","dayNumber":1,"weekNumber":3,"exercisesLogged":[],"loggingMode":"full",
+                   "startedAt":"2026-11-02T07:33:20.000Z","durationSeconds":3600}}]
+        """, forKey: WorkoutOutbox.key(userId: "u"))
+        let item = try #require(WorkoutOutbox(store: disk).pending(userId: "u").first)
+        #expect(WorkoutUpload.mustLookFirst(item))
+        #expect(WorkoutUpload.body(item).clientId == "a")
     }
 
     /// The app was closed between storing the workout and clearing the session.
@@ -115,8 +151,8 @@ import Testing
         #expect([0, 1, 2, 3, 4, 5, 9].map(WorkoutUpload.retryDelay) == [15, 15, 30, 60, 120, 300, 300])
     }
 
-    /// A calibration session that only gets signal after the first check-in: the server
-    /// refuses it for good. It stays on the phone, and the user is told why.
+    /// A calibration session finished after the first check-in: the server refuses it for
+    /// good. It stays on the phone, and the user is told why.
     @Test func aRefusedWorkoutStaysOnThePhone() throws {
         let disk = InMemoryKeyValueStore()
         var item = try #require(WorkoutOutbox(store: disk).add(input(startedAt: started), userId: "u", id: "a"))
@@ -128,7 +164,7 @@ import Testing
         #expect(later == [item])
         #expect(later.first?.input.exercisesLogged.first?.sets.first?.weight == 80)
         #expect(WorkoutUpload.statusLine(later) == "1 workout couldn't be saved")
-        #expect(WorkoutUpload.refusal(later.first?.rejection) == "Your first week is already wrapped up, so I can't add this session to it.")
+        #expect(WorkoutUpload.refusal(later.first?.rejection) == "I can only add a first-week session if you finished it before your first check-in and you're still in AI mode.")
         #expect(WorkoutUpload.refusal("Invalid date") == "I couldn't save this one.")
         #expect(WorkoutUpload.refusal(nil) == "I couldn't save this one.")
     }

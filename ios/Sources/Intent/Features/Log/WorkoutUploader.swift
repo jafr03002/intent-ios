@@ -11,8 +11,9 @@ import UIKit
 /// workout stays in the outbox until the server has it; it's tried again on launch, on
 /// return to the app, when the network comes back, and every few minutes in between.
 ///
-/// It never uploads twice: any try after the first one first asks the server for its
-/// newest workouts and looks for this one (`WorkoutUpload.isOnServer`).
+/// It's never saved twice: every try carries the workout's id, and the server saves an id
+/// once. Only a workout that an older app version tried to send without one is looked up
+/// on the server first (`WorkoutUpload.mustLookFirst`).
 @MainActor
 @Observable
 final class WorkoutUploader {
@@ -101,8 +102,8 @@ final class WorkoutUploader {
                 // Re-read each round: a workout finished meanwhile joins the queue.
                 while true {
                     let queue = self.pending.filter { $0.rejection == nil && !tried.contains($0.id) }
-                    // One that was never sent needn't wait behind one that has to be checked first.
-                    guard let item = queue.first(where: { $0.lastAttemptAt == nil }) ?? queue.first else { break }
+                    // The rest needn't wait behind one that has to be looked up first.
+                    guard let item = queue.first(where: { !WorkoutUpload.mustLookFirst($0) }) ?? queue.first else { break }
                     tried.insert(item.id)
                     await self.upload(item, api: api, userId: userId)
                     self.reload()
@@ -117,9 +118,9 @@ final class WorkoutUploader {
 
     private func upload(_ original: PendingWorkout, api: IntentAPIClient, userId: String) async {
         var item = original
-        if let last = item.lastAttemptAt {
-            // An earlier try may have been saved without us hearing about it. Give the
-            // server time to finish it, then look before sending again.
+        if WorkoutUpload.mustLookFirst(item), let last = item.lastAttemptAt {
+            // That try may have been saved without us hearing about it. Give the server
+            // time to finish it, then look before sending again.
             let wait = WorkoutUpload.settleMs - (logNowMs() - last)
             if wait > 0 { try? await Task.sleep(for: .milliseconds(Int(wait))) }
             guard let logs = try? await IntentAPIClient.live({ try await LogAPI.history(api.api, limit: 30) }) else { return }
@@ -128,12 +129,15 @@ final class WorkoutUploader {
                 return
             }
         }
+        // Nothing without an id is on the server or on its way there: from here the id
+        // is enough.
+        item.sentWithId = true
         item.attempts += 1
-        // Written down before the request leaves: an app killed half-way must know to look.
+        // Written down before the request leaves: an app killed half-way still knows the id went along.
         item.lastAttemptAt = logNowMs()
         outbox.update(item, userId: userId)
         do {
-            try await LogAPI.saveWorkout(api.api, WorkoutUpload.body(item, now: logNowMs()))
+            try await LogAPI.saveWorkout(api.api, WorkoutUpload.body(item))
             await uploaded(item, api: api, userId: userId)
         } catch {
             appLog.error("workout upload failed: \(String(describing: error), privacy: .public)")
