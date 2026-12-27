@@ -25,7 +25,16 @@ final class SmokeTests: XCTestCase {
     private func tap(_ label: String, line: UInt = #line) {
         let button = app.buttons[label].firstMatch
         guard button.waitForExistence(timeout: 15) else { return XCTFail("no button '\(label)'", line: line) }
-        guard button.isHittable else { return XCTFail("'\(label)' can't be tapped, at \(button.frame)", line: line) }
+        guard button.isHittable else {
+            // isHittable goes by the accessibility tree, a finger doesn't: press the spot
+            // itself, so what follows tells "dead button" from "hidden from VoiceOver".
+            XCTFail("'\(label)' isn't reachable for assistive tech, at \(button.frame); pressing the spot", line: line)
+            let window = app.windows.firstMatch
+            window.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: button.frame.midX - window.frame.minX, dy: button.frame.midY - window.frame.minY))
+                .tap()
+            return
+        }
         button.tap()
     }
 
@@ -53,6 +62,8 @@ final class SmokeTests: XCTestCase {
         shoot("start-open")
         tap("Close")
         XCTAssertTrue(app.buttons["Start a workout"].firstMatch.waitForExistence(timeout: 5), "the picker didn't close")
+        print("SMOKE picker closed: \(!app.buttons["Close"].firstMatch.exists)")
+        shoot("start-closed")
     }
 
     func testRotation() {
