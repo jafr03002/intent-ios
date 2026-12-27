@@ -13,6 +13,8 @@
 #      MOCK=1 (fixture backend, default)  SCENARIO=default (fixture scenario folder)
 #      TEXT_SIZE=accessibility-extra-extra-extra-large (Dynamic Type; optional). "+contrast"
 #      after it, or on its own, also turns on Increase Contrast.
+#      IOS=17.5 (system version, downloaded if missing; optional)  XCODE=27.2 (optional)
+#      SMOKE=1 also runs UITests/SmokeTests (taps, rotation, keyboard) -> out/smoke/
 # A screen can name its own scenario: SCREENS="log,program@offline,settings@server-error"
 # (screenshots land as program@offline.png).
 set -uo pipefail
@@ -25,6 +27,9 @@ SETTLE_SECONDS="${SETTLE_SECONDS:-4}"
 MOCK="${MOCK:-1}"
 SCENARIO="${SCENARIO:-default}"
 TEXT_SIZE="${TEXT_SIZE:-}"
+IOS="${IOS:-}"
+SMOKE="${SMOKE:-0}"
+[ -n "${XCODE:-}" ] && sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
 OUT="out"
 rm -rf "$OUT" && mkdir -p "$OUT/screens" "$OUT/logs" "$OUT/crashes"
 SUMMARY="$OUT/summary.md"
@@ -37,48 +42,14 @@ status=0
   echo "- xcode: $(xcodebuild -version | tr '\n' ' ')"
 } > "$SUMMARY"
 
-# --- pick a simulator: named device if given, else the newest-runtime iPhone ---
-# The runner image only has the newest models set up; an older one it knows the type of
-# (the small iPhone SE) is created on the newest iOS that still runs on it.
-if [ -n "$DEVICE" ] && ! xcrun simctl list devices available | grep -qF "    $DEVICE ("; then
-  xcrun simctl list runtimes available -j | DEVICE="$DEVICE" python3 -c '
-import json, os, sys
-want = os.environ["DEVICE"]
-fits = [r for r in json.load(sys.stdin)["runtimes"] if r.get("platform", "iOS") == "iOS"
-        and any(t["name"] == want for t in r.get("supportedDeviceTypes", []))]
-if fits:
-    print(max(fits, key=lambda r: [int(x) for x in r["version"].split(".")])["identifier"])
-' | while read -r runtime; do xcrun simctl create "$DEVICE" "$DEVICE" "$runtime"; done
-fi
-UDID=$(DEVICE="$DEVICE" xcrun simctl list devices available -j | python3 -c '
-import json, os, re, sys
-want = os.environ.get("DEVICE", "").strip()
-devices = json.load(sys.stdin)["devices"]
-best = None
-for runtime, devs in devices.items():
-    if "iOS" not in runtime:
-        continue
-    version = tuple(int(x) for x in re.findall(r"\d+", runtime.split("iOS")[-1]))
-    for d in devs:
-        if not d["name"].startswith("iPhone"):
-            continue
-        if want and d["name"] != want:
-            continue
-        key = (version, "Pro" in d["name"] and "Max" not in d["name"], d["name"])
-        if best is None or key > best[0]:
-            best = (key, d["udid"], d["name"], runtime)
-if best is None:
-    sys.exit("no matching iPhone simulator")
-print(best[1])
-print(best[2], file=sys.stderr)
-print(best[3], file=sys.stderr)
-' 2> "$OUT/device.txt")
+# --- pick a simulator: named device / iOS version if given, else the newest iPhone ---
+UDID=$(DEVICE="$DEVICE" IOS="$IOS" python3 scripts/ci/pick-device.py 2> "$OUT/device.txt")
 if [ -z "$UDID" ]; then
   echo "- device: NOT FOUND ($(cat "$OUT/device.txt"))" >> "$SUMMARY"
   xcrun simctl list devices available > "$OUT/available-devices.txt"
   exit 1
 fi
-echo "- device: $(head -1 "$OUT/device.txt") ($(tail -1 "$OUT/device.txt" | sed 's/.*SimRuntime\.//'))" >> "$SUMMARY"
+echo "- device: $(tail -2 "$OUT/device.txt" | head -1) ($(tail -1 "$OUT/device.txt" | sed 's/.*SimRuntime\.//'))" >> "$SUMMARY"
 
 # --- build ---
 xcodegen generate --quiet
@@ -156,6 +127,25 @@ for raw in "${LIST[@]}"; do
     echo "| $s | **not running after ${SETTLE_SECONDS}s (crash?)** |" >> "$SUMMARY"; status=1
   fi
 done
+
+# --- tap-through ---
+if [ "$SMOKE" = 1 ]; then
+  xcodebuild test -project Intent.xcodeproj -scheme Intent -configuration Debug \
+    -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$OUT/smoke.xcresult" \
+    -parallel-testing-enabled NO \
+    CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES > "$OUT/smoke.log" 2>&1
+  smoke_rc=$?
+  [ $smoke_rc -ne 0 ] && status=1
+  xcrun xcresulttool export attachments --path "$OUT/smoke.xcresult" --output-path "$OUT/smoke" > /dev/null 2>&1 || true
+  rm -rf "$OUT/smoke.xcresult"
+  {
+    echo
+    echo "smoke tests (exit $smoke_rc):"
+    echo '```'
+    grep -E "^Test Case.*(passed|failed)|error:|^SMOKE|\*\* TEST" "$OUT/smoke.log" | sort -u | head -60
+    echo '```'
+  } >> "$SUMMARY"
+fi
 
 # --- logs + crash reports ---
 xcrun simctl spawn "$UDID" log show --start "$START" --info --debug --style compact \

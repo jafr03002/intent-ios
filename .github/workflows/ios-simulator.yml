@@ -34,6 +34,18 @@ on:
       text_size:
         description: "Dynamic Type size as simctl names it, e.g. accessibility-extra-extra-extra-large (blank = default)"
         default: ""
+      ios:
+        description: "iOS version, e.g. 17.5 (blank = newest that runs the device)"
+        default: ""
+      runner:
+        description: "macOS runner label; xcode-27 for iOS 27"
+        default: "macos-latest"
+      xcode:
+        description: "Xcode version on that runner, e.g. 27.2 (blank = its default)"
+        default: ""
+      smoke:
+        description: "1 = also run the tap-through UI tests"
+        default: "0"
       tag:
         description: "Set by sim.sh to find its own run"
         default: ""
@@ -47,8 +59,9 @@ concurrency:
 jobs:
   simulator:
     if: github.repository == 'jafr03002/intent-ios'
-    runs-on: macos-latest
-    timeout-minutes: 30
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    # A dispatched run may first download an old iOS (several GB).
+    timeout-minutes: ${{ github.event_name == 'push' && 30 || 90 }}
     defaults:
       run:
         working-directory: ios
@@ -68,6 +81,9 @@ jobs:
           SCENARIO: ${{ inputs.scenario || 'default' }}
           MOCK: ${{ inputs.mock || '1' }}
           TEXT_SIZE: ${{ inputs.text_size || '' }}
+          IOS: ${{ inputs.ios || '' }}
+          XCODE: ${{ inputs.xcode || '' }}
+          SMOKE: ${{ inputs.smoke || '0' }}
         run: bash scripts/ci/simulator-run.sh
 
       - name: Build device ipa (unsigned)
