@@ -3,30 +3,28 @@ import IntentCore
 import IntentDesign
 import SwiftUI
 
-/// components/calibration/CalibrationWalkthrough.tsx: shown once, in place of the
-/// dashboard, the first time a client is inside an active calibration window. A
-/// cover on the Eclipse half sun (the Nov 2026 review), then two "coach's letter"
-/// pages, then "Show me around" marks it seen. Steps: 0 cover, 1 intro, 2 review.
+/// "Your first week": shown once, in place of the dashboard, the first time a client is
+/// inside their first week (the `calibration` phase in code and data; the word is never
+/// shown). A cover on the Eclipse half sun, what the week holds, then the first check-in
+/// on day 7. "Show me around" marks it seen. Steps: 0 cover, 1 week, 2 check-in.
 struct DashboardCalibrationWalkthrough: View {
-    let calibrationStart: Date
+    let plan: FirstWeekPlan
     let onFinish: @MainActor () async -> Bool
 
     @State private var step: Int
     @State private var isSaving = false
 
-    init(calibrationStart: Date, initialStep: Int = 0, onFinish: @escaping @MainActor () async -> Bool) {
-        self.calibrationStart = calibrationStart
+    init(plan: FirstWeekPlan, initialStep: Int = 0, onFinish: @escaping @MainActor () async -> Bool) {
+        self.plan = plan
         self.onFinish = onFinish
         _step = State(initialValue: initialStep)
     }
 
-    private static let focusItems: [(icon: String, title: String, detail: String)] = [
-        ("dumbbell", "Try the program", "Run through your sessions and get a feel for the plan."),
-        ("mappin.and.ellipse", "Learn your gym", "Find where every exercise lives and get comfortable with the equipment."),
-        ("scope", "Standardise your form", "Settle into consistent technique you can build on."),
-    ]
-    /// A review can be asked for from the day after the first week (the day-8 rule).
-    private static let reviewFromDay = 8
+    private var weekItems: [(icon: String, title: String, detail: String)] {
+        [("dumbbell", plan.sessionsTitle, plan.sessionsDetail),
+         ("fork.knife", "Meals ready to pick", "Choose the option you like and log it."),
+         ("square.and.pencil", "Notes come straight to me", "Can't find a machine, or something hurts? Write it on the exercise.")]
+    }
     private static let weekdayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
     private var isLast: Bool { step == 2 }
@@ -47,7 +45,7 @@ struct DashboardCalibrationWalkthrough: View {
                     }
                     .padding(.top, 16)
                     Group {
-                        if step == 1 { intro } else { review }
+                        if step == 1 { week } else { checkin }
                     }
                     .padding(.top, 28)
                     .id(step)
@@ -76,11 +74,9 @@ struct DashboardCalibrationWalkthrough: View {
     /// The chapter opener: the plan-ready page's layout with a bold title.
     private var cover: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Calibration").font(.intent(52, .semibold)).tracking(-1.8)
+            Text("Your first week").font(.intent(44, .semibold)).tracking(-1.8)
                 .gridTextSize().lineLimit(1).minimumScaleFactor(0.6)
-            (Text("Your first week. ").foregroundColor(Color.intent.mutedForeground)
-             + Text("We learn how you train and eat").foregroundColor(Color.intent.foreground)
-             + Text(", then tune everything to you.").foregroundColor(Color.intent.mutedForeground))
+            say("Get to know your plan. ", b: "On day 7 we tune it together", ", in your first check-in.")
                 .font(.intent(21, .light)).tracking(-0.42).lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -90,101 +86,90 @@ struct DashboardCalibrationWalkthrough: View {
         .padding(.top, 72)
     }
 
-    private var intro: some View {
+    private var week: some View {
         VStack(alignment: .leading, spacing: 0) {
-            pageHead("Calibration", say("Your first week is about ", b: "learning the program", ", not lifting heavy."))
+            pageHead("Your first week", say("Settle in. ", b: "I'll handle the numbers.", ""))
             VStack(spacing: 0) {
-                ForEach(Array(Self.focusItems.enumerated()), id: \.offset) { i, item in
+                ForEach(Array(weekItems.enumerated()), id: \.offset) { i, item in
                     HStack(alignment: .top, spacing: 14) {
                         Image(systemName: item.icon)
                             .font(.system(size: 16, weight: .light))
                             .frame(width: 40, height: 40)
                             .background(Circle().fill(Color.intent.card))
+                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.title).font(.intent(16)).foregroundStyle(Color.intent.foreground)
-                            Text(item.detail).font(.intent(13)).lineSpacing(4).foregroundStyle(Color.intent.mutedForeground)
-                                .fixedSize(horizontal: false, vertical: true)
+                            Text(item.detail).font(.intent(13)).lineSpacing(4).foregroundStyle(Color.white.opacity(0.7))
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
                     .padding(.vertical, 16)
+                    .accessibilityElement(children: .combine)
                     .overlay(alignment: .bottom) {
-                        if i < Self.focusItems.count - 1 { IntentDivider() }
+                        if i < weekItems.count - 1 { IntentDivider() }
                     }
                 }
             }
             .padding(.top, 28)
-            Text("Everything you notice feeds back to your coach, who fine-tunes your program from it.")
-                .font(.intent(13)).lineSpacing(4).foregroundStyle(Color.intent.mutedForeground)
+            Text("A few morning weigh-ins show me your average.")
+                .font(.intent(13)).lineSpacing(4).foregroundStyle(Color.white.opacity(0.7))
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 20)
         }
     }
 
-    private var review: some View {
-        let todayNumber = DashboardLogic.calibrationDayNumber(start: calibrationStart)
-        let reviewDate = Calibration.addDays(calibrationStart, Self.reviewFromDay - 1)
-        return VStack(alignment: .leading, spacing: 0) {
-            pageHead("Your review", say("After ", b: "your first week", ", ask for your review ", b2: "whenever you're ready", "."))
+    private var checkin: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            pageHead("Your first check-in", plan.isCheckinOpen
+                ? say("", b: "It's open now.", " A few short questions, then ", b2: "I'll adjust your plan", ".")
+                : say("Opens ", b: plan.checkinDate, ". A few short questions, then ", b2: "I'll adjust your plan", "."))
             // A week of dates: fixed columns, so the text stops growing where it stops fitting.
             HStack(alignment: .top, spacing: 6) {
-                ForEach(0..<(Self.reviewFromDay - 1), id: \.self) { i in
-                    let dayNumber = i + 1
-                    let date = Calibration.addDays(calibrationStart, i)
-                    let isToday = dayNumber == todayNumber
-                    let past = dayNumber < todayNumber
-                    VStack(spacing: 6) {
-                        Text(weekday(date)).font(.intent(10)).tracking(0.6).textCase(.uppercase)
-                            .foregroundStyle(Color.intent.mutedForeground)
-                            .lineLimit(1).fixedSize()
-                        Circle()
-                            .fill(isToday ? Color.white : Color.intent.card)
-                            .aspectRatio(1, contentMode: .fit)
-                            .frame(maxWidth: 40)
-                            .overlay {
-                                Text("\(dayOfMonth(date))")
-                                    .font(.intent(13, isToday ? .medium : .regular))
-                                    .foregroundStyle(isToday ? Color.black : past ? Color.intent.mutedForeground : Color.intent.foreground)
-                                    .lineLimit(1).fixedSize()
-                            }
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                VStack(spacing: 6) {
-                    Text("Review").font(.intent(10)).tracking(0.6).textCase(.uppercase)
-                        .foregroundStyle(Color.intent.sessionsCyan)
-                        .lineLimit(1).fixedSize()
-                    Circle()
-                        .strokeBorder(Color.white, lineWidth: 1.5)
-                        .aspectRatio(1, contentMode: .fit)
-                        .frame(maxWidth: 40)
-                        .overlay {
-                            Image(systemName: "flag").font(.system(size: 12, weight: .semibold))
-                        }
-                }
-                .frame(maxWidth: .infinity)
+                ForEach(Array(plan.days.enumerated()), id: \.offset) { i, day in dayColumn(i + 1, day) }
             }
             .gridTextSize()
             .padding(.top, 32)
-
-            VStack(spacing: 0) {
-                letterRow("Ask for your review", "from \(weekday(reviewDate)) \(dayOfMonth(reviewDate))", divider: true)
-                // NOTE (ported): nothing on the backend runs this on its own yet (no cron).
-                letterRow("If you don't ask", "it happens on its own", divider: false)
-            }
-            .padding(.top, 24)
-            Text("Your coach looks back at the week, then sets your real targets for what comes next.")
-                .font(.intent(13)).lineSpacing(4).foregroundStyle(Color.intent.mutedForeground)
-                .padding(.top, 16)
         }
+    }
+
+    /// Day 7 blue, today white, session days filled, rest days an outline.
+    private func dayColumn(_ number: Int, _ day: FirstWeekPlan.Day) -> some View {
+        let isCheckin = number == plan.days.count
+        let isToday = number == plan.todayNumber
+        let fill: Color = isCheckin ? Color.intent.sessionsCyan : isToday ? .white
+            : day.session != nil ? Color.intent.secondary : .clear
+        return VStack(spacing: 6) {
+            Text(weekday(day.date)).font(.intent(10)).tracking(0.6).textCase(.uppercase)
+                .foregroundStyle(isCheckin ? Color.intent.sessionsCyan : Color.white.opacity(0.7))
+                .lineLimit(1).fixedSize()
+            Circle()
+                .fill(fill)
+                .overlay { Circle().strokeBorder(Color.white.opacity(fill == .clear ? 0.18 : 0), lineWidth: 1) }
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: 40)
+                .overlay {
+                    Text("\(dayOfMonth(day.date))")
+                        .font(.intent(13, isCheckin || isToday ? .medium : .regular))
+                        .foregroundStyle(isCheckin || isToday ? Color.black : Color.intent.foreground)
+                        .lineLimit(1).fixedSize()
+                }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement()
+        .accessibilityLabel([
+            "\(weekday(day.date)) \(dayOfMonth(day.date))", isToday ? "today" : nil, day.session,
+            isCheckin ? "first check-in" : nil,
+        ].compactMap { $0 }.joined(separator: ", "))
     }
 
     // MARK: Letter kit (components/onboarding/letter.tsx)
 
-    /// `Say`: facts white, the words between grey, light 20pt.
+    /// `Say`: facts white, the words between softer, light 20pt.
     private func say(_ a: String, b: String, _ c: String, b2: String? = nil, _ d: String = "") -> Text {
-        var t = Text(a).foregroundColor(Color.intent.mutedForeground) + Text(b).foregroundColor(Color.intent.foreground)
-            + Text(c).foregroundColor(Color.intent.mutedForeground)
-        if let b2 { t = t + Text(b2).foregroundColor(Color.intent.foreground) + Text(d).foregroundColor(Color.intent.mutedForeground) }
+        var t = Text(a).foregroundColor(Color.white.opacity(0.7)) + Text(b).foregroundColor(Color.intent.foreground)
+            + Text(c).foregroundColor(Color.white.opacity(0.7))
+        if let b2 { t = t + Text(b2).foregroundColor(Color.intent.foreground) + Text(d).foregroundColor(Color.white.opacity(0.7)) }
         return t
     }
 
@@ -194,16 +179,6 @@ struct DashboardCalibrationWalkthrough: View {
             sentence.font(.intent(20, .light)).tracking(-0.4).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private func letterRow(_ title: String, _ value: String, divider: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title).font(.intent(15)).foregroundStyle(Color.intent.foreground)
-            Spacer(minLength: 0)
-            Text(value).font(.intent(14)).foregroundStyle(Color.intent.mutedForeground).lineLimit(1)
-        }
-        .padding(.vertical, 14)
-        .overlay(alignment: .bottom) { if divider { IntentDivider() } }
     }
 
     private var pageDots: some View {

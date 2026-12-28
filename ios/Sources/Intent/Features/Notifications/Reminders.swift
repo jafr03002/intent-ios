@@ -163,7 +163,13 @@ final class Reminders {
     static func inputs(from model: DashboardModel, settings: ReminderSettings) -> ReminderInputs {
         let program = model.program
         var opensOn: String?
-        if !model.isIndependent, program != nil, !model.isCalibrationProgram {
+        var isFirst = false
+        if !model.isIndependent, program != nil, model.isCalibrationProgram {
+            opensOn = ReminderPlanner.firstCheckinOpensOn(startDate: program?.startDate)
+            // Already taken: the server says nothing is due although its day has come.
+            if let opens = opensOn, let due = model.checkinDue, due.kind == nil, model.today >= opens { opensOn = nil }
+            isFirst = opensOn != nil
+        } else if !model.isIndependent, program != nil {
             let gate = Calibration.checkinGate(model.phaseRows, latestCheckinAt: model.latestCheckin?.submittedAt)
             opensOn = ReminderPlanner.checkinOpensOn(gate: gate, latestSubmittedAt: model.latestCheckin?.submittedAt)
         }
@@ -171,7 +177,8 @@ final class Reminders {
             schedule: model.coreSchedule, programStartDate: program?.startDate,
             requiresStartDate: program?.aiGenerated ?? false,
             days: (program?.days ?? []).map { ReminderDay(dayNumber: $0.dayNumber, label: $0.label) },
-            sessions: sessions(from: model.workouts), checkinOpensOn: opensOn, settings: settings)
+            sessions: sessions(from: model.workouts), checkinOpensOn: opensOn,
+            checkinIsFirst: isFirst, settings: settings)
     }
 
     static func sessions(from workouts: [IntentSchemas.WorkoutLog]) -> [ReminderSession] {

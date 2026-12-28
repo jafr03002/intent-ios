@@ -42,4 +42,14 @@ public enum PhaseColors {
     public static func label(_ phase: String) -> String {
         phase.replacingOccurrences(of: "_", with: " ")
     }
+
+    /// The name people read: `label`, except that calibration is their "first week".
+    public static func displayName(_ phase: String) -> String {
+        phase == ShortTermPhase.calibration.rawValue ? "first week" : label(phase)
+    }
+
+    /// "bulk phase", and plain "first week".
+    public static func phrase(_ phase: String) -> String {
+        phase == ShortTermPhase.calibration.rawValue ? "first week" : "\(label(phase)) phase"
+    }
 }

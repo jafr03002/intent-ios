@@ -22,6 +22,8 @@ final class DashboardModel {
     var latestCheckin: IntentSchemas.Checkin?
     /// GET /checkins/due: which check-in the card nudges for, and how late it is.
     var checkinDue: IntentSchemas.CheckinDue?
+    /// Days with food logged in the last seven, read only while the first check-in is due.
+    var firstWeekFoodDays: Int?
     var personalRecords: [IntentSchemas.PersonalRecord] = []
     /// Newest first.
     var workouts: [IntentSchemas.WorkoutLog] = []
@@ -83,6 +85,12 @@ final class DashboardModel {
         let fetchedWeek = await week
         let fetchedGoal = await goal
         let fetchedColors = await colors
+        var foodDays: Int?
+        if fetchedDue?.kind?.rawValue == "first", let day = Calibration.parseLocalDateString(today) {
+            let from = Calibration.localDateString(Calibration.addDays(day, -6))
+            let logs = try? await api.getDailyLogsWeek(query: .init(startDate: from)).ok.body.json
+            foodDays = logs?.days.filter { $0.calories != nil }.count
+        }
 
         // Left mid-way (the tab switched): the reads came back cancelled, not empty.
         if Task.isCancelled { return }
@@ -104,6 +112,7 @@ final class DashboardModel {
         if case .success(let value) = fetchedStats { self.stats = value }
         if case .success(let value) = fetchedLatest { self.latestCheckin = value }
         self.checkinDue = fetchedDue
+        self.firstWeekFoodDays = foodDays
         if case .success(let value) = fetchedPrs { self.personalRecords = value }
         if case .success(let value) = fetchedWorkouts { self.workouts = value }
         if case .success(let value) = fetchedWeek { self.week = value }

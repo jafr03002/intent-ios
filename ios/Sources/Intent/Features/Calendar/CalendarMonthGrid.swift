@@ -171,7 +171,7 @@ struct CalendarPhaseBands: View {
             ForEach(runs.filter(\.named), id: \.from) { run in
                 HStack(spacing: 4) {
                     Circle().fill(CalendarPaint.phase(run.phase)).frame(width: 5, height: 5)
-                    Text(PhaseColors.label(run.phase))
+                    Text(PhaseColors.displayName(run.phase))
                         .font(.intent(8.5, .semibold))
                         .tracking(0.85)
                         .textCase(.uppercase)

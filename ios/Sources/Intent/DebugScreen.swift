@@ -159,8 +159,8 @@ enum DebugScreen: String, CaseIterable {
     /// What someone losing weight sees: the line in the 3-month plan.
     case paywallCut = "paywall-cut"
 
-    // [legal] LEGAL-1a: before you start, the health check (Yes on the question, so the
-    // follow-up shows), the doctor screen (Yes on both, so the no-deficit line shows)
+    // [legal] LEGAL-1a: the health pop-up from the top, at the health check (Yes on the question, so the
+    // follow-up shows) and at the doctor part (Yes on both, so the no-deficit line shows)
     case legalAccept = "legal-accept"
     case legalScreening = "legal-screening"
     case legalClearance = "legal-clearance"

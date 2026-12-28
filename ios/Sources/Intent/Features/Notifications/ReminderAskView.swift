@@ -24,7 +24,7 @@ struct ReminderAskView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text("You start \(startPhrase). We'll nudge you before each session.")
                 .intentText(.lede)
-                .foregroundStyle(Color.intent.mutedForeground)
+                .foregroundStyle(Color.white.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
             Spacer(minLength: 40)
@@ -52,7 +52,7 @@ struct ReminderAskView: View {
         .padding(.horizontal, IntentSpacing.gutter)
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Color.intent.background.ignoresSafeArea())
+        .background { OnboardingBackground() }
     }
 
     /// "on Thursday", "today", "tomorrow".

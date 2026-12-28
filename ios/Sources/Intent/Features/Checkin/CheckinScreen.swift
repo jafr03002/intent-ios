@@ -354,7 +354,7 @@ private struct CheckinClosedView: View {
             f.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
             return "Your weekly check-ins start on \(f.string(from: opensAt)), a week after your first check-in."
         }
-        return "There are no weekly check-ins during calibration. They start a week after your first check-in."
+        return "There are no weekly check-ins in your first week. They start a week after your first check-in."
     }
 }
 

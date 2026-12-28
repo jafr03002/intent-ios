@@ -3,28 +3,29 @@ import IntentCore
 import IntentDesign
 import SwiftUI
 
-/// LEGAL-1a (web: components/onboarding/LegalFlow.tsx). Three screens in the
-/// onboarding style:
-///   1. Before you start: terms + disclaimer, health-data consent, AI consent.
-///      Every box starts unticked; Continue stays grey until all three are ticked.
-///   2. A quick health check: one general Yes/No question (legal 1.1), and only
-///      after a Yes a follow-up: pregnancy, a recent birth or an eating disorder?
-///   3. Only after a Yes: talk to your doctor first, with a required
-///      "my doctor has cleared me" tick (Jakob's decision on LEGAL-1).
+/// LEGAL-1a: "Before you start", one tall pop-up you scroll through (it used to be three
+/// pages). Top to bottom:
+///   1. The health disclaimer, always in full.
+///   2. A quick health check: one general Yes/No question (legal 1.1). A Yes opens the
+///      follow-up (pregnancy, a recent birth or an eating disorder?) and "Talk to your
+///      doctor first", with a required "my doctor has cleared me" tick, in place.
+///   3. The terms + disclaimer, health-data and AI consents. Every box starts unticked.
+/// Continue stays grey, and says what's left, until it's all answered.
 /// Saves through POST /profile/legal, then calls `onDone` with the updated profile.
-/// Used by onboarding (after the profile is saved, before generating) and by
-/// `AppRootView` for any account without a current acceptance.
+/// Present it with `legalSheet`: onboarding does, over the review step (after the
+/// profile is saved, before generating), and so does `AppRootView` for any account
+/// without a current acceptance.
 struct LegalFlowView: View {
-    enum Step: Equatable { case accept, screening, clearance }
+    enum Section: Hashable { case disclaimer, health, doctor }
 
     var onDone: (Components.Schemas.UserProfile?) -> Void
-    var onBack: (() -> Void)?
-    /// Debug screens open a given step with sample answers.
-    var initialStep: Step = .accept
+    /// Nil when there is nothing behind it to go back to: no close button, no pull-down.
+    var onClose: (() -> Void)?
+    /// Debug screens open scrolled to a given part with sample answers.
+    var initialSection: Section = .disclaimer
     var initialYes: [Int] = []
 
     @Environment(AppServices.self) private var services
-    @State private var step: Step = .accept
     @State private var ticked: Set<String> = []
     @State private var healthYes = false
     @State private var followUpYes = false
@@ -35,50 +36,80 @@ struct LegalFlowView: View {
 
     private var yesNumbers: [Int] { LegalTexts.yesNumbers(healthYes: healthYes, followUpYes: followUpYes) }
     private var allTicked: Bool { LegalTexts.consents.allSatisfy { ticked.contains($0.key) } }
+    private var needsClearance: Bool { healthYes && !cleared }
 
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                switch step {
-                case .accept: acceptStep
-                case .screening: screeningStep
-                case .clearance: clearanceStep
-                }
-            }
-            .id(step)
-            .transition(.opacity)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.top, 40)
-            .padding(.bottom, 24)
-        }
-        .scrollIndicators(.hidden)
-        .background(Color.intent.background.ignoresSafeArea())
-        .foregroundStyle(Color.intent.foreground)
-        .animation(.easeOut(duration: 0.2), value: step)
-        .safeAreaInset(edge: .bottom, spacing: 0) { dock }
-        .hidesIntentTabBar()
-        .onAppear {
-            guard !seeded else { return }
-            seeded = true
-            step = initialStep
-            healthYes = initialYes.contains(1)
-            followUpYes = healthYes && initialYes.contains(2)
-            if initialStep != .accept { ticked = Set(LegalTexts.consents.map(\.key)) }
-        }
+    /// What Continue is waiting for, in the order it comes on the page.
+    private var hint: String? {
+        if needsClearance { return "Your doctor's go-ahead comes first." }
+        if !allTicked { return "Tick the boxes at the end to continue." }
+        return nil
     }
 
-    // MARK: Steps
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    disclaimer.id(Section.disclaimer)
+                    healthCheck.id(Section.health).padding(.top, 36)
+                    if healthYes {
+                        doctor.id(Section.doctor).padding(.top, 36).transition(.opacity)
+                    }
+                    consents.padding(.top, 36)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24)
+                .padding(.top, 28)
+                .padding(.bottom, 24)
+                .animation(.easeOut(duration: 0.2), value: healthYes)
+            }
+            .scrollIndicators(.hidden)
+            .task {
+                guard !seeded else { return }
+                seeded = true
+                healthYes = initialYes.contains(1)
+                followUpYes = healthYes && initialYes.contains(2)
+                guard initialSection != .disclaimer else { return }
+                try? await Task.sleep(for: .milliseconds(300))
+                proxy.scrollTo(initialSection, anchor: .top)
+            }
+        }
+        .background { OnboardingBackground() }
+        .foregroundStyle(Color.intent.foreground)
+        .safeAreaInset(edge: .bottom, spacing: 0) { dock }
+        .interactiveDismissDisabled(onClose == nil || saving)
+        .presentationDetents([.large])
+        .presentationDragIndicator(onClose == nil ? .hidden : .visible)
+        .presentationCornerRadius(IntentRadius.hero)
+        .presentationBackground(Color.intent.background)
+    }
 
-    private var acceptStep: some View {
+    // MARK: Parts
+
+    private var disclaimer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Before you start").onboardingTitle()
+            HStack(alignment: .top, spacing: 12) {
+                Text("Before you start").onboardingTitle()
+                Spacer(minLength: 0)
+                if let onClose {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark").font(.system(size: 15, weight: .light))
+                            .foregroundStyle(Color.intent.foreground)
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(Color.intent.card))
+                            .touchTarget(visible: 40)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(saving)
+                    .accessibilityLabel("Close")
+                }
+            }
             Text("Intent is an AI coach. It gives general fitness guidance, not medical advice.")
                 .onboardingLede()
             // The disclaimer is always shown in full, above the boxes that accept it:
-            // nobody can tick "I accept" without it having been on screen.
+            // nobody can tick "I accept" without it having been on the page.
             Text("Health disclaimer")
                 .font(.intent(13, .semibold)).foregroundStyle(Color.intent.foreground)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.leading, 4).padding(.bottom, 8)
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(LegalTexts.disclaimerPoints, id: \.self) { p in
@@ -88,29 +119,13 @@ struct LegalFlowView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20).padding(.vertical, 16)
-            .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-            .padding(.bottom, 16)
-            VStack(spacing: 0) {
-                ForEach(Array(LegalTexts.consents.enumerated()), id: \.offset) { i, c in
-                    if i > 0 { Divider().overlay(Color.intent.border) }
-                    LegalTickRow(on: ticked.contains(c.key), label: c.label, sub: c.sub) {
-                        if ticked.contains(c.key) { ticked.remove(c.key) } else { ticked.insert(c.key) }
-                    }
-                }
-            }
-            .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-
-            Text("Terms and privacy policy version \(LegalTexts.version). You can withdraw consent, export your data or delete your account in Settings.")
-                .font(.intent(12)).foregroundStyle(Color.intent.mutedForeground)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16).padding(.leading, 4)
+            .background(card)
         }
     }
 
-    private var screeningStep: some View {
+    private var healthCheck: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("A quick health check").onboardingTitle()
-            Text("A “Yes” doesn't stop you: it means checking with your doctor first.").onboardingLede()
+            heading("A quick health check", "A “Yes” doesn't stop you: it means checking with your doctor first.")
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(LegalTexts.screeningQuestion)
@@ -136,32 +151,67 @@ struct LegalFlowView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-            .animation(.easeOut(duration: 0.2), value: healthYes)
-            .onChange(of: healthYes) { _, yes in if !yes { followUpYes = false } }
+            .background(card)
+            .onChange(of: healthYes) { _, yes in
+                guard !yes else { return }
+                followUpYes = false
+                cleared = false
+            }
         }
     }
 
-    private var clearanceStep: some View {
+    private var doctor: some View {
         VStack(alignment: .leading, spacing: 0) {
             Image(systemName: "stethoscope")
-                .font(.system(size: 22, weight: .light))
+                .font(.system(size: 18, weight: .light))
                 .foregroundStyle(Color.intent.chart3)
-                .frame(width: 52, height: 52)
+                .frame(width: 44, height: 44)
                 .background(Circle().fill(Color.intent.chart3.opacity(0.14)))
-                .padding(.bottom, 18)
-            Text("Talk to your doctor first").onboardingTitle()
-            (Text("You told us there's a medical reason to be careful. Tell your doctor what you're planning: strength training several days a week, with calorie targets. Continue once they've cleared you.")
-             + Text(yesNumbers.contains(where: LegalTexts.noDeficitQuestions.contains)
-                    ? " Because of what you told us, Intent will keep your calories at maintenance and never set a deficit." : ""))
-                .onboardingLede()
+                .padding(.bottom, 14)
+                .accessibilityHidden(true)
+            heading("Talk to your doctor first",
+                    "You told us there's a medical reason to be careful. Tell your doctor what you're planning: strength training several days a week, with calorie targets. Continue once they've cleared you."
+                        + (yesNumbers.contains(where: LegalTexts.noDeficitQuestions.contains)
+                            ? " Because of what you told us, Intent will keep your calories at maintenance and never set a deficit." : ""))
             LegalTickRow(on: cleared, label: "My doctor has cleared me for this kind of training.", sub: nil) { cleared.toggle() }
-                .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card))
-            Text("Not cleared yet? Close Intent and come back after seeing your doctor. Your profile is saved, and this check is where you pick up.")
-                .font(.intent(12)).foregroundStyle(Color.intent.mutedForeground)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16).padding(.leading, 4)
+                .background(card)
+            footnote("Not cleared yet? Close Intent and come back after seeing your doctor. Your profile is saved, and this check is where you pick up.")
         }
+    }
+
+    private var consents: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(spacing: 0) {
+                ForEach(Array(LegalTexts.consents.enumerated()), id: \.offset) { i, c in
+                    if i > 0 { Divider().overlay(Color.intent.border) }
+                    LegalTickRow(on: ticked.contains(c.key), label: c.label, sub: c.sub) {
+                        if ticked.contains(c.key) { ticked.remove(c.key) } else { ticked.insert(c.key) }
+                    }
+                }
+            }
+            .background(card)
+            footnote("Terms and privacy policy version \(LegalTexts.version). You can withdraw consent, export your data or delete your account in Settings.")
+        }
+    }
+
+    private var card: some View {
+        RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.card)
+    }
+
+    private func heading(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.intent(22, .light)).tracking(-0.44).accessibilityAddTraits(.isHeader)
+            Text(text).font(.intent(14)).lineSpacing(3).foregroundStyle(Color.white.opacity(0.7))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.bottom, 16)
+    }
+
+    private func footnote(_ text: String) -> some View {
+        Text(text)
+            .font(.intent(12)).foregroundStyle(Color.intent.mutedForeground)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 16).padding(.leading, 4)
     }
 
     // MARK: Dock + saving
@@ -169,37 +219,27 @@ struct LegalFlowView: View {
     private var dock: some View {
         OnboardingLetterDock(
             label: saving ? "Saving…" : "Continue",
-            disabled: saving || (step == .accept && !allTicked) || (step == .clearance && !cleared),
-            onNext: next,
-            onBack: backAction
+            disabled: saving || hint != nil,
+            onNext: {
+                error = nil
+                Task { await save() }
+            }
         ) {
-            if let error { OnboardingErrorText(text: error) }
+            if let error {
+                OnboardingErrorText(text: error)
+            } else if let hint {
+                Text(hint).font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 10)
+            }
         }
     }
 
-    private var backAction: (() -> Void)? {
-        switch step {
-        case .accept: onBack
-        case .screening: { step = .accept }
-        case .clearance: { step = .screening }
-        }
-    }
-
-    private func next() {
-        error = nil
-        switch step {
-        case .accept: step = .screening
-        case .screening:
-            if yesNumbers.isEmpty { Task { await save(doctorCleared: false) } } else { step = .clearance }
-        case .clearance: Task { await save(doctorCleared: true) }
-        }
-    }
-
-    private func save(doctorCleared: Bool) async {
+    private func save() async {
         saving = true
         defer { saving = false }
         let body = Components.Schemas.LegalAcceptanceInput(
-            version: LegalTexts.version, screeningYes: yesNumbers, doctorCleared: doctorCleared)
+            version: LegalTexts.version, screeningYes: yesNumbers, doctorCleared: healthYes && cleared)
         do {
             switch try await services.api.api.acceptLegal(body: .json(body)) {
             case .ok(let ok):
@@ -212,6 +252,13 @@ struct LegalFlowView: View {
             appLog.error("acceptLegal failed: \(String(describing: error), privacy: .public)")
             self.error = "Couldn't save your answers. \(IntentFailure(error).short)"
         }
+    }
+}
+
+extension View {
+    /// The "Before you start" pop-up over this view.
+    func legalSheet(isPresented: Binding<Bool>, content: @escaping () -> LegalFlowView) -> some View {
+        sheet(isPresented: isPresented, content: content)
     }
 }
 

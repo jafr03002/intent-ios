@@ -32,13 +32,7 @@ struct OnboardingFormView: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
         }
-        .background {
-            ZStack(alignment: .top) {
-                Color.intent.background
-                OnboardingDawnWash(progress: model.progress)
-            }
-            .ignoresSafeArea()
-        }
+        .background { OnboardingBackground() }
         .foregroundStyle(Color.intent.foreground)
         .tint(Color.intent.sessionsCyan) // the text caret
         .animation(.easeOut(duration: 0.2), value: model.step)

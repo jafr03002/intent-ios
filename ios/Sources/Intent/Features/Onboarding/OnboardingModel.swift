@@ -212,13 +212,13 @@ final class OnboardingModel {
         }
     }
 
-    /// The accept + health-check screens saved: carry on where finish() left off.
+    /// The health pop-up saved: carry on where finish() left off.
     func legalAccepted() async {
         Analytics.capture(.consentAccepted)
         await afterLegal(generateNow: legalThenGenerate)
     }
 
-    /// Back from the first legal screen: to the review step, profile already saved.
+    /// The health pop-up was closed: back to the review step, profile already saved.
     func leaveLegal() {
         phase = .form
         finishAction = nil

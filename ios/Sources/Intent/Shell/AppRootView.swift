@@ -36,10 +36,14 @@ struct AppRootView: View {
                     onboarding = .done
                 })
                 case .done where services.needsLegalAcceptance, .legal:
-                    LegalFlowView(onDone: { _ in
-                        services.needsLegalAcceptance = false
-                        onboarding = .done
-                    })
+                    // Over the start screen, once its launch animation is through.
+                    IntentSplashView()
+                        .legalSheet(isPresented: .constant(splashDone)) {
+                            LegalFlowView(onDone: { _ in
+                                services.needsLegalAcceptance = false
+                                onboarding = .done
+                            })
+                        }
                 case .done: MainTabView()
                 case .failed(let failure): failed(failure)
                 }

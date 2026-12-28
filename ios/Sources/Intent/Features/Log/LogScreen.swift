@@ -218,7 +218,7 @@ private struct LogContent: View {
                         .foregroundStyle(Color.intent.foreground)
                     HStack(spacing: 8) {
                         if model.isCalibration {
-                            Text("Calibration · tick each set")
+                            Text("First week · tick each set")
                                 .intentText(.badge)
                                 .foregroundStyle(Color.intent.sessionsCyan)
                         }
