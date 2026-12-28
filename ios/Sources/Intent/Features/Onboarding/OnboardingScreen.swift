@@ -30,7 +30,14 @@ struct OnboardingScreen: View {
                     analyticsAnswered = true
                 }
             } else if let model {
-                content(model)
+                // A stack, so the pop-up hangs on something that outlives the phase under it.
+                ZStack { content(model) }
+                    .legalSheet(isPresented: Binding(
+                        get: { model.phase == .legal },
+                        set: { if !$0, model.phase == .legal { model.leaveLegal() } }
+                    )) {
+                        LegalFlowView(onDone: { _ in Task { await model.legalAccepted() } }, onClose: { model.leaveLegal() })
+                    }
             } else {
                 Color.intent.background.ignoresSafeArea()
             }
@@ -65,13 +72,12 @@ struct OnboardingScreen: View {
 
     @ViewBuilder private func content(_ model: OnboardingModel) -> some View {
         switch model.phase {
-        case .form:
+        // The health pop-up slides over the review step they pressed Build on.
+        case .form, .legal:
             OnboardingFormView(model: model)
                 .onChange(of: model.currentStep, initial: true) { _, step in
                     Analytics.capture(.onboardingStepViewed(step))
                 }
-        case .legal:
-            LegalFlowView(onDone: { _ in Task { await model.legalAccepted() } }, onBack: { model.leaveLegal() })
         case .generating:
             OnboardingGeneratingView()
         case .presentation:

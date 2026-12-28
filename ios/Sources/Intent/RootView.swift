@@ -104,9 +104,9 @@ struct RootView: View {
         case .paywallNoPrices: PaywallScreen(pricesFail: true)
         case .paywallCut: PaywallScreen(cutting: true)
         case .reminderAsk: ReminderAskView(startDate: Date().addingTimeInterval(3 * 86_400)) {}
-        case .legalAccept: LegalFlowView(onDone: { _ in })
-        case .legalScreening: LegalFlowView(onDone: { _ in }, initialStep: .screening, initialYes: [1])
-        case .legalClearance: LegalFlowView(onDone: { _ in }, initialStep: .clearance, initialYes: [1, 2])
+        case .legalAccept: legalPopup(.disclaimer)
+        case .legalScreening: legalPopup(.health, yes: [1])
+        case .legalClearance: legalPopup(.doctor, yes: [1, 2])
 
         case .styleguide: StyleguideView(part: .tokens)
         case .styleguideComponents: StyleguideView(part: .components)
@@ -122,6 +122,12 @@ struct RootView: View {
         case .splash: IntentSplashView(animated: true)
         case .api: ApiDebugView()
         case .signIn: SignInDebugView()
+        }
+    }
+
+    private func legalPopup(_ section: LegalFlowView.Section, yes: [Int] = []) -> some View {
+        IntentSplashView().legalSheet(isPresented: .constant(true)) {
+            LegalFlowView(onDone: { _ in }, onClose: {}, initialSection: section, initialYes: yes)
         }
     }
 }
