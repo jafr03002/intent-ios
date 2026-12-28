@@ -10,7 +10,7 @@ import Observation
 @Observable
 final class OnboardingModel {
     /// `reminders`: FEAT-4's reminder ask, after the start day is saved.
-    enum Phase: Equatable { case form, legal, generating, presentation, paywall, commitment, reminders }
+    enum Phase: Equatable { case form, legal, generating, presentation, commitment, reminders }
     enum FinishAction { case generate, later }
 
     var form = OnboardingForm()
@@ -140,8 +140,9 @@ final class OnboardingModel {
 
     // MARK: Finish
 
-    private var profileInput: Components.Schemas.UserProfileInput {
-        let f = form
+    private var profileInput: Components.Schemas.UserProfileInput { Self.profileInput(form) }
+
+    private static func profileInput(_ f: OnboardingForm) -> Components.Schemas.UserProfileInput {
         return .init(
             name: InputRule.normalizedName(f.name),
             mode: f.mode,
@@ -263,26 +264,30 @@ final class OnboardingModel {
 
     // MARK: Deck + commitment
 
-    func regenerate(_ feedback: OnboardingFeedback) async {
+    /// The answers "Tweak something" starts from.
+    var tweakAnswers: ProgramTweak {
+        ProgramTweak(trainingDays: form.trainingDays, restDays: form.preferredRestDays, equipment: form.equipment,
+                     priorityMuscles: form.priorityMuscles, experience: form.experience)
+    }
+
+    func regenerate(_ tweak: ProgramTweak) async {
         phase = .generating
         regenerateCount += 1
         updateError = false
         do {
-            // The generator reads trainingDays from the profile, so a new count is saved first.
-            if let days = feedback.trainingDays {
+            // The generator reads the answers from the profile, so changed ones are saved first.
+            if !tweak.changed.isEmpty {
                 do {
-                    guard case .ok(let ok) = try await api.updateProfile(body: .json(.init(trainingDays: days))) else {
-                        throw IntentAPIError.http(statusCode: 0, message: "updateProfile failed")
-                    }
-                    form.trainingDays = try ok.body.json.trainingDays
+                    var changed = form
+                    tweak.apply(to: &changed)
+                    try await ProgramAPI.saveProfile(api, Self.profileInput(changed))
+                    form = changed
                 } catch {
                     updateError = true
                     throw error
                 }
             }
-            let input = Components.Schemas.GenerateProgramInput(
-                feedback: .init(categories: feedback.categories, note: feedback.note))
-            setProgram(try await job.run(input))
+            setProgram(try await job.run(ProgramAPI.feedbackInput(tweak)))
         } catch {
             // Keep the previous program on screen; the deck's last page reports the error.
             appLog.error("onboarding regenerate failed: \(String(describing: error), privacy: .public)")
@@ -309,16 +314,8 @@ final class OnboardingModel {
             return
         }
         committedStartDate = startDate
-        if PaywallVariant.showInOnboarding {
-            phase = .paywall
-        } else {
-            await afterPaywall()
-        }
-    }
-
-    /// The paywall closed or bought. FEAT-4: the start day is the moment to offer
-    /// reminders (once, and only while iOS has no answer yet).
-    func afterPaywall() async {
+        // FEAT-4: the start day is the moment to offer reminders (once, and only while
+        // iOS has no answer yet). The paywall waits until after the first check-in.
         if await Reminders.shared.shouldAsk(.startDay) {
             phase = .reminders
         } else {
@@ -331,12 +328,4 @@ final class OnboardingModel {
 
     /// The reminder ask answered: into the app.
     func finishAfterReminders() { onFinished() }
-}
-
-/// What the "Tweak something" sheet sends back (SatisfactionGate's ProgramFeedback).
-struct OnboardingFeedback {
-    var categories: [Components.Schemas.ProgramFeedback.CategoriesPayloadPayload]
-    var note: String
-    /// Set only when "Training days" is picked; saved to the profile before regenerating.
-    var trainingDays: Int?
 }

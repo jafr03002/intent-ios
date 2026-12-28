@@ -122,6 +122,11 @@ enum DebugScreen: String, CaseIterable {
     case onboardingDeckVolume = "onboarding-deck-volume"
     case onboardingDeckHappy = "onboarding-deck-happy"
     case onboardingTweak = "onboarding-tweak"
+    /// The tweak's second step: the "Change" pop-up, its list and three of its answers.
+    case onboardingChange = "onboarding-change"
+    case onboardingChangeDays = "onboarding-change-days"
+    case onboardingChangeEquipment = "onboarding-change-equipment"
+    case onboardingChangeMuscles = "onboarding-change-muscles"
     case onboardingCommit = "onboarding-commit"
     case onboardingCommitOther = "onboarding-commit-other"
     // [nutrition] / [settings] states worth seeing
@@ -151,6 +156,8 @@ enum DebugScreen: String, CaseIterable {
     case paywallSingle = "paywall-e"
     /// The live layout when the App Store's prices can't be loaded.
     case paywallNoPrices = "paywall-no-prices"
+    /// What someone losing weight sees: the line in the 3-month plan.
+    case paywallCut = "paywall-cut"
 
     // [legal] LEGAL-1a: the health pop-up from the top, at the health check (Yes on the question, so the
     // follow-up shows) and at the doctor part (Yes on both, so the no-deficit line shows)

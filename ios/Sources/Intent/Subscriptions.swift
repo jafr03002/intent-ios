@@ -1,4 +1,5 @@
 import Foundation
+import IntentAPI
 import RevenueCat
 
 /// APP-6: RevenueCat, the layer over StoreKit that sells and tracks Intent Pro.
@@ -34,6 +35,14 @@ enum Subscriptions {
         #endif
         Purchases.configure(withAPIKey: apiKey)
         isConfigured = true
+    }
+
+    /// Whether this account already has Pro: bought on this Apple account, or on the
+    /// server's record. False when neither answers.
+    static func isPro(_ client: IntentAPIClient) async -> Bool {
+        if isConfigured, let info = try? await Purchases.shared.customerInfo(),
+           info.entitlements[proEntitlement]?.isActive == true { return true }
+        return (try? await client.api.getSubscription().ok.body.json)?.plan == "pro"
     }
 
     /// Ties purchases to the Clerk user id, the same id the API keys `subscriptions` by,

@@ -21,6 +21,9 @@ enum ProgramAPI {
         /// Bodyweight and injuries note: the deck's journey estimates and Program sentences.
         var weight: Double? = nil
         var injuries: String? = nil
+        /// The answers "Tweak something" can change.
+        var equipment: [String] = []
+        var restDays: [String] = []
 
         var isIndependent: Bool { mode == "independent" }
         /// AI onboarding is the only place goal/experience get set.
@@ -42,7 +45,8 @@ enum ProgramAPI {
             let p = try ok.body.json
             return Profile(userId: p.userId, name: p.name, mode: p.mode, goal: p.goal, experience: p.experience,
                            trainingDays: p.trainingDays, weightUnit: p.weightUnit, priorityMuscles: p.priorityMuscles,
-                           programPageTourSeenAt: p.programPageTourSeenAt, weight: p.weight, injuries: p.injuries)
+                           programPageTourSeenAt: p.programPageTourSeenAt, weight: p.weight, injuries: p.injuries,
+                           equipment: p.equipment, restDays: p.preferredRestDays ?? [])
         case .notFound: return nil
         case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
         }
@@ -82,6 +86,36 @@ enum ProgramAPI {
         case .ok: return
         case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
         }
+    }
+
+    /// Saves the whole profile. Onboarding's create call, which updates one that exists;
+    /// `updateProfile` can't change equipment, rest days, experience or priority muscles.
+    static func saveProfile(_ api: Client, _ input: Components.Schemas.UserProfileInput) async throws {
+        do {
+            switch try await api.createProfile(body: .json(input)) {
+            case .created: return
+            case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
+            }
+        } catch where IntentAPIError.undecodableSuccessStatus(error) != nil {
+            return // saved; only the reply didn't match the spec
+        }
+    }
+
+    /// "Tweak something" on a profile that isn't in an onboarding form: read it fresh, put
+    /// the changed answers in and save it back, everything else untouched.
+    static func saveAnswers(_ api: IntentAPIClient, _ tweak: ProgramTweak) async throws {
+        guard case .ok(let ok) = try await api.api.getProfile() else {
+            throw IntentAPIError.http(statusCode: 0, message: "getProfile failed")
+        }
+        var input = try bridge(try ok.body.json, to: Components.Schemas.UserProfileInput.self)
+        if tweak.isChanged(.trainingDays) {
+            input.trainingDays = tweak.form.trainingDays
+            input.preferredRestDays = tweak.form.preferredRestDays
+        }
+        if tweak.isChanged(.equipment) { input.equipment = tweak.form.equipment }
+        if tweak.isChanged(.priorityMuscles) { input.priorityMuscles = tweak.form.priorityMuscles }
+        if tweak.isChanged(.experience) { input.experience = tweak.form.experience }
+        try await saveProfile(api.api, input)
     }
 
     static func markProgramTourSeen(_ api: IntentAPIClient) async {
@@ -147,19 +181,10 @@ enum ProgramAPI {
 
     // MARK: - AI generation jobs
 
-    static func feedbackInput(_ feedback: ProgramFeedbackDraft?) -> Components.Schemas.GenerateProgramInput? {
-        guard let feedback else { return nil }
-        let categories = feedback.categories.compactMap {
+    static func feedbackInput(_ tweak: ProgramTweak) -> Components.Schemas.GenerateProgramInput {
+        let categories = tweak.categories.compactMap {
             Components.Schemas.ProgramFeedback.CategoriesPayloadPayload(rawValue: $0.rawValue)
         }
-        return Components.Schemas.GenerateProgramInput(feedback: .init(categories: categories, note: feedback.note))
+        return .init(feedback: .init(categories: categories, note: tweak.trimmedNote))
     }
-}
-
-/// The deck's "Tweak something" answer (`ProgramFeedback` on the web). `trainingDays`
-/// is saved to the profile before regenerating; the API itself only takes the rest.
-struct ProgramFeedbackDraft: Sendable, Equatable {
-    var categories: [ProgramFeedbackCategory]
-    var note: String
-    var trainingDays: Int?
 }

@@ -10,6 +10,9 @@
 #                                                                   content_size name)
 #   ios/scripts/sim.sh --screens home --contrast                    Increase Contrast on
 #   ios/scripts/sim.sh --screens home --mock 0                      real API (sign-in screen)
+#   ios/scripts/sim.sh --device "iPhone XR" --ios 17.5 --smoke      older iOS + the tap-through tests
+#   ios/scripts/sim.sh --device "iPad (A16)" --runner xcode-27      iPad; iOS 27 needs that runner
+#   ios/scripts/sim.sh --device "iPhone XR@17.5; iPad (A16)" ...    several devices on one Mac
 #   ios/scripts/sim.sh --run 123456789         just fetch an existing run
 #   --out DIR                                  where to download (default ios/out-ci)
 #
@@ -25,7 +28,7 @@ WORKFLOW="ios-simulator.yml"
 REPO="${INTENT_IOS_REPO:-jafr03002/intent-ios}"
 ROOT=$(git rev-parse --show-toplevel)
 OUT="$ROOT/ios/out-ci"
-SCREENS="" DEVICE="" RUN_ID="" SCENARIO="" MOCK="" TEXT="" CONTRAST=""
+SCREENS="" DEVICE="" RUN_ID="" SCENARIO="" MOCK="" TEXT="" CONTRAST="" IOS="" RUNNER="" XCODE="" SMOKE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --screens) SCREENS="$2"; shift 2 ;;
@@ -35,6 +38,10 @@ while [ $# -gt 0 ]; do
     --mock)    MOCK="$2"; shift 2 ;;
     --text)    TEXT="$2"; shift 2 ;;
     --contrast) CONTRAST="+contrast"; shift ;;
+    --ios)     IOS="$2"; shift 2 ;;
+    --runner)  RUNNER="$2"; shift 2 ;;
+    --xcode)   XCODE="$2"; shift 2 ;;
+    --smoke)   SMOKE=1; shift ;;
     --out)     OUT="$2"; shift 2 ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
   esac
@@ -56,7 +63,8 @@ if [ -z "$RUN_ID" ]; then
   if [ -n "$SCREENS$DEVICE$SCENARIO$MOCK$TEXT" ]; then
     TAG="run-$(date +%s)-$$-$RANDOM"
     gh workflow run -R "$REPO" "$WORKFLOW" --ref "$BRANCH" -f screens="${SCREENS:-home}" -f device="$DEVICE" \
-      -f scenario="${SCENARIO:-default}" -f mock="${MOCK:-1}" -f text_size="$TEXT$CONTRAST" -f tag="$TAG"
+      -f scenario="${SCENARIO:-default}" -f mock="${MOCK:-1}" -f text_size="$TEXT$CONTRAST" -f tag="$TAG" \
+      -f ios="$IOS" -f runner="${RUNNER:-macos-latest}" -f xcode="$XCODE" -f smoke="$SMOKE"
     for _ in $(seq 1 30); do
       RUN_ID=$(find_run workflow_dispatch "$TAG")
       [ -n "$RUN_ID" ] && break

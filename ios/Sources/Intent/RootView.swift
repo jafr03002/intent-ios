@@ -5,7 +5,7 @@ struct RootView: View {
     let screen: DebugScreen
 
     var body: some View {
-        content.intentTextRange()
+        content.intentTextRange().clearsWindowButtons()
     }
 
     @ViewBuilder private var content: some View {
@@ -52,7 +52,8 @@ struct RootView: View {
              .onboardingEquipment, .onboardingDetails, .onboardingMuscles, .onboardingTargets, .onboardingReview,
              .onboardingReviewIndependent, .onboardingGenerating, .onboardingDeck, .onboardingDeckProgram,
              .onboardingDeckJourney, .onboardingDeckVolume, .onboardingDeckHappy,
-             .onboardingTweak, .onboardingCommit, .onboardingCommitOther:
+             .onboardingTweak, .onboardingChange, .onboardingChangeDays, .onboardingChangeEquipment,
+             .onboardingChangeMuscles, .onboardingCommit, .onboardingCommitOther:
             OnboardingScreen(debug: screen.rawValue)
 
         case .calendarDay: NavigationStack { CalendarScreen(debug: .openLatest) }
@@ -94,13 +95,14 @@ struct RootView: View {
         case .settingsNotifications: NavigationStack { SettingsScreen(debug: .notifications) }
         case .paywallTimeline: PaywallScreen(variant: .timeline)
         case .paywallYourPlan: PaywallScreen(variant: .yourPlan)
-        case .paywallCompare: PaywallScreen(variant: .compare, onboarding: true, goalText: "80 kg")
-        case .paywallCompareCards: PaywallScreen(variant: .compareCards, onboarding: true, goalText: "80 kg")
+        case .paywallCompare: PaywallScreen(variant: .compare, afterFirstCheckin: true, goalText: "80 kg")
+        case .paywallCompareCards: PaywallScreen(variant: .compareCards, afterFirstCheckin: true, goalText: "80 kg")
         case .paywallCompareRows: PaywallScreen(variant: .compareRows)
         case .paywallCompareToggle: PaywallScreen(variant: .compareToggle)
         case .paywallCarousel: PaywallScreen(variant: .carousel, autoAdvance: false)
         case .paywallSingle: PaywallScreen(variant: .single)
         case .paywallNoPrices: PaywallScreen(pricesFail: true)
+        case .paywallCut: PaywallScreen(cutting: true)
         case .reminderAsk: ReminderAskView(startDate: Date().addingTimeInterval(3 * 86_400)) {}
         case .legalAccept: legalPopup(.disclaimer)
         case .legalScreening: legalPopup(.health, yes: [1])
