@@ -128,7 +128,7 @@ public enum LogScreenRules {
 
     /// The finish sheet's footnote: calibration notes feed the review.
     public static func finishSheetFootnote(isCalibration: Bool) -> String? {
-        isCalibration ? "I'll read it when I put your review together." : nil
+        isCalibration ? "I'll read it for your first check-in." : nil
     }
 
     /// The web's `showTargets`: a target is a comparison, so it stays hidden until
@@ -271,10 +271,10 @@ public enum CalibrationBriefing {
 
     public static let intro = "Two quick things for your first week."
 
-    /// "Calibration · Upper A".
+    /// "First week · Upper A".
     public static func eyebrow(dayLabel: String?) -> String {
-        guard let dayLabel, !dayLabel.isEmpty else { return "Calibration" }
-        return "Calibration · \(dayLabel)"
+        guard let dayLabel, !dayLabel.isEmpty else { return "First week" }
+        return "First week · \(dayLabel)"
     }
 
     /// Not (or no longer) a calibration session, or still locked: the briefing has

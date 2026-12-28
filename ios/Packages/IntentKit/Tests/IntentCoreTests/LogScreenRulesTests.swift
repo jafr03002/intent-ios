@@ -142,8 +142,8 @@ import Testing
 
     @Test func briefingCopy() {
         #expect(CalibrationBriefing.stepCount == 3)
-        #expect(CalibrationBriefing.eyebrow(dayLabel: "Upper A") == "Calibration · Upper A")
-        #expect(CalibrationBriefing.eyebrow(dayLabel: nil) == "Calibration")
+        #expect(CalibrationBriefing.eyebrow(dayLabel: "Upper A") == "First week · Upper A")
+        #expect(CalibrationBriefing.eyebrow(dayLabel: nil) == "First week")
         #expect(!CalibrationBriefing.points.contains { $0.body.contains("3 weeks") })
     }
 

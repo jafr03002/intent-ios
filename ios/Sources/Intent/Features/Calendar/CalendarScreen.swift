@@ -149,7 +149,7 @@ struct CalendarScreen: View {
                 if let range = state.todayRange {
                     HStack(spacing: 6) {
                         Circle().fill(CalendarPaint.phase(range.phase)).frame(width: 6, height: 6)
-                        Text("\(PhaseColors.label(range.phase)) phase")
+                        Text(PhaseColors.phrase(range.phase))
                         if let week = state.todayWeek {
                             Text("· week \(week)").foregroundStyle(Color.white.opacity(0.6))
                         }
@@ -392,10 +392,10 @@ struct CalendarViewState {
         todayWeek = todayRange.flatMap { CalendarMonth.phaseWeek($0, on: todayMidnight) }
 
         if let active {
-            let reviewFrom = Calibration.addDays(active.start, 7)
-            calibrationNotice = Calibration.isReviewPossible(active, todayMidnight)
-                ? "Calibration review possible."
-                : "Calibration review possible from \(CalendarMonth.dayMonth(reviewFrom))."
+            let opens = Calibration.addDays(active.start, ReminderPlanner.firstCheckinDay - 1)
+            calibrationNotice = todayMidnight >= opens
+                ? "Your first check-in is open."
+                : "Your first check-in opens on \(CalendarMonth.dayMonth(opens))."
         } else {
             calibrationNotice = nil
         }

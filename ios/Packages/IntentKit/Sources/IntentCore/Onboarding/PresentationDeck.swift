@@ -200,7 +200,7 @@ public enum PresentationDeck {
     /// The per-goal phase sequence (display copy of the server's PHASE_TEMPLATES).
     /// Calibration is "a week" with no count; later phases are numbered from week 2.
     public static func timeline(goal: String) -> [Phase] {
-        let calibration = Phase(phase: "calibration", weeks: "First", length: nil, title: "Calibration",
+        let calibration = Phase(phase: "calibration", weeks: "First", length: nil, title: "First week",
                                 motive: "Learn your sessions and settle your form before the real work starts.", deloads: false)
         switch goal {
         case "gain_weight":

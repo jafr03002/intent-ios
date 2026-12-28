@@ -220,9 +220,9 @@ struct OnboardingDeckView: View {
     }
 
     private var journeyPage: some View {
-        // The one place the deck explains calibration: what it's for, in a clause.
+        // The one place the deck says what the first week is for, in a clause.
         // The session rules wait for the briefing before the first session.
-        var parts: [OnboardingSayPart] = [.fact("A week of calibration"), .plain(" so I can learn how you train, ")]
+        var parts: [OnboardingSayPart] = [.fact("A first week"), .plain(" to settle in, ")]
         switch goal {
         case "gain_weight":
             parts += goalWeightText.map { [.plain("then a "), .fact("bulk"), .plain(" to "), .fact($0), .plain(".")] }
@@ -397,8 +397,10 @@ struct OnboardingJourneyRail: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(title).font(.intent(17, .light)).foregroundStyle(Color.intent.foreground.opacity(0.75))
                     .lineLimit(1).minimumScaleFactor(0.6)
-                // A one-week phase reads "a week", so calibration never shows a count.
-                Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.white.opacity(0.7))
+                // The first week's title says its length; any other one-week phase reads "a week".
+                if i > 1 || weeks != 1 {
+                    Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.white.opacity(0.7))
+                }
             }
             Spacer(minLength: 0)
         }
