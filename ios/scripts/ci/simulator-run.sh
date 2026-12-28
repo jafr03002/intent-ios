@@ -22,7 +22,7 @@ set -uo pipefail
 BUNDLE_ID="com.jakobfreij.Intent"
 SCREENS="${SCREENS:-home}"
 DEVICE="${DEVICE:-}"
-SETTLE_SECONDS="${SETTLE_SECONDS:-4}"
+SETTLE_SECONDS="${SETTLE_SECONDS:-10}"
 # Mock backend on by default (CI never signs in). MOCK=0 to hit the real API.
 MOCK="${MOCK:-1}"
 SCENARIO="${SCENARIO:-default}"
