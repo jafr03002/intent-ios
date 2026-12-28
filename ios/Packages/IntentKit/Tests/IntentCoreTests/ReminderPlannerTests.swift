@@ -125,6 +125,22 @@ struct ReminderPlannerTests {
                                                now: now, timeZone: stockholm) == nil)
     }
 
+    @Test func firstCheckinHasItsOwnReminder() {
+        #expect(ReminderPlanner.firstCheckinOpensOn(startDate: "2026-12-14", timeZone: stockholm) == "2026-12-20")
+        #expect(ReminderPlanner.firstCheckinOpensOn(startDate: "2026-12-28", timeZone: stockholm) == "2027-01-03")
+        #expect(ReminderPlanner.firstCheckinOpensOn(startDate: nil, timeZone: stockholm) == nil)
+        #expect(ReminderPlanner.firstCheckinOpensOn(startDate: "", timeZone: stockholm) == nil)
+        var input = inputs(checkin: "2026-12-20", settings: ReminderSettings(training: false, checkin: true, leadMinutes: 15))
+        input.checkinIsFirst = true
+        let plan = ReminderPlanner.plan(input, now: at("2026-12-14", 10), timeZone: stockholm)
+        #expect(plan.map(\.kind) == [.checkinReady, .checkinFollowUp])
+        #expect(plan.map(\.date) == ["2026-12-20", "2026-12-21"])
+        #expect(plan.allSatisfy { $0.body.contains("first check-in") && !$0.body.contains("weekly") })
+        #expect(plan.allSatisfy { $0.body.rangeOfCharacter(from: .decimalDigits) == nil })
+        // Once both moments have passed there is nothing left to send.
+        #expect(ReminderPlanner.plan(input, now: at("2026-12-22", 10), timeZone: stockholm).isEmpty)
+    }
+
     @Test func earlyTrainersHearTheEveningBefore() {
         // Usually starts at 06:00: each reminder goes at 20:00 the day before.
         let early = (1...3).map { ReminderSession(date: "2026-12-0\($0)", startedAt: at("2026-12-0\($0)", 6)) }

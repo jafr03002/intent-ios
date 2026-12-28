@@ -67,7 +67,7 @@ struct DashboardPhasePill: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle().fill(dashboardPhaseColor(phase)).frame(width: 6, height: 6)
-            Text(PhaseColors.label(phase))
+            Text(PhaseColors.displayName(phase))
         }
         .intentText(.badge)
         .oneLine()

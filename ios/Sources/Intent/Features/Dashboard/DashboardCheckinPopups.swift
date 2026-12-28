@@ -77,7 +77,9 @@ struct FirstWeekDonePopup: View {
     /// Days with a logged session in the last 7 days, and sessions per week planned.
     var sessions: Int
     var planned: Int?
-    var prs: Int
+    /// Days with food logged in the same 7; nil when it couldn't be read (left out then).
+    /// Not records: the first week logs no weights, so that was always 0.
+    var foodDays: Int?
     var onStart: () -> Void
     var onDismiss: () -> Void
 
@@ -103,7 +105,7 @@ struct FirstWeekDonePopup: View {
                     .padding(.top, 6)
                 HStack(spacing: 8) {
                     stat(planned.map { "\(sessions)/\($0)" } ?? "\(sessions)", "sessions")
-                    stat("\(prs)", prs == 1 ? "record" : "records")
+                    if let foodDays { stat("\(foodDays)/7", "food days") }
                     stat("7", "days in")
                 }
                 .padding(.top, 22)

@@ -285,7 +285,7 @@ struct PresentationDeckTests {
         // 84 now → calibration, mini cut → 80 (est) → deload, diet → 75 goal.
         #expect(cut == [
             I.node(weight: 84, kind: .start),
-            I.span(title: "Calibration", weeks: 1, live: true, deloadEvery: nil),
+            I.span(title: "First week", weeks: 1, live: true, deloadEvery: nil),
             I.span(title: "Mini cut", weeks: 6, live: false, deloadEvery: nil),
             I.node(weight: 80, kind: .estimate),
             I.span(title: "Deload", weeks: 1, live: false, deloadEvery: nil),
@@ -298,11 +298,11 @@ struct PresentationDeckTests {
         // Maintenance has no goal weight and no end.
         let general = PresentationDeck.journey(goal: "general", start: 70, goalWeight: 70)
         #expect(general == [I.node(weight: 70, kind: .start),
-                            I.span(title: "Calibration", weeks: 1, live: true, deloadEvery: nil),
+                            I.span(title: "First week", weeks: 1, live: true, deloadEvery: nil),
                             I.span(title: "Maintenance", weeks: nil, live: false, deloadEvery: nil)])
         // No start weight: phases and the goal only.
         #expect(PresentationDeck.journey(goal: "gain_weight", start: nil, goalWeight: 82).first
-            == I.span(title: "Calibration", weeks: 1, live: true, deloadEvery: nil))
+            == I.span(title: "First week", weeks: 1, live: true, deloadEvery: nil))
     }
 
     @Test func recommendedStartIsTheFirstSessionDay() {

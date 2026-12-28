@@ -150,7 +150,7 @@ public enum CalendarMonth {
             } else {
                 what = isPast ? "rest day" : "nothing planned"
             }
-            let phasePart = range.map { ", \(PhaseColors.label($0.phase)) phase" } ?? ""
+            let phasePart = range.map { ", \(PhaseColors.phrase($0.phase))" } ?? ""
             return Day(date: date, day: day, isToday: date == todayString, isPast: isPast, trained: !sessions.isEmpty,
                        planned: planned != nil, phase: range?.phase, phaseStart: phaseStart,
                        phaseNamed: range != nil && (phaseStart || day == 1), phaseEnd: phaseEnd,
@@ -197,14 +197,14 @@ public enum CalendarMonth {
         return "\(enGBWeekdays[p.weekday]) \(p.day) \(enGBMonths[p.month0]) \(p.year)"
     }
 
-    /// "Calibration review possible from 9 November." date part (`{ day: "numeric", month: "long" }`).
+    /// "Your first check-in opens on 9 November." date part (`{ day: "numeric", month: "long" }`).
     public static func dayMonth(_ date: Date, timeZone tz: TimeZone = .current) -> String {
         guard let p = JSDate.localParts(JSDate.ms(date), tz) else { return "Invalid Date" }
         return "\(p.day) \(enGBMonths[p.month0])"
     }
 
     public static func modeLabel(_ log: WorkoutLog) -> String {
-        log.loggingMode == .calibration ? "Calibration" : log.mode == .independent ? "Independent mode" : "AI mode"
+        log.loggingMode == .calibration ? "First week" : log.mode == .independent ? "Independent mode" : "AI mode"
     }
 
     public static func exerciseHasData(_ ex: LoggedExercise) -> Bool {
@@ -241,7 +241,7 @@ public enum CalendarMonth {
         if session.loggingMode == .calibration {
             let lifts = session.exercisesLogged.filter { $0.kind != .checklist }
             let ticked = lifts.reduce(0) { $0 + $1.sets.filter(\.completed).count }
-            var parts = ["Calibration", "\(lifts.count) exercise\(lifts.count == 1 ? "" : "s")",
+            var parts = ["First week", "\(lifts.count) exercise\(lifts.count == 1 ? "" : "s")",
                          "\(ticked) set\(ticked == 1 ? "" : "s") done"]
             if let d = session.durationSeconds { parts.append(SessionDuration.formatSessionLength(Double(d))) }
             return parts.joined(separator: " · ")

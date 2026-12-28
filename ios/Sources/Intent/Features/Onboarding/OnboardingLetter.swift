@@ -6,13 +6,14 @@ import SwiftUI
 // Each page opens with one sentence built from the client's data - facts white,
 // the connecting words grey.
 
-/// A piece of a letter sentence: `.fact` reads white, `.plain` grey.
+/// A piece of a letter sentence: `.fact` reads white, `.plain` softer. White at 70%, not
+/// the usual grey: on the blue wash that grey is only 2.5:1.
 enum OnboardingSayPart {
     case plain(String)
     case fact(String)
 }
 
-/// `Say`: light, tight tracking, grey with white facts.
+/// `Say`: light, tight tracking, soft with white facts.
 struct OnboardingSay: View {
     let parts: [OnboardingSayPart]
     let size: CGFloat
@@ -27,7 +28,7 @@ struct OnboardingSay: View {
     var body: some View {
         parts.reduce(Text("")) { text, part in
             switch part {
-            case .plain(let s): text + Text(s).foregroundStyle(Color.intent.mutedForeground)
+            case .plain(let s): text + Text(s).foregroundStyle(Color.white.opacity(0.7))
             case .fact(let s): text + Text(s).foregroundStyle(Color.intent.foreground)
             }
         }
@@ -52,41 +53,28 @@ struct OnboardingPageHead: View {
     }
 }
 
-/// `LetterWash`: the full storm wash bookends a flow; the pages between get the
-/// colourless one. Pinned to the top, scrolls away with nothing (it's behind).
+/// `LetterWash`: the blue gradient (the dashboard's storm wash) behind every onboarding
+/// page, the health pop-up and the session briefing. Pinned to the top, scrolls away
+/// with nothing (it's behind).
 struct OnboardingLetterWash: View {
-    let bookend: Bool
-
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
-            let h: CGFloat = bookend ? 560 : 440
+            let h: CGFloat = 560
             ZStack {
-                if bookend {
-                    LinearGradient(stops: [
-                        .init(color: Color(red: 0x2f / 255, green: 0x35 / 255, blue: 0x38 / 255), location: 0),
-                        .init(color: Color(red: 0x1b / 255, green: 0x22 / 255, blue: 0x24 / 255), location: 0.38),
-                        .init(color: .black, location: 1),
-                    ], startPoint: .top, endPoint: .bottom)
-                    EllipticalGradient(colors: [Color(red: 214 / 255, green: 222 / 255, blue: 222 / 255).opacity(0.22), .clear],
-                                       center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                        .frame(width: w * 1.5, height: h * 1.2)
-                        .position(x: w / 2, y: h * 0.18)
-                    EllipticalGradient(colors: [Color.intent.sessionsCyan.opacity(0.3), .clear],
-                                       center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                        .frame(width: w * 1.2, height: h * 1.1)
-                        .position(x: w / 2, y: h * 0.3)
-                } else {
-                    LinearGradient(stops: [
-                        .init(color: Color(red: 0x17 / 255, green: 0x18 / 255, blue: 0x1a / 255), location: 0),
-                        .init(color: Color(red: 0x0b / 255, green: 0x0b / 255, blue: 0x0c / 255), location: 0.42),
-                        .init(color: .black, location: 1),
-                    ], startPoint: .top, endPoint: .bottom)
-                    EllipticalGradient(colors: [Color.white.opacity(0.07), .clear],
-                                       center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                        .frame(width: w * 1.2, height: h)
-                        .position(x: w / 2, y: h * 0.22)
-                }
+                LinearGradient(stops: [
+                    .init(color: Color(red: 0x2f / 255, green: 0x35 / 255, blue: 0x38 / 255), location: 0),
+                    .init(color: Color(red: 0x1b / 255, green: 0x22 / 255, blue: 0x24 / 255), location: 0.38),
+                    .init(color: .black, location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+                EllipticalGradient(colors: [Color(red: 214 / 255, green: 222 / 255, blue: 222 / 255).opacity(0.22), .clear],
+                                   center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                    .frame(width: w * 1.5, height: h * 1.2)
+                    .position(x: w / 2, y: h * 0.18)
+                EllipticalGradient(colors: [Color.intent.sessionsCyan.opacity(0.3), .clear],
+                                   center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                    .frame(width: w * 1.2, height: h * 1.1)
+                    .position(x: w / 2, y: h * 0.3)
             }
             .frame(width: w, height: h)
             .clipped()
@@ -97,10 +85,20 @@ struct OnboardingLetterWash: View {
     }
 }
 
-/// The form's dawn: the colourless wash with the coach's cyan light rising from
-/// above the screen, brighter with every answer (`progress` 0...1) until the review,
-/// where it meets the storm wash the generating screen and the deck open on. Kept
-/// fainter than the bookend so the grey ledes under it still read.
+/// `LetterWash` on black: the whole background of an onboarding page.
+struct OnboardingBackground: View {
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color.intent.background
+            OnboardingLetterWash()
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/// The first check-in's dawn: a colourless wash with the coach's cyan light rising from
+/// above the screen, brighter with every answer (`progress` 0...1). Fainter than the
+/// letter wash, so the grey text under it still reads.
 struct OnboardingDawnWash: View {
     let progress: Double
 
@@ -170,8 +168,8 @@ struct OnboardingLetterDock<Footer: View>: View {
         .background(
             LinearGradient(stops: [
                 .init(color: .black.opacity(0), location: 0),
-                .init(color: .black.opacity(0.9), location: 0.5),
-                .init(color: .black, location: 1),
+                // Solid from the pill down, so nothing shows through behind the footer.
+                .init(color: .black, location: 0.5),
             ], startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea()
         )
@@ -248,7 +246,7 @@ struct OnboardingGeneratingView: View {
             ZStack {
                 Text(Self.messages[index])
                     .font(.intent(14))
-                    .foregroundStyle(Color.intent.mutedForeground)
+                    .foregroundStyle(Color.white.opacity(0.7))
                     .id(index)
                     .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)),
                                             removal: .opacity.combined(with: .offset(y: -8))))
@@ -257,13 +255,7 @@ struct OnboardingGeneratingView: View {
             .animation(.easeOut(duration: 0.25), value: index)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            ZStack(alignment: .top) {
-                Color.intent.background
-                OnboardingLetterWash(bookend: true)
-            }
-            .ignoresSafeArea()
-        }
+        .background { OnboardingBackground() }
         .task {
             while index < Self.messages.count - 1 {
                 try? await Task.sleep(for: .milliseconds(1800))

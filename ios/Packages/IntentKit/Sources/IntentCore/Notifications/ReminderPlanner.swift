@@ -9,7 +9,8 @@ import Foundation
 //   of the last ten start times (when the person opened the app to train);
 // - someone who usually starts before 08:00 is reminded at 20:00 the evening before
 //   instead (quiet hours would otherwise push it past their session);
-// - "check-in ready" at 09:00 the day it opens, one follow-up the next evening;
+// - "check-in ready" at 09:00 the day it opens, one follow-up the next evening; the first
+//   check-in (day 7 of the program) gets the same pair in its own words;
 // - an AI program waiting for its start day gets no training reminders yet;
 // - at most one a day (check-in ready > training > follow-up), never 21:00-08:00, and
 //   no weights, calories or body weight in the text (lock screens are public).
@@ -100,19 +101,22 @@ public struct ReminderInputs: Sendable {
     public var requiresStartDate: Bool
     public var days: [ReminderDay]
     public var sessions: [ReminderSession]
-    /// The day the next weekly check-in opens (local YYYY-MM-DD), or nil for none.
+    /// The day the next check-in opens (local YYYY-MM-DD), or nil for none.
     public var checkinOpensOn: String?
+    /// That check-in is the first one, at the end of the first week.
+    public var checkinIsFirst: Bool
     public var settings: ReminderSettings
 
     public init(schedule: ProgramSchedule?, programStartDate: String?, requiresStartDate: Bool = false,
                 days: [ReminderDay], sessions: [ReminderSession], checkinOpensOn: String?,
-                settings: ReminderSettings) {
+                checkinIsFirst: Bool = false, settings: ReminderSettings) {
         self.schedule = schedule
         self.programStartDate = programStartDate
         self.requiresStartDate = requiresStartDate
         self.days = days
         self.sessions = sessions
         self.checkinOpensOn = checkinOpensOn
+        self.checkinIsFirst = checkinIsFirst
         self.settings = settings
     }
 }
@@ -122,6 +126,8 @@ public enum ReminderPlanner {
     /// iOS keeps at most 64 pending; two weeks is far below that and is refreshed on
     /// every Home load.
     public static let horizonDays = 14
+    /// The day of the program the first check-in opens.
+    public static let firstCheckinDay = 7
     /// Until this many sessions have a start time, reminders go at `defaultMinute`.
     public static let sessionsBeforeLearning = 3
     public static let learnFromLast = 10
@@ -170,11 +176,13 @@ public enum ReminderPlanner {
             let readyDate = Calibration.localDateString(opensAt, timeZone: tz)
             let followDate = Calibration.localDateString(Calibration.addDays(opensAt, 1, timeZone: tz), timeZone: tz)
             if let r = make(.checkinReady, date: readyDate, minute: checkinReadyMinute,
-                            body: "Your weekly check-in is ready: two minutes.", now: now, tz: tz) {
+                            body: input.checkinIsFirst ? "Your first check-in is open. Tell me how the week felt."
+                                : "Your weekly check-in is ready: two minutes.", now: now, tz: tz) {
                 candidates.append(r)
             }
             if let r = make(.checkinFollowUp, date: followDate, minute: checkinFollowUpMinute,
-                            body: "Your check-in is still open. Two minutes to shape next week.", now: now, tz: tz) {
+                            body: input.checkinIsFirst ? "Your first check-in is still open. A few answers and I'll adjust your plan."
+                                : "Your check-in is still open. Two minutes to shape next week.", now: now, tz: tz) {
                 candidates.append(r)
             }
         }
@@ -212,8 +220,8 @@ public enum ReminderPlanner {
     }
 
     /// The local day the next weekly check-in opens, from the check-in gate. Nil in
-    /// independent mode, without a program, during calibration (the iOS app can't take
-    /// the first check-in yet), and before anyone has checked in.
+    /// independent mode, without a program, during the first week (that one is
+    /// `firstCheckinOpensOn`), and before anyone has checked in.
     public static func checkinOpensOn(gate: CheckinGate, latestSubmittedAt: String?, now: Date = Date(),
                                       timeZone tz: TimeZone = .current) -> String? {
         switch gate {
@@ -230,6 +238,14 @@ public enum ReminderPlanner {
             let opens = JSDate.addDays(t, 7, tz)
             return ProgramScheduleReader.dateString(opens, tz)
         }
+    }
+
+    /// The first check-in opens on day 7, where day 1 is the program's start date
+    /// (the server's rule). Nil until a start day is picked.
+    public static func firstCheckinOpensOn(startDate: String?, timeZone tz: TimeZone = .current) -> String? {
+        guard let startDate, !startDate.isEmpty,
+              let start = Calibration.parseLocalDateString(startDate, timeZone: tz) else { return nil }
+        return Calibration.localDateString(Calibration.addDays(start, firstCheckinDay - 1, timeZone: tz), timeZone: tz)
     }
 
     static func clamp(_ minute: Int) -> Int { min(max(minute, earliestMinute), latestMinute) }

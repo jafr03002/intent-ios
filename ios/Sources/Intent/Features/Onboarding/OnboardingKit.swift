@@ -19,7 +19,7 @@ extension View {
 
     /// `LEDE_CLASS` (mt-2.5 mb-8)
     func onboardingLede() -> some View {
-        intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
+        intentText(.lede).foregroundStyle(Color.white.opacity(0.7))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 10).padding(.bottom, 32)
     }
@@ -31,7 +31,7 @@ struct OnboardingLabel: View {
     var optional = false
     var body: some View {
         (Text(text).foregroundStyle(Color.intent.foreground)
-         + Text(optional ? " (optional)" : "").foregroundStyle(Color.intent.mutedForeground))
+         + Text(optional ? " (optional)" : "").foregroundStyle(Color.white.opacity(0.7)))
             .font(.intent(13))
             .padding(.leading, 4).padding(.bottom, 8)
     }
