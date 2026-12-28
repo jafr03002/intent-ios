@@ -96,7 +96,7 @@ struct FirstWeekDonePopup: View {
             Color.intent.background.ignoresSafeArea()
             DashboardWash()
                 .frame(height: 520)
-                .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea(edges: [.top, .horizontal])
             VStack(spacing: 0) {
                 // Centred when it fits, scrolls when the text is large; the buttons stay put.
                 GeometryReader { geo in

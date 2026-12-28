@@ -70,7 +70,7 @@ struct PaywallScreen: View {
                 DashboardWash()
                     .frame(maxWidth: .infinity)
                     .frame(height: 520)
-                    .ignoresSafeArea(edges: .top)
+                    .ignoresSafeArea(edges: [.top, .horizontal])
             }
             if let model { content(model) }
             topBar
@@ -191,7 +191,7 @@ struct PaywallScreen: View {
                     mark(row.free).frame(width: 48)
                     mark(true, pro: true).frame(width: 48)
                 }
-                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, isShort ? 4 : 7)
+                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, isShort ? 3 : 7)
             }
         }
         .intentSurface(radius: IntentRadius.groupedList)
