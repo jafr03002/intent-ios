@@ -417,22 +417,16 @@ struct DashboardScreen: View {
     }
 
     private var greeting: some View {
-        AdaptiveRow(alignment: .bottom, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                DashboardEyebrow(text: DashboardLogic.greeting())
-                DashboardTitle(text: displayName)
-                Text(greetingLine)
-                    .intentText(.lede)
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Phases only exist in the AI lineage - never label an independent dashboard.
-            if !model.isIndependent, let phase = model.program?.shortTermPhase?.rawValue {
-                DashboardPhasePill(phase: phase).padding(.bottom, 4)
-            }
+        VStack(alignment: .leading, spacing: 4) {
+            DashboardEyebrow(text: DashboardLogic.greeting())
+            DashboardTitle(text: displayName) // nothing beside it: a long name needs the width
+            Text(greetingLine)
+                .intentText(.lede)
+                .foregroundStyle(Color.intent.mutedForeground)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var greetingLine: String {
