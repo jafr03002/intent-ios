@@ -9,8 +9,8 @@ final class SmokeTests: XCTestCase {
 
     override func setUp() async throws { continueAfterFailure = true }
 
-    private func launch(_ screen: String) {
-        app.launchArguments = ["-IntentScreen", screen, "-IntentMock", "-IntentMockScenario", "default"]
+    private func launch(_ screen: String, scenario: String = "default") {
+        app.launchArguments = ["-IntentScreen", screen, "-IntentMock", "-IntentMockScenario", scenario]
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
     }
@@ -64,6 +64,34 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.buttons["Start a workout"].firstMatch.waitForExistence(timeout: 5), "the picker didn't close")
         print("SMOKE picker closed: \(!app.buttons["Close"].firstMatch.exists)")
         shoot("start-closed")
+    }
+
+    /// The paywall's X in the top left corner, where iPadOS 27 draws its window buttons.
+    /// Pressed by position, as a finger would: whatever lies on top takes the tap.
+    func testPaywallCloses() {
+        launch("settings", scenario: "settings-independent") // a free-plan user
+        let upgrade = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Upgrade to Pro'")).firstMatch
+        XCTAssertTrue(upgrade.waitForExistence(timeout: 20), "no Upgrade row")
+        for _ in 0..<8 where !upgrade.isHittable { app.swipeUp() }
+        upgrade.tap()
+        let title = app.staticTexts["Unlock the full Intent app."].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 15), "the paywall didn't open")
+        sleep(6) // the X fades in
+        shoot("paywall-open")
+        let close = app.buttons["Close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 10), "no X")
+        let window = app.windows.firstMatch
+        print("SMOKE paywall X \(close.frame) window \(window.frame) hittable \(close.isHittable)")
+        for (spot, dx, dy) in [("centre", 0.5, 0.5), ("lower left", 0.25, 0.85), ("bottom", 0.5, 0.95)] {
+            guard title.exists else { break }
+            let x = close.frame.minX + close.frame.width * dx, y = close.frame.minY + close.frame.height * dy
+            window.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: x - window.frame.minX, dy: y - window.frame.minY)).tap()
+            sleep(3)
+            shoot("paywall-after-\(spot)")
+            print("SMOKE paywall X pressed \(spot): closed \(!title.exists), app state \(app.state.rawValue)")
+            if spot == "centre" { XCTAssertFalse(title.exists, "pressing the middle of the X didn't close the paywall") }
+        }
     }
 
     func testRotation() {
