@@ -168,8 +168,8 @@ struct OnboardingLetterDock<Footer: View>: View {
         .background(
             LinearGradient(stops: [
                 .init(color: .black.opacity(0), location: 0),
-                .init(color: .black.opacity(0.9), location: 0.5),
-                .init(color: .black, location: 1),
+                // Solid from the pill down, so nothing shows through behind the footer.
+                .init(color: .black, location: 0.5),
             ], startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea()
         )

@@ -374,8 +374,10 @@ struct OnboardingJourneyRail: View {
             .frame(width: 30)
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(title).font(.intent(17, .light)).foregroundStyle(Color.intent.foreground.opacity(0.75))
-                // A one-week phase reads "a week", so the first week never shows a count.
-                Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.white.opacity(0.7))
+                // The first week's title says its length; any other one-week phase reads "a week".
+                if i > 1 || weeks != 1 {
+                    Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.white.opacity(0.7))
+                }
             }
             Spacer(minLength: 0)
         }
