@@ -31,8 +31,8 @@ struct PaywallScreen: View {
     var onUnlocked: () -> Void = {}
     /// D's carousel turns itself every 3.8s; off for the CI screenshots.
     var autoAdvance = true
-    /// Onboarding, start day just picked: C leads with "Unlock the full Intent app".
-    var onboarding = false
+    /// The first check-in is just done: C leads with "Unlock the full Intent app".
+    var afterFirstCheckin = false
     /// "80 kg", for "Your road to 80 kg, coached every week." (nil: no weight goal).
     var goalText: String?
     /// CI's screenshot of the App Store not answering.
@@ -54,7 +54,7 @@ struct PaywallScreen: View {
 
     private var plan: PaywallPlanSummary { summary ?? .sample }
     // For the usage statistics.
-    private var source: AnalyticsEvent.PaywallSource { onboarding ? .onboarding : .settings }
+    private var source: AnalyticsEvent.PaywallSource { afterFirstCheckin ? .firstCheckin : .settings }
     private var layout: AnalyticsEvent.PaywallLayout { .init(rawValue: variant.rawValue) ?? .other }
 
     var body: some View {
@@ -194,13 +194,13 @@ struct PaywallScreen: View {
         planColumns(m).staggered(3, appeared: appeared)
     }
 
-    /// C layouts: "Unlock the full Intent app" in onboarding, "Upgrade to Pro" elsewhere (Settings).
+    /// C layouts: "Unlock the full Intent app" after the first check-in, "Upgrade to Pro" in Settings.
     @ViewBuilder private var compareHeadline: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(onboarding ? PaywallCopy.unlockTitle : PaywallCopy.upgradeTitle)
+            Text(afterFirstCheckin ? PaywallCopy.unlockTitle : PaywallCopy.upgradeTitle)
                 .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.7)
-            if onboarding {
+            if afterFirstCheckin {
                 // On the wash the usual grey is 2.5:1; white at 70%, as on the calendar, is 5:1.
                 Text(PaywallCopy.unlockLine(goal: goalText))
                     .intentText(.lede).foregroundStyle(Color.white.opacity(0.7))

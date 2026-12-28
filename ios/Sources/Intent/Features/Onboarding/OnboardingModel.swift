@@ -10,7 +10,7 @@ import Observation
 @Observable
 final class OnboardingModel {
     /// `reminders`: FEAT-4's reminder ask, after the start day is saved.
-    enum Phase: Equatable { case form, legal, generating, presentation, paywall, commitment, reminders }
+    enum Phase: Equatable { case form, legal, generating, presentation, commitment, reminders }
     enum FinishAction { case generate, later }
 
     var form = OnboardingForm()
@@ -309,16 +309,8 @@ final class OnboardingModel {
             return
         }
         committedStartDate = startDate
-        if PaywallVariant.showInOnboarding {
-            phase = .paywall
-        } else {
-            await afterPaywall()
-        }
-    }
-
-    /// The paywall closed or bought. FEAT-4: the start day is the moment to offer
-    /// reminders (once, and only while iOS has no answer yet).
-    func afterPaywall() async {
+        // FEAT-4: the start day is the moment to offer reminders (once, and only while
+        // iOS has no answer yet). The paywall waits until after the first check-in.
         if await Reminders.shared.shouldAsk(.startDay) {
             phase = .reminders
         } else {
