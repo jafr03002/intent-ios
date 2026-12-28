@@ -20,7 +20,7 @@ enum ErrorReporting {
     /// Meant to ship inside the app, like RevenueCat's public key in Subscriptions.swift: it
     /// can only send reports, not read them (https://docs.sentry.io/concepts/key-terms/dsn-explainer/).
     /// Sentry's *auth token* is a real secret and never goes in ios/, which is public.
-    private static let dsn: String? = nil
+    private static let dsn: String? = "https://6577b21c748279935f234518e479ed9a@o4512664658444288.ingest.de.sentry.io/4512679135543376"
 
     static var isConfigured: Bool { dsn != nil }
 
