@@ -6,8 +6,9 @@ import SwiftUI
 /// The post-generation deck (PresentationDeck.tsx, direction C "Coach's letter",
 /// reworked in the Nov 2026 review): letter -> program -> journey -> volume ->
 /// "Happy with it?". The letter sits on the Eclipse half sun; Sessions and the week
-/// grid now live on the Program page. The last page's "Tweak something" opens the
-/// feedback sheet that rebuilds the program. Shown after onboarding and after a
+/// grid now live on the Program page. The last page's "Tweak something" asks what to
+/// change in the client's own words, then opens `ProgramChangePopup` on their onboarding
+/// answers; that one rebuilds the program. Shown after onboarding and after a
 /// regeneration on the AI program page.
 struct OnboardingDeckView: View {
     typealias Page = PresentationDeck.Page
@@ -26,22 +27,32 @@ struct OnboardingDeckView: View {
     let error: String?
     static let rebuildFailed = "I couldn't rebuild your program just now. Try again?"
     let onSatisfied: () -> Void
-    let onSubmitFeedback: (OnboardingFeedback) -> Void
+    let onSubmitFeedback: (ProgramTweak) -> Void
 
+    /// The note and the answers, kept while they go back and forth.
+    @State private var tweak: ProgramTweak
+    /// The note's sheet closed with Continue: the pop-up opens once it's gone.
+    @State private var noteDone = false
+    @State private var changing: Bool
+    private let initialAnswer: ProgramTweak.Answer?
     @State private var page: Int
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var tweaking: Bool
 
     init(program: IntentCore.Program, goal: String, weightUnit: String, name: String?, priorityMuscles: [String],
          startWeight: Double? = nil, injuries: String? = nil,
-         showRegenerateNudge: Bool, error: String?, initialPage: Int = 0, initialTweaking: Bool = false,
-         onSatisfied: @escaping () -> Void, onSubmitFeedback: @escaping (OnboardingFeedback) -> Void) {
+         answers: ProgramTweak, showRegenerateNudge: Bool, error: String?, initialPage: Int = 0,
+         initialTweaking: Bool = false, initialChanging: Bool = false, initialAnswer: ProgramTweak.Answer? = nil,
+         onSatisfied: @escaping () -> Void, onSubmitFeedback: @escaping (ProgramTweak) -> Void) {
         self.program = program; self.goal = goal; self.weightUnit = weightUnit; self.name = name
         self.priorityMuscles = priorityMuscles; self.startWeight = startWeight; self.injuries = injuries
         self.showRegenerateNudge = showRegenerateNudge; self.error = error
         self.onSatisfied = onSatisfied; self.onSubmitFeedback = onSubmitFeedback
         _page = State(initialValue: min(max(0, initialPage), Page.allCases.count - 1))
         _tweaking = State(initialValue: initialTweaking)
+        _tweak = State(initialValue: answers)
+        _changing = State(initialValue: initialChanging)
+        self.initialAnswer = initialAnswer
     }
 
     private var pages: [Page] { Page.allCases }
@@ -102,10 +113,21 @@ struct OnboardingDeckView: View {
                 }
             }
         }
-        .sheet(isPresented: $tweaking) {
-            OnboardingFeedbackSheet(currentTrainingDays: days.count, showRegenerateNudge: showRegenerateNudge) { feedback in
+        .accessibilityHidden(changing)
+        .overlay {
+            if changing {
+                ProgramChangePopup(tweak: $tweak, initialAnswer: initialAnswer,
+                                   onRebuild: { changing = false; onSubmitFeedback(tweak) },
+                                   onClose: { withAnimation(.easeOut(duration: 0.15)) { changing = false } })
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity))
+            }
+        }
+        .sheet(isPresented: $tweaking, onDismiss: {
+            if noteDone { noteDone = false; changing = true }
+        }) {
+            OnboardingTweakNoteSheet(note: $tweak.note, showRegenerateNudge: showRegenerateNudge) {
+                noteDone = true
                 tweaking = false
-                onSubmitFeedback(feedback)
             }
         }
     }
@@ -374,6 +396,7 @@ struct OnboardingJourneyRail: View {
             .frame(width: 30)
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(title).font(.intent(17, .light)).foregroundStyle(Color.intent.foreground.opacity(0.75))
+                    .lineLimit(1).minimumScaleFactor(0.6)
                 // A one-week phase reads "a week", so calibration never shows a count.
                 Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.white.opacity(0.7))
             }
@@ -433,52 +456,21 @@ private struct OnboardingSessionRow: View {
     }
 }
 
-/// "What would you change?" (SatisfactionGate's ProgramFeedbackSheet).
-struct OnboardingFeedbackSheet: View {
-    typealias Category = Components.Schemas.ProgramFeedback.CategoriesPayloadPayload
-
-    static let labels: [(Category, String)] = [
-        (.trainingDays, "Training days"), (.exercises, "Exercises"), (.sets, "Sets"), (.split, "Split"),
-        (.order, "Exercise order"), (.sessionLength, "Session length"), (.equipment, "Equipment"),
-        (.priorityMuscles, "Priority muscles"), (.overallVolume, "Overall volume"),
-    ]
-
-    let currentTrainingDays: Int
+/// "What would you change?": the first step of a tweak, in the client's own words. Continue
+/// opens `ProgramChangePopup`; swiping it away changes nothing.
+struct OnboardingTweakNoteSheet: View {
+    @Binding var note: String
     let showRegenerateNudge: Bool
-    var isSubmitting = false
-    let onSubmit: (OnboardingFeedback) -> Void
-
-    @State private var categories: [Category] = []
-    @State private var note = ""
-    @State private var trainingDays: Int?
+    let onContinue: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let changingDays = categories.contains(.trainingDays)
-        let days = trainingDays ?? currentTrainingDays
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("What would you change?").font(.intent(22)).tracking(-0.22)
-                Text("Pick anything, or leave a note. I'll rebuild it.")
+                Text("Tell me in your own words. Next you can change your answers too.")
                     .intentText(.lede).foregroundStyle(Color.intent.mutedForeground)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-                OnboardingWrap {
-                    ForEach(Self.labels.indices, id: \.self) { i in
-                        let (category, label) = Self.labels[i]
-                        OnboardingChip(title: label, selected: categories.contains(category), onCard: true) {
-                            if categories.contains(category) { categories.removeAll { $0 == category } } else { categories.append(category) }
-                        }
-                    }
-                }
-                .padding(.top, 20)
-                if changingDays {
-                    Text("Days per week").font(.intent(13.5)).foregroundStyle(Color.intent.mutedForeground)
-                        .padding(.top, 16).padding(.bottom, 8)
-                    HStack(spacing: 8) {
-                        ForEach(Array(OnboardingOptions.trainingDayRange), id: \.self) { n in
-                            OnboardingChip(title: "\(n)", selected: days == n, onCard: true) { trainingDays = n }
-                        }
-                    }
-                }
                 TextField("", text: $note, prompt: Text("Anything specific? (optional)")
                     .foregroundStyle(Color.intent.mutedForeground.opacity(0.6)), axis: .vertical)
                     .lineLimit(3, reservesSpace: true)
@@ -486,7 +478,8 @@ struct OnboardingFeedbackSheet: View {
                     .font(.intent(16))
                     .padding(.horizontal, 20).padding(.vertical, 16)
                     .background(RoundedRectangle(cornerRadius: IntentRadius.card, style: .continuous).fill(Color.intent.secondary))
-                    .padding(.top, 16)
+                    .padding(.top, 20)
+                    .accessibilityLabel("What would you change?")
                 IntentCharacterCount(note, max: FieldLimits.maxProgramFeedback)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.trailing, 12).padding(.top, 6)
@@ -496,13 +489,9 @@ struct OnboardingFeedbackSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 12)
                 }
-                Button(isSubmitting ? "Rebuilding…" : "Rebuild my program") {
-                    onSubmit(OnboardingFeedback(categories: categories, note: note.trimmingCharacters(in: .whitespacesAndNewlines),
-                                                trainingDays: changingDays ? days : nil))
-                }
-                .buttonStyle(.intentPrimary)
-                .disabled(isSubmitting)
-                .padding(.top, 20)
+                Button("Continue", action: onContinue)
+                    .buttonStyle(.intentPrimary)
+                    .padding(.top, 20)
             }
             .foregroundStyle(Color.intent.foreground)
             .padding(.horizontal, 24)
@@ -510,10 +499,10 @@ struct OnboardingFeedbackSheet: View {
             .padding(.bottom, 16)
         }
         .scrollIndicators(.hidden)
-        .presentationDetents([.height(changingDays ? 560 : 480), .large])
+        // At the largest text sizes the low sheet would hide the text box.
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(showRegenerateNudge ? 410 : 360), .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.intent.card)
         .presentationCornerRadius(30)
-        .interactiveDismissDisabled(isSubmitting)
     }
 }

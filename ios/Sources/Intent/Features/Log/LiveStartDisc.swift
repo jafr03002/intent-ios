@@ -21,7 +21,8 @@ struct LiveStartDiscOverlay: View {
                 Button(action: onResume) {
                     VStack(spacing: 4) {
                         SpinningArc()
-                            .frame(width: IntentMetrics.startDisc + 14, height: IntentMetrics.startDisc + 14)
+                            // In the disc's 4 pt black collar, clear of the clock under it.
+                            .frame(width: IntentMetrics.startDisc + 6, height: IntentMetrics.startDisc + 6)
                             .frame(width: IntentMetrics.startDisc, height: IntentMetrics.startDisc)
                             .padding(.top, -IntentMetrics.startDiscRise)
                         Text(label(active))
@@ -29,6 +30,7 @@ struct LiveStartDiscOverlay: View {
                             .monospacedDigit()
                             .foregroundStyle(Color.intent.sessionsCyan)
                             .lineLimit(1)
+                            .offset(y: 2)
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: IntentMetrics.tabBarHeight)

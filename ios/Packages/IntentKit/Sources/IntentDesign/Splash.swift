@@ -62,15 +62,11 @@ struct IntentSplashWash: View {
                     .init(color: .black, location: 0.72),
                 ], startPoint: .top, endPoint: .bottom)
                 // beige glow: 140% x 70% radii, centred 5% above the top, gone by 70%
-                EllipticalGradient(colors: [Self.beige.opacity(0.55), .clear], center: .center,
-                                   startRadiusFraction: 0, endRadiusFraction: 0.35)
-                    .frame(width: w * 2.8, height: h * 1.4)
-                    .position(x: w / 2, y: -h * 0.05)
+                EllipseGlow(Self.beige.opacity(0.55), center: CGPoint(x: w / 2, y: -h * 0.05),
+                            radii: CGSize(width: w * 0.98, height: h * 0.49))
                 // blue light: 120% x 55% radii, centred 8% above the top, gone by 62%
-                EllipticalGradient(colors: [Self.blue.opacity(0.85), .clear], center: .center,
-                                   startRadiusFraction: 0, endRadiusFraction: 0.31)
-                    .frame(width: w * 2.4, height: h * 1.1)
-                    .position(x: w / 2, y: -h * 0.08)
+                EllipseGlow(Self.blue.opacity(0.85), center: CGPoint(x: w / 2, y: -h * 0.08),
+                            radii: CGSize(width: w * 0.744, height: h * 0.341))
             }
             .frame(width: w, height: h)
             .clipped()

@@ -100,9 +100,6 @@ struct NutritionScreen: View {
         .onChange(of: speech.transcript) { _, heard in note = heard }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
-        .overlay(alignment: .top) {
-            Color.intent.background.ignoresSafeArea(edges: .top).frame(height: 0)
-        }
     }
 
     private func applyDebug() {

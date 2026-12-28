@@ -83,24 +83,17 @@ struct OnboardingScreen: View {
                     priorityMuscles: model.form.priorityMuscles,
                     startWeight: OnboardingForm.doubleOrNil(model.form.weight),
                     injuries: model.form.injuries,
+                    answers: model.tweakAnswers,
                     showRegenerateNudge: model.regenerateCount >= 3,
                     error: model.deckError,
                     initialPage: debugDeckPage, initialTweaking: debugTweaking,
+                    initialChanging: debug?.hasPrefix("onboarding-change") == true,
+                    initialAnswer: OnboardingDebug.changeAnswers[debug ?? ""],
                     onSatisfied: { model.phase = .commitment },
-                    onSubmitFeedback: { feedback in Task { await model.regenerate(feedback) } })
+                    onSubmitFeedback: { tweak in Task { await model.regenerate(tweak) } })
             } else {
                 OnboardingFormView(model: model)
             }
-        case .paywall:
-            // Straight after the start day: "Unlock the full Intent app", their goal weight
-            // in the line under it. Closing carries on; the app stays usable on the free tier.
-            let movesScale = model.form.goal == "gain_weight" || model.form.goal == "lose_weight"
-            PaywallScreen(onClose: { Task { await model.afterPaywall() } },
-                          onUnlocked: { Task { await model.afterPaywall() } },
-                          onboarding: true,
-                          goalText: movesScale ? model.coreProgram?.longTermGoalWeight.map {
-                              "\(OnboardingDeckFormat.number($0)) \(model.form.weightUnit)"
-                          } : nil)
         case .commitment:
             if let program = model.coreProgram {
                 OnboardingCommitmentView(program: program, isSaving: model.commitPending, error: model.commitError,
@@ -122,6 +115,12 @@ enum OnboardingDebug {
     static let deckPages: [String: Int] = [
         "onboarding-deck": 0, "onboarding-deck-program": 1, "onboarding-deck-journey": 2,
         "onboarding-deck-volume": 3, "onboarding-deck-happy": 4, "onboarding-tweak": 4,
+        "onboarding-change": 4, "onboarding-change-days": 4, "onboarding-change-equipment": 4,
+        "onboarding-change-muscles": 4,
+    ]
+    static let changeAnswers: [String: ProgramTweak.Answer] = [
+        "onboarding-change-days": .trainingDays, "onboarding-change-equipment": .equipment,
+        "onboarding-change-muscles": .priorityMuscles,
     ]
 
     static func deckPage(_ name: String) -> Int { deckPages[name] ?? 0 }
