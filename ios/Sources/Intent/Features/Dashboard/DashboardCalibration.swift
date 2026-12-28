@@ -77,7 +77,7 @@ struct DashboardCalibrationWalkthrough: View {
     private var cover: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Calibration").font(.intent(52, .semibold)).tracking(-1.8)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .gridTextSize().lineLimit(1).minimumScaleFactor(0.6)
             (Text("Your first week. ").foregroundColor(Color.intent.mutedForeground)
              + Text("We learn how you train and eat").foregroundColor(Color.intent.foreground)
              + Text(", then tune everything to you.").foregroundColor(Color.intent.mutedForeground))

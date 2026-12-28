@@ -5,7 +5,7 @@ struct RootView: View {
     let screen: DebugScreen
 
     var body: some View {
-        content.intentTextRange()
+        content.intentTextRange().clearsWindowButtons()
     }
 
     @ViewBuilder private var content: some View {

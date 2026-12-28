@@ -374,6 +374,7 @@ struct OnboardingJourneyRail: View {
             .frame(width: 30)
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(title).font(.intent(17, .light)).foregroundStyle(Color.intent.foreground.opacity(0.75))
+                    .lineLimit(1).minimumScaleFactor(0.6)
                 // A one-week phase reads "a week", so calibration never shows a count.
                 Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
             }

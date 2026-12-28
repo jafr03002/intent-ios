@@ -580,6 +580,7 @@ private struct FirstCheckinCutPicker: View {
                 Text("−\(minutes)")
                     .font(.intent(72, .light))
                     .gridTextSize()
+                    .lineLimit(1).minimumScaleFactor(0.6) // "−1" over "0" reads as another number
                     .tracking(-2.8)
                     .monospacedDigit()
                     .contentTransition(.numericText())

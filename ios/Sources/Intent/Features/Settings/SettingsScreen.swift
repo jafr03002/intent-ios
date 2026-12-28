@@ -102,15 +102,13 @@ struct SettingsScreen: View {
             if phase == .active { Task { await Reminders.shared.refreshPermission() } }
         }
         .toolbar(.hidden, for: .navigationBar)
-        // No nav bar: keep a black band under the status bar so scrolled content doesn't run behind the clock.
-        .overlay(alignment: .top) {
-            Color.intent.background.ignoresSafeArea(edges: .top).frame(height: 0)
-        }
         .fullScreenCover(isPresented: $showPaywall) {
             PaywallScreen(onClose: { showPaywall = false }, onUnlocked: {
                 showPaywall = false
                 Task { await data.load(services.api) }
             })
+            .intentTextRange() // a cover doesn't inherit the root's
+            .clearsWindowButtons()
             .environment(services)
         }
         .sheet(item: $exportFile) { file in
