@@ -19,7 +19,7 @@ struct StartWorkoutOverlay: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(shown ? 0.6 : 0)
-                .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea(edges: [.top, .horizontal])
                 // The shell lays this out above the tab bar view, whose top strip is
                 // the Start disc's rise: reach down through it to the bar's hairline.
                 .padding(.bottom, -IntentMetrics.startDiscRise)

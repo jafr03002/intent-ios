@@ -32,7 +32,7 @@ struct DashboardScreen: View {
     @State private var openCheckin = false
     /// The page has moved up under the clock.
     @State private var isScrolled = false
-    @State private var safeTop: CGFloat = 0
+    @State private var pageTop = PageTop()
     @State private var openFirstCheckin = false
     /// Standalone hosts only: the program page pushed (in the tab shell the hero
     /// switches to the Program tab instead, see `openProgram`).
@@ -168,11 +168,14 @@ struct DashboardScreen: View {
                         .ignoresSafeArea(edges: .horizontal) // the folded iPhone Duo's status strip
                 }
                 .onGeometryChange(for: CGFloat.self) { min($0.frame(in: .global).minY, 200) } action: { y in
-                    let scrolled = y < safeTop - 12
-                    if scrolled != isScrolled { isScrolled = scrolled }
+                    pageTop.content = y
+                    updateScrolled()
                 }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { safeTop = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { top in
+                pageTop.safeArea = top
+                updateScrolled()
+            }
             // At rest the wash runs up behind the clock. Once the page scrolls, its text
             // would too, so a black band fades in there.
             .overlay(alignment: .top) {
@@ -221,6 +224,20 @@ struct DashboardScreen: View {
                 }
             }
         }
+    }
+
+    /// Where the page's top edge is and where it rests. Kept out of the view's state:
+    /// it changes on every frame of a scroll, and only crossing the line matters.
+    private final class PageTop {
+        var content: CGFloat?
+        var safeArea: CGFloat?
+    }
+
+    /// The two arrive in either order, so this runs on both.
+    private func updateScrolled() {
+        guard let content = pageTop.content, let rest = pageTop.safeArea else { return }
+        let scrolled = content < rest - 12
+        if scrolled != isScrolled { isScrolled = scrolled }
     }
 
     /// Ends editing in whichever field has focus; its `@FocusState` follows, so the

@@ -251,6 +251,7 @@ struct OnboardingGeneratingView: View {
                 .padding(.bottom, 36)
             Text("Building your program")
                 .font(.intent(28, .light)).tracking(-0.56)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(Color.intent.foreground)
                 .padding(.bottom, 12)
             ZStack {

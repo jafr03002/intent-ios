@@ -108,6 +108,7 @@ struct FirstWeekDonePopup: View {
                 }
                 Button("Start first check-in", action: onStart)
                     .buttonStyle(IntentPrimaryButtonStyle())
+                    .padding(.top, 12)
                 Button("Later today", action: onDismiss)
                     .font(.intent(14))
                     .foregroundStyle(Color.intent.mutedForeground)

@@ -137,6 +137,7 @@ struct CalibrationBriefingScreen: View {
             }
         }
         .padding(.horizontal, IntentSpacing.gutter)
+        .padding(.top, 12)
         .padding(.bottom, 16)
     }
 

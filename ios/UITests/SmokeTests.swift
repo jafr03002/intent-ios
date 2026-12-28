@@ -72,7 +72,9 @@ final class SmokeTests: XCTestCase {
         launch("settings", scenario: "settings-independent") // a free-plan user
         let upgrade = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Upgrade to Pro'")).firstMatch
         XCTAssertTrue(upgrade.waitForExistence(timeout: 20), "no Upgrade row")
-        for _ in 0..<8 where !upgrade.isHittable { app.swipeUp() }
+        // Clear of the tab bar too: a row behind it counts as hittable, but the bar takes the tap.
+        let bar = app.buttons["Nutrition"].firstMatch.frame.minY - 30
+        for _ in 0..<8 where !upgrade.isHittable || upgrade.frame.maxY > bar { app.swipeUp(velocity: .slow) }
         upgrade.tap()
         let title = app.staticTexts["Your own program and meal plan, updated every week."].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 15), "the paywall didn't open")
@@ -143,7 +145,7 @@ final class SmokeTests: XCTestCase {
             XCTAssertTrue(tab.waitForExistence(timeout: 5), "the tab bar didn't come back")
             sleep(1)
             shoot("keyboard-closed")
-            checkTabsOnScreen("after typing")
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(tab.frame), "the tab bar came back off the screen")
         }
     }
 }
