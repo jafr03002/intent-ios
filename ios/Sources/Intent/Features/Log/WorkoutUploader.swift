@@ -37,6 +37,8 @@ final class WorkoutUploader {
     @ObservationIgnored private var retry: Task<Void, Never>?
     /// Being waited for by `finish`, which tells the user itself.
     @ObservationIgnored private var awaited: Set<String> = []
+    /// While the account is being deleted nothing goes up, not even a planned retry.
+    @ObservationIgnored private var paused = false
 
     init(store: KeyValueStore) {
         outbox = WorkoutOutbox(store: store)
@@ -47,6 +49,25 @@ final class WorkoutUploader {
         self.api = api
         self.userId = userId
         reload()
+    }
+
+    /// Before the account is deleted: no new try starts, and the one under way (if any)
+    /// has ended, so no workout reaches the server after its data was deleted.
+    func pause() async {
+        paused = true
+        retry?.cancel()
+        let clock = ContinuousClock()
+        // A POST gives up after 30 s, so this never waits longer than one try.
+        let deadline = clock.now + .seconds(35)
+        while isUploading, clock.now < deadline {
+            guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { break }
+        }
+    }
+
+    /// The deletion didn't go through: the account is still there, and so are its workouts.
+    func resume() {
+        paused = false
+        flush()
     }
 
     /// Stores a finished workout and gives the upload `patience` to succeed while the
@@ -93,14 +114,14 @@ final class WorkoutUploader {
 
     /// Sends everything that's waiting, one at a time. Safe to call at any moment.
     func flush() {
-        guard !isUploading, let api, let userId, pending.contains(where: { $0.rejection == nil }) else { return }
+        guard !isUploading, !paused, let api, let userId, pending.contains(where: { $0.rejection == nil }) else { return }
         retry?.cancel()
         isUploading = true
         Task {
             await BackgroundTime.run("Upload workout") {
                 var tried: Set<String> = []
                 // Re-read each round: a workout finished meanwhile joins the queue.
-                while true {
+                while !self.paused {
                     let queue = self.pending.filter { $0.rejection == nil && !tried.contains($0.id) }
                     // The rest needn't wait behind one that has to be looked up first.
                     guard let item = queue.first(where: { !WorkoutUpload.mustLookFirst($0) }) ?? queue.first else { break }
@@ -166,7 +187,7 @@ final class WorkoutUploader {
 
     private func scheduleRetry() {
         retry?.cancel()
-        guard let attempts = pending.filter({ $0.rejection == nil }).map(\.attempts).min() else { return }
+        guard !paused, let attempts = pending.filter({ $0.rejection == nil }).map(\.attempts).min() else { return }
         retry = Task { [weak self] in
             guard (try? await Task.sleep(for: .seconds(WorkoutUpload.retryDelay(attempts: attempts)))) != nil else { return }
             self?.flush()

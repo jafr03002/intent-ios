@@ -207,16 +207,19 @@ struct ShellStatusLine: View {
         .frame(maxWidth: .infinity)
         .animation(.easeOut(duration: 0.2), value: line)
         .announces(line?.text)
-        .confirmationDialog("This workout couldn't be saved", isPresented: $reviewing, titleVisibility: .visible) {
+        .confirmationDialog(review.title, isPresented: $reviewing, titleVisibility: .visible) {
             Button("Try again") { uploads.retryAll() }
-            Button("Delete the workout", role: .destructive) {
+            // Every refused workout goes, so the button says how many.
+            Button(review.delete, role: .destructive) {
                 for item in uploads.pending where item.rejection != nil { uploads.discard(item.id) }
             }
-            Button("Keep it for later", role: .cancel) {}
+            Button(review.keep, role: .cancel) {}
         } message: {
-            Text("\(WorkoutUpload.refusal(uploads.pending.compactMap(\.rejection).first)) It's still on your phone, and it stays there until you delete it.")
+            Text(review.message)
         }
     }
+
+    private var review: WorkoutUpload.ReviewWords { WorkoutUpload.reviewWords(uploads.pending) }
 
     private func act() {
         if uploads.pending.contains(where: { $0.rejection != nil }) { reviewing = true } else { uploads.flush() }

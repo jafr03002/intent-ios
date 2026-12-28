@@ -103,6 +103,29 @@ import Testing
         #expect(WorkoutUpload.body(item) == first)
     }
 
+    /// Trained Monday evening, Finish tapped Tuesday evening (a draft with sets is kept a
+    /// week): the length goes up as a day, the server's limit, never as 25 hours, which
+    /// got the workout refused on every try.
+    @Test func aSessionFinishedTheNextDayStillFitsTheServer() {
+        let logs = [DraftExercise(name: "Bench Press", muscle: "Chest",
+                                  sets: [DraftSet(setNumber: 1, weight: 80, reps: 8, completed: true)],
+                                  targetSets: 1, targetReps: "6-8")]
+        let late = SetEditing.buildWorkoutLogInput(logs: logs, activeDay: nil, programWeekNumber: 3, startedAt: started,
+                                                   now: started + 25 * 3_600_000, isCalibration: false, note: nil)
+        #expect(late.durationSeconds == 86_400)
+        #expect(late.startedAt == JSDate.isoString(started))
+        // A clock set back after the start never sends a negative length either.
+        let backwards = SetEditing.buildWorkoutLogInput(logs: logs, activeDay: nil, programWeekNumber: 3, startedAt: started,
+                                                        now: started - 60_000, isCalibration: false, note: nil)
+        #expect(backwards.durationSeconds == 0)
+        // One an older version stored uncapped goes up capped.
+        var stored = input(startedAt: started)
+        stored.durationSeconds = 90_000
+        let item = PendingWorkout(id: "7E0C2B1A-0000-4000-8000-000000000002", input: stored,
+                                  finishedAt: started + 25 * 3_600_000)
+        #expect(WorkoutUpload.body(item).durationSeconds == 86_400)
+    }
+
     /// The id a workout gets has to pass the server's pattern, `^[A-Za-z0-9-]{8,64}$`.
     @Test func theIdSuitsTheServer() throws {
         let item = try #require(WorkoutOutbox(store: InMemoryKeyValueStore()).add(input(startedAt: started), userId: "u"))
@@ -177,6 +200,27 @@ import Testing
         #expect(WorkoutUpload.statusLine([item]) == "1 workout waiting to upload")
         #expect(WorkoutUpload.statusLine([item, item]) == "2 workouts waiting to upload")
         #expect(WorkoutUpload.statusLine([item, refused]) == "1 workout couldn't be saved")
+    }
+
+    /// Review's Delete removes every refused workout, so its words count them.
+    @Test func reviewSaysHowManyItDeletes() {
+        let waiting = PendingWorkout(id: "a", input: input(startedAt: started), finishedAt: finished)
+        var refused = waiting
+        refused.id = "b"
+        refused.rejection = "Invalid date"
+        let one = WorkoutUpload.reviewWords([waiting, refused])
+        #expect(one.title == "This workout couldn't be saved")
+        #expect(one.delete == "Delete the workout")
+        #expect(one.message == "I couldn't save this one. It's still on your phone, and it stays there until you delete it.")
+        var second = refused
+        second.id = "c"
+        second.rejection = "Calibration sessions can only be logged during the calibration phase"
+        let two = WorkoutUpload.reviewWords([waiting, refused, second])
+        #expect(two.title == "2 workouts couldn't be saved")
+        #expect(two.delete == "Delete all 2 workouts")
+        #expect(two.keep == "Keep them for later")
+        #expect(two.message.hasPrefix("I can only add a first-week session"))
+        #expect(two.message.hasSuffix("They're still on your phone, and they stay there until you delete them."))
     }
 }
 

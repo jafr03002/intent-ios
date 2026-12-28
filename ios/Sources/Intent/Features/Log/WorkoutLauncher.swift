@@ -80,6 +80,13 @@ final class WorkoutLauncher {
         guard !attached else { return }
         attached = true
         intent = api
+        // The signed-in account is known even offline, when the profile can't load (iOS
+        // may have cleared the saved reads): finished workouts then still wait on the
+        // phone instead of failing with "I couldn't save this one". It's the same id the
+        // server gives the profile, so the queue is the same either way.
+        if apiOverride == nil, !services.isMock, let userId = services.auth.state.user?.id {
+            uploads.start(api: api, userId: userId)
+        }
         await loadBasics()
     }
 

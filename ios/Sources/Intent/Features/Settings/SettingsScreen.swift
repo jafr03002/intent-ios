@@ -594,9 +594,12 @@ struct SettingsScreen: View {
         isDeleting = true
         defer { isDeleting = false }
         let userId = services.auth.state.user?.id
+        // A workout still going up could otherwise land after the delete and leave a row behind.
+        await launcher?.uploads.pause()
         do {
             try await data.deleteAccount(client: services.api)
         } catch {
+            launcher?.uploads.resume()
             // Never "nothing was deleted": the answer may be what got lost. Asking twice is safe.
             alert = SettingsAlert(title: "Couldn't confirm that your data was deleted", message: IntentFailure(error).short)
             return

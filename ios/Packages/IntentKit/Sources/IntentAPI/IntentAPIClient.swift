@@ -82,6 +82,7 @@ public struct IntentAPIClient: Sendable {
             // The cache first, so a hit skips the token lookup as well as the network.
             middlewares: [ResponseCacheMiddleware(cache: cache), ConnectionMiddleware(status: connection)]
                 + (onConsentRequired.map { [ConsentRequiredMiddleware(onConsentRequired: $0)] } ?? [])
+                + [TimeZoneMiddleware()]
         )
     }
 
