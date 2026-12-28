@@ -28,7 +28,7 @@ struct AnalyticsAskView: View {
         }
         .padding(.horizontal, IntentSpacing.gutter)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Color.intent.background.ignoresSafeArea())
+        .background { OnboardingBackground() }
     }
 
     private var question: some View {
@@ -44,13 +44,13 @@ struct AnalyticsAskView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text("It shows us where people get stuck, so we can fix it. We count things like reaching a question, picking the AI coach or saving a workout. Never your goal or weight, what you write, eat or lift, or anything about your health.")
                 .intentText(.lede)
-                .foregroundStyle(Color.intent.mutedForeground)
+                .foregroundStyle(Color.white.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
             Text("The counts go to PostHog, in the EU, under a random number instead of your name. You can change your answer in Settings.")
                 .font(.intent(13))
                 .lineSpacing(4)
-                .foregroundStyle(Color.intent.mutedForeground)
+                .foregroundStyle(Color.white.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 18)
         }

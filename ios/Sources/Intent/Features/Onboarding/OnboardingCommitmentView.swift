@@ -56,7 +56,7 @@ struct OnboardingCommitmentView: View {
             let globalSnap = geo.frame(in: .global).minY + snapCentre
             ZStack(alignment: .top) {
                 Color.intent.background.ignoresSafeArea()
-                OnboardingLetterWash(bookend: false)
+                OnboardingLetterWash()
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(spacing: 0) {
@@ -147,7 +147,7 @@ struct OnboardingCommitmentView: View {
             HStack(spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Self.format(d, "MMM").uppercased())
-                        .font(.intent(13, .medium)).tracking(2.6).foregroundStyle(Color.intent.mutedForeground)
+                        .font(.intent(13, .medium)).tracking(2.6).foregroundStyle(Color.white.opacity(0.7))
                         .padding(.leading, 6)
                     Text("\(calendar.component(.day, from: d))")
                         .font(.intent(104, .light)).tracking(-5).monospacedDigit()
@@ -162,11 +162,11 @@ struct OnboardingCommitmentView: View {
                         }
                         .padding(.bottom, 2)
                     }
-                    Text(Self.format(d, "EEEE")).font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
+                    Text(Self.format(d, "EEEE")).font(.intent(15, .light)).foregroundStyle(Color.white.opacity(0.7))
                     Text(session?.label ?? "Rest").font(.intent(30, .light)).tracking(-0.6).lineLimit(1)
-                        .foregroundStyle(session == nil ? Color.intent.mutedForeground : Color.intent.foreground)
+                        .foregroundStyle(session == nil ? Color.white.opacity(0.7) : Color.intent.foreground)
                     Text(session.map { PresentationDeck.capitalise($0.focus) } ?? "A day off")
-                        .font(.intent(14, .light)).foregroundStyle(Color.intent.mutedForeground)
+                        .font(.intent(14, .light)).foregroundStyle(Color.white.opacity(0.7))
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -196,7 +196,7 @@ struct OnboardingCommitmentView: View {
     @ViewBuilder
     private func tags(_ i: Int) -> some View {
         if i == 0 {
-            Text("TODAY").font(.intent(10, .semibold)).tracking(1.2).foregroundStyle(Color.intent.mutedForeground)
+            Text("TODAY").font(.intent(10, .semibold)).tracking(1.2).foregroundStyle(Color.white.opacity(0.7))
                 .lineLimit(1).fixedSize()
         }
         if i == recommended {
