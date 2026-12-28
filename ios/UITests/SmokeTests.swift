@@ -74,7 +74,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(upgrade.waitForExistence(timeout: 20), "no Upgrade row")
         for _ in 0..<8 where !upgrade.isHittable { app.swipeUp() }
         upgrade.tap()
-        let title = app.staticTexts["Unlock the full Intent app."].firstMatch
+        let title = app.staticTexts["Your own program and meal plan, updated every week."].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 15), "the paywall didn't open")
         sleep(6) // the X fades in
         shoot("paywall-open")
