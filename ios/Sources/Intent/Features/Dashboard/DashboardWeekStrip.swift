@@ -164,7 +164,7 @@ struct DashboardDayDetailSheet: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if let phase {
-                        Text(PhaseColors.label(phase).capitalized)
+                        Text(PhaseColors.displayName(phase).capitalized)
                             .font(.intent(10, .medium))
                             .foregroundStyle(dashboardPhaseColor(phase))
                             .padding(.horizontal, 8)

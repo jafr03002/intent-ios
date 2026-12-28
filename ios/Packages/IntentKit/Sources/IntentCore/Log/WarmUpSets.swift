@@ -8,6 +8,9 @@ import Foundation
 //
 //   first exercise of the session, or new to the exercise:
 //     6-8 reps at 50%, 2-3 reps at 75%, 1-2 reps at 90% of the expected top set
+//   the first leg press or squat when only hamstring curls came before it (the coach
+//   puts the curl first on leg days, and it doesn't warm the quads or hips up):
+//     the same full ramp
 //   any other exercise:
 //     2-5 reps at 75% of the expected top set
 //   same movement as the exercise just before (e.g. flat smith press -> flat db press):
@@ -100,6 +103,17 @@ public enum WarmUpSets {
         return ma.isEmpty || mb.isEmpty || ma == mb
     }
 
+    static func isHamstringCurl(_ name: String) -> Bool {
+        let n = JS.lower(name)
+        return ["leg curl", "hamstring curl", "nordic", "sliding curl", "slider curl"].contains { n.contains($0) }
+    }
+
+    /// A leg press or squat pattern, as the coach's exercise order rule counts pressing.
+    static func isLegPressing(_ name: String) -> Bool {
+        let n = JS.lower(name)
+        return ["leg press", "hip press", "squat"].contains { n.contains($0) } && !n.contains("sissy") && !n.contains("calf")
+    }
+
     /// The warm-ups to show on `exercises[index]`.
     public static func suggestions(_ exercises: [DraftExercise], at index: Int, prevSets: [LoggedSet]?,
                                    useTargets: Bool, calibration: Bool, unit: String) -> [WarmUpSet] {
@@ -113,7 +127,8 @@ public enum WarmUpSets {
                                  useTargets: useTargets, unit: unit)
         // A bodyweight lift: there's no load to take a share of.
         if !isNew, top.map({ $0 <= 0 }) ?? true { return [] }
-        return ramp(full: earlierLifts.isEmpty || isNew, topSet: top, unit: unit)
+        let firstPress = isLegPressing(ex.name) && earlierLifts.allSatisfy { isHamstringCurl($0.name) }
+        return ramp(full: earlierLifts.isEmpty || isNew || firstPress, topSet: top, unit: unit)
     }
 
     /// "40 kg × 6-8", or "50% × 6-8" with no top set; " / side" on a unilateral lift.

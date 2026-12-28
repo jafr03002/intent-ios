@@ -132,9 +132,13 @@ struct DashboardScreen: View {
                 }
             }
         } else if let start = model.walkthroughStart {
-            // The one-time calibration walkthrough comes first; the navigation tour
-            // opens when the real dashboard appears after it.
-            DashboardCalibrationWalkthrough(calibrationStart: start, initialStep: debug.walkthroughStep) {
+            // The one-time "Your first week" pages come first; the navigation tour opens
+            // when the real dashboard appears after them.
+            DashboardCalibrationWalkthrough(
+                plan: FirstWeekPlan(start: start, schedule: model.coreSchedule, programStartDate: model.program?.startDate,
+                                    programDays: model.coreProgramDays),
+                initialStep: debug.walkthroughStep
+            ) {
                 await finishWalkthrough()
             }
         } else {
@@ -357,7 +361,8 @@ struct DashboardScreen: View {
             FirstWeekDonePopup(
                 sessions: CheckinPopups.sessionsInLastWeek(workoutDates: model.workouts.map(\.date), today: model.today),
                 planned: model.program.map { $0.days.count },
-                prs: model.recentPrCount,
+                // A debug screenshot has no first check-in due, so no count of its own.
+                foodDays: model.firstWeekFoodDays ?? (debug.checkinPopup == .firstWeekDone ? 6 : nil),
                 onStart: { checkinPopup = nil; startFirstCheckin() },
                 onDismiss: { checkinPopup = nil }
             )
@@ -512,18 +517,13 @@ struct DashboardScreen: View {
                     if let phase = program.shortTermPhase?.rawValue {
                         Circle().fill(dashboardPhaseColor(phase)).frame(width: 6, height: 6)
                     }
-                    Text(program.shortTermPhase.map { PhaseColors.label($0.rawValue).capitalized } ?? "This week")
+                    Text(program.shortTermPhase.map { PhaseColors.displayName($0.rawValue).capitalized } ?? "This week")
                         .intentText(.sectionTitle)
                         .oneLine()
                 }
                 Spacer(minLength: 0)
-                if program.shortTermPhase == .calibration {
-                    // Calibration is "your first week", never a count ("Week 1 of 1").
-                    Text("Your first week")
-                        .intentText(.caption)
-                        .foregroundStyle(Color.intent.mutedForeground)
-                        .hugsText()
-                } else if let week = program.weekInPhase {
+                // The first week is already the title, never a count ("Week 1 of 1").
+                if program.shortTermPhase != .calibration, let week = program.weekInPhase {
                     Text("Week \(week)\(program.phaseTotalWeeks.map { " of \($0)" } ?? "")")
                         .intentText(.caption)
                         .foregroundStyle(Color.intent.mutedForeground)
@@ -603,7 +603,7 @@ struct DashboardScreen: View {
                             VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
                                 Text("\(DashboardFormat.js(goalWeight)) \(unit)").font(.intent(13, .medium))
                                     .foregroundStyle(Color.intent.foreground)
-                                Text(goal.targetDate.map { "~\(DashboardFormat.date($0, "MMM d")) at this rate" } ?? "still calibrating")
+                                Text(goal.targetDate.map { "~\(DashboardFormat.date($0, "MMM d")) at this rate" } ?? "still learning your pace")
                             }
                             .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                         }

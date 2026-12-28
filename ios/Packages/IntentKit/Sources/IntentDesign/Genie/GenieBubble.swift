@@ -152,7 +152,7 @@ public struct GenieBubble: View {
     VStack(spacing: 28) {
         GenieBubble("Hey, I'm Genie. I'll build your program and adjust it every week as you train.")
         GenieBubble(
-            "Your first week is calibration. Log what you lift and I'll learn your starting point.",
+            "This is your first week. Tick off your sets and I'll handle the numbers.",
             mood: .cheer,
             actionTitle: "Let's go",
             action: {}

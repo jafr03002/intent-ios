@@ -87,6 +87,25 @@ import Testing
         #expect(WarmUpSets.suggestions(session, at: 9, prevSets: nil, useTargets: false, calibration: false, unit: "kg").isEmpty)
     }
 
+    @Test func firstPressAfterTheHamstringCurlGetsTheFullRamp() {
+        let session = [
+            lift("Seated Hamstring Curl", muscle: "Hamstrings"),
+            lift("Hack Squat", muscle: "Quads"),
+            lift("Leg Press", muscle: "Quads"),
+            lift("Romanian Deadlift", muscle: "Hamstrings"),
+        ]
+        func percents(_ s: [DraftExercise], _ i: Int) -> [Int] {
+            WarmUpSets.suggestions(s, at: i, prevSets: history([100]), useTargets: false, calibration: false, unit: "kg")
+                .map(\.percent)
+        }
+        #expect(percents(session, 0) == [50, 75, 90])
+        #expect(percents(session, 1) == [50, 75, 90])
+        #expect(percents(session, 2) == [75]) // the legs are warm from the squat
+        // Only a press gets it, and only straight after the curl.
+        #expect(percents([session[0], session[3]], 1) == [75])
+        #expect(percents([session[0], lift("Leg Extension", muscle: "Quads"), session[1]], 2) == [75])
+    }
+
     @Test func calibrationGetsNone() {
         let session = [lift("Bench Press", muscle: "Chest")]
         #expect(WarmUpSets.suggestions(session, at: 0, prevSets: history([80]), useTargets: true, calibration: true, unit: "kg").isEmpty)

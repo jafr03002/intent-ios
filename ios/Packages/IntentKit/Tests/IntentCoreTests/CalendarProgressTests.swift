@@ -130,8 +130,10 @@ struct CalendarMonthTests {
             LoggedExercise(name: "Bench", muscle: "Chest", sets: [mkSet(1, 0, nil), mkSet(2, 0, nil, completed: false)]),
             LoggedExercise(name: "Plank", muscle: "", sets: [], kind: .checklist),
         ])
-        #expect(CalendarMonth.sessionSummary(calib) == "Calibration · 1 exercise · 1 set done")
-        #expect(CalendarMonth.modeLabel(calib) == "Calibration")
+        #expect(CalendarMonth.sessionSummary(calib) == "First week · 1 exercise · 1 set done")
+        #expect(CalendarMonth.modeLabel(calib) == "First week")
+        #expect(PhaseColors.phrase("calibration") == "first week")
+        #expect(PhaseColors.phrase("mini_cut") == "mini cut phase")
     }
 
     @Test func previousSetsSkipEmptySessionsAndLaterOnes() {
