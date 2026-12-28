@@ -6,7 +6,8 @@ import SwiftUI
 // Each page opens with one sentence built from the client's data - facts white,
 // the connecting words grey.
 
-/// A piece of a letter sentence: `.fact` reads white, `.plain` grey.
+/// A piece of a letter sentence: `.fact` reads white, `.plain` softer. White at 70%, not
+/// the usual grey: on the blue wash that grey is only 2.5:1.
 enum OnboardingSayPart {
     case plain(String)
     case fact(String)
@@ -27,7 +28,7 @@ struct OnboardingSay: View {
     var body: some View {
         parts.reduce(Text("")) { text, part in
             switch part {
-            case .plain(let s): text + Text(s).foregroundStyle(Color.intent.mutedForeground)
+            case .plain(let s): text + Text(s).foregroundStyle(Color.white.opacity(0.7))
             case .fact(let s): text + Text(s).foregroundStyle(Color.intent.foreground)
             }
         }
