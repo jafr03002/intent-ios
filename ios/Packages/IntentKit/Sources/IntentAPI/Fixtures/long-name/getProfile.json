@@ -2,7 +2,7 @@
   "status": 200,
   "body": {
     "userId": "user_mock_alex",
-    "name": "Alex",
+    "name": "Wilhelmina Magdalena",
     "mode": "ai",
     "goal": "gain_weight",
     "experience": "intermediate",
@@ -51,6 +51,5 @@
     "doctorClearedAt": null,
     "noDeficit": false,
     "createdAt": "{{dowtime:mon:-5}}"
-  },
-  "name": "Wilhelmina Magdalena"
+  }
 }
