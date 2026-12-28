@@ -28,11 +28,6 @@ enum PaywallVariant: String, CaseIterable, Identifiable, Sendable {
 
     /// The layout the app shows. Change here once a winner is picked.
     static let live: PaywallVariant = .compare
-
-    /// Shows the paywall in onboarding, straight after the start day is saved.
-    /// Release builds have no RevenueCat key yet, so until App Store products exist the
-    /// button there shows "Purchases aren't available yet"; closing carries on.
-    static let showInOnboarding = true
 }
 
 /// All paywall wording in one place, so copy changes never touch a layout.
@@ -76,15 +71,18 @@ enum PaywallCopy {
     static let freeTier = ["Workout logger", "Progress charts", "Daily tracking"]
     static let proTier = ["Everything in Free", "AI-built program", "Weekly check-ins", "Meal plan", "Nutrition logging"]
 
-    /// C2 in onboarding, over the graph of their road to the goal.
+    /// The C layouts after the first check-in, with their road to the goal.
     static let unlockTitle = "Unlock the full Intent app."
     static func unlockLine(goal: String?) -> String {
         goal.map { "Your road to \($0), coached every week." } ?? "Your plan, coached every week."
     }
 
-    /// C outside onboarding (Settings): one-line title and a plain line under it.
+    /// The C layouts opened from Settings: one-line title and a plain line under it.
     static let upgradeTitle = "Upgrade to Pro"
     static let upgradeLine = "Your own program and meal plan, updated every week."
+
+    /// Under the 3-month price, only for someone losing weight.
+    static let cutLine = "Covers your cut"
 
     /// C3: the same category, the free way and the Pro way.
     static let twoWays: [(symbol: String, title: String, free: String, pro: String)] = [

@@ -31,14 +31,17 @@ struct PaywallScreen: View {
     var onUnlocked: () -> Void = {}
     /// D's carousel turns itself every 3.8s; off for the CI screenshots.
     var autoAdvance = true
-    /// Onboarding, start day just picked: C leads with "Unlock the full Intent app".
-    var onboarding = false
+    /// The first check-in is just done: C leads with "Unlock the full Intent app".
+    var afterFirstCheckin = false
     /// "80 kg", for "Your road to 80 kg, coached every week." (nil: no weight goal).
     var goalText: String?
     /// CI's screenshot of the App Store not answering.
     var pricesFail = false
+    /// CI's screenshot of the line someone losing weight sees; nil reads their goal.
+    var cutting: Bool?
 
     @Environment(AppServices.self) private var services
+    @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -47,14 +50,18 @@ struct PaywallScreen: View {
     @State private var closeVisible = false
     @State private var showAllPlans = false
     @State private var page = 0
+    /// iPhone SE, and iPads (which run the app at that size): C tightens up so the plans'
+    /// prices show without scrolling.
+    @State private var isShort = false
     /// C4's switch; opens on Pro.
     @State private var showPro = true
     /// The selected plan's ring, shared across C's columns so it slides on a tap.
     @Namespace private var planRing
 
+    private var showsCutLine: Bool { cutting ?? (launcher?.profile?.isCutting == true) }
     private var plan: PaywallPlanSummary { summary ?? .sample }
     // For the usage statistics.
-    private var source: AnalyticsEvent.PaywallSource { onboarding ? .onboarding : .settings }
+    private var source: AnalyticsEvent.PaywallSource { afterFirstCheckin ? .firstCheckin : .settings }
     private var layout: AnalyticsEvent.PaywallLayout { .init(rawValue: variant.rawValue) ?? .other }
 
     var body: some View {
@@ -73,6 +80,9 @@ struct PaywallScreen: View {
             topBar
         }
         .hidesIntentTabBar()
+        .onGeometryChange(for: Bool.self) {
+            $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom < 720
+        } action: { isShort = $0 }
         .task {
             guard model == nil else { return }
             let m = PaywallModel(isMock: services.isMock, pricesFail: pricesFail, onUnlocked: onUnlocked)
@@ -109,8 +119,8 @@ struct PaywallScreen: View {
                         }
                     }
                     .padding(.horizontal, IntentSpacing.gutter)
-                    .padding(.top, 58)
-                    .padding(.bottom, 12)
+                    .padding(.top, isShort ? 52 : 58)
+                    .padding(.bottom, isShort ? 4 : 12)
                     .frame(minHeight: variant == .single ? 560 : nil, alignment: .bottom)
                 }
                 .scrollIndicators(.hidden)
@@ -185,22 +195,22 @@ struct PaywallScreen: View {
                     mark(row.free).frame(width: 48)
                     mark(true, pro: true).frame(width: 48)
                 }
-                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, 7)
+                .padding(.horizontal, IntentSpacing.rowInset).padding(.vertical, isShort ? 4 : 7)
             }
         }
         .intentSurface(radius: IntentRadius.groupedList)
         .staggered(2, appeared: appeared)
-        .padding(.bottom, 22)
+        .padding(.bottom, isShort ? 10 : 22)
         planColumns(m).staggered(3, appeared: appeared)
     }
 
-    /// C layouts: "Unlock the full Intent app" in onboarding, "Upgrade to Pro" elsewhere (Settings).
+    /// C layouts: "Unlock the full Intent app" after the first check-in, "Upgrade to Pro" in Settings.
     @ViewBuilder private var compareHeadline: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(onboarding ? PaywallCopy.unlockTitle : PaywallCopy.upgradeTitle)
+            Text(afterFirstCheckin ? PaywallCopy.unlockTitle : PaywallCopy.upgradeTitle)
                 .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.7)
-            if onboarding {
+            if afterFirstCheckin {
                 // On the wash the usual grey is 2.5:1; white at 70%, as on the calendar, is 5:1.
                 Text(PaywallCopy.unlockLine(goal: goalText))
                     .intentText(.lede).foregroundStyle(Color.white.opacity(0.7))
@@ -215,7 +225,7 @@ struct PaywallScreen: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .staggered(1, appeared: appeared)
-        .padding(.bottom, 16)
+        .padding(.bottom, isShort ? 10 : 16)
     }
 
     /// C2: Free and Pro joined in one table, the Pro half outlined in white.
@@ -451,18 +461,20 @@ struct PaywallScreen: View {
 
     // MARK: Pieces
 
-    /// Close on the left, the sun and PRO on the right (E keeps the letter's quiet top).
+    /// The sun and PRO on the left, close on the right (E keeps the letter's quiet top).
+    /// Never close on the left: iPadOS 27 draws its window buttons there, and they take
+    /// the tap. In onboarding it's the only way past this page without buying.
     private var topBar: some View {
         HStack(spacing: 8) {
-            closeButton
-            Spacer()
             if variant != .single {
                 IntentSunMark(size: 20)
                 IntentBadge("Pro", tint: .accent)
             }
+            Spacer()
+            closeButton
         }
-        .padding(.leading, 16)
-        .padding(.trailing, IntentSpacing.gutter)
+        .padding(.leading, IntentSpacing.gutter)
+        .padding(.trailing, 16)
         .padding(.top, 8)
     }
 
@@ -629,7 +641,7 @@ struct PaywallScreen: View {
                         m.selected = p.kind
                     }
                 } label: {
-                    VStack(spacing: 6) {
+                    VStack(spacing: isShort ? 2 : 6) {
                         Text(p.length).font(.intent(14.5))
                             .foregroundStyle(on ? Color.intent.foreground : Color.intent.mutedForeground)
                         Text(p.price).font(.intent(21.5, .medium)).tracking(-0.2)
@@ -640,10 +652,18 @@ struct PaywallScreen: View {
                             .foregroundStyle(Color.intent.mutedForeground)
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .redacted(reason: m.pricesHidden && p.perMonth != nil ? .placeholder : [])
+                        if showsCutLine {
+                            // Every column keeps the line's room, so the prices stay level.
+                            Text(PaywallCopy.cutLine).font(.intent(12))
+                                .foregroundStyle(Color.intent.foreground.opacity(0.8))
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                                .opacity(p.kind == .quarterly ? 1 : 0)
+                                .accessibilityHidden(true) // read out in the column's label
+                        }
                     }
                     .gridTextSize()
-                    .frame(maxWidth: .infinity, minHeight: 150)
-                    .padding(.top, 18)
+                    .frame(maxWidth: .infinity, minHeight: isShort ? 76 : 150)
+                    .padding(.top, isShort ? 26 : 18)
                     .padding(.horizontal, 10)
                     .overlay(alignment: .top) {
                         let badge = m.pricesHidden ? nil : p.badge
@@ -667,7 +687,8 @@ struct PaywallScreen: View {
                 }
                 .buttonStyle(PlanPressStyle())
                 .accessibilityLabel(m.pricesHidden ? "\(p.length), price not loaded"
-                    : ([p.length, p.price] + [p.perMonth.map { "\($0) a month" }, p.badge].compactMap { $0 }).joined(separator: ", "))
+                    : ([p.length, p.price] + [p.perMonth.map { "\($0) a month" }, p.badge,
+                        showsCutLine && p.kind == .quarterly ? PaywallCopy.cutLine : nil].compactMap { $0 }).joined(separator: ", "))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -746,7 +767,7 @@ struct PaywallScreen: View {
     /// Pinned bottom: the billed price (as prominent as the trial, Apple 3.1.2), the
     /// button, reassurance, legal links.
     private func bottomBlock(_ m: PaywallModel) -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: isShort ? 8 : 12) {
             if variant == .carousel { planTiles(m).padding(.bottom, 4) }
             Text(m.termsLine).font(.intent(13.5)).foregroundStyle(Color.intent.foreground)
                 .multilineTextAlignment(.center)

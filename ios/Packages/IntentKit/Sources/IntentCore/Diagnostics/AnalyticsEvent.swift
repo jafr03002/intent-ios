@@ -24,7 +24,9 @@ public enum AnalyticsEvent: Equatable, Sendable {
     case checkinCompleted(CheckinKind)
 
     public enum Mode: String, CaseIterable, Sendable { case ai, independent }
-    public enum PaywallSource: String, CaseIterable, Sendable { case onboarding, settings }
+    public enum PaywallSource: String, CaseIterable, Sendable {
+        case firstCheckin = "first_checkin", settings
+    }
     /// The app's `PaywallVariant`, by the same names.
     public enum PaywallLayout: String, CaseIterable, Sendable {
         case timeline, yourPlan, compare, compareCards, compareRows, compareToggle, carousel, single, other

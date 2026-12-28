@@ -52,7 +52,7 @@ enum LogAPI {
         case .ok(let ok):
             let p = try ok.body.json
             return LogProfile(userId: p.userId, isIndependent: p.mode == "independent", weightUnit: p.weightUnit ?? "kg",
-                              calibrationBriefingSeenAt: p.calibrationBriefingSeenAt)
+                              calibrationBriefingSeenAt: p.calibrationBriefingSeenAt, goal: p.goal)
         case .notFound: return nil
         case .undocumented(let code, let payload): throw await IntentAPIError.undocumented(statusCode: code, payload)
         }
@@ -86,6 +86,10 @@ struct LogProfile: Sendable, Equatable {
     var isIndependent: Bool
     var weightUnit: String
     var calibrationBriefingSeenAt: String?
+    var goal = ""
+
+    /// On an AI-coached cut. Independent users have no phases.
+    var isCutting: Bool { !isIndependent && (goal == "lose_weight" || goal == "fat_loss") }
 }
 
 /// Epoch ms, the web's `Date.now()`.

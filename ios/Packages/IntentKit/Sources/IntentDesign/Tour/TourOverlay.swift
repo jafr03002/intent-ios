@@ -566,6 +566,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
                 if let primary {
                     Button(primary.0, action: primary.1)
                         .buttonStyle(TourPillButtonStyle())
+                        .fixedSize()
                 }
             }
             .padding(.top, 14)
@@ -730,7 +731,8 @@ private struct TourTextButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.intent(14, .medium))
-            .lineLimit(1)
+            .oneLine()
+            .multilineTextAlignment(.leading)
             .foregroundStyle(Color.intent.mutedForeground.opacity(configuration.isPressed ? 0.6 : 1))
             .frame(minHeight: 44)
             .contentShape(Rectangle())

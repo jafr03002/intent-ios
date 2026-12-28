@@ -133,7 +133,7 @@ struct OnboardingCommitmentView: View {
         let top = headerBottom
         return LinearGradient(stops: [
             .init(color: .clear, location: 0),
-            .init(color: .clear, location: max(0, (top - 20) / height)),
+            .init(color: .clear, location: min(1, (top + 16) / height)),
             .init(color: .black, location: min(1, (top + 110) / height)),
             .init(color: .black, location: max(0, 1 - 90 / height)),
             .init(color: .clear, location: 1),
