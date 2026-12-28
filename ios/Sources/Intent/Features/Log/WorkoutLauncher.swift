@@ -260,6 +260,8 @@ private struct WorkoutLauncherChrome: ViewModifier {
                 set: { launcher.briefingDay = $0?.dayNumber }
             )) { item in
                 CalibrationBriefingScreen(dayNumber: item.dayNumber)
+                    .intentTextRange() // a cover doesn't inherit the root's
+                    .clearsWindowButtons()
                     .environment(launcher)
                     .environment(services)
             }

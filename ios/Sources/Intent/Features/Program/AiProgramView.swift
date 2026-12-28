@@ -67,6 +67,10 @@ struct AiProgramView: View {
                 priorityMuscles: profile?.priorityMuscles ?? [],
                 startWeight: profile?.weight,
                 injuries: profile?.injuries,
+                answers: ProgramTweak(trainingDays: profile?.trainingDays ?? freshProgram.days.count,
+                                      restDays: profile?.restDays ?? [], equipment: profile?.equipment ?? [],
+                                      priorityMuscles: profile?.priorityMuscles ?? [],
+                                      experience: profile?.experience ?? ""),
                 showRegenerateNudge: regenerateCount >= 3,
                 error: poller?.error ?? (updateProfileFailed ? OnboardingDeckView.rebuildFailed : nil),
                 initialPage: debugDeckPage,
@@ -82,13 +86,7 @@ struct AiProgramView: View {
                         phase = .idle
                     }
                 },
-                onSubmitFeedback: { feedback in
-                    Task {
-                        await regenerate(ProgramFeedbackDraft(
-                            categories: feedback.categories.compactMap { ProgramFeedbackCategory(rawValue: $0.rawValue) },
-                            note: feedback.note, trainingDays: feedback.trainingDays))
-                    }
-                }
+                onSubmitFeedback: { tweak in Task { await regenerate(tweak) } }
             )
             .id(freshProgram.generatedAt) // a rebuilt program starts the deck over on page one
             .hidesIntentTabBar()
@@ -268,24 +266,24 @@ struct AiProgramView: View {
         }
     }
 
-    private func regenerate(_ feedback: ProgramFeedbackDraft) async {
+    private func regenerate(_ tweak: ProgramTweak) async {
         guard let poller else { return }
         phase = .generating
         regenerateCount += 1
         updateProfileFailed = false
         do {
-            // A new day count is saved first: the generator reads trainingDays from
-            // the profile, not from the feedback.
-            if let days = feedback.trainingDays {
+            // Changed answers are saved first: the generator reads them from the
+            // profile, not from the feedback.
+            if !tweak.changed.isEmpty {
                 do {
-                    try await ProgramAPI.updateProfile(services.api, .init(trainingDays: days))
+                    try await ProgramAPI.saveAnswers(services.api, tweak)
                 } catch {
                     updateProfileFailed = true
                     throw error
                 }
                 await reloadProfile()
             }
-            let result = try await poller.run(ProgramAPI.feedbackInput(feedback))
+            let result = try await poller.run(ProgramAPI.feedbackInput(tweak))
             await loadProgram()
             freshProgram = result
         } catch is ProgramGenerationPoller.Abandoned {

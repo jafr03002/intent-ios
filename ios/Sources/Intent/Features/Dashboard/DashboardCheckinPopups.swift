@@ -36,37 +36,47 @@ struct CheckinReadyPopup: View {
                 .ignoresSafeArea()
                 .onTapGesture(perform: onDismiss)
                 .accessibilityHidden(true)
-            VStack(spacing: 0) {
-                GenieView(size: 76, mood: .wave)
-                    .padding(.bottom, 10)
-                    .accessibilityHidden(true)
-                Text("Your check-in is ready")
-                    .font(.intent(22, .light))
-                    .accessibilityAddTraits(.isHeader)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.intent.foreground)
-                Text("How the week went, in two minutes.")
-                    .font(.intent(14))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .padding(.top, 6)
-                    .padding(.bottom, 20)
-                Button("Start", action: onStart)
-                    .buttonStyle(IntentPrimaryButtonStyle())
-                Button("Not now", action: onDismiss)
-                    .font(.intent(14))
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .padding(.top, 4)
+            // Scrolls only when large text makes the card taller than the screen.
+            ViewThatFits(in: .vertical) {
+                card
+                ScrollView { card }.scrollIndicators(.hidden)
             }
-            .padding(.horizontal, 22)
-            .padding(.top, 24)
-            .padding(.bottom, 12)
-            .intentSurface(radius: IntentRadius.hero)
-            .padding(.horizontal, 22)
-            .accessibilityElement(children: .contain)
-            .accessibilityAddTraits(.isModal)
         }
+    }
+
+    private var card: some View {
+        VStack(spacing: 0) {
+            GenieView(size: 76, mood: .wave)
+                .padding(.bottom, 10)
+                .accessibilityHidden(true)
+            Text("Your check-in is ready")
+                .font(.intent(22, .light))
+                .accessibilityAddTraits(.isHeader)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Color.intent.foreground)
+            Text("How the week went, in two minutes.")
+                .font(.intent(14))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Color.intent.mutedForeground)
+                .padding(.top, 6)
+                .padding(.bottom, 20)
+            Button("Start", action: onStart)
+                .buttonStyle(IntentPrimaryButtonStyle())
+            Button("Not now", action: onDismiss)
+                .font(.intent(14))
+                .foregroundStyle(Color.intent.mutedForeground)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.top, 4)
+        }
+        .padding(.horizontal, 22)
+        .padding(.top, 24)
+        .padding(.bottom, 12)
+        .intentSurface(radius: IntentRadius.hero)
+        .padding(.horizontal, 22)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
     }
 }
 
@@ -88,35 +98,19 @@ struct FirstWeekDonePopup: View {
             Color.intent.background.ignoresSafeArea()
             DashboardWash()
                 .frame(height: 520)
-                .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea(edges: [.top, .horizontal])
             VStack(spacing: 0) {
-                Spacer(minLength: 24)
-                GenieView(size: 108, mood: .cheer)
-                    .accessibilityHidden(true)
-                Text("DAY 7")
-                    .font(.intent(11, .medium))
-                    .tracking(1.6)
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .padding(.top, 18)
-                (Text("Your first week\n") + Text("is done.").foregroundStyle(Color.intent.mutedForeground))
-                    .font(.intent(32, .light))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.intent.foreground)
-                    .padding(.top, 6)
-                HStack(spacing: 8) {
-                    stat(planned.map { "\(sessions)/\($0)" } ?? "\(sessions)", "sessions")
-                    if let foodDays { stat("\(foodDays)/7", "food days") }
-                    stat("7", "days in")
+                // Centred when it fits, scrolls when the text is large; the buttons stay put.
+                GeometryReader { geo in
+                    ScrollView {
+                        week.frame(maxWidth: .infinity, minHeight: geo.size.height)
+                    }
+                    .scrollIndicators(.hidden)
+                    .scrollBounceBehavior(.basedOnSize)
                 }
-                .padding(.top, 22)
-                Text("Tell me how it felt, and I'll set up your next phase.")
-                    .font(.intent(15))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color.intent.mutedForeground)
-                    .padding(.top, 18)
-                Spacer(minLength: 24)
                 Button("Start first check-in", action: onStart)
                     .buttonStyle(IntentPrimaryButtonStyle())
+                    .padding(.top, 12)
                 Button("Later today", action: onDismiss)
                     .font(.intent(14))
                     .foregroundStyle(Color.intent.mutedForeground)
@@ -127,6 +121,37 @@ struct FirstWeekDonePopup: View {
             .padding(.bottom, 12)
         }
         .accessibilityAddTraits(.isModal)
+    }
+
+    private var week: some View {
+        VStack(spacing: 0) {
+            GenieView(size: 108, mood: .cheer)
+                .accessibilityHidden(true)
+            Text("DAY 7")
+                .font(.intent(11, .medium))
+                .tracking(1.6)
+                .foregroundStyle(Color.intent.mutedForeground)
+                .padding(.top, 18)
+            (Text("Your first week\n") + Text("is done.").foregroundStyle(Color.intent.mutedForeground))
+                .font(.intent(32, .light))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Color.intent.foreground)
+                .padding(.top, 6)
+            AdaptiveRow(spacing: 8) {
+                stat(planned.map { "\(sessions)/\($0)" } ?? "\(sessions)", "sessions")
+                if let foodDays { stat("\(foodDays)/7", "food days") }
+                stat("7", "days in")
+            }
+            .padding(.top, 22)
+            Text("Tell me how it felt, and I'll set up your next phase.")
+                .font(.intent(15))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Color.intent.mutedForeground)
+                .padding(.top, 18)
+        }
+        .padding(.vertical, 24)
     }
 
     private func stat(_ value: String, _ label: String) -> some View {

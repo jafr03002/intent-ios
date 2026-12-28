@@ -44,7 +44,8 @@ targets:
         product: Sentry
       - package: PostHog
         product: PostHog
-    scheme: {}
+    scheme:
+      testTargets: [IntentUITests]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jakobfreij.Intent
@@ -62,6 +63,22 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: NO
+  # Tap-through tests for sim.sh --smoke. Never part of the app or the ipa.
+  IntentUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: Intent
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jakobfreij.IntentUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "6.0"
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGNING_REQUIRED: NO

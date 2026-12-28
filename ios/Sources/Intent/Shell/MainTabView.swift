@@ -1,6 +1,7 @@
 import IntentCore
 import IntentDesign
 import SwiftUI
+import UIKit
 
 /// The tab shell: Home / Program / Start / Nutrition / You, each tab its own
 /// NavigationStack. Start toggles the workout picker overlay (owned by the Log feature).
@@ -19,6 +20,7 @@ struct MainTabView: View {
     @State private var showStart = false
     @State private var launcher: WorkoutLauncher
     @State private var hideTabBar = false
+    @State private var keyboardUp = false
     @State private var tour = DashboardTourController()
     /// Outlives the Home tab's view (rebuilt on every tab switch), so going back to
     /// Home shows the last dashboard at once while it refreshes.
@@ -42,12 +44,16 @@ struct MainTabView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The picker is modal over the page but not over the bar: Close is the bar's
+            // disc. (`.isModal` on the picker made iOS 27 hide Close from VoiceOver.)
+            .accessibilityHidden(showStart)
             .overlay {
                 if showStart {
                     StartWorkoutOverlay(isPresented: $showStart)
                 }
             }
-            if !hideTabBar {
+            // Not while typing: the bar would ride up on the keyboard, under its Done button.
+            if !hideTabBar && !keyboardUp {
                 ShellStatusLine(uploads: launcher.uploads, connection: services.api.connection)
                 IntentTabBar(
                     selection: showStart ? nil : (launcher.route != nil ? .program : tab),
@@ -75,6 +81,14 @@ struct MainTabView: View {
         }
         .background(Color.intent.background.ignoresSafeArea())
         .onPreferenceChange(HidesTabBarKey.self) { hideTabBar = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
+            // With a hardware keyboard only the slim Done bar comes up; the tab bar stays.
+            let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+            withAnimation(.easeOut(duration: 0.25)) { keyboardUp = (frame?.height ?? 0) > 120 }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.25)) { keyboardUp = false }
+        }
         // The first-visit tour sits over content AND tab bar so it can spotlight both.
         .modifier(DashboardTourHost(controller: tour, onHandOff: handOff))
         .environment(tour)

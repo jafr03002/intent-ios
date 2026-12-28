@@ -40,16 +40,29 @@ struct DashboardWash: View {
 
 // MARK: - Text bits
 
-/// `DASHBOARD_TITLE_CLASS`.
+/// `DASHBOARD_TITLE_CLASS`: the user's name, never cut off. One line at full size when
+/// it fits, then a slightly smaller line, then two lines (a 20-character name of wide
+/// letters on the narrowest phone). At the accessibility text sizes it simply wraps.
 struct DashboardTitle: View {
     let text: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        Text(text)
-            .intentText(.screenTitle)
-            .accessibilityAddTraits(.isHeader)
-            .foregroundStyle(Color.intent.foreground)
-            .oneLine()
-            .truncationMode(.tail)
+        Group {
+            if typeSize.isAccessibilitySize {
+                Text(text).intentText(.screenTitle)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    Text(text).intentText(.screenTitle).lineLimit(1)
+                    Text(text).font(.intent(28, .light, relativeTo: .largeTitle)).tracking(-0.7).lineLimit(1)
+                    Text(text).font(.intent(28, .light, relativeTo: .largeTitle)).tracking(-0.7)
+                        .lineLimit(2).minimumScaleFactor(0.6)
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityAddTraits(.isHeader)
+        .foregroundStyle(Color.intent.foreground)
     }
 }
 
@@ -58,24 +71,6 @@ struct DashboardEyebrow: View {
     let text: String
     var body: some View {
         Text(text).intentText(.eyebrow).foregroundStyle(Color.white.opacity(0.65))
-    }
-}
-
-/// Phase pill: `bg-secondary`, caps, the phase colour only in a 6pt dot.
-struct DashboardPhasePill: View {
-    let phase: String
-    var body: some View {
-        HStack(spacing: 6) {
-            Circle().fill(dashboardPhaseColor(phase)).frame(width: 6, height: 6)
-            Text(PhaseColors.displayName(phase))
-        }
-        .intentText(.badge)
-        .oneLine()
-        .foregroundStyle(Color.intent.foreground)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(Color.intent.secondary))
-        .hugsText()
     }
 }
 
@@ -142,7 +137,7 @@ struct DashboardRestDayRow: View {
                         Text("\(nextLabel) is next.")
                             .intentText(.caption)
                             .foregroundStyle(Color.intent.mutedForeground)
-                            .oneLine()
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

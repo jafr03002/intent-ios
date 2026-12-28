@@ -75,7 +75,7 @@ struct DashboardCalibrationWalkthrough: View {
     private var cover: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Your first week").font(.intent(44, .semibold)).tracking(-1.8)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .gridTextSize().lineLimit(1).minimumScaleFactor(0.6)
             say("Get to know your plan. ", b: "On day 7 we tune it together", ", in your first check-in.")
                 .font(.intent(21, .light)).tracking(-0.42).lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)

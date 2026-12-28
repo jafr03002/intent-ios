@@ -59,6 +59,8 @@ public struct IntentSunMark: View {
 /// cut in half by the left edge with its core on the screen's vertical centre, a
 /// faint watermark with the teal light rising out of its hollow middle. Behind
 /// "Your plan is ready" and the calibration cover. Full screen; ignores the safe area.
+/// The whole picture is dimmed: at full strength the sun and its sweeping sheen hid the
+/// text on top of it (1.2:1 at worst, now 5:1 or better at rest).
 ///
 /// Motion (prototype `.lavish/eclipse-sun.html`, Nov 30 2026): on appear the sun
 /// ignites (fades in, settles 6°, the core light flares and eases back). Then on a
@@ -113,6 +115,7 @@ public struct IntentEclipseBackdrop: View {
                     }
                     .position(x: 0, y: h / 2)
                 }
+                Color.black.opacity(0.7)
             }
             .frame(width: w, height: h)
             .clipped()

@@ -26,8 +26,13 @@ struct CalibrationBriefingScreen: View {
 
             VStack(spacing: 0) {
                 topBar
-                card
-                Spacer(minLength: 0)
+                // Scrolls when the text is large, so both bars stay on the screen.
+                ScrollViewReader { proxy in
+                    ScrollView { card.id("card") }
+                        .scrollIndicators(.hidden)
+                        .scrollBounceBehavior(.basedOnSize)
+                        .onChange(of: step) { proxy.scrollTo("card", anchor: .top) }
+                }
                 dock
             }
         }
@@ -128,6 +133,7 @@ struct CalibrationBriefingScreen: View {
             }
         }
         .padding(.horizontal, IntentSpacing.gutter)
+        .padding(.top, 12)
         .padding(.bottom, 16)
     }
 
