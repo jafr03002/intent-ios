@@ -71,7 +71,7 @@ struct OnboardingDeckView: View {
             if current == .letter {
                 IntentEclipseBackdrop().transition(.opacity)
             } else {
-                OnboardingLetterWash(bookend: current == .happy).transition(.opacity)
+                OnboardingLetterWash().transition(.opacity)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -102,7 +102,7 @@ struct OnboardingDeckView: View {
             ) {
                 if isLast {
                     HStack(spacing: 4) {
-                        Text("Not quite?").foregroundStyle(Color.intent.mutedForeground)
+                        Text("Not quite?").foregroundStyle(Color.white.opacity(0.7))
                         Button { tweaking = true } label: {
                             Text("Tweak something").underline().foregroundStyle(Color.intent.foreground)
                         }
@@ -187,7 +187,7 @@ struct OnboardingDeckView: View {
             let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
             LazyVGrid(columns: columns, spacing: 4) {
                 ForEach(ProgramScheduleReader.weekdayLabels, id: \.self) { wd in
-                    Text(wd).font(.intent(10, .medium)).foregroundStyle(Color.intent.mutedForeground)
+                    Text(wd).font(.intent(10, .medium)).foregroundStyle(Color.white.opacity(0.7))
                 }
                 ForEach(0..<7, id: \.self) { i in
                     if let day = week[i] {
@@ -206,16 +206,16 @@ struct OnboardingDeckView: View {
             Text(PresentationDeck.isRealSchedule(program)
                  ? "On the days you kept free."
                  : "I've spread rest days in between.")
-                .font(.intent(11)).foregroundStyle(Color.intent.mutedForeground)
+                .font(.intent(11)).foregroundStyle(Color.white.opacity(0.7))
                 .padding(.top, 8)
         }
     }
 
     private func sectionLabel(_ title: String, trailing: String?) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).intentText(.eyebrow).foregroundStyle(Color.intent.mutedForeground)
+            Text(title).intentText(.eyebrow).foregroundStyle(Color.white.opacity(0.7))
             Spacer()
-            if let trailing { Text(trailing).font(.intent(12)).foregroundStyle(Color.intent.mutedForeground) }
+            if let trailing { Text(trailing).font(.intent(12)).foregroundStyle(Color.white.opacity(0.7)) }
         }
     }
 
@@ -270,7 +270,7 @@ struct OnboardingDeckView: View {
                             }
                             .frame(height: 3)
                         }
-                        Text("\(row.sets)").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                        Text("\(row.sets)").font(.intent(13)).foregroundStyle(Color.white.opacity(0.7))
                             .frame(minWidth: 24, alignment: .trailing)
                     }
                     .padding(.vertical, 10)
@@ -349,12 +349,12 @@ struct OnboardingJourneyRail: View {
                     .gridTextSize()
                 switch kind {
                 case .start:
-                    Text("now").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
+                    Text("now").font(.intent(15, .light)).foregroundStyle(Color.white.opacity(0.7))
                 case .estimate:
                     Text("EST").font(.intent(10, .semibold)).tracking(1.2).foregroundStyle(Color.intent.sessionsCyan)
                 case .goal:
                     if let goalWeek {
-                        Text("week \(goalWeek)").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
+                        Text("week \(goalWeek)").font(.intent(15, .light)).foregroundStyle(Color.white.opacity(0.7))
                     }
                 }
             }
@@ -398,7 +398,7 @@ struct OnboardingJourneyRail: View {
                 Text(title).font(.intent(17, .light)).foregroundStyle(Color.intent.foreground.opacity(0.75))
                     .lineLimit(1).minimumScaleFactor(0.6)
                 // A one-week phase reads "a week", so calibration never shows a count.
-                Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.intent.mutedForeground)
+                Text(weeks.map { $0 == 1 ? "a week" : "\($0) wk" } ?? "ongoing").font(.intent(15, .light)).foregroundStyle(Color.white.opacity(0.7))
             }
             Spacer(minLength: 0)
         }
@@ -421,14 +421,14 @@ private struct OnboardingSessionRow: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(day.label).font(.intent(21, .light)).tracking(-0.21).oneLine()
                                 .foregroundStyle(Color.intent.foreground)
-                            Text(day.focus).font(.intent(13)).oneLine().foregroundStyle(Color.intent.mutedForeground)
+                            Text(day.focus).font(.intent(13)).oneLine().foregroundStyle(Color.white.opacity(0.7))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        Text("\(day.exercises.count) exercises").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                        Text("\(day.exercises.count) exercises").font(.intent(13)).foregroundStyle(Color.white.opacity(0.7))
                             .hugsText()
                     }
                     Image(systemName: "chevron.down").font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.intent.mutedForeground)
+                        .foregroundStyle(Color.white.opacity(0.7))
                         .rotationEffect(.degrees(open ? 180 : 0))
                 }
                 .contentShape(Rectangle())
@@ -441,7 +441,7 @@ private struct OnboardingSessionRow: View {
                         AdaptiveRow(spacing: 12) {
                             Text(ex.name).oneLine().foregroundStyle(Color.intent.foreground.opacity(0.85))
                             Spacer()
-                            Text("\(ex.sets) × \(ex.reps)").foregroundStyle(Color.intent.mutedForeground).hugsText()
+                            Text("\(ex.sets) × \(ex.reps)").foregroundStyle(Color.white.opacity(0.7)).hugsText()
                         }
                         .font(.intent(13.5))
                         .padding(.vertical, 4)
