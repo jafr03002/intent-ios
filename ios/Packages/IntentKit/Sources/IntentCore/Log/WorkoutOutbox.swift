@@ -92,6 +92,8 @@ public enum WorkoutUpload {
     /// training week and the first-week check from `finishedAt`, not from the upload.
     public static func body(_ item: PendingWorkout) -> WorkoutLogInput {
         var input = item.input
+        // Stored by a version that didn't cap it yet: one over a day was refused for good.
+        input.durationSeconds = input.durationSeconds.map(SetEditing.storableDuration)
         input.clientId = item.id
         input.finishedAt = JSDate.isoString(item.finishedAt)
         return input
@@ -158,6 +160,29 @@ public enum WorkoutUpload {
         reason?.contains("calibration phase") == true
             ? "I can only add a first-week session if you finished it before your first check-in and you're still in AI mode."
             : "I couldn't save this one."
+    }
+
+    /// The Review dialog for refused workouts. Its Delete removes every refused one, so
+    /// with more than one it says so instead of "the workout".
+    public struct ReviewWords: Sendable, Equatable {
+        public var title: String
+        public var delete: String
+        public var keep: String
+        public var message: String
+    }
+
+    public static func reviewWords(_ pending: [PendingWorkout]) -> ReviewWords {
+        let reasons = pending.compactMap(\.rejection)
+        guard reasons.count > 1 else {
+            return ReviewWords(title: "This workout couldn't be saved", delete: "Delete the workout", keep: "Keep it for later",
+                               message: "\(refusal(reasons.first)) It's still on your phone, and it stays there until you delete it.")
+        }
+        let n = reasons.count
+        let why = reasons.contains { $0.contains("calibration phase") }
+            ? refusal(reasons.first { $0.contains("calibration phase") })
+            : "I couldn't save them."
+        return ReviewWords(title: "\(n) workouts couldn't be saved", delete: "Delete all \(n) workouts", keep: "Keep them for later",
+                           message: "\(why) They're still on your phone, and they stay there until you delete them.")
     }
 
     /// Seconds until the next automatic try while the app is open.

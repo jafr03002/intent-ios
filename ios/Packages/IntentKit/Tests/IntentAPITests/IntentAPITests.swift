@@ -45,6 +45,18 @@ final class MockTransport: ClientTransport, @unchecked Sendable {
         #expect(sent.request.headerFields[.authorization] == "Bearer tok_123")
         #expect(sent.request.path == "/workouts/stats")
         #expect(sent.baseURL.absoluteString == "https://trainient-api-server.vercel.app/api")
+        // The server opens check-ins on the user's own day from this.
+        #expect(sent.request.headerFields[TimeZoneMiddleware.field] == TimeZone.current.identifier)
+    }
+
+    @Test func sendsTheTimeZoneItIsGiven() async throws {
+        let middleware = TimeZoneMiddleware(zone: { TimeZone(identifier: "Pacific/Auckland")! })
+        let request = HTTPRequest(method: .get, scheme: "https", authority: "x", path: "/checkins/due")
+        let seen = try await middleware.intercept(request, body: nil, baseURL: URL(string: "https://x")!,
+                                                  operationID: "getCheckinDue") { request, _, _ in
+            (HTTPResponse(status: .ok, headerFields: [TimeZoneMiddleware.field: request.headerFields[TimeZoneMiddleware.field] ?? ""]), nil)
+        }
+        #expect(seen.0.headerFields[TimeZoneMiddleware.field] == "Pacific/Auckland")
     }
 
     @Test func noHeaderWhenSignedOutOrUnauthenticatedOperation() async throws {

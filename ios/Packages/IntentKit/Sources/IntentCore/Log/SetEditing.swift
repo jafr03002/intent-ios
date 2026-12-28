@@ -135,8 +135,18 @@ public enum SetEditing {
             notes: note,
             loggingMode: isCalibration ? .calibration : .full,
             startedAt: started.map(JSDate.isoString),
-            durationSeconds: started.map { Int(JS.round((now - $0) / 1000)) }
+            durationSeconds: started.map { storableDuration(Int(JS.round((now - $0) / 1000))) }
         )
+    }
+
+    /// The longest length the server takes (`maximum: 86400` in the API). A draft with
+    /// logged sets is kept for a week, so a session finished the day after it started
+    /// runs past this; a longer number would get the whole workout refused, again on
+    /// every try. The server stores at most a day anyway. A clock set backwards gives 0.
+    public static let maxStorableSeconds = 24 * 60 * 60
+
+    public static func storableDuration(_ seconds: Int) -> Int {
+        Swift.min(Swift.max(seconds, 0), maxStorableSeconds)
     }
 }
 
