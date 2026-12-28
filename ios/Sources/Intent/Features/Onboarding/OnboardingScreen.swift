@@ -83,11 +83,14 @@ struct OnboardingScreen: View {
                     priorityMuscles: model.form.priorityMuscles,
                     startWeight: OnboardingForm.doubleOrNil(model.form.weight),
                     injuries: model.form.injuries,
+                    answers: model.tweakAnswers,
                     showRegenerateNudge: model.regenerateCount >= 3,
                     error: model.deckError,
                     initialPage: debugDeckPage, initialTweaking: debugTweaking,
+                    initialChanging: debug?.hasPrefix("onboarding-change") == true,
+                    initialAnswer: OnboardingDebug.changeAnswers[debug ?? ""],
                     onSatisfied: { model.phase = .commitment },
-                    onSubmitFeedback: { feedback in Task { await model.regenerate(feedback) } })
+                    onSubmitFeedback: { tweak in Task { await model.regenerate(tweak) } })
             } else {
                 OnboardingFormView(model: model)
             }
@@ -122,6 +125,12 @@ enum OnboardingDebug {
     static let deckPages: [String: Int] = [
         "onboarding-deck": 0, "onboarding-deck-program": 1, "onboarding-deck-journey": 2,
         "onboarding-deck-volume": 3, "onboarding-deck-happy": 4, "onboarding-tweak": 4,
+        "onboarding-change": 4, "onboarding-change-days": 4, "onboarding-change-equipment": 4,
+        "onboarding-change-muscles": 4,
+    ]
+    static let changeAnswers: [String: ProgramTweak.Answer] = [
+        "onboarding-change-days": .trainingDays, "onboarding-change-equipment": .equipment,
+        "onboarding-change-muscles": .priorityMuscles,
     ]
 
     static func deckPage(_ name: String) -> Int { deckPages[name] ?? 0 }

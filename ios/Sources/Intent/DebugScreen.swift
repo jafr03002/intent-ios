@@ -122,6 +122,11 @@ enum DebugScreen: String, CaseIterable {
     case onboardingDeckVolume = "onboarding-deck-volume"
     case onboardingDeckHappy = "onboarding-deck-happy"
     case onboardingTweak = "onboarding-tweak"
+    /// The tweak's second step: the "Change" pop-up, its list and three of its answers.
+    case onboardingChange = "onboarding-change"
+    case onboardingChangeDays = "onboarding-change-days"
+    case onboardingChangeEquipment = "onboarding-change-equipment"
+    case onboardingChangeMuscles = "onboarding-change-muscles"
     case onboardingCommit = "onboarding-commit"
     case onboardingCommitOther = "onboarding-commit-other"
     // [nutrition] / [settings] states worth seeing

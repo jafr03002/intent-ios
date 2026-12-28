@@ -52,7 +52,8 @@ struct RootView: View {
              .onboardingEquipment, .onboardingDetails, .onboardingMuscles, .onboardingTargets, .onboardingReview,
              .onboardingReviewIndependent, .onboardingGenerating, .onboardingDeck, .onboardingDeckProgram,
              .onboardingDeckJourney, .onboardingDeckVolume, .onboardingDeckHappy,
-             .onboardingTweak, .onboardingCommit, .onboardingCommitOther:
+             .onboardingTweak, .onboardingChange, .onboardingChangeDays, .onboardingChangeEquipment,
+             .onboardingChangeMuscles, .onboardingCommit, .onboardingCommitOther:
             OnboardingScreen(debug: screen.rawValue)
 
         case .calendarDay: NavigationStack { CalendarScreen(debug: .openLatest) }
