@@ -2,7 +2,7 @@ import IntentCore
 import IntentDesign
 import SwiftUI
 
-/// The bridge between a Start press and the logger during calibration (web:
+/// The bridge between a Start press and the logger in the first week (web:
 /// pages/calibration-briefing.tsx). The session clock doesn't run while the client
 /// reads, and backing out leaves nothing behind; "Start session" on the last card
 /// is what starts it. Full screen, over the tab bar.
@@ -22,11 +22,7 @@ struct CalibrationBriefingScreen: View {
     var body: some View {
         ZStack(alignment: .top) {
             Color.intent.background.ignoresSafeArea()
-            // A quiet grey-to-teal light on the first and last cards (the web's LetterWash bookends).
-            LinearGradient(colors: [Color.intent.sessionsCyan.opacity(step == 0 || isLast ? 0.10 : 0.04), .clear],
-                           startPoint: .top, endPoint: .center)
-                .ignoresSafeArea()
-                .animation(.easeOut(duration: 0.3), value: step)
+            OnboardingLetterWash()
 
             VStack(spacing: 0) {
                 topBar
@@ -55,7 +51,7 @@ struct CalibrationBriefingScreen: View {
             Spacer()
             HStack(spacing: 6) {
                 ForEach(0..<total, id: \.self) { i in
-                    Capsule().fill(i == step ? Color.white : Color.intent.mutedForeground.opacity(0.4))
+                    Capsule().fill(i == step ? Color.white : Color.white.opacity(0.28))
                         .frame(width: i == step ? 18 : 6, height: 6)
                 }
             }
@@ -78,7 +74,7 @@ struct CalibrationBriefingScreen: View {
                         IntentSunMark(size: 52)
                         Text("Good luck.").intentText(.screenTitle).padding(.top, 24)
                         Text("Tick each set off as you go.").font(.intent(15))
-                            .foregroundStyle(Color.intent.mutedForeground).padding(.top, 12)
+                            .foregroundStyle(Color.white.opacity(0.7)).padding(.top, 12)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 96)
@@ -87,14 +83,14 @@ struct CalibrationBriefingScreen: View {
                     VStack(alignment: .leading, spacing: 0) {
                         if step == 0 {
                             Text(CalibrationBriefing.intro).font(.intent(15)).lineSpacing(5)
-                                .foregroundStyle(Color.intent.mutedForeground).padding(.top, 12)
+                                .foregroundStyle(Color.white.opacity(0.7)).padding(.top, 12)
                         }
                         Text(point.title).font(.intent(30, .light)).tracking(-0.75).lineSpacing(1)
                             .padding(.top, 56)
                         Text(point.body).font(.intent(17, .light)).lineSpacing(5)
-                            .foregroundStyle(Color.intent.mutedForeground).padding(.top, 16)
+                            .foregroundStyle(Color.white.opacity(0.7)).padding(.top, 16)
                         Text("Tap to continue").intentText(.caps)
-                            .foregroundStyle(Color.intent.mutedForeground).padding(.top, 64)
+                            .foregroundStyle(Color.white.opacity(0.7)).padding(.top, 64)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -123,7 +119,7 @@ struct CalibrationBriefingScreen: View {
             }
             if canSkip && !isLast {
                 Button { start() } label: {
-                    Text("Skip to the session").font(.intent(13)).foregroundStyle(Color.intent.mutedForeground)
+                    Text("Skip to the session").font(.intent(13)).foregroundStyle(Color.white.opacity(0.7))
                         .frame(maxWidth: .infinity).frame(minHeight: 36)
                         .touchTarget(visible: 44, vertical: 36)
                 }
