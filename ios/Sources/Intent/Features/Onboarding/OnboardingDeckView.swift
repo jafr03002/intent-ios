@@ -462,6 +462,7 @@ struct OnboardingTweakNoteSheet: View {
     @Binding var note: String
     let showRegenerateNudge: Bool
     let onContinue: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
@@ -498,7 +499,8 @@ struct OnboardingTweakNoteSheet: View {
             .padding(.bottom, 16)
         }
         .scrollIndicators(.hidden)
-        .presentationDetents([.height(showRegenerateNudge ? 410 : 360), .large])
+        // At the largest text sizes the low sheet would hide the text box.
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(showRegenerateNudge ? 410 : 360), .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.intent.card)
         .presentationCornerRadius(30)
