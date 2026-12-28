@@ -48,11 +48,11 @@ struct ProgramChangePopup: View {
             }
         }
         .foregroundStyle(Color.intent.foreground)
-        .frame(maxWidth: 328)
+        .frame(maxWidth: 440) // wide enough to cover the page's own buttons under it
         .background(Color.intent.card)
         .clipShape(RoundedRectangle(cornerRadius: IntentRadius.groupedList, style: .continuous))
         .padding(.horizontal, 16)
-        .padding(.bottom, 24)
+        .padding(.bottom, 8)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Change")
         .accessibilityAddTraits(.isModal)
