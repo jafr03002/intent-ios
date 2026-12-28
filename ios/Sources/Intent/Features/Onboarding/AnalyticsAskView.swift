@@ -1,7 +1,8 @@
 import IntentDesign
 import SwiftUI
 
-/// The usage-statistics question, before the first onboarding question, asked once. Consent
+/// The usage-statistics question, asked once: before the first onboarding question for a new
+/// account, and as a sheet on Home for one with no answer on this phone. Consent
 /// only counts when a no is as easy as a yes, so the two buttons are the same, neither is
 /// picked beforehand, and nothing nudges.
 struct AnalyticsAskView: View {

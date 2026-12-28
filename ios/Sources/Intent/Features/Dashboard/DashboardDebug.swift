@@ -30,6 +30,8 @@ struct DashboardDebugOptions {
     var walkthroughStep = 0
     /// Open this check-in moment once loaded (the real app picks it from GET /checkins/due).
     var checkinPopup: CheckinPopup?
+    /// Ask the usage-statistics question once loaded (the real app: only with no answer stored).
+    var asksAnalytics = false
 
     static func fromLaunchArguments() -> DashboardDebugOptions {
         var o = DashboardDebugOptions()
@@ -55,6 +57,7 @@ struct DashboardDebugOptions {
         case .dashboardCheckinReady: o.scenario = "checkin"; o.checkinPopup = .ready
         case .dashboardCheckinLastDay: o.scenario = "dashboard-checkin-lastday"; o.checkinPopup = .lastDay
         case .dashboardFirstWeekDone: o.checkinPopup = .firstWeekDone
+        case .dashboardAnalytics: o.asksAnalytics = true
         default: break
         }
         return o

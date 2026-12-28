@@ -54,6 +54,8 @@ enum DebugScreen: String, CaseIterable {
     case dashboardCheckinReady = "dashboard-checkin-ready"
     case dashboardCheckinLastDay = "dashboard-checkin-lastday"
     case dashboardFirstWeekDone = "dashboard-first-week-done"
+    /// The usage-statistics question, asked once on Home of an account with no answer.
+    case dashboardAnalytics = "dashboard-analytics"
 
     // [features] standalone screens
     case log

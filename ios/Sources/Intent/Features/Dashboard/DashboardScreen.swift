@@ -27,6 +27,7 @@ struct DashboardScreen: View {
     @State private var savedPillToken = 0
     /// The check-in moment on screen (ready / first week done), see DashboardCheckinPopups.
     @State private var checkinPopup: CheckinPopup?
+    @State private var asksAnalytics = false
     /// The weekly window's last day: Genie's note under the card, until dismissed.
     @State private var showLastDayNote = false
     @State private var openCheckin = false
@@ -56,6 +57,17 @@ struct DashboardScreen: View {
             .navigationDestination(isPresented: $showProgram) { ProgramScreen() }
             .fullScreenCover(item: $checkinPopup) { popup in
                 checkinPopupView(popup)
+            }
+            // Pulled down without an answer counts as no: nothing is sent, and it isn't
+            // asked again. The switch in Settings can still turn it on.
+            .sheet(isPresented: $asksAnalytics, onDismiss: {
+                if Analytics.shouldAsk { Analytics.answer(false) }
+            }) {
+                AnalyticsAskView { yes in
+                    Analytics.answer(yes)
+                    asksAnalytics = false
+                }
+                .presentationDragIndicator(.visible)
             }
             .task {
                 // Back on Home with nothing written since: keep the page up and refresh it
@@ -267,6 +279,7 @@ struct DashboardScreen: View {
         .task {
             await presentTourIfDue()
             presentCheckinPopupIfDue()
+            presentAnalyticsQuestionIfDue()
         }
         .onChange(of: tour?.replayRequested ?? false) { _, requested in
             if requested { Task { await presentTourIfDue() } }
@@ -314,6 +327,17 @@ struct DashboardScreen: View {
         guard let popup else { return }
         if let dueOn = due?.dueOn, popup != .lastDay { CheckinPopupStore.markSeen(popup, dueOn: dueOn) }
         if popup == .lastDay { showLastDayNote = true } else { checkinPopup = popup }
+    }
+
+    /// Last in line, after the tour and a check-in moment: the usage-statistics question,
+    /// once, for an account that has no answer on this phone. New accounts answer it in
+    /// onboarding; this asks everyone else: accounts onboarded before it existed, on the
+    /// web or on another phone, and anyone who signed in again (sign-out forgets the answer).
+    private func presentAnalyticsQuestionIfDue() {
+        guard model.isLoaded, tour?.isPresented != true, checkinPopup == nil, !showLastDayNote else { return }
+        if debug.asksAnalytics || (DebugScreen.fromLaunchArguments() == .home && Analytics.shouldAsk) {
+            asksAnalytics = true
+        }
     }
 
     private func dismissLastDayNote() {
