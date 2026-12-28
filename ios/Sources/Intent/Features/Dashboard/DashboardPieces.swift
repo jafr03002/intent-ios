@@ -142,7 +142,7 @@ struct DashboardRestDayRow: View {
                         Text("\(nextLabel) is next.")
                             .intentText(.caption)
                             .foregroundStyle(Color.intent.mutedForeground)
-                            .oneLine()
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -68,7 +68,7 @@ struct StartWorkoutOverlay: View {
         .padding(.bottom, 36 - IntentMetrics.startDiscRise)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Start a workout")
-        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { close() }
     }
 
     private func row(_ row: StartMenuRow) -> some View {

@@ -30,6 +30,9 @@ struct DashboardScreen: View {
     /// The weekly window's last day: Genie's note under the card, until dismissed.
     @State private var showLastDayNote = false
     @State private var openCheckin = false
+    /// The page has moved up under the clock.
+    @State private var isScrolled = false
+    @State private var safeTop: CGFloat = 0
     @State private var openFirstCheckin = false
     /// Standalone hosts only: the program page pushed (in the tab shell the hero
     /// switches to the Program tab instead, see `openProgram`).
@@ -56,6 +59,8 @@ struct DashboardScreen: View {
             .navigationDestination(isPresented: $showProgram) { ProgramScreen() }
             .fullScreenCover(item: $checkinPopup) { popup in
                 checkinPopupView(popup)
+                    .intentTextRange() // a cover doesn't inherit the root's
+                    .clearsWindowButtons()
             }
             .task {
                 // Back on Home with nothing written since: keep the page up and refresh it
@@ -160,7 +165,27 @@ struct DashboardScreen: View {
                 .onTapGesture { Self.dismissKeyboard() }
                 .background(alignment: .top) {
                     DashboardWash().frame(height: 420 + 120).offset(y: -120)
+                        .ignoresSafeArea(edges: .horizontal) // the folded iPhone Duo's status strip
                 }
+                .onGeometryChange(for: CGFloat.self) { min($0.frame(in: .global).minY, 200) } action: { y in
+                    let scrolled = y < safeTop - 12
+                    if scrolled != isScrolled { isScrolled = scrolled }
+                }
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { safeTop = $0 }
+            // At rest the wash runs up behind the clock. Once the page scrolls, its text
+            // would too, so a black band fades in there.
+            .overlay(alignment: .top) {
+                VStack(spacing: 0) {
+                    Color.intent.background.ignoresSafeArea(edges: .top).frame(height: 0)
+                    LinearGradient(colors: [Color.intent.background, Color.intent.background.opacity(0)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 14)
+                }
+                .opacity(isScrolled ? 1 : 0)
+                .animation(.easeOut(duration: 0.2), value: isScrolled)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)

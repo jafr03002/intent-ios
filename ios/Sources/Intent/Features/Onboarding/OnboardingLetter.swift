@@ -68,24 +68,21 @@ struct OnboardingLetterWash: View {
                         .init(color: Color(red: 0x1b / 255, green: 0x22 / 255, blue: 0x24 / 255), location: 0.38),
                         .init(color: .black, location: 1),
                     ], startPoint: .top, endPoint: .bottom)
-                    EllipticalGradient(colors: [Color(red: 214 / 255, green: 222 / 255, blue: 222 / 255).opacity(0.22), .clear],
-                                       center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                        .frame(width: w * 1.5, height: h * 1.2)
-                        .position(x: w / 2, y: h * 0.18)
-                    EllipticalGradient(colors: [Color.intent.sessionsCyan.opacity(0.3), .clear],
-                                       center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                        .frame(width: w * 1.2, height: h * 1.1)
-                        .position(x: w / 2, y: h * 0.3)
+                    EllipseGlow(Color(red: 214 / 255, green: 222 / 255, blue: 222 / 255).opacity(0.22),
+                                center: CGPoint(x: w / 2, y: h * 0.18),
+                                radii: CGSize(width: w * 0.75, height: h * 0.6))
+                    EllipseGlow(Color.intent.sessionsCyan.opacity(0.3),
+                                center: CGPoint(x: w / 2, y: h * 0.3),
+                                radii: CGSize(width: w * 0.6, height: h * 0.55))
                 } else {
                     LinearGradient(stops: [
                         .init(color: Color(red: 0x17 / 255, green: 0x18 / 255, blue: 0x1a / 255), location: 0),
                         .init(color: Color(red: 0x0b / 255, green: 0x0b / 255, blue: 0x0c / 255), location: 0.42),
                         .init(color: .black, location: 1),
                     ], startPoint: .top, endPoint: .bottom)
-                    EllipticalGradient(colors: [Color.white.opacity(0.07), .clear],
-                                       center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                        .frame(width: w * 1.2, height: h)
-                        .position(x: w / 2, y: h * 0.22)
+                    EllipseGlow(Color.white.opacity(0.07),
+                                center: CGPoint(x: w / 2, y: h * 0.22),
+                                radii: CGSize(width: w * 0.6, height: h * 0.5))
                 }
             }
             .frame(width: w, height: h)
@@ -105,6 +102,23 @@ struct OnboardingDawnWash: View {
     let progress: Double
 
     var body: some View {
+        DawnLight(progress: progress)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .animation(.easeOut(duration: 0.6), value: progress)
+    }
+}
+
+/// `Animatable`, so the light grows with each answer: a Canvas doesn't tween by itself.
+private struct DawnLight: View, Animatable {
+    var progress: Double
+    nonisolated var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let p = min(max(progress, 0), 1)
@@ -115,22 +129,16 @@ struct OnboardingDawnWash: View {
                     .init(color: Color(red: 0x0b / 255, green: 0x0c / 255, blue: 0x0d / 255), location: 0.42),
                     .init(color: .black, location: 1),
                 ], startPoint: .top, endPoint: .bottom)
-                EllipticalGradient(colors: [Color.white.opacity(0.06), .clear],
-                                   center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                    .frame(width: w * 1.3, height: h)
-                    .position(x: w / 2, y: h * 0.1)
-                EllipticalGradient(colors: [Color.intent.sessionsCyan.opacity(0.16 + 0.12 * p), .clear],
-                                   center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                    .frame(width: w * 1.6, height: h * 1.2)
-                    .position(x: w * 0.62, y: h * 0.02)
+                EllipseGlow(Color.white.opacity(0.06),
+                            center: CGPoint(x: w / 2, y: h * 0.1),
+                            radii: CGSize(width: w * 0.65, height: h * 0.5))
+                EllipseGlow(Color.intent.sessionsCyan.opacity(0.16 + 0.12 * p),
+                            center: CGPoint(x: w * 0.62, y: h * 0.02),
+                            radii: CGSize(width: w * 0.8, height: h * 0.6))
             }
             .frame(width: w, height: h)
             .clipped()
         }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .animation(.easeOut(duration: 0.6), value: progress)
     }
 }
 
@@ -249,11 +257,14 @@ struct OnboardingGeneratingView: View {
                 Text(Self.messages[index])
                     .font(.intent(14))
                     .foregroundStyle(Color.intent.mutedForeground)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, IntentSpacing.gutter)
                     .id(index)
                     .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)),
                                             removal: .opacity.combined(with: .offset(y: -8))))
             }
-            .frame(height: 24)
+            .frame(minHeight: 24)
             .animation(.easeOut(duration: 0.25), value: index)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

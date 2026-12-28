@@ -99,7 +99,7 @@ public struct IntentTabBar: View {
                     .frame(height: IntentMetrics.hairline)
             }
             .padding(.top, IntentMetrics.startDiscRise)
-            .ignoresSafeArea(edges: .bottom)
+            .ignoresSafeArea(edges: [.bottom, .horizontal])
         }
         .environment(\.colorScheme, .dark)
     }

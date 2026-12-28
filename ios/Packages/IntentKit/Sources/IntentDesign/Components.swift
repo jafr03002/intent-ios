@@ -26,6 +26,10 @@ public struct IntentPage<Content: View>: View {
             .padding(IntentSpacing.gutter)
         }
         .scrollIndicators(.hidden)
+        // A black band behind the clock, so scrolled content doesn't run through it.
+        .overlay(alignment: .top) {
+            Color.intent.background.ignoresSafeArea(edges: .top).frame(height: 0)
+        }
         .background(Color.intent.background.ignoresSafeArea())
         .foregroundStyle(Color.intent.foreground)
     }
@@ -348,7 +352,7 @@ public struct IntentBadge: View {
     public var body: some View {
         Text(text)
             .intentText(.badge)
-            .lineLimit(1)
+            .oneLine()
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .foregroundStyle(tint == .accent ? Color.intent.sessionsCyan : Color.intent.foreground)
