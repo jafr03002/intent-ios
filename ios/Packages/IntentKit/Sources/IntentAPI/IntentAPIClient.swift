@@ -68,9 +68,11 @@ public struct IntentAPIClient: Sendable {
         let connection = ConnectionStatus(mockOffline: isMockOffline)
         self.connection = connection
         // Reads: 20 s without a byte is a dead connection to someone watching a skeleton.
+        // Dictation: the server may ask the AI for 45 s, so the phone waits 60.
         let network = transport ?? SplitTransport(
             reads: Self.urlSessionTransport(timeout: min(timeout, 20)),
-            writes: Self.urlSessionTransport(timeout: timeout))
+            writes: Self.urlSessionTransport(timeout: timeout),
+            slowWrites: Self.urlSessionTransport(timeout: max(timeout, Self.slowWriteTimeout)))
         self.api = Client(
             serverURL: environment.baseURL,
             configuration: Configuration(dateTranscoder: ServerDateTranscoder()),
@@ -106,6 +108,9 @@ public struct IntentAPIClient: Sendable {
     public func writeGeneration() async -> Int {
         await cache.generation
     }
+
+    /// How long the phone waits on dictation (see SplitTransport.slowOperations).
+    public static let slowWriteTimeout: TimeInterval = 60
 
     private static func urlSessionTransport(timeout: TimeInterval) -> URLSessionTransport {
         let config = URLSessionConfiguration.default

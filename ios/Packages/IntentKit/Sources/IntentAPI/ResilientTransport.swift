@@ -27,12 +27,21 @@ struct MiddlewareTransport: ClientTransport {
 }
 
 /// Reads give up sooner than writes: a screen is waiting on them, and asking again is free.
+/// A write the server answers only after asking the AI gets longer still.
 struct SplitTransport: ClientTransport {
     let reads: any ClientTransport
     let writes: any ClientTransport
+    var slowWrites: (any ClientTransport)? = nil
+
+    /// Writes the server answers only after the AI has: dictation tries one model and
+    /// then the other for up to 45 seconds (DICTATION_PLAN). Giving up sooner shows an
+    /// error for a meal the server then logs, and the user logs it again.
+    static let slowOperations: Set<String> = ["dictateNutrition"]
 
     func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws -> (HTTPResponse, HTTPBody?) {
-        try await (request.method == .get ? reads : writes).send(request, body: body, baseURL: baseURL, operationID: operationID)
+        let transport = request.method == .get ? reads
+            : Self.slowOperations.contains(operationID) ? (slowWrites ?? writes) : writes
+        return try await transport.send(request, body: body, baseURL: baseURL, operationID: operationID)
     }
 }
 

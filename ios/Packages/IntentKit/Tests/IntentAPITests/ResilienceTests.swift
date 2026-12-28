@@ -68,6 +68,27 @@ final class ScriptedTransport: ClientTransport, @unchecked Sendable {
         try await client.api.getWorkoutStats().ok.body.json.totalLogged
     }
 
+    // MARK: Timeouts
+
+    @Test func dictationWaitsLongerThanOtherWrites() async throws {
+        let reads = ScriptedTransport([.answer(200, "{}")])
+        let writes = ScriptedTransport([.answer(200, "{}")])
+        let slow = ScriptedTransport([.answer(200, "{}")])
+        let split = SplitTransport(reads: reads, writes: writes, slowWrites: slow)
+        let url = URL(string: "https://example.com")!
+        _ = try await split.send(HTTPRequest(method: .post, scheme: "https", authority: "example.com", path: "/nutrition/dictation"),
+                                 body: nil, baseURL: url, operationID: "dictateNutrition")
+        _ = try await split.send(HTTPRequest(method: .post, scheme: "https", authority: "example.com", path: "/workouts"),
+                                 body: nil, baseURL: url, operationID: "createWorkout")
+        _ = try await split.send(HTTPRequest(method: .get, scheme: "https", authority: "example.com", path: "/workouts/stats"),
+                                 body: nil, baseURL: url, operationID: "getWorkoutStats")
+        #expect(slow.calls == ["dictateNutrition"])
+        #expect(writes.calls == ["createWorkout"])
+        #expect(reads.calls == ["getWorkoutStats"])
+        // The server tries for up to 45 s (DICTATION_PLAN), and the phone must outlast it.
+        #expect(IntentAPIClient.slowWriteTimeout >= 55)
+    }
+
     // MARK: Retries
 
     @Test func aReadThatHitABlipGoesOutAgain() async throws {
