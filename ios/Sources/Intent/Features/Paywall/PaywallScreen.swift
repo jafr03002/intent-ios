@@ -37,8 +37,11 @@ struct PaywallScreen: View {
     var goalText: String?
     /// CI's screenshot of the App Store not answering.
     var pricesFail = false
+    /// CI's screenshot of the line someone losing weight sees; nil reads their goal.
+    var cutting: Bool?
 
     @Environment(AppServices.self) private var services
+    @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -52,6 +55,7 @@ struct PaywallScreen: View {
     /// The selected plan's ring, shared across C's columns so it slides on a tap.
     @Namespace private var planRing
 
+    private var showsCutLine: Bool { cutting ?? (launcher?.profile?.isCutting == true) }
     private var plan: PaywallPlanSummary { summary ?? .sample }
     // For the usage statistics.
     private var source: AnalyticsEvent.PaywallSource { onboarding ? .onboarding : .settings }
@@ -640,6 +644,14 @@ struct PaywallScreen: View {
                             .foregroundStyle(Color.intent.mutedForeground)
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .redacted(reason: m.pricesHidden && p.perMonth != nil ? .placeholder : [])
+                        if showsCutLine {
+                            // Every column keeps the line's room, so the prices stay level.
+                            Text(PaywallCopy.cutLine).font(.intent(12))
+                                .foregroundStyle(Color.intent.foreground.opacity(0.8))
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                                .opacity(p.kind == .quarterly ? 1 : 0)
+                                .accessibilityHidden(true) // read out in the column's label
+                        }
                     }
                     .gridTextSize()
                     .frame(maxWidth: .infinity, minHeight: 150)
@@ -667,7 +679,8 @@ struct PaywallScreen: View {
                 }
                 .buttonStyle(PlanPressStyle())
                 .accessibilityLabel(m.pricesHidden ? "\(p.length), price not loaded"
-                    : ([p.length, p.price] + [p.perMonth.map { "\($0) a month" }, p.badge].compactMap { $0 }).joined(separator: ", "))
+                    : ([p.length, p.price] + [p.perMonth.map { "\($0) a month" }, p.badge,
+                        showsCutLine && p.kind == .quarterly ? PaywallCopy.cutLine : nil].compactMap { $0 }).joined(separator: ", "))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }

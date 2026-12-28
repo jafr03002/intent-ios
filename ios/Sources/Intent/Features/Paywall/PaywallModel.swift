@@ -82,6 +82,9 @@ enum PaywallCopy {
         goal.map { "Your road to \($0), coached every week." } ?? "Your plan, coached every week."
     }
 
+    /// Under the 3-month price, only for someone losing weight.
+    static let cutLine = "Covers your cut"
+
     /// C outside onboarding (Settings): one-line title and a plain line under it.
     static let upgradeTitle = "Upgrade to Pro"
     static let upgradeLine = "Your own program and meal plan, updated every week."
