@@ -1,4 +1,5 @@
 import Foundation
+import IntentAPI
 import IntentCore
 import Observation
 import RevenueCat
@@ -101,10 +102,11 @@ enum PaywallCopy {
     static let reassurance = "No payment now · Cancel anytime"
 
     // Apple 3.1.2: Terms (EULA) and Privacy must be reachable from the paywall.
-    // PLACEHOLDER: Apple's standard EULA until Intent has its own; the privacy URL must be
-    // replaced with the hosted privacy policy before App Review.
+    // Terms: Apple's standard EULA until Intent has its own. Privacy: our own page, on the
+    // same host as the API (docs/legal); it shows once PUBLISH_LEGAL_PAGES=1 is set.
+    // intent.app isn't ours, so it must never be linked.
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    static let privacyURL = URL(string: "https://intent.app/privacy")!
+    static let privacyURL = IntentEnvironment.productionOrigin.appending(path: "privacy")
 }
 
 /// One purchasable plan as the paywall shows it.

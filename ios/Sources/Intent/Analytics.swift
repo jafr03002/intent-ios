@@ -62,6 +62,10 @@ private final class PostHogSink: AnalyticsSink {
     func stop() {
         // In this order: closing the SDK sends whatever it still finds on disk.
         deleteFiles()
+        // A new random number and a new session id for the next yes. Deleting the files
+        // drops the number, but the session id is also kept in memory, and it would join
+        // the events from after a new yes to the ones from before the no.
+        PostHogSDK.shared.reset()
         PostHogSDK.shared.optOut()
         PostHogSDK.shared.close()
         deleteFiles()

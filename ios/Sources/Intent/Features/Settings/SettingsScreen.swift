@@ -79,6 +79,10 @@ struct SettingsScreen: View {
                     accountSection.id("account")
                 } else if let failure = data.loadFailure {
                     LoadFailureView(failure: failure) { await reload() }
+                    // Both switches live on this phone, so they work without the server.
+                    if hasPhoneSwitches {
+                        IntentGroupedSection("Privacy & data") { phoneSwitches }
+                    }
                 } else {
                     // Blank fields would invite typing that the load then overwrites.
                     SettingsSkeleton()
@@ -466,21 +470,7 @@ struct SettingsScreen: View {
                               systemImage: "square.and.arrow.up", isPending: isExporting) {
                 Task { await exportData() }
             }
-            // Nothing to switch off until crash reports are set up (mock: for screenshots).
-            if ErrorReporting.isConfigured || services.isMock {
-                SettingsToggleRow(title: "Send crash reports",
-                                  subtitle: "What went wrong, your iPhone model and iOS version. Never your training or health data.",
-                                  isOn: $sendsCrashReports)
-                    .onChange(of: sendsCrashReports) { _, on in
-                        ErrorReporting.setOn(on, isMock: services.isMock)
-                    }
-            }
-            if Analytics.isAvailable(isMock: services.isMock) {
-                SettingsToggleRow(title: "Share usage statistics",
-                                  subtitle: "Which parts of the app you use, so we can improve them. Never what you write or log, or your health data.",
-                                  isOn: $sharesUsage)
-                    .onChange(of: sharesUsage) { _, on in Analytics.answer(on) }
-            }
+            phoneSwitches
             SettingsActionRow(title: "Withdraw health-data consent", subtitle: consentSubtitle) {
                 showWithdrawConfirm = true
             }
@@ -500,6 +490,30 @@ struct SettingsScreen: View {
                     .disabled(isWithdrawing)
                 }
             }
+        }
+    }
+
+    private var hasPhoneSwitches: Bool {
+        ErrorReporting.isConfigured || services.isMock || Analytics.isAvailable(isMock: services.isMock)
+    }
+
+    /// Crash reports and usage statistics: kept on this phone, so also shown when the
+    /// profile couldn't load.
+    @ViewBuilder private var phoneSwitches: some View {
+        // Nothing to switch off until crash reports are set up (mock: for screenshots).
+        if ErrorReporting.isConfigured || services.isMock {
+            SettingsToggleRow(title: "Send crash reports",
+                              subtitle: "What went wrong, your iPhone model and iOS version. Never your training or health data.",
+                              isOn: $sendsCrashReports)
+                .onChange(of: sendsCrashReports) { _, on in
+                    ErrorReporting.setOn(on, isMock: services.isMock)
+                }
+        }
+        if Analytics.isAvailable(isMock: services.isMock) {
+            SettingsToggleRow(title: "Share usage statistics",
+                              subtitle: "Which parts of the app you use, so we can improve them. Never what you write or log, or your health data.",
+                              isOn: $sharesUsage)
+                .onChange(of: sharesUsage) { _, on in Analytics.answer(on) }
         }
     }
 
