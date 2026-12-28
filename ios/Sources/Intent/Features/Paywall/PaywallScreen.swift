@@ -31,14 +31,17 @@ struct PaywallScreen: View {
     var onUnlocked: () -> Void = {}
     /// D's carousel turns itself every 3.8s; off for the CI screenshots.
     var autoAdvance = true
-    /// Onboarding, start day just picked: C leads with "Unlock the full Intent app".
-    var onboarding = false
+    /// The first check-in is just done: C leads with "Unlock the full Intent app".
+    var afterFirstCheckin = false
     /// "80 kg", for "Your road to 80 kg, coached every week." (nil: no weight goal).
     var goalText: String?
     /// CI's screenshot of the App Store not answering.
     var pricesFail = false
+    /// CI's screenshot of the line someone losing weight sees; nil reads their goal.
+    var cutting: Bool?
 
     @Environment(AppServices.self) private var services
+    @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -55,9 +58,10 @@ struct PaywallScreen: View {
     /// The selected plan's ring, shared across C's columns so it slides on a tap.
     @Namespace private var planRing
 
+    private var showsCutLine: Bool { cutting ?? (launcher?.profile?.isCutting == true) }
     private var plan: PaywallPlanSummary { summary ?? .sample }
     // For the usage statistics.
-    private var source: AnalyticsEvent.PaywallSource { onboarding ? .onboarding : .settings }
+    private var source: AnalyticsEvent.PaywallSource { afterFirstCheckin ? .firstCheckin : .settings }
     private var layout: AnalyticsEvent.PaywallLayout { .init(rawValue: variant.rawValue) ?? .other }
 
     var body: some View {
@@ -200,13 +204,13 @@ struct PaywallScreen: View {
         planColumns(m).staggered(3, appeared: appeared)
     }
 
-    /// C layouts: "Unlock the full Intent app" in onboarding, "Upgrade to Pro" elsewhere (Settings).
+    /// C layouts: "Unlock the full Intent app" after the first check-in, "Upgrade to Pro" in Settings.
     @ViewBuilder private var compareHeadline: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(onboarding ? PaywallCopy.unlockTitle : PaywallCopy.upgradeTitle)
+            Text(afterFirstCheckin ? PaywallCopy.unlockTitle : PaywallCopy.upgradeTitle)
                 .intentText(.screenTitle).foregroundStyle(Color.intent.foreground)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.7)
-            if onboarding {
+            if afterFirstCheckin {
                 // On the wash the usual grey is 2.5:1; white at 70%, as on the calendar, is 5:1.
                 Text(PaywallCopy.unlockLine(goal: goalText))
                     .intentText(.lede).foregroundStyle(Color.white.opacity(0.7))
@@ -648,6 +652,14 @@ struct PaywallScreen: View {
                             .foregroundStyle(Color.intent.mutedForeground)
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .redacted(reason: m.pricesHidden && p.perMonth != nil ? .placeholder : [])
+                        if showsCutLine {
+                            // Every column keeps the line's room, so the prices stay level.
+                            Text(PaywallCopy.cutLine).font(.intent(12))
+                                .foregroundStyle(Color.intent.foreground.opacity(0.8))
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                                .opacity(p.kind == .quarterly ? 1 : 0)
+                                .accessibilityHidden(true) // read out in the column's label
+                        }
                     }
                     .gridTextSize()
                     .frame(maxWidth: .infinity, minHeight: isShort ? 76 : 150)
@@ -675,7 +687,8 @@ struct PaywallScreen: View {
                 }
                 .buttonStyle(PlanPressStyle())
                 .accessibilityLabel(m.pricesHidden ? "\(p.length), price not loaded"
-                    : ([p.length, p.price] + [p.perMonth.map { "\($0) a month" }, p.badge].compactMap { $0 }).joined(separator: ", "))
+                    : ([p.length, p.price] + [p.perMonth.map { "\($0) a month" }, p.badge,
+                        showsCutLine && p.kind == .quarterly ? PaywallCopy.cutLine : nil].compactMap { $0 }).joined(separator: ", "))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }

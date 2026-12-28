@@ -19,12 +19,14 @@ struct FirstCheckinScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @State private var model: FirstCheckinModel?
+    @State private var showPaywall = false
+    @State private var isPro = false
 
     var body: some View {
         ZStack {
             Color.intent.background.ignoresSafeArea()
             if let model {
-                FirstCheckinContent(model: model, close: { dismiss() }, seeProgram: seeProgram)
+                FirstCheckinContent(model: model, close: { dismiss() }, seeProgram: finish)
             }
         }
         .foregroundStyle(Color.intent.foreground)
@@ -35,6 +37,29 @@ struct FirstCheckinScreen: View {
         .onChange(of: model?.outcome == nil) { _, open in
             if !open { Analytics.capture(.checkinCompleted(.first)) }
         }
+        // Looked up while the coach's answer is being read.
+        .task(id: model?.outcome == nil) {
+            if model?.outcome != nil { isPro = await Subscriptions.isPro(services.api) }
+        }
+        // The program waits until the paywall has slid away.
+        .fullScreenCover(isPresented: $showPaywall, onDismiss: seeProgram) {
+            PaywallScreen(onClose: { showPaywall = false }, onUnlocked: { showPaywall = false },
+                          afterFirstCheckin: true, goalText: goalText)
+                .environment(services)
+        }
+    }
+
+    /// "See your new program": the coach has just tuned the plan, which is the moment to
+    /// offer Pro (it used to be in onboarding). Closing it carries on to the program. An
+    /// "ill" answer never gets here, and neither does someone who already has Pro.
+    private func finish() {
+        if isPro { seeProgram() } else { showPaywall = true }
+    }
+
+    /// "80 kg", when the goal moves the scale.
+    private var goalText: String? {
+        guard let weight = launcher?.program?.longTermGoalWeight else { return nil }
+        return "\(OnboardingDeckFormat.number(weight)) \(launcher?.profile?.weightUnit ?? "kg")"
     }
 
     private func seeProgram() {
