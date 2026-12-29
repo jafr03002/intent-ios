@@ -179,7 +179,7 @@ public struct IntentTabBar: View {
     /// Apple's clear Liquid Glass; before iOS 26 frosted glass with the same bright rim.
     private struct BarGlass: View {
         var body: some View {
-            if #available(iOS 26, *) {
+            if #available(iOS 26, macOS 26, *) {
                 Color.clear.glassEffect(.clear, in: Capsule())
             } else {
                 ZStack {
