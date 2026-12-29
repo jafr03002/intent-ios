@@ -334,7 +334,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
         guard let raw = step.anchor, let id = TourAnchorID(rawValue: raw), var rect = rects[id] else { return nil }
         // A page section taller than the visible area (the daily check-in) would
         // otherwise run its hole down over the tab bar: stop it above the bar.
-        // (The raised Start disc pokes above the bar, so it doesn't set the line.)
+        // (The Start disc is smaller than the bar, so it doesn't set the line.)
         if !Self.tabAnchors.contains(id),
            let barTop = Self.tabAnchors.filter({ $0 != .startDisc }).compactMap({ rects[$0]?.minY }).min(),
            rect.maxY > barTop - TourMetrics.holePadding {
@@ -345,7 +345,7 @@ private struct TourLayer<Step: TourStepRepresentable>: View {
 
     private static var tabAnchors: [TourAnchorID] { [.programTab, .nutritionTab, .youTab, .startDisc] }
 
-    /// The top of the tab bar (the raised Start disc included), if it's on screen.
+    /// The top of the tab bar, if it's on screen.
     private var tabBarTop: CGFloat? {
         Self.tabAnchors.compactMap { rects[$0] }.filter { $0.height > 0 }.map(\.minY).min()
     }

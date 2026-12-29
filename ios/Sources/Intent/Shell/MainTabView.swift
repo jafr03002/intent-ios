@@ -9,10 +9,9 @@ import UIKit
 /// (Log feature's `WorkoutLauncher`) opens in place of the tab content with the
 /// Program tab lit, as /log does on the web.
 ///
-/// The bar is laid out *below* the content (a VStack), not hung on it with
-/// `.safeAreaInset`: that inset never reached the scroll views inside the tabs'
-/// NavigationStacks, so bottom buttons (onboarding's Continue, docks, the last row of
-/// a page) ended up under the bar. A real frame boundary can't be missed.
+/// The bar floats over the page, which runs behind it to the bottom of the screen.
+/// `BottomBarInset` tells the pages how much of it is covered, so the last row, docks
+/// and anything else hung on the bottom safe area still end up above the bar.
 struct MainTabView: View {
     @Environment(AppServices.self) private var services
     @Environment(\.scenePhase) private var scenePhase
@@ -21,6 +20,11 @@ struct MainTabView: View {
     @State private var launcher: WorkoutLauncher
     @State private var hideTabBar = false
     @State private var keyboardUp = false
+    @State private var barInset = BottomBarInset()
+    /// The bar, and the status line on top of it when there is one.
+    @State private var barStackHeight = IntentMetrics.tabBarHeight
+    /// The home indicator's strip; 0 on iPhones with a Home button.
+    @State private var safeBottom: CGFloat = 34
     @State private var tour = DashboardTourController()
     /// Outlives the Home tab's view (rebuilt on every tab switch), so going back to
     /// Home shows the last dashboard at once while it refreshes.
@@ -32,12 +36,20 @@ struct MainTabView: View {
         _launcher = State(initialValue: launcher ?? WorkoutLauncher())
     }
 
+    private var showsBar: Bool { !hideTabBar && !keyboardUp }
+
+    /// From the bottom safe area up to the bar. Negative with a home indicator: the bar
+    /// hangs into its strip, 21 pt off the screen's edge.
+    private var barLift: CGFloat { safeBottom > 0 ? 21 - safeBottom : 10 }
+
+    /// How far the bar's top is above the bottom safe area.
+    private var barTop: CGFloat { barStackHeight + barLift }
+
     var body: some View {
-        let live = launcher.active != nil
-        VStack(spacing: 0) {
+        ZStack(alignment: .bottom) {
             ZStack {
                 if let route = launcher.route {
-                    NavigationStack { LogScreen(request: route.request, debugShowFinish: route.debugShowFinish) }
+                    NavigationStack { LogScreen(request: route.request, debugShowFinish: route.debugShowFinish).reservesBottomBar(barInset) }
                         .id(route.id)
                 } else {
                     content
@@ -49,36 +61,43 @@ struct MainTabView: View {
             .accessibilityHidden(showStart)
             .overlay {
                 if showStart {
-                    StartWorkoutOverlay(isPresented: $showStart)
+                    StartWorkoutOverlay(isPresented: $showStart, barTop: barTop)
                 }
             }
             // Not while typing: the bar would ride up on the keyboard, under its Done button.
-            if !hideTabBar && !keyboardUp {
-                ShellStatusLine(uploads: launcher.uploads, connection: services.api.connection)
-                IntentTabBar(
-                    selection: showStart ? nil : (launcher.route != nil ? .program : tab),
-                    spotlit: tour.spotlitTab,
-                    startTitle: live ? " " : (showStart ? "Close" : "Start"),
-                    startSystemImage: live ? "dumbbell.fill" : (showStart ? "xmark" : "play.fill"),
-                    onSelect: { next in
-                        // Leaving a paused tour detour (Progress) for another tab: its
-                        // step can't come back, so the tour ends instead of hiding forever.
-                        if next != tab { tour.endIfPausedDetour() }
-                        tab = next; showStart = false; launcher.closeLog()
-                    },
-                    onStart: {
-                        tour.endIfPausedDetour()
-                        launcher.handleStart(pickerOpen: $showStart)
-                    }
-                )
-                .overlay {
-                    LiveStartDiscOverlay(launcher: launcher) {
-                        tour.endIfPausedDetour()
-                        launcher.handleStart(pickerOpen: $showStart)
-                    }
+            if showsBar {
+                // White icons on clear glass need the page a little darker down there.
+                LinearGradient(colors: [.black.opacity(0), .black.opacity(0.7)], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea(edges: [.bottom, .horizontal])
+                    .frame(height: 96)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                VStack(spacing: 0) {
+                    ShellStatusLine(uploads: launcher.uploads, connection: services.api.connection)
+                    ShellTabBar(
+                        launcher: launcher,
+                        pickerOpen: showStart,
+                        selection: showStart ? nil : (launcher.route != nil ? .program : tab),
+                        spotlit: tour.spotlitTab,
+                        onSelect: { next in
+                            // Leaving a paused tour detour (Progress) for another tab: its
+                            // step can't come back, so the tour ends instead of hiding forever.
+                            if next != tab { tour.endIfPausedDetour() }
+                            tab = next; showStart = false; launcher.closeLog()
+                        },
+                        onStart: {
+                            tour.endIfPausedDetour()
+                            launcher.handleStart(pickerOpen: $showStart)
+                        }
+                    )
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barStackHeight = $0 }
+                .padding(.bottom, barLift)
             }
         }
+        // The keyboard counts as safe area too; only the home indicator's strip is wanted.
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { if $0 <= 50 { safeBottom = $0 } }
+        .onChange(of: showsBar ? barTop + 8 : 0, initial: true) { _, height in barInset.height = max(0, height) }
         .background(Color.intent.background.ignoresSafeArea())
         .onPreferenceChange(HidesTabBarKey.self) { hideTabBar = $0 }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
@@ -134,10 +153,10 @@ struct MainTabView: View {
 
     @ViewBuilder private var content: some View {
         switch tab {
-        case .home: NavigationStack { DashboardScreen(model: dashboard) }
-        case .program: NavigationStack { ProgramScreen() }
-        case .nutrition: NavigationStack { NutritionScreen() }
-        case .you: NavigationStack { SettingsScreen() }
+        case .home: NavigationStack { DashboardScreen(model: dashboard).reservesBottomBar(barInset) }
+        case .program: NavigationStack { ProgramScreen().reservesBottomBar(barInset) }
+        case .nutrition: NavigationStack { NutritionScreen().reservesBottomBar(barInset) }
+        case .you: NavigationStack { SettingsScreen().reservesBottomBar(barInset) }
         }
     }
 }

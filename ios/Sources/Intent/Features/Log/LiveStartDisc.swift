@@ -2,58 +2,24 @@ import IntentCore
 import IntentDesign
 import SwiftUI
 
-/// Start while a session runs (components/layout.tsx): the raised disc holds a thick
-/// filled dumbbell inside a thin teal arc that turns slowly, and the label is the
-/// session's elapsed time in teal. Drawn as an overlay that lines up with
-/// IntentTabBar's centre slot (same 5-column grid, height and type), because the
-/// bar itself only knows the plain Start/Close states. The bar draws the disc and
-/// the dumbbell (`startSystemImage: "dumbbell.fill"`, blank title); this adds the
-/// arc and the clock and takes the tap (resume).
-struct LiveStartDiscOverlay: View {
+/// The shell's tab bar with the running workout's clock in Start. Its own view so that
+/// the clock redraws the bar once a second, not the whole shell.
+struct ShellTabBar: View {
     let launcher: WorkoutLauncher
-    let onResume: () -> Void
+    let pickerOpen: Bool
+    let selection: IntentTabBar.Tab?
+    let spotlit: IntentTabBar.Tab?
+    let onSelect: (IntentTabBar.Tab) -> Void
+    let onStart: () -> Void
 
     var body: some View {
-        if let active = launcher.active {
-            HStack(alignment: .bottom, spacing: 0) {
-                Color.clear.frame(maxWidth: .infinity)
-                Color.clear.frame(maxWidth: .infinity)
-                Button(action: onResume) {
-                    VStack(spacing: 4) {
-                        SpinningArc()
-                            // In the disc's 4 pt black collar, clear of the clock under it.
-                            .frame(width: IntentMetrics.startDisc + 6, height: IntentMetrics.startDisc + 6)
-                            .frame(width: IntentMetrics.startDisc, height: IntentMetrics.startDisc)
-                            .padding(.top, -IntentMetrics.startDiscRise)
-                        Text(label(active))
-                            .intentText(.tabLabel)
-                            .monospacedDigit()
-                            .foregroundStyle(Color.intent.sessionsCyan)
-                            .lineLimit(1)
-                            .offset(y: 2)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: IntentMetrics.tabBarHeight)
-                    // Same column as IntentTabBar's Start: the rise is tappable too.
-                    .frame(height: IntentMetrics.tabBarHeight + IntentMetrics.startDiscRise, alignment: .bottom)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Resume your workout")
-                Color.clear.frame(maxWidth: .infinity)
-                Color.clear.frame(maxWidth: .infinity)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.xLarge) // as the bar under it
-            .padding(.horizontal, 4)
-            .frame(maxWidth: 448)
-            .frame(height: IntentMetrics.tabBarHeight + IntentMetrics.startDiscRise)
-            .frame(maxWidth: .infinity)
-        }
+        IntentTabBar(selection: selection, spotlit: spotlit, start: start, onSelect: onSelect, onStart: onStart)
     }
 
-    private func label(_ active: ActiveSessionSummary) -> String {
-        guard let started = active.startedAt else { return "Resume" }
-        return SessionDuration.formatClock((launcher.now - started) / 1000)
+    private var start: IntentTabBar.Start {
+        guard let active = launcher.active else { return pickerOpen ? .pickerOpen : .idle }
+        guard let started = active.startedAt else { return .live(clock: "Resume") }
+        return .live(clock: SessionDuration.formatClock((launcher.now - started) / 1000))
     }
 }
 

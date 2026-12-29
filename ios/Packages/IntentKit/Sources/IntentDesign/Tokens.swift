@@ -253,12 +253,9 @@ public enum IntentMetrics {
     public static let iconButton: CGFloat = 50
     /// lucide `h-5 w-5` inside icon buttons.
     public static let iconSize: CGFloat = 20
-    /// `h-16`: the tab bar row (without the home-indicator inset).
-    public static let tabBarHeight: CGFloat = 64
-    /// `h-14 w-14`: the raised Start disc.
-    public static let startDisc: CGFloat = 56
-    /// `-mt-6`: how far the Start disc's column reaches above the bar row. The tab
-    /// bar view is `tabBarHeight + startDiscRise` tall so the disc is inside it.
-    public static let startDiscRise: CGFloat = 24
+    /// The floating tab bar's capsule.
+    public static let tabBarHeight: CGFloat = 62
+    /// The white Start disc inside it.
+    public static let startDisc: CGFloat = 48
 }
 #endif
