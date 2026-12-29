@@ -8,6 +8,8 @@ import PackageDescription
 // - IntentCore:   pure logic ported from artifacts/traintent/src/lib. Foundation only,
 //                 no SwiftUI/UIKit, so `swift test` runs on Linux (WSL) and macOS.
 // - IntentDesign: Sessions design system (tokens, Inter font, components).
+// - IntentMotion: the 3D lifter of the how-to page: files in Motion/ and the maths that moves
+//                 them. No UIKit or Metal, so it is tested on Linux too.
 // - IntentAPI:    typed client for the Express API, generated from lib/api-spec/openapi.yaml.
 // - IntentAuth:   Clerk sign-in + session token provider for IntentAPI.
 let package = Package(
@@ -19,6 +21,7 @@ let package = Package(
     products: [
         .library(name: "IntentCore", targets: ["IntentCore"]),
         .library(name: "IntentDesign", targets: ["IntentDesign"]),
+        .library(name: "IntentMotion", targets: ["IntentMotion"]),
         .library(name: "IntentAPI", targets: ["IntentAPI"]),
         .library(name: "IntentAuth", targets: ["IntentAuth"]),
     ],
@@ -40,6 +43,11 @@ let package = Package(
         // [design]
         .target(name: "IntentDesign", resources: [.process("Resources")]),
 
+        // [motion] Motion/ is written by docs/training-tutorials/source/app/pack.py. Always
+        // optimized: it moves 50 000 points per frame, which a debug build can't keep up with.
+        .target(name: "IntentMotion", resources: [.copy("Motion")], swiftSettings: [.unsafeFlags(["-O"])]),
+        .testTarget(name: "IntentMotionTests", dependencies: ["IntentMotion"], resources: [.copy("Fixtures")]),
+
         // [api]
         .target(
             name: "IntentAPI",
@@ -56,6 +64,7 @@ let package = Package(
             dependencies: [
                 "IntentAPI",
                 "IntentCore",
+                "IntentMotion",
                 .product(name: "HTTPTypes", package: "swift-http-types"),
                 .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
             ]

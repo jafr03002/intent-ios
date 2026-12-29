@@ -35,6 +35,8 @@ targets:
       - package: IntentKit
         product: IntentDesign
       - package: IntentKit
+        product: IntentMotion
+      - package: IntentKit
         product: IntentAPI
       - package: IntentKit
         product: IntentAuth
