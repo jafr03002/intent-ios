@@ -121,6 +121,12 @@ for raw in "${LIST[@]}"; do
       sleep "$SETTLE_SECONDS"
       xcrun simctl io "$UDID" screenshot --type=png "$OUT/screens/$s.png" > /dev/null 2>&1
     done
+    # On an iPad the wallpaper around the app hides an all-black page from the size check
+    # above, so a second picture 10 s later tells a slow start from a stuck page.
+    case "$DEVICE" in iPad*)
+      sleep 10
+      xcrun simctl io "$UDID" screenshot --type=png "$OUT/screens/$s-late.png" > /dev/null 2>&1 ;;
+    esac
     echo "| $s | ok |" >> "$SUMMARY"
   else
     xcrun simctl io "$UDID" screenshot --type=png "$OUT/screens/$s.png" > /dev/null 2>&1
