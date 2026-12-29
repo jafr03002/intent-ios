@@ -19,7 +19,10 @@ public enum IntentBrand {
     /// sun behind "Your plan is ready" and the calibration cover.
     @MainActor public static let sunImageHD: Image? = load("intent-sun-hd")
 
-    @MainActor private static func load(_ name: String) -> Image? {
+    /// The HD sun's file, for the how-to page's room, which draws it with Metal.
+    public static var sunDataHD: Data? { data("intent-sun-hd") }
+
+    private static func data(_ name: String) -> Data? {
         let bundle = Bundle.module
         let url = bundle.url(forResource: name, withExtension: "png")
             ?? bundle.url(forResource: name, withExtension: "png", subdirectory: "Images")
@@ -27,6 +30,11 @@ public enum IntentBrand {
             IntentDesign.log.error("\(name, privacy: .public).png missing from IntentDesign resources")
             return nil
         }
+        return data
+    }
+
+    @MainActor static func load(_ name: String) -> Image? {
+        guard let data = data(name) else { return nil }
         #if canImport(UIKit)
         return UIImage(data: data).map { Image(uiImage: $0) }
         #elseif canImport(AppKit)
@@ -35,6 +43,13 @@ public enum IntentBrand {
         return nil
         #endif
     }
+}
+
+/// The standing body on the how-to page, grey on transparent, 290 x 440: a stand-in
+/// until the exercise's own 3D animation and muscle picture are in the app.
+public enum IntentFigure {
+    @MainActor public static let front: Image? = IntentBrand.load("figure-front")
+    @MainActor public static let back: Image? = IntentBrand.load("figure-back")
 }
 
 /// The white Intent sun at `size` points.

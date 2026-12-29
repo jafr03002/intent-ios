@@ -41,6 +41,7 @@ actor ResponseCache {
         "getPersonalRecords",
         "getMuscleVolumeBreakdown",
         "listTrackedExercises",
+        "listExerciseGuides",
         "getTodaysBodyweight",
         "getBodyweightProgress",
         "getGoalProgress",

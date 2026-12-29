@@ -165,6 +165,26 @@ enum DebugScreen: String, CaseIterable {
     case legalScreening = "legal-screening"
     case legalClearance = "legal-clearance"
 
+    // [how-to] the How to page: one exercise per muscle group, then its other states
+    case howToChest = "how-to-chest"
+    case howToShoulders = "how-to-shoulders"
+    case howToBiceps = "how-to-biceps"
+    case howToTriceps = "how-to-triceps"
+    case howToUpperBack = "how-to-upper-back"
+    case howToLats = "how-to-lats"
+    case howToQuads = "how-to-quads"
+    case howToHamstrings = "how-to-hamstrings"
+    case howToGlutes = "how-to-glutes"
+    case howToCalves = "how-to-calves"
+    case howToCore = "how-to-core"
+    case howToSetup = "how-to-setup"
+    case howToTurned = "how-to-turned"
+    case howToFullscreen = "how-to-fullscreen"
+    /// Scrolled to the muscles.
+    case howToMuscles = "how-to-muscles"
+    /// An exercise the user made up, with no guide.
+    case howToCustom = "how-to-custom"
+
     // [design] Sessions styleguide, split so each part fits one screenshot.
     case styleguide
     case styleguideComponents = "styleguide-components"

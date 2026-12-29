@@ -56,7 +56,8 @@ private struct LogContent: View {
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @FocusState private var focus: LogFieldID?
     @State private var focusEnteredCompleted = false
-    @State private var howTo: LogHowToItem?
+    @State private var howTo: HowToRequest?
+    @Environment(AppServices.self) private var services
 
     var body: some View {
         Group {
@@ -189,9 +190,11 @@ private struct LogContent: View {
             }
             .logSheetChrome(height: WorkoutFinishSheet.height(prCount: prs.count, hasFootnote: model.isCalibration))
         }
-        .sheet(item: $howTo) { item in
-            LogHowToSheet(name: item.name, muscle: item.muscle, cue: item.cue)
-                .logSheetChrome(height: 260)
+        .fullScreenCover(item: $howTo) { request in
+            HowToScreen(request: request)
+                .intentTextRange() // a cover doesn't inherit the root's
+                .clearsWindowButtons()
+                .environment(services)
         }
     }
 
@@ -285,7 +288,7 @@ private struct LogContent: View {
                 onToggleNotes: { model.toggleNotes(exIdx) },
                 onHelp: {
                     let cue = model.activeDay?.exercises.first { $0.name == ex.name }?.cue
-                    howTo = LogHowToItem(name: ex.name, muscle: ex.muscle, cue: cue)
+                    howTo = HowToRequest(name: ex.name, muscle: ex.muscle, cue: cue)
                 })
         }
     }

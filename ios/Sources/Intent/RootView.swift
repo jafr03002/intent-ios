@@ -45,6 +45,11 @@ struct RootView: View {
         case .programJourney: NavigationStack { ProgramScreen(debug: .deck(page: 2)) }
         case .programFeedback: NavigationStack { ProgramScreen(debug: .feedback) }
 
+        case .howToChest, .howToShoulders, .howToBiceps, .howToTriceps, .howToUpperBack, .howToLats,
+             .howToQuads, .howToHamstrings, .howToGlutes, .howToCalves, .howToCore,
+             .howToSetup, .howToTurned, .howToFullscreen, .howToMuscles, .howToCustom:
+            HowToDebugHost(screen: screen)
+
         case .calendar: NavigationStack { CalendarScreen() }
         case .progress: NavigationStack { ProgressScreen() }
         case .checkin: NavigationStack { CheckinScreen() }

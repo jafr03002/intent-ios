@@ -235,6 +235,14 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /progress/exercises`.
     /// - Remark: Generated from `#/paths//progress/exercises/get(listTrackedExercises)`.
     func listTrackedExercises(_ input: Operations.ListTrackedExercises.Input) async throws -> Operations.ListTrackedExercises.Output
+    /// How-to guides for the exercise arsenal
+    ///
+    /// Without `name`, every guide (what the app keeps for offline use). With `name`, the one guide for that exercise, or an empty list when there is none (a custom or unknown exercise). Names match however the program spells them: old misspellings, case, punctuation and plurals are ignored.
+    ///
+    ///
+    /// - Remark: HTTP `GET /exercise-guides`.
+    /// - Remark: Generated from `#/paths//exercise-guides/get(listExerciseGuides)`.
+    func listExerciseGuides(_ input: Operations.ListExerciseGuides.Input) async throws -> Operations.ListExerciseGuides.Output
     /// Log (upsert) the bodyweight entry for a given date
     ///
     /// - Remark: HTTP `POST /bodyweight`.
@@ -747,6 +755,22 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//progress/exercises/get(listTrackedExercises)`.
     public func listTrackedExercises(headers: Operations.ListTrackedExercises.Input.Headers = .init()) async throws -> Operations.ListTrackedExercises.Output {
         try await listTrackedExercises(Operations.ListTrackedExercises.Input(headers: headers))
+    }
+    /// How-to guides for the exercise arsenal
+    ///
+    /// Without `name`, every guide (what the app keeps for offline use). With `name`, the one guide for that exercise, or an empty list when there is none (a custom or unknown exercise). Names match however the program spells them: old misspellings, case, punctuation and plurals are ignored.
+    ///
+    ///
+    /// - Remark: HTTP `GET /exercise-guides`.
+    /// - Remark: Generated from `#/paths//exercise-guides/get(listExerciseGuides)`.
+    public func listExerciseGuides(
+        query: Operations.ListExerciseGuides.Input.Query = .init(),
+        headers: Operations.ListExerciseGuides.Input.Headers = .init()
+    ) async throws -> Operations.ListExerciseGuides.Output {
+        try await listExerciseGuides(Operations.ListExerciseGuides.Input(
+            query: query,
+            headers: headers
+        ))
     }
     /// Log (upsert) the bodyweight entry for a given date
     ///

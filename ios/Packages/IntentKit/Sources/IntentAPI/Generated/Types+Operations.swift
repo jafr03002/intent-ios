@@ -4986,6 +4986,172 @@ public enum Operations {
             }
         }
     }
+    /// How-to guides for the exercise arsenal
+    ///
+    /// Without `name`, every guide (what the app keeps for offline use). With `name`, the one guide for that exercise, or an empty list when there is none (a custom or unknown exercise). Names match however the program spells them: old misspellings, case, punctuation and plurals are ignored.
+    ///
+    ///
+    /// - Remark: HTTP `GET /exercise-guides`.
+    /// - Remark: Generated from `#/paths//exercise-guides/get(listExerciseGuides)`.
+    public enum ListExerciseGuides {
+        public static let id: Swift.String = "listExerciseGuides"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/exercise-guides/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/exercise-guides/GET/query/name`.
+                public var name: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - name:
+                public init(name: Swift.String? = nil) {
+                    self.name = name
+                }
+            }
+            public var query: Operations.ListExerciseGuides.Input.Query
+            /// - Remark: Generated from `#/paths/exercise-guides/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListExerciseGuides.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListExerciseGuides.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.ListExerciseGuides.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            public init(
+                query: Operations.ListExerciseGuides.Input.Query = .init(),
+                headers: Operations.ListExerciseGuides.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/exercise-guides/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/exercise-guides/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ExerciseGuideList)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ExerciseGuideList {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ListExerciseGuides.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ListExerciseGuides.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The guides
+            ///
+            /// - Remark: Generated from `#/paths//exercise-guides/get(listExerciseGuides)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListExerciseGuides.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ListExerciseGuides.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct BadRequest: Sendable, Hashable {
+                /// Creates a new `BadRequest`.
+                public init() {}
+            }
+            /// The name is too long
+            ///
+            /// - Remark: Generated from `#/paths//exercise-guides/get(listExerciseGuides)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.ListExerciseGuides.Output.BadRequest)
+            /// The name is too long
+            ///
+            /// - Remark: Generated from `#/paths//exercise-guides/get(listExerciseGuides)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            public static var badRequest: Self {
+                .badRequest(.init())
+            }
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Operations.ListExerciseGuides.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// Log (upsert) the bodyweight entry for a given date
     ///
     /// - Remark: HTTP `POST /bodyweight`.
