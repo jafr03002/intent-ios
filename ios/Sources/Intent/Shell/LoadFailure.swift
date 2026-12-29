@@ -201,6 +201,7 @@ struct ShellStatusLine: View {
                 .allowsHitTesting(line.action != nil)
                 .accessibilityRemoveTraits(line.action == nil ? .isButton : [])
                 .padding(.horizontal, 16)
+                .padding(.bottom, 6) // clear of the floating tab bar
                 .transition(.opacity)
             }
         }

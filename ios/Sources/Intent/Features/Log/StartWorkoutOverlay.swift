@@ -4,11 +4,13 @@ import SwiftUI
 
 /// The tab bar's workout picker (web: components/StartWorkoutMenu.tsx): what Start
 /// opens when no session is running. A plain `bg-card` grouped list that springs up
-/// out of the Start disc over a scrim that stops at the tab bar, so the bar stays
+/// out of the Start disc over a scrim that lies under the tab bar, so the bar stays
 /// sharp and Start - now Close - stays usable. It lists the program's days and
 /// nothing else; picking one is the deliberate press that starts a session.
 struct StartWorkoutOverlay: View {
     @Binding var isPresented: Bool
+    /// How far the tab bar reaches above the bottom safe area; the list ends above it.
+    var barTop: CGFloat = 0
     @Environment(AppServices.self) private var services
     @Environment(WorkoutLauncher.self) private var launcher: WorkoutLauncher?
     @State private var fallbackProgram: Program?
@@ -19,10 +21,7 @@ struct StartWorkoutOverlay: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(shown ? 0.6 : 0)
-                .ignoresSafeArea(edges: [.top, .horizontal])
-                // The shell lays this out above the tab bar view, whose top strip is
-                // the Start disc's rise: reach down through it to the bar's hairline.
-                .padding(.bottom, -IntentMetrics.startDiscRise)
+                .ignoresSafeArea()
                 .onTapGesture { close() }
                 .accessibilityHidden(true)
             if let program {
@@ -63,9 +62,7 @@ struct StartWorkoutOverlay: View {
         .background(Color.intent.card)
         .clipShape(RoundedRectangle(cornerRadius: IntentRadius.groupedList, style: .continuous))
         .padding(.horizontal, 16)
-        // 6.25rem above the screen bottom on the web = 36pt above the bar's top edge;
-        // this view already ends `startDiscRise` above that edge.
-        .padding(.bottom, 36 - IntentMetrics.startDiscRise)
+        .padding(.bottom, barTop + 12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Start a workout")
         .accessibilityAction(.escape) { close() }

@@ -524,7 +524,8 @@ struct NutritionScreen: View {
         .padding(.top, 18)
         .padding(.bottom, 10)
         .background(
-            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0), .init(color: .black, location: 0.35)],
+            // Not to full black: the page still shows through the glass tab bar below.
+            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0), .init(color: .black.opacity(0.6), location: 0.5)],
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea(edges: .bottom)
         )

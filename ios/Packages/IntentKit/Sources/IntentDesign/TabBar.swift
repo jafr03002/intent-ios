@@ -1,13 +1,11 @@
 #if canImport(SwiftUI) // Apple-only module; compiles empty on Linux so `swift test` works in WSL
 import SwiftUI
 
-/// The mobile tab bar from components/layout.tsx (option A): a black blurred bar
-/// with a hairline on top, the active tab white and the rest muted, and Start as a
-/// raised white disc with a black play icon in the middle.
+/// The app's navigation: a clear glass capsule that floats over the page, five icons
+/// with Start as a white disc in the middle. Pages run behind it to the bottom of the
+/// screen (MainTabView gives them room to scroll clear of it).
 ///
-/// Visuals only: it reports taps, the app owns navigation. Lay it out below the
-/// content (MainTabView uses a VStack): it is `tabBarHeight + startDiscRise` tall, and
-/// its background runs on down through the home-indicator inset.
+/// Visuals only: it reports taps, the app owns navigation.
 public struct IntentTabBar: View {
     public enum Tab: String, CaseIterable, Sendable {
         case home, program, nutrition, you
@@ -42,65 +40,75 @@ public struct IntentTabBar: View {
         }
     }
 
+    /// What the middle button is doing.
+    public enum Start: Equatable, Sendable {
+        case idle
+        /// The workout picker is open: the disc closes it.
+        case pickerOpen
+        /// A workout is running: the disc widens to hold its clock, and resumes it.
+        case live(clock: String)
+
+        var title: String {
+            switch self {
+            case .idle: "Start a workout"
+            case .pickerOpen: "Close"
+            case .live: "Resume your workout"
+            }
+        }
+
+        var systemImage: String {
+            switch self {
+            case .idle: "play.fill"
+            case .pickerOpen: "xmark"
+            case .live: "dumbbell.fill"
+            }
+        }
+
+        var isLive: Bool { if case .live = self { true } else { false } }
+    }
+
     private let selection: Tab?
     private let spotlit: Tab?
-    private let startTitle: String
-    private let startSystemImage: String
+    private let start: Start
     private let onSelect: (Tab) -> Void
     private let onStart: () -> Void
+    @Namespace private var bubble
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
     ///   - selection: the lit tab, or nil when none is (e.g. a full-screen flow).
     ///   - spotlit: a tab the navigation tour is pointing at, drawn at full brightness
     ///     like the selected one so it reads inside the spotlight.
-    ///   - startTitle / startSystemImage: "Start" + play by default; "Close" + xmark
-    ///     while the workout picker is open.
     public init(
         selection: Tab?,
         spotlit: Tab? = nil,
-        startTitle: String = "Start",
-        startSystemImage: String = "play.fill",
+        start: Start = .idle,
         onSelect: @escaping (Tab) -> Void = { _ in },
         onStart: @escaping () -> Void = {}
     ) {
         self.selection = selection
         self.spotlit = spotlit
-        self.startTitle = startTitle
-        self.startSystemImage = startSystemImage
+        self.start = start
         self.onSelect = onSelect
         self.onStart = onStart
     }
 
     public var body: some View {
-        // The view is `tabBarHeight + startDiscRise` tall: the bar row at the bottom,
-        // and above it a clear strip the raised Start disc pokes into (the web's
-        // `pb-[5.5rem]` on <main> vs the 4rem bar). Only the disc's column is
-        // tappable up there; elsewhere the strip passes touches through.
-        HStack(alignment: .bottom, spacing: 0) {
+        HStack(spacing: 0) {
             tab(.home)
             tab(.program)
             startButton
             tab(.nutrition)
             tab(.you)
         }
-        .padding(.horizontal, 4)
-        .frame(maxWidth: 448)
-        .frame(height: IntentMetrics.tabBarHeight + IntentMetrics.startDiscRise)
+        .padding(4)
+        .frame(maxWidth: 400)
+        .frame(height: IntentMetrics.tabBarHeight)
+        .background { BarGlass() }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: selection)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: start.isLive)
+        .padding(.horizontal, 20)
         .frame(maxWidth: .infinity)
-        .background {
-            // `bg-sidebar/80 backdrop-blur-xl`: black at 80% over a blur, down
-            // through the home-indicator inset.
-            // The `border-t` hairline sits behind the Start disc, as on the web.
-            ZStack(alignment: .top) {
-                Rectangle().fill(.ultraThinMaterial)
-                Color.intent.sidebar.opacity(0.8)
-                Rectangle()
-                    .fill(Color.intent.sidebarBorder)
-                    .frame(height: IntentMetrics.hairline)
-            }
-            .padding(.top, IntentMetrics.startDiscRise)
-            .ignoresSafeArea(edges: [.bottom, .horizontal])
-        }
         .environment(\.colorScheme, .dark)
     }
 
@@ -108,21 +116,23 @@ public struct IntentTabBar: View {
         let active = tab == selection
         let lit = active || tab == spotlit
         return Button { onSelect(tab) } label: {
-            VStack(spacing: 4) {
-                Image(systemName: tab.systemImage)
-                    .font(.system(size: 21, weight: active ? .regular : .light))
-                    .frame(height: 24)
-                Text(tab.title)
-                    .intentText(.tabLabel)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: IntentMetrics.tabBarHeight)
-            .foregroundStyle(lit ? Color.intent.foreground : Color.intent.mutedForeground)
-            .contentShape(Rectangle())
-            .largeContentChrome(tab.title, systemImage: tab.systemImage)
+            Image(systemName: tab.systemImage)
+                .font(.system(size: 22, weight: active ? .medium : .regular))
+                // Bright rows pass right behind the clear glass: keep the icon's edge.
+                .shadow(color: .black.opacity(0.45), radius: 3)
+                .foregroundStyle(Color.white.opacity(lit ? 1 : 0.78))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background {
+                    if active {
+                        Capsule().fill(Color.white.opacity(0.16))
+                            .matchedGeometryEffect(id: "selection", in: bubble)
+                    }
+                }
+                .contentShape(Rectangle())
+                .largeContentChrome(tab.title, systemImage: tab.systemImage)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(tab.title)
         .accessibilityAddTraits(active ? .isSelected : [])
         .modifier(TabTourAnchor(id: tab.tourAnchor))
     }
@@ -137,34 +147,51 @@ public struct IntentTabBar: View {
 
     private var startButton: some View {
         Button(action: onStart) {
-            VStack(spacing: 4) {
-                Image(systemName: startSystemImage)
-                    .font(.system(size: 21, weight: .semibold))
-                    .offset(x: startSystemImage == "play.fill" ? 1 : 0)
-                    .foregroundStyle(Color.black)
-                    .frame(width: IntentMetrics.startDisc, height: IntentMetrics.startDisc)
-                    .background(Circle().fill(Color.white))
-                    // The tour spotlights the white disc itself, not the whole column.
-                    .tourAnchor(.startDisc)
-                    // `ring-4 ring-black`: a black collar that cuts the disc out of the bar's hairline.
-                    .background(Circle().fill(Color.black).padding(-4))
-                    .padding(.top, -IntentMetrics.startDiscRise)
-                Text(startTitle)
-                    .intentText(.tabLabel)
-                    .foregroundStyle(Color.intent.foreground)
-                    .lineLimit(1)
+            HStack(spacing: 6) {
+                Image(systemName: start.systemImage)
+                    .font(.system(size: start.isLive ? 17 : 20, weight: .semibold))
+                    .offset(x: start == .idle ? 1 : 0)
+                if case .live(let clock) = start {
+                    Text(clock)
+                        .font(.intent(14, .semibold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: IntentMetrics.tabBarHeight)
-            // The hit area is the whole column, rise included: the disc pokes above
-            // the bar row, and its top half used to sit outside the button and
-            // swallow taps (the "middle button does nothing" bug).
-            .frame(height: IntentMetrics.tabBarHeight + IntentMetrics.startDiscRise, alignment: .bottom)
+            .foregroundStyle(Color.black)
+            .padding(.horizontal, start.isLive ? 13 : 0)
+            .frame(minWidth: IntentMetrics.startDisc)
+            .frame(height: IntentMetrics.startDisc)
+            .background(Capsule().fill(Color.white))
+            .fixedSize()
+            // The tour spotlights the white disc itself, not the whole column.
+            .tourAnchor(.startDisc)
+            .padding(.horizontal, 6)
+            // The whole column takes the tap; with the clock in it, it needs its own width.
+            .frame(maxWidth: start.isLive ? nil : .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
-            .largeContentChrome(startTitle, systemImage: startSystemImage)
+            .largeContentChrome(start.title, systemImage: start.systemImage)
         }
         .buttonStyle(StartPressStyle())
-        .accessibilityLabel(startTitle == "Start" ? "Start a workout" : startTitle)
+        .accessibilityLabel(start.title)
+    }
+
+    /// Apple's clear Liquid Glass; before iOS 26 frosted glass with the same bright rim.
+    private struct BarGlass: View {
+        var body: some View {
+            if #available(iOS 26, macOS 26, *) {
+                Color.clear.glassEffect(.clear, in: Capsule())
+            } else {
+                ZStack {
+                    Capsule().fill(.ultraThinMaterial)
+                    Capsule().strokeBorder(
+                        LinearGradient(colors: [.white.opacity(0.42), .white.opacity(0.12), .white.opacity(0.24)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                        lineWidth: 1)
+                }
+                .shadow(color: .black.opacity(0.28), radius: 10, y: 8)
+            }
+        }
     }
 
     private struct StartPressStyle: ButtonStyle {
