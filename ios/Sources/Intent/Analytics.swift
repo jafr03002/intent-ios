@@ -2,8 +2,8 @@ import Foundation
 import IntentCore
 import PostHog
 
-/// Usage statistics, sent to PostHog in the EU for people who said yes. Does nothing until
-/// `projectKey` below is filled in.
+/// Usage statistics, sent to PostHog in the EU for people who said yes. Does nothing if
+/// `projectKey` below is nil.
 ///
 /// What leaves the phone: the events listed in `AnalyticsEvent`, the app and iOS version,
 /// and a random number made up at the yes. Never who the person is, what they typed or
@@ -17,7 +17,7 @@ enum Analytics {
     /// The project API key ("phc_…"): PostHog → Settings → Project. Made to ship inside the
     /// app: it can only send events, not read them. A *personal* API key ("phx_…") is a real
     /// secret and never goes in ios/, which is public.
-    private static let projectKey: String? = nil
+    private static let projectKey: String? = "phc_seWdYR7X4dxkYFQAQiyQQJtpsHqjABpVjCyrZFJ48eLe"
     private static let host = "https://eu.i.posthog.com"
 
     private static var isMock = false
