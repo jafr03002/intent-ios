@@ -199,13 +199,13 @@ float3 lamp(float3 n, float3 v, float3 l, float3 light, float3 diffuse, float3 f
 
 /// The surroundings, blurred for a surface this rough. The picture holds 6 of them on top of
 /// each other, each 64 by 32: the smoothest first, the light on a matte surface last.
-float3 around(TEX2D env, float3 d, float level) {
+float3 around(TEX2D env, float3 d, float blur) {
     float2 uv = float2(atan2(d.z, d.x) * 0.15915494 + 0.5, acos(clamp(d.y, -1.0, 1.0)) * 0.31830989);
     uv.x = (0.5 + uv.x * 64.0) / 66.0;
     uv.y = clamp(uv.y * 32.0, 0.5, 31.5) / 32.0;
-    float i = floor(min(level, 4.0));
+    float i = floor(min(blur, 4.0));
     float3 a = SAMPLE(env, float2(uv.x, (uv.y + i) / 6.0)).rgb;
-    return mix(a, SAMPLE(env, float2(uv.x, (uv.y + i + 1.0) / 6.0)).rgb, level - i);
+    return mix(a, SAMPLE(env, float2(uv.x, (uv.y + i + 1.0) / 6.0)).rgb, blur - i);
 }
 
 float3 shade(float3 at, float3 normal, float3 color, float metal, float rough, float3 eye, float2 turn,
