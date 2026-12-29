@@ -34,6 +34,7 @@ struct HowToRoom: View {
     var yaw: CGFloat
     var paused = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var renderer = RoomRenderer.ready
 
     var body: some View {
         ZStack {
@@ -43,9 +44,14 @@ struct HowToRoom: View {
                 .init(color: Color(white: 0.30), location: 0.60),
                 .init(color: Color(white: 0.34), location: 1),
             ], startPoint: .top, endPoint: .bottom)
-            if let renderer = RoomRenderer.shared {
+            if let renderer {
                 RoomMetalView(renderer: renderer, camera: camera, yaw: yaw, paused: paused, reduceMotion: reduceMotion)
+                    .transition(.opacity)
             }
+        }
+        .task {
+            guard renderer == nil, let built = await RoomRenderer.load() else { return }
+            withAnimation(.easeOut(duration: 0.3)) { renderer = built }
         }
         .accessibilityHidden(true)
     }
@@ -77,15 +83,24 @@ private struct RoomMetalView: UIViewRepresentable {
     }
 }
 
-@MainActor
-private final class RoomRenderer {
+/// Built once, away from the main thread: compiling the shader there held up the whole page
+/// (black on a slow iPad simulator). Metal's objects may be used from any thread.
+private final class RoomRenderer: @unchecked Sendable {
     let device: MTLDevice
     let queue: MTLCommandQueue
     let pipeline: MTLRenderPipelineState
     let sun: MTLTexture
 
+    private static let build = Task.detached(priority: .userInitiated) { RoomRenderer() }
+    /// Set once built, so the next page or fullscreen shows the room from its first frame.
+    @MainActor private(set) static var ready: RoomRenderer?
+
     /// Nil when there is no Metal device, no sun picture, or the shader fails to compile.
-    static let shared = RoomRenderer()
+    @MainActor static func load() async -> RoomRenderer? {
+        let built = await build.value
+        ready = built
+        return built
+    }
 
     private init?() {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue(),
