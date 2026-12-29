@@ -13,8 +13,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Rest the dumbbells on your knees, kick them up as you lie back, and squeeze your shoulder blades together against the bench.",
+    "howTo": "With your elbows slightly tucked, lower the dumbbells until your upper arms are around level with your body, then press them up and in.",
     "animation": {
      "key": "db_bench",
      "approved": true,
@@ -53,8 +53,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Lie with your eyes just under the bar, grip it a bit wider than your shoulders, and squeeze your shoulder blades together against the bench.",
+    "howTo": "With your elbows slightly tucked, lower the bar to the bottom of your chest, then press it up and slightly back over your shoulders.",
     "animation": {
      "key": "bb_bench",
      "approved": true,
@@ -94,8 +94,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the bench to 30 to 45 degrees, rest the dumbbells on your knees, kick them up as you lie back, and squeeze your shoulder blades together against the bench.",
+    "howTo": "With your elbows slightly tucked, lower the dumbbells until your upper arms are around level with your body, then press them up and in.",
     "animation": {
      "key": "incline",
      "approved": true,
@@ -135,8 +135,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Lie with your eyes just under the bar, grip it a bit wider than your shoulders, and squeeze your shoulder blades together against the bench.",
+    "howTo": "With your elbows slightly tucked, lower the bar to your upper chest, then press it straight up.",
     "animation": {
      "key": "incline_bb",
      "approved": true,
@@ -174,8 +174,8 @@
     "secondaryMuscles": [
      "front_delts"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the handles move in line with the middle of your chest.",
+    "howTo": "With your elbows slightly bent, open up until you feel a stretch in your chest, then drive your upper arms across your body, bringing your biceps together.",
     "animation": {
      "key": "pec_fly",
      "approved": true,
@@ -213,8 +213,8 @@
     "secondaryMuscles": [
      "front_delts"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the pulleys to around shoulder height, grab the handles, and take a step forward.",
+    "howTo": "With your elbows slightly bent, open up until you feel a stretch in your chest, then drive your upper arms across your body, bringing your biceps together.",
     "animation": {
      "key": "fly_c",
      "approved": true,
@@ -252,8 +252,8 @@
     "secondaryMuscles": [
      "front_delts"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Rest the dumbbells on your knees, kick them up as you lie back, and squeeze your shoulder blades together against the bench.",
+    "howTo": "With your elbows slightly bent, lower the dumbbells out to your sides until they're around level with your body, then drive your upper arms back up, bringing your biceps together.",
     "animation": {
      "key": "db_fly",
      "approved": true,
@@ -292,8 +292,8 @@
     "secondaryMuscles": [
      "front_delts"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Grab the bars and push yourself up until your arms are straight.",
+    "howTo": "Lean slightly forward and lower yourself until your upper arms are around parallel to the floor, then press back up.",
     "animation": {
      "key": "bar_dips",
      "approved": true,
@@ -332,8 +332,8 @@
     "secondaryMuscles": [
      "front_delts"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Adjust the seat so your upper arms start around parallel to the floor.",
+    "howTo": "Stay upright and press down until your arms are straight, then slowly come back up.",
     "animation": {
      "key": "dips",
      "approved": true,
@@ -372,8 +372,8 @@
     "secondaryMuscles": [
      "front_delts"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Hang a plate from your belt, then grab the handles.",
+    "howTo": "Lean slightly forward and lower yourself until your upper arms are around parallel to the floor, then press back up.",
     "animation": {
      "key": "w_dips",
      "approved": true,
@@ -412,8 +412,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Hook your shins under the pad, just above your feet, and bring the dumbbells to your chest as you lie back.",
+    "howTo": "With your elbows slightly tucked, lower the dumbbells until your upper arms are around level with your body, then press them up and in.",
     "animation": {
      "key": "db_decline",
      "approved": true,
@@ -452,8 +452,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Hook your shins under the pad, lie back with your eyes just under the bar, and grip it a bit wider than your shoulders.",
+    "howTo": "With your elbows slightly tucked, lower the bar to the bottom of your chest, then press it straight up.",
     "animation": {
      "key": "decline_bb",
      "approved": true,
@@ -492,8 +492,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Adjust the seat so the handles line up with the middle of your chest, and grab them a bit wider than your shoulders.",
+    "howTo": "With your elbows slightly tucked, press the handles forward as if you're pushing your hands toward each other, then slowly bring them back.",
     "animation": {
      "key": "flat_press",
      "approved": true,
@@ -533,8 +533,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Adjust the seat so the handles line up with your upper chest, and grab them a bit wider than your shoulders.",
+    "howTo": "With your elbows slightly tucked, drive your upper arms up and across your body as if you're bringing your hands together, then slowly lower the handles back down.",
     "animation": {
      "key": "incline_press",
      "approved": true,
@@ -573,8 +573,8 @@
      "triceps",
      "front_delts"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Adjust the seat so the handles line up with your lower chest, and grab them a bit wider than your shoulders.",
+    "howTo": "With your elbows slightly tucked, drive your upper arms down and across your body as if you're bringing your hands together, then slowly bring the handles back up.",
     "animation": {
      "key": "decline_press",
      "approved": true,
@@ -613,8 +613,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Place the bench so the bar comes down to the bottom of your chest, grip it a bit wider than your shoulders, and squeeze your shoulder blades together against the bench.",
+    "howTo": "With your elbows slightly tucked, lower the bar to the bottom of your chest, then press it straight up.",
     "animation": {
      "key": "smith_flat",
      "approved": true,
