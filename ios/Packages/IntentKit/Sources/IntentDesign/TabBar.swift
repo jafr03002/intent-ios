@@ -183,7 +183,7 @@ public struct IntentTabBar: View {
                 Color.clear.glassEffect(.clear, in: Capsule())
             } else {
                 ZStack {
-                    Capsule().fill(.ultraThinMaterial).opacity(0.75)
+                    Capsule().fill(.ultraThinMaterial)
                     Capsule().strokeBorder(
                         LinearGradient(colors: [.white.opacity(0.42), .white.opacity(0.12), .white.opacity(0.24)],
                                        startPoint: .topLeading, endPoint: .bottomTrailing),
