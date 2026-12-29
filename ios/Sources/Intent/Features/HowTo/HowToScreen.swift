@@ -221,7 +221,7 @@ struct HowToScreen: View {
         return VStack(alignment: .leading, spacing: 6) {
             Text(mode == .howTo ? "How to" : "Setup")
                 .howToHeading()
-            Text(text ?? (mode == .howTo ? "The how-to for this exercise is coming soon." : "The setup for this exercise is coming soon."))
+            Text(text ?? (mode == .howTo ? "How-to coming soon" : "Setup coming soon"))
                 .font(.intent(19))
                 .tracking(-0.23)
                 .lineSpacing(4)
