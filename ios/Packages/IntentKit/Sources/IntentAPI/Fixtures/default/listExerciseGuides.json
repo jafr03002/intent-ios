@@ -1,0 +1,3639 @@
+{
+ "status": 200,
+ "body": {
+  "guides": [
+   {
+    "slug": "dumbbell-bench-press",
+    "name": "Dumbbell Bench Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_bench",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "dumbbell-bench-press-lengthened",
+      "dumbbell-bench-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "barbell-bench-press",
+    "name": "Barbell Bench Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "bb_bench",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "barbell-bench-press-lengthened",
+      "barbell-bench-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "incline-dumbbell-press",
+    "name": "Incline Dumbbell Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest",
+     "upper_chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "incline",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "incline-dumbbell-press-lengthened",
+      "incline-dumbbell-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "incline-barbell-press",
+    "name": "Incline Barbell Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest",
+     "upper_chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "incline_bb",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "incline-barbell-press-lengthened",
+      "incline-barbell-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "pec-fly-machine",
+    "name": "Pec Fly Machine",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "pec_fly",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.45
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      }
+     ],
+     "loadingPictures": [
+      "pec-fly-machine-lengthened",
+      "pec-fly-machine-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "pec-fly-cable",
+    "name": "Pec Fly Cable",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "fly_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "pec-fly-cable-lengthened",
+      "pec-fly-cable-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "pec-fly-dumbbell",
+    "name": "Pec Fly Dumbbell",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_fly",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "pec-fly-dumbbell-lengthened",
+      "pec-fly-dumbbell-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "dips",
+    "name": "Dips",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest",
+     "triceps"
+    ],
+    "secondaryMuscles": [
+     "front_delts"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "bar_dips",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "dips-lengthened",
+      "dips-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-dips",
+    "name": "Machine Dips",
+    "aliases": [],
+    "primaryMuscles": [
+     "triceps",
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "dips",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.15
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "machine-dips-lengthened",
+      "machine-dips-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "weighted-dips",
+    "name": "Weighted Dips",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest",
+     "triceps"
+    ],
+    "secondaryMuscles": [
+     "front_delts"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "w_dips",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "weighted-dips-lengthened",
+      "weighted-dips-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "decline-dumbbell-press",
+    "name": "Decline Dumbbell Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_decline",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "decline-dumbbell-press-lengthened",
+      "decline-dumbbell-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "decline-barbell-press",
+    "name": "Decline Barbell Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "decline_bb",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "decline-barbell-press-lengthened",
+      "decline-barbell-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-flat-chest-press",
+    "name": "Machine Flat Chest Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "flat_press",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.15
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "machine-flat-chest-press-lengthened",
+      "machine-flat-chest-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-incline-chest-press",
+    "name": "Machine Incline Chest Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "upper_chest",
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "incline_press",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.15
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "machine-incline-chest-press-lengthened",
+      "machine-incline-chest-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-decline-chest-press",
+    "name": "Machine Decline Chest Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "triceps",
+     "front_delts"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "decline_press",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.15
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "machine-decline-chest-press-lengthened",
+      "machine-decline-chest-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "flat-smith-press",
+    "name": "Flat Smith Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "smith_flat",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "flat-smith-press-lengthened",
+      "flat-smith-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "incline-smith-press",
+    "name": "Incline Smith Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest",
+     "upper_chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "smith_incline_press",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "incline-smith-press-lengthened",
+      "incline-smith-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "decline-smith-press",
+    "name": "Decline Smith Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "chest"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "smith_decline",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "decline-smith-press-lengthened",
+      "decline-smith-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "shoulder-overhead-dumbbell-press",
+    "name": "Shoulder Overhead Dumbbell Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "front_delts",
+     "side_delts"
+    ],
+    "secondaryMuscles": [
+     "triceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_ohp",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "shoulder-overhead-dumbbell-press-lengthened",
+      "shoulder-overhead-dumbbell-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "shoulder-overhead-barbell-press",
+    "name": "Shoulder Overhead Barbell Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "front_delts",
+     "side_delts"
+    ],
+    "secondaryMuscles": [
+     "triceps",
+     "upper_chest"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "ohp_bb",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "shoulder-overhead-barbell-press-lengthened",
+      "shoulder-overhead-barbell-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "shoulder-overhead-machine-press",
+    "name": "Shoulder Overhead Machine Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "front_delts",
+     "side_delts"
+    ],
+    "secondaryMuscles": [
+     "triceps",
+     "upper_chest"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "shoulder_press",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.15
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "shoulder-overhead-machine-press-lengthened",
+      "shoulder-overhead-machine-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "shoulder-overhead-smith-press",
+    "name": "Shoulder Overhead Smith Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "front_delts",
+     "side_delts"
+    ],
+    "secondaryMuscles": [
+     "triceps",
+     "upper_chest"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "smith_shoulder",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "shoulder-overhead-smith-press-lengthened",
+      "shoulder-overhead-smith-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "dumbbell-lateral-raises",
+    "name": "Dumbbell Lateral Raises",
+    "aliases": [],
+    "primaryMuscles": [
+     "side_delts"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_lateral",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "dumbbell-lateral-raises-lengthened",
+      "dumbbell-lateral-raises-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-lateral-raises",
+    "name": "Machine Lateral Raises",
+    "aliases": [],
+    "primaryMuscles": [
+     "side_delts"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "lat_raise",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.35
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.35
+      }
+     ],
+     "loadingPictures": [
+      "machine-lateral-raises-lengthened",
+      "machine-lateral-raises-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "cable-lateral-raises",
+    "name": "Cable Lateral Raises",
+    "aliases": [],
+    "primaryMuscles": [
+     "side_delts"
+    ],
+    "secondaryMuscles": [
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "lateral_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-lateral-raises-lengthened",
+      "cable-lateral-raises-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "y-raise",
+    "name": "Y-Raise",
+    "aliases": [],
+    "primaryMuscles": [
+     "side_delts"
+    ],
+    "secondaryMuscles": [
+     "rear_delts",
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "yraise_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "y-raise-lengthened",
+      "y-raise-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "pec-dec-rear-delt-flies",
+    "name": "Pec Dec Rear Delt Flies",
+    "aliases": [],
+    "primaryMuscles": [
+     "rear_delts"
+    ],
+    "secondaryMuscles": [
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "rear_fly",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.35
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.35
+      }
+     ],
+     "loadingPictures": [
+      "pec-dec-rear-delt-flies-lengthened",
+      "pec-dec-rear-delt-flies-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "dumbbell-rear-delt-flies",
+    "name": "Dumbbell Rear Delt Flies",
+    "aliases": [],
+    "primaryMuscles": [
+     "rear_delts"
+    ],
+    "secondaryMuscles": [
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_rear",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "dumbbell-rear-delt-flies-lengthened",
+      "dumbbell-rear-delt-flies-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "cable-rear-delt-flies",
+    "name": "Cable Rear Delt Flies",
+    "aliases": [],
+    "primaryMuscles": [
+     "rear_delts"
+    ],
+    "secondaryMuscles": [
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "rear_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-rear-delt-flies-lengthened",
+      "cable-rear-delt-flies-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-preacher-curl",
+    "name": "Machine Preacher Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "biceps"
+    ],
+    "secondaryMuscles": [
+     "brachioradialis"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "preacher_m",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.35
+      }
+     ],
+     "loadingPictures": [
+      "machine-preacher-curl-lengthened",
+      "machine-preacher-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "standing-dumbbell-curl",
+    "name": "Standing Dumbbell Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "biceps"
+    ],
+    "secondaryMuscles": [
+     "brachioradialis"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_curl",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "standing-dumbbell-curl-lengthened",
+      "standing-dumbbell-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "incline-bench-dumbbell-curl",
+    "name": "Incline Bench Dumbbell Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "biceps"
+    ],
+    "secondaryMuscles": [
+     "brachioradialis"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_incline_curl",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "incline-bench-dumbbell-curl-lengthened",
+      "incline-bench-dumbbell-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "preacher-bench-curl",
+    "name": "Preacher Bench Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "biceps"
+    ],
+    "secondaryMuscles": [
+     "brachioradialis",
+     "forearms"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "ez_preacher",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "preacher-bench-curl-lengthened",
+      "preacher-bench-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "barbell-curl",
+    "name": "Barbell Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "biceps"
+    ],
+    "secondaryMuscles": [
+     "brachioradialis",
+     "forearms"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "bb_curl",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "barbell-curl-lengthened",
+      "barbell-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "cable-ez-bar-curl",
+    "name": "Cable EZ-Bar Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "biceps"
+    ],
+    "secondaryMuscles": [
+     "brachioradialis"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "ez_curl_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-ez-bar-curl-lengthened",
+      "cable-ez-bar-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "cable-d-handle-curl",
+    "name": "Cable D-Handle Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "biceps"
+    ],
+    "secondaryMuscles": [
+     "brachioradialis"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "dhandle_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-d-handle-curl-lengthened",
+      "cable-d-handle-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "cable-drag-curl",
+    "name": "Cable Drag Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "biceps"
+    ],
+    "secondaryMuscles": [
+     "brachioradialis"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "drag_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-drag-curl-lengthened",
+      "cable-drag-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "dumbbell-hammer-curl",
+    "name": "Dumbbell Hammer Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "brachioradialis",
+     "biceps"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_hammer",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "dumbbell-hammer-curl-lengthened",
+      "dumbbell-hammer-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "rope-hammer-cable-curl",
+    "name": "Rope Hammer Cable Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "biceps",
+     "brachioradialis"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "hammer_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "rope-hammer-cable-curl-lengthened",
+      "rope-hammer-cable-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "hammer-machine-curl",
+    "name": "Hammer Machine Curl",
+    "aliases": [],
+    "primaryMuscles": [
+     "brachioradialis",
+     "biceps"
+    ],
+    "secondaryMuscles": [
+     "forearms"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "hammer_m",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.35
+      }
+     ],
+     "loadingPictures": [
+      "hammer-machine-curl-lengthened",
+      "hammer-machine-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "tricep-pushdown",
+    "name": "Tricep Pushdown",
+    "aliases": [
+     "Cable Tricep Pushdown"
+    ],
+    "primaryMuscles": [
+     "triceps"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "pushdown_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "tricep-pushdown-lengthened",
+      "tricep-pushdown-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "skullcrushers",
+    "name": "Skullcrushers",
+    "aliases": [],
+    "primaryMuscles": [
+     "triceps"
+    ],
+    "secondaryMuscles": [
+     "forearms"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "ez_skull",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "skullcrushers-lengthened",
+      "skullcrushers-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "overhead-tricep-extension",
+    "name": "Overhead Tricep Extension",
+    "aliases": [
+     "Overhead Tricep"
+    ],
+    "primaryMuscles": [
+     "triceps"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "overhead_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "overhead-tricep-extension-lengthened",
+      "overhead-tricep-extension-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-row",
+    "name": "Machine Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "traps",
+     "rear_delts"
+    ],
+    "secondaryMuscles": [
+     "lats",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "row",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "machine-row-lengthened",
+      "machine-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "smith-machine-row",
+    "name": "Smith Machine Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "traps",
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "rear_delts",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "smith_row2",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.4
+      }
+     ],
+     "loadingPictures": [
+      "smith-machine-row-lengthened",
+      "smith-machine-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "barbell-row",
+    "name": "Barbell Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats",
+     "traps"
+    ],
+    "secondaryMuscles": [
+     "rear_delts",
+     "biceps",
+     "lower_back"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "bb_row",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.15
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "barbell-row-lengthened",
+      "barbell-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "t-bar-row",
+    "name": "T-Bar Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats",
+     "traps"
+    ],
+    "secondaryMuscles": [
+     "rear_delts",
+     "biceps",
+     "lower_back"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "tbar_row",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.15
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "t-bar-row-lengthened",
+      "t-bar-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "landmine-row",
+    "name": "Landmine Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats",
+     "traps"
+    ],
+    "secondaryMuscles": [
+     "rear_delts",
+     "biceps",
+     "lower_back"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "landmine_row",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.15
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "landmine-row-lengthened",
+      "landmine-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "dumbbell-row",
+    "name": "Dumbbell Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats",
+     "traps"
+    ],
+    "secondaryMuscles": [
+     "rear_delts",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_row",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "dumbbell-row-lengthened",
+      "dumbbell-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "cable-row",
+    "name": "Cable Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "traps",
+     "rear_delts"
+    ],
+    "secondaryMuscles": [
+     "lats",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "row_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-row-lengthened",
+      "cable-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "high-machine-row",
+    "name": "High Machine Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "traps",
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "rear_delts",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "high_row",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "high-machine-row-lengthened",
+      "high-machine-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "high-cable-row",
+    "name": "High Cable Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "traps",
+     "rear_delts"
+    ],
+    "secondaryMuscles": [
+     "lats",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "high_row_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "high-cable-row-lengthened",
+      "high-cable-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "smith-high-row",
+    "name": "Smith High Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "traps",
+     "rear_delts"
+    ],
+    "secondaryMuscles": [
+     "lats",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "smith_high",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.4
+      }
+     ],
+     "loadingPictures": [
+      "smith-high-row-lengthened",
+      "smith-high-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "cable-wide-pulldown",
+    "name": "Cable Wide Pulldown",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "biceps",
+     "rear_delts",
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "wide_pull_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-wide-pulldown-lengthened",
+      "cable-wide-pulldown-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "cable-close-grip-pulldown",
+    "name": "Cable Close-Grip Pulldown",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "biceps",
+     "rear_delts",
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "close_pull_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-close-grip-pulldown-lengthened",
+      "cable-close-grip-pulldown-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-wide-pulldown",
+    "name": "Machine Wide Pulldown",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "traps",
+     "rear_delts",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "wide_pull",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "machine-wide-pulldown-lengthened",
+      "machine-wide-pulldown-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-close-grip-pulldown",
+    "name": "Machine Close-Grip Pulldown",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "traps",
+     "rear_delts",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "close_pull",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "machine-close-grip-pulldown-lengthened",
+      "machine-close-grip-pulldown-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "cable-lat-row",
+    "name": "Cable Lat Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "biceps",
+     "rear_delts",
+     "traps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "lat_row_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-lat-row-lengthened",
+      "cable-lat-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-lat-row",
+    "name": "Machine Lat Row",
+    "aliases": [],
+    "primaryMuscles": [
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "traps",
+     "rear_delts",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "lat_row",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "machine-lat-row-lengthened",
+      "machine-lat-row-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "sa-bench-lat-pulldown",
+    "name": "SA Bench Lat Pulldown",
+    "aliases": [
+     "Single Arm Bench Lat Pulldown"
+    ],
+    "primaryMuscles": [
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "biceps",
+     "rear_delts"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "sa_pull_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "sa-bench-lat-pulldown-lengthened",
+      "sa-bench-lat-pulldown-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "sa-machine-lat-pulldown",
+    "name": "SA Machine Lat Pulldown",
+    "aliases": [
+     "Single Arm Machine Lat Pulldown"
+    ],
+    "primaryMuscles": [
+     "lats"
+    ],
+    "secondaryMuscles": [
+     "traps",
+     "rear_delts",
+     "biceps"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "sa_pull",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.95
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "sa-machine-lat-pulldown-lengthened",
+      "sa-machine-lat-pulldown-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "leg-press",
+    "name": "Leg Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "quads"
+    ],
+    "secondaryMuscles": [
+     "glutes",
+     "adductors"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "leg_press",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "leg-press-lengthened",
+      "leg-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "barbell-squat",
+    "name": "Barbell Squat",
+    "aliases": [
+     "Back Squat",
+     "Barbell Back Squat"
+    ],
+    "primaryMuscles": [
+     "quads"
+    ],
+    "secondaryMuscles": [
+     "glutes",
+     "adductors",
+     "lower_back"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "bb_squat",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.25
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "barbell-squat-lengthened",
+      "barbell-squat-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "smith-machine-squat",
+    "name": "Smith Machine Squat",
+    "aliases": [],
+    "primaryMuscles": [
+     "quads"
+    ],
+    "secondaryMuscles": [
+     "glutes",
+     "adductors"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "smith_squat2",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "smith-machine-squat-lengthened",
+      "smith-machine-squat-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "hack-squat",
+    "name": "Hack Squat",
+    "aliases": [],
+    "primaryMuscles": [
+     "quads"
+    ],
+    "secondaryMuscles": [
+     "glutes",
+     "adductors"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "hack_squat2",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "hack-squat-lengthened",
+      "hack-squat-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "pendulum-squat",
+    "name": "Pendulum Squat",
+    "aliases": [],
+    "primaryMuscles": [
+     "quads"
+    ],
+    "secondaryMuscles": [
+     "glutes",
+     "adductors"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "pendulum",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "pendulum-squat-lengthened",
+      "pendulum-squat-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "hip-press",
+    "name": "Hip Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "quads",
+     "glutes"
+    ],
+    "secondaryMuscles": [
+     "hamstrings",
+     "adductors"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "hip_press",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "hip-press-lengthened",
+      "hip-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "leg-extension",
+    "name": "Leg Extension",
+    "aliases": [],
+    "primaryMuscles": [
+     "quads"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "leg_ext",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.1
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "leg-extension-lengthened",
+      "leg-extension-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "bulgarian-split-squat",
+    "name": "Bulgarian Split Squat",
+    "aliases": [],
+    "primaryMuscles": [
+     "quads"
+    ],
+    "secondaryMuscles": [
+     "glutes",
+     "adductors",
+     "hamstrings"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_bss",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "bulgarian-split-squat-lengthened",
+      "bulgarian-split-squat-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "adductor-machine",
+    "name": "Adductor Machine",
+    "aliases": [],
+    "primaryMuscles": [
+     "adductors"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "adduct",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.25
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.4
+      }
+     ],
+     "loadingPictures": [
+      "adductor-machine-lengthened",
+      "adductor-machine-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "seated-hamstring-curl",
+    "name": "Seated Hamstring Curl",
+    "aliases": [
+     "Seated Leg Curl"
+    ],
+    "primaryMuscles": [
+     "hamstrings"
+    ],
+    "secondaryMuscles": [
+     "calves"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "seated_ham",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.1
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "seated-hamstring-curl-lengthened",
+      "seated-hamstring-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "lying-hamstring-curl",
+    "name": "Lying Hamstring Curl",
+    "aliases": [
+     "Lying Leg Curl"
+    ],
+    "primaryMuscles": [
+     "hamstrings"
+    ],
+    "secondaryMuscles": [
+     "calves"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "lying_ham",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.1
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.4
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "lying-hamstring-curl-lengthened",
+      "lying-hamstring-curl-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "45-degree-hinge",
+    "name": "45 Degree Hinge",
+    "aliases": [],
+    "primaryMuscles": [
+     "hamstrings"
+    ],
+    "secondaryMuscles": [
+     "glutes",
+     "lower_back"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "hinge45",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "45-degree-hinge-lengthened",
+      "45-degree-hinge-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "romanian-deadlift",
+    "name": "Romanian Deadlift",
+    "aliases": [
+     "Barbell Romanian Deadlift"
+    ],
+    "primaryMuscles": [
+     "hamstrings",
+     "glutes"
+    ],
+    "secondaryMuscles": [
+     "lower_back",
+     "forearms"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "rdl",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.25
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "romanian-deadlift-lengthened",
+      "romanian-deadlift-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "stiff-leg-deadlift",
+    "name": "Stiff Leg Deadlift",
+    "aliases": [],
+    "primaryMuscles": [
+     "hamstrings",
+     "glutes"
+    ],
+    "secondaryMuscles": [
+     "lower_back",
+     "forearms"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "stiff",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.25
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.45
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      }
+     ],
+     "loadingPictures": [
+      "stiff-leg-deadlift-lengthened",
+      "stiff-leg-deadlift-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "deadlift",
+    "name": "Deadlift",
+    "aliases": [
+     "Barbell Deadlift"
+    ],
+    "primaryMuscles": [
+     "hamstrings",
+     "glutes",
+     "lower_back"
+    ],
+    "secondaryMuscles": [
+     "quads",
+     "traps",
+     "forearms"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "deadlift",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.45
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.75
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "deadlift-lengthened",
+      "deadlift-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "hip-thrust",
+    "name": "Hip Thrust",
+    "aliases": [
+     "Barbell Hip Thrust"
+    ],
+    "primaryMuscles": [
+     "glutes"
+    ],
+    "secondaryMuscles": [
+     "hamstrings",
+     "quads"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "hip_thrust",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.15
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "hip-thrust-lengthened",
+      "hip-thrust-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "banded-45-degree-hinge",
+    "name": "Banded 45 Degree Hinge",
+    "aliases": [],
+    "primaryMuscles": [
+     "glutes"
+    ],
+    "secondaryMuscles": [
+     "hamstrings",
+     "lower_back"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "hinge45_band",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "banded-45-degree-hinge-lengthened",
+      "banded-45-degree-hinge-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "abduction-machine",
+    "name": "Abduction Machine",
+    "aliases": [],
+    "primaryMuscles": [
+     "glute_med"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "abduct",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.25
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.4
+      }
+     ],
+     "loadingPictures": [
+      "abduction-machine-lengthened",
+      "abduction-machine-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "glute-kickback",
+    "name": "Glute Kickback",
+    "aliases": [],
+    "primaryMuscles": [
+     "glutes"
+    ],
+    "secondaryMuscles": [
+     "hamstrings"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "kick_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "glute-kickback-lengthened",
+      "glute-kickback-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "glute-biased-bulgarian-split-squat-dumbbell",
+    "name": "Glute Biased Bulgarian Split Squat Dumbbell",
+    "aliases": [],
+    "primaryMuscles": [
+     "glutes"
+    ],
+    "secondaryMuscles": [
+     "quads",
+     "hamstrings",
+     "adductors"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_bss_glute",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "glute-biased-bulgarian-split-squat-dumbbell-lengthened",
+      "glute-biased-bulgarian-split-squat-dumbbell-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "glute-biased-bulgarian-split-squat-smith",
+    "name": "Glute Biased Bulgarian Split Squat Smith",
+    "aliases": [],
+    "primaryMuscles": [
+     "glutes"
+    ],
+    "secondaryMuscles": [
+     "quads",
+     "hamstrings",
+     "adductors"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "smith_bulgarian",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "glute-biased-bulgarian-split-squat-smith-lengthened",
+      "glute-biased-bulgarian-split-squat-smith-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "standing-calf-raise",
+    "name": "Standing Calf Raise",
+    "aliases": [],
+    "primaryMuscles": [
+     "calves"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "standing_calf2",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.4
+      }
+     ],
+     "loadingPictures": [
+      "standing-calf-raise-lengthened",
+      "standing-calf-raise-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "seated-calf-raise",
+    "name": "Seated Calf Raise",
+    "aliases": [],
+    "primaryMuscles": [
+     "calves"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "seated_calf2",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.4
+      }
+     ],
+     "loadingPictures": [
+      "seated-calf-raise-lengthened",
+      "seated-calf-raise-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "toe-press",
+    "name": "Toe Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "calves"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "toe_press",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.5
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.4
+      }
+     ],
+     "loadingPictures": [
+      "toe-press-lengthened",
+      "toe-press-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "plank",
+    "name": "Plank",
+    "aliases": [],
+    "primaryMuscles": [
+     "abs",
+     "obliques"
+    ],
+    "secondaryMuscles": [
+     "front_delts",
+     "glutes",
+     "quads"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_plank",
+     "approved": true,
+     "tempo": [],
+     "loadingPictures": [
+      "plank"
+     ]
+    }
+   },
+   {
+    "slug": "cable-crunch",
+    "name": "Cable Crunch",
+    "aliases": [],
+    "primaryMuscles": [
+     "abs"
+    ],
+    "secondaryMuscles": [
+     "obliques"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "crunch_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.2
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 3
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.45
+      }
+     ],
+     "loadingPictures": [
+      "cable-crunch-lengthened",
+      "cable-crunch-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "machine-crunch",
+    "name": "Machine Crunch",
+    "aliases": [],
+    "primaryMuscles": [
+     "abs"
+    ],
+    "secondaryMuscles": [
+     "obliques"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "crunch_m",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.45
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.85
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.4
+      }
+     ],
+     "loadingPictures": [
+      "machine-crunch-lengthened",
+      "machine-crunch-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "hanging-leg-raises",
+    "name": "Hanging Leg Raises",
+    "aliases": [],
+    "primaryMuscles": [
+     "abs"
+    ],
+    "secondaryMuscles": [
+     "obliques"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "leg_raise",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.35
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.35
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.4
+      }
+     ],
+     "loadingPictures": [
+      "hanging-leg-raises-lengthened",
+      "hanging-leg-raises-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "lying-leg-raises",
+    "name": "Lying Leg Raises",
+    "aliases": [],
+    "primaryMuscles": [
+     "abs"
+    ],
+    "secondaryMuscles": [
+     "hip_flexors",
+     "obliques"
+    ],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "db_legraise",
+     "approved": true,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.3
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.3
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.9
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "lying-leg-raises-lengthened",
+      "lying-leg-raises-shortened"
+     ]
+    }
+   },
+   {
+    "slug": "pallof-press",
+    "name": "Pallof Press",
+    "aliases": [],
+    "primaryMuscles": [
+     "obliques",
+     "abs"
+    ],
+    "secondaryMuscles": [],
+    "setup": null,
+    "howTo": null,
+    "animation": {
+     "key": "pallof_c",
+     "approved": false,
+     "tempo": [
+      {
+       "phase": "lift",
+       "seconds": 1.4
+      },
+      {
+       "phase": "squeeze",
+       "seconds": 0.9
+      },
+      {
+       "phase": "lower",
+       "seconds": 2.2
+      },
+      {
+       "phase": "stretch",
+       "seconds": 0.5
+      }
+     ],
+     "loadingPictures": [
+      "pallof-press-lengthened",
+      "pallof-press-shortened"
+     ]
+    }
+   }
+  ]
+ }
+}

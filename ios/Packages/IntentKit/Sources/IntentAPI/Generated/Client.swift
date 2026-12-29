@@ -2551,6 +2551,78 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// How-to guides for the exercise arsenal
+    ///
+    /// Without `name`, every guide (what the app keeps for offline use). With `name`, the one guide for that exercise, or an empty list when there is none (a custom or unknown exercise). Names match however the program spells them: old misspellings, case, punctuation and plurals are ignored.
+    ///
+    ///
+    /// - Remark: HTTP `GET /exercise-guides`.
+    /// - Remark: Generated from `#/paths//exercise-guides/get(listExerciseGuides)`.
+    public func listExerciseGuides(_ input: Operations.ListExerciseGuides.Input) async throws -> Operations.ListExerciseGuides.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.ListExerciseGuides.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/exercise-guides",
+                    parameters: []
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "name",
+                    value: input.query.name
+                )
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.ListExerciseGuides.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ExerciseGuideList.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 400:
+                    return .badRequest(.init())
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
     /// Log (upsert) the bodyweight entry for a given date
     ///
     /// - Remark: HTTP `POST /bodyweight`.

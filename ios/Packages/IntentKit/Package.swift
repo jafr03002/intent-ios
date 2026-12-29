@@ -55,6 +55,7 @@ let package = Package(
             name: "IntentAPITests",
             dependencies: [
                 "IntentAPI",
+                "IntentCore",
                 .product(name: "HTTPTypes", package: "swift-http-types"),
                 .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
             ]

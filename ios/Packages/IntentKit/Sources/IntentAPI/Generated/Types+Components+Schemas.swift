@@ -3474,6 +3474,167 @@ extension Components {
                 case exercise
             }
         }
+        /// - Remark: Generated from `#/components/schemas/ExerciseGuideList`.
+        public struct ExerciseGuideList: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuideList/guides`.
+            public var guides: [Components.Schemas.ExerciseGuide]
+            /// Creates a new `ExerciseGuideList`.
+            ///
+            /// - Parameters:
+            ///   - guides:
+            public init(guides: [Components.Schemas.ExerciseGuide]) {
+                self.guides = guides
+            }
+            public enum CodingKeys: String, CodingKey {
+                case guides
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ExerciseGuide`.
+        public struct ExerciseGuide: Codable, Hashable, Sendable {
+            /// Stable id, e.g. "leg-extension"
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuide/slug`.
+            public var slug: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuide/name`.
+            public var name: Swift.String
+            /// Other names for the same exercise, for matching names on the phone
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuide/aliases`.
+            public var aliases: [Swift.String]
+            /// Muscle ids such as "upper_chest" or "front_delts". Not an enum, so an older app survives a new muscle.
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuide/primaryMuscles`.
+            public var primaryMuscles: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuide/secondaryMuscles`.
+            public var secondaryMuscles: [Swift.String]
+            /// One short text. Null means not written yet
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuide/setup`.
+            public var setup: Swift.String?
+            /// One short text. Null means not written yet
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuide/howTo`.
+            public var howTo: Swift.String?
+            /// Null means no animation has been made yet
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuide/animation`.
+            public var animation: Components.Schemas.ExerciseGuideAnimation?
+            /// Creates a new `ExerciseGuide`.
+            ///
+            /// - Parameters:
+            ///   - slug: Stable id, e.g. "leg-extension"
+            ///   - name:
+            ///   - aliases: Other names for the same exercise, for matching names on the phone
+            ///   - primaryMuscles: Muscle ids such as "upper_chest" or "front_delts". Not an enum, so an older app survives a new muscle.
+            ///   - secondaryMuscles:
+            ///   - setup: One short text. Null means not written yet
+            ///   - howTo: One short text. Null means not written yet
+            ///   - animation: Null means no animation has been made yet
+            public init(
+                slug: Swift.String,
+                name: Swift.String,
+                aliases: [Swift.String],
+                primaryMuscles: [Swift.String],
+                secondaryMuscles: [Swift.String],
+                setup: Swift.String? = nil,
+                howTo: Swift.String? = nil,
+                animation: Components.Schemas.ExerciseGuideAnimation? = nil
+            ) {
+                self.slug = slug
+                self.name = name
+                self.aliases = aliases
+                self.primaryMuscles = primaryMuscles
+                self.secondaryMuscles = secondaryMuscles
+                self.setup = setup
+                self.howTo = howTo
+                self.animation = animation
+            }
+            public enum CodingKeys: String, CodingKey {
+                case slug
+                case name
+                case aliases
+                case primaryMuscles
+                case secondaryMuscles
+                case setup
+                case howTo
+                case animation
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ExerciseGuideAnimation`.
+        public struct ExerciseGuideAnimation: Codable, Hashable, Sendable {
+            /// The exercise's key in the 3D viewer
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuideAnimation/key`.
+            public var key: Swift.String
+            /// False while the animation still waits for approval - do not show it
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuideAnimation/approved`.
+            public var approved: Swift.Bool
+            /// The loop's four phases in the order they play, from its first frame. Empty for a hold (plank).
+            ///
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuideAnimation/tempo`.
+            public var tempo: [Components.Schemas.ExerciseGuideTempoPhase]
+            /// Picture names without extension, lengthened then shortened (one for a hold)
+            ///
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuideAnimation/loadingPictures`.
+            public var loadingPictures: [Swift.String]
+            /// Creates a new `ExerciseGuideAnimation`.
+            ///
+            /// - Parameters:
+            ///   - key: The exercise's key in the 3D viewer
+            ///   - approved: False while the animation still waits for approval - do not show it
+            ///   - tempo: The loop's four phases in the order they play, from its first frame. Empty for a hold (plank).
+            ///   - loadingPictures: Picture names without extension, lengthened then shortened (one for a hold)
+            public init(
+                key: Swift.String,
+                approved: Swift.Bool,
+                tempo: [Components.Schemas.ExerciseGuideTempoPhase],
+                loadingPictures: [Swift.String]
+            ) {
+                self.key = key
+                self.approved = approved
+                self.tempo = tempo
+                self.loadingPictures = loadingPictures
+            }
+            public enum CodingKeys: String, CodingKey {
+                case key
+                case approved
+                case tempo
+                case loadingPictures
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ExerciseGuideTempoPhase`.
+        public struct ExerciseGuideTempoPhase: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuideTempoPhase/phase`.
+            @frozen public enum PhasePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case lift = "lift"
+                case squeeze = "squeeze"
+                case lower = "lower"
+                case stretch = "stretch"
+            }
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuideTempoPhase/phase`.
+            public var phase: Components.Schemas.ExerciseGuideTempoPhase.PhasePayload
+            /// - Remark: Generated from `#/components/schemas/ExerciseGuideTempoPhase/seconds`.
+            public var seconds: Swift.Double
+            /// Creates a new `ExerciseGuideTempoPhase`.
+            ///
+            /// - Parameters:
+            ///   - phase:
+            ///   - seconds:
+            public init(
+                phase: Components.Schemas.ExerciseGuideTempoPhase.PhasePayload,
+                seconds: Swift.Double
+            ) {
+                self.phase = phase
+                self.seconds = seconds
+            }
+            public enum CodingKeys: String, CodingKey {
+                case phase
+                case seconds
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/PersonalRecord`.
         public struct PersonalRecord: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/PersonalRecord/exercise`.
