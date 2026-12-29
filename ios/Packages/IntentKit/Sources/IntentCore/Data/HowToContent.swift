@@ -9,8 +9,10 @@ public struct HowToContent: Sendable, Equatable {
     public var otherMuscles: [String]
     /// Nil: not written yet.
     public var howTo: String?
-    /// Nil: not written yet.
+    /// Nil: not written yet, or not needed (`needsNoSetup`).
     public var setup: String?
+    /// The guide has its how-to but no setup: there is nothing to set up (a standing curl).
+    public var needsNoSetup: Bool
 
     /// `muscle`: the exercise's muscle group in the program. `cue`: the coach's note on it,
     /// shown until the guide has its own text.
@@ -21,6 +23,7 @@ public struct HowToContent: Sendable, Equatable {
         otherMuscles = Self.labels(guide?.secondaryMuscles ?? []).filter { !main.contains($0) }
         howTo = Self.text(guide?.howTo) ?? Self.text(cue)
         setup = Self.text(guide?.setup)
+        needsNoSetup = setup == nil && Self.text(guide?.howTo) != nil
     }
 
     /// Two muscles can share a name ("Glutes"), which is then shown once.

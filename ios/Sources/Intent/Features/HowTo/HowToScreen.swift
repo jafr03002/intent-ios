@@ -188,23 +188,7 @@ struct HowToScreen: View {
 
     private var controls: some View {
         HStack(spacing: 8) {
-            Button {
-                withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { mode = mode == .howTo ? .setup : .howTo }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: mode == .howTo ? "wrench.adjustable" : "play.fill")
-                        .font(.system(size: 15))
-                        .accessibilityHidden(true)
-                    Text(mode == .howTo ? "Setup" : "How to").font(.intent(15, .medium))
-                }
-                .padding(.horizontal, 20)
-                .frame(minWidth: 116, minHeight: 48)
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .howToGlass(Capsule())
-            .accessibilityHint(mode == .howTo ? "Shows how to set up" : "Shows how to do it")
-            .accessibilityIdentifier("how-to-mode")
+            if !content.needsNoSetup { modeButton }
 
             Group {
                 if turned || !stage.isPlaceholder { Color.clear } else {
@@ -227,6 +211,26 @@ struct HowToScreen: View {
             }
         }
         .padding(.bottom, 8)
+    }
+
+    private var modeButton: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { mode = mode == .howTo ? .setup : .howTo }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: mode == .howTo ? "wrench.adjustable" : "play.fill")
+                    .font(.system(size: 15))
+                    .accessibilityHidden(true)
+                Text(mode == .howTo ? "Setup" : "How to").font(.intent(15, .medium))
+            }
+            .padding(.horizontal, 20)
+            .frame(minWidth: 116, minHeight: 48)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .howToGlass(Capsule())
+        .accessibilityHint(mode == .howTo ? "Shows how to set up" : "Shows how to do it")
+        .accessibilityIdentifier("how-to-mode")
     }
 
     private var resetButton: some View {
