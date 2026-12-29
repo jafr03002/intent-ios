@@ -29,4 +29,12 @@ import Testing
         #expect(HowToContent(name: "X", muscle: "Quads", cue: " \n", guide: guide()).howTo == nil)
         #expect(HowToContent(name: "X", muscle: "Quads", cue: "Cue", guide: guide()).setup == nil)
     }
+
+    @Test func onlyAWrittenGuideCanNeedNoSetup() {
+        func page(_ guide: ExerciseGuide?) -> HowToContent { HowToContent(name: "X", muscle: "Biceps", cue: "Cue", guide: guide) }
+        #expect(page(guide(howTo: "Text")).needsNoSetup)
+        #expect(!page(guide(setup: "Setup", howTo: "Text")).needsNoSetup)
+        #expect(!page(guide()).needsNoSetup)
+        #expect(!page(nil).needsNoSetup)
+    }
 }

@@ -613,7 +613,7 @@
      "front_delts",
      "triceps"
     ],
-    "setup": "Place the bench so the bar comes down to the bottom of your chest, grip it a bit wider than your shoulders, and squeeze your shoulder blades together against the bench.",
+    "setup": "Place the bench so the bar comes down to the bottom of your chest, set the safeties just below that point, grip the bar a bit wider than your shoulders, and squeeze your shoulder blades together against the bench.",
     "howTo": "With your elbows slightly tucked, lower the bar to the bottom of your chest, then press it straight up.",
     "animation": {
      "key": "smith_flat",
@@ -654,8 +654,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the bench to 30 to 45 degrees, place it so the bar comes down to your upper chest, and set the safeties just below that point.",
+    "howTo": "With your elbows slightly tucked, lower the bar to your upper chest, then press it straight up.",
     "animation": {
      "key": "smith_incline_press",
      "approved": true,
@@ -694,8 +694,8 @@
      "front_delts",
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Place the bench so the bar comes down to the bottom of your chest, set the safeties just below that point, and hook your shins under the pad.",
+    "howTo": "With your elbows slightly tucked, lower the bar to the bottom of your chest, then press it straight up.",
     "animation": {
      "key": "smith_decline",
      "approved": true,
@@ -734,8 +734,8 @@
     "secondaryMuscles": [
      "triceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the bench upright with a slight incline, kick the dumbbells up as you sit back, and hold them with your upper arms around parallel to the floor.",
+    "howTo": "With your elbows slightly tucked, press the dumbbells up and bring them together at the top, then slowly lower them until your upper arms are around parallel to the floor again.",
     "animation": {
      "key": "db_ohp",
      "approved": true,
@@ -1172,8 +1172,8 @@
     "secondaryMuscles": [
      "brachioradialis"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the backs of your upper arms rest fully on the pad, with your elbows slightly in front of the machine's pivot point, then grab the bar about shoulder width.",
+    "howTo": "Curl the bar up with your biceps as far as it goes, then slowly lower it until your arms are almost straight.",
     "animation": {
      "key": "preacher_m",
      "approved": true,
@@ -1212,7 +1212,7 @@
      "brachioradialis"
     ],
     "setup": null,
-    "howTo": null,
+    "howTo": "Start with the dumbbells next to your body, curl them up and twist your palms up as you go, then slowly lower them back down.",
     "animation": {
      "key": "db_curl",
      "approved": true,
@@ -1250,8 +1250,8 @@
     "secondaryMuscles": [
      "brachioradialis"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the bench to an incline, lie back, and let your arms hang straight down so your elbows are behind your body.",
+    "howTo": "Keep your elbows behind your body, curl the dumbbells up, then slowly lower them back down.",
     "animation": {
      "key": "db_incline_curl",
      "approved": true,
@@ -1290,8 +1290,8 @@
      "brachioradialis",
      "forearms"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the backs of your upper arms rest fully on the pad, then grab the bar about shoulder width.",
+    "howTo": "Curl the bar up with your biceps as far as it goes, then slowly lower it until your arms are almost straight.",
     "animation": {
      "key": "ez_preacher",
      "approved": true,
@@ -1330,8 +1330,8 @@
      "brachioradialis",
      "forearms"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Grab the bar about shoulder width.",
+    "howTo": "With your elbows locked in at your sides, curl the bar up, then slowly lower it until your arms are almost straight.",
     "animation": {
      "key": "bb_curl",
      "approved": true,
@@ -1369,8 +1369,8 @@
     "secondaryMuscles": [
      "brachioradialis"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable all the way down, attach an EZ bar, and grab it about shoulder width.",
+    "howTo": "With your elbows locked in at your sides, curl the bar up, then slowly lower it until your arms are almost straight.",
     "animation": {
      "key": "ez_curl_c",
      "approved": true,
@@ -1408,8 +1408,8 @@
     "secondaryMuscles": [
      "brachioradialis"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable all the way down, attach a D-handle, and hold on to the machine with your free hand.",
+    "howTo": "With your elbow locked in at your side, curl the handle up, then slowly lower it until your arm is almost straight.",
     "animation": {
      "key": "dhandle_c",
      "approved": true,
@@ -1447,8 +1447,8 @@
     "secondaryMuscles": [
      "brachioradialis"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set both cables to about knee height, grab the handles, and take a few steps forward so your elbows are behind your body.",
+    "howTo": "Keep your elbows behind your body, curl the handles up, then slowly lower them until your arms are straight.",
     "animation": {
      "key": "drag_c",
      "approved": true,
@@ -1486,7 +1486,7 @@
     ],
     "secondaryMuscles": [],
     "setup": null,
-    "howTo": null,
+    "howTo": "Start with the dumbbells by your sides in a neutral grip, curl them up, then slowly lower them back down.",
     "animation": {
      "key": "db_hammer",
      "approved": true,
@@ -1523,8 +1523,8 @@
      "brachioradialis"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable all the way down, attach a rope, and grab it with a neutral grip.",
+    "howTo": "With your elbows locked in at your sides, curl the rope up, then slowly lower it until your arms are almost straight.",
     "animation": {
      "key": "hammer_c",
      "approved": true,
@@ -1563,8 +1563,8 @@
     "secondaryMuscles": [
      "forearms"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the backs of your upper arms rest fully on the pad, with your elbows slightly in front of the machine's pivot point, then grab the handles with a neutral grip.",
+    "howTo": "Curl the handles up with your biceps as far as they go, then slowly lower them until your arms are almost straight.",
     "animation": {
      "key": "hammer_m",
      "approved": true,
@@ -1602,8 +1602,8 @@
      "triceps"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable up high and attach an EZ bar or a straight bar.",
+    "howTo": "Lean slightly forward with your elbows locked in at your sides, drive the bar down and in, then slowly let it back up.",
     "animation": {
      "key": "pushdown_c",
      "approved": true,
@@ -1641,8 +1641,8 @@
     "secondaryMuscles": [
      "forearms"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Lie back with the bar on your chest, then press it up and hold it over your shoulders.",
+    "howTo": "With your elbows tucked in and locked in place, lower the bar to just above your forehead, then press it back up.",
     "animation": {
      "key": "ez_skull",
      "approved": true,
@@ -1680,8 +1680,8 @@
      "triceps"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable to about head height and attach a rope, then face away and take two steps out, with one foot forward.",
+    "howTo": "With your elbows locked in place, start with the rope behind your head and press it diagonally up and forward, then slowly let it back.",
     "animation": {
      "key": "overhead_c",
      "approved": true,
