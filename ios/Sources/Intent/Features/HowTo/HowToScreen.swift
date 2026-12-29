@@ -1,6 +1,7 @@
 import IntentAPI
 import IntentCore
 import IntentDesign
+import IntentMotion
 import SwiftUI
 
 /// The exercise whose "How to" was tapped.
@@ -15,8 +16,8 @@ struct HowToRequest: Identifiable {
 /// sentence under it, then the muscles. The button at the bottom left switches the sentence
 /// between how-to and setup.
 ///
-/// Until an exercise has its own content the page says so: `HowToFigure` stands where the 3D
-/// animation goes, and missing texts read "coming soon".
+/// The lifter is live 3D: a finger turns it. An exercise without an animation (made up by the
+/// user, say) shows `HowToFigure` in its place, and missing texts read "coming soon".
 struct HowToScreen: View {
     enum Mode { case howTo, setup }
 
@@ -32,6 +33,9 @@ struct HowToScreen: View {
     /// `yaw` when the finger went down; nil when no finger is turning the view.
     @State private var grabbedYaw: CGFloat?
     @State private var scrolled = false
+    /// The picture is scrolled out of sight.
+    @State private var away = false
+    @State private var stage = HowToStage.loading
     private let startAtMuscles: Bool
 
     init(request: HowToRequest, mode: Mode = .howTo, fullscreen: Bool = false, yaw: CGFloat = 0, startAtMuscles: Bool = false) {
@@ -68,7 +72,10 @@ struct HowToScreen: View {
         .foregroundStyle(Color.intent.foreground)
         .statusBarHidden(fullscreen)
         .persistentSystemOverlays(fullscreen ? .hidden : .automatic)
-        .task { await loadGuide() }
+        .task {
+            await loadGuide()
+            await loadLifter()
+        }
     }
 
     private func loadGuide() async {
@@ -79,6 +86,14 @@ struct HowToScreen: View {
         } catch {
             // The page still works: it shows the exercise's muscle group.
             appLog.error("how-to: guides didn't load: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    private func loadLifter() async {
+        if let animation = guide?.animation, animation.approved, let lifter = await HowToLifter.load(animation.key) {
+            stage = .playing(lifter)
+        } else {
+            stage = .placeholder
         }
     }
 
@@ -110,7 +125,10 @@ struct HowToScreen: View {
             .coordinateSpace(name: "howTo")
             .scrollIndicators(.hidden)
             .onPreferenceChange(ScrollOffsetKey.self) { y in
-                Task { @MainActor in scrolled = y < -40 }
+                Task { @MainActor in
+                    if scrolled != (y < -40) { scrolled.toggle() }
+                    if away != (y < -layout.picture) { away.toggle() }
+                }
             }
             .task { if startAtMuscles { proxy.scrollTo("muscles", anchor: .bottom) } }
         }
@@ -147,9 +165,11 @@ struct HowToScreen: View {
     /// The room is taller than the picture, so its floor fades to black behind the sentence.
     private func scene(_ layout: HowToLayout) -> some View {
         ZStack(alignment: .top) {
-            HowToRoom(camera: layout.camera, yaw: yaw, paused: fullscreen)
-            HowToFigure(height: layout.figureHeight)
-                .position(x: layout.width / 2, y: layout.camera.middle)
+            HowToRoom(camera: layout.camera, space: layout.space, stage: stage, yaw: yaw, paused: fullscreen || away)
+            if stage.isPlaceholder {
+                HowToFigure(height: layout.figureHeight)
+                    .position(x: layout.width / 2, y: layout.camera.middle)
+            }
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
                 LinearGradient(stops: [
@@ -187,7 +207,7 @@ struct HowToScreen: View {
             .accessibilityIdentifier("how-to-mode")
 
             Group {
-                if turned { Color.clear } else {
+                if turned || !stage.isPlaceholder { Color.clear } else {
                     Text("Animation coming soon")
                         .font(.intent(13))
                         .multilineTextAlignment(.center)
@@ -269,9 +289,11 @@ struct HowToScreen: View {
     private func landscape(_ size: CGSize) -> some View {
         let height = size.width
         let figure = height * 0.86
+        // Clear of the buttons in the corners.
+        let space = HowToFraming.Space(width: Float(size.height * 0.68), top: 20, height: Float(height - 44), sunTop: 105)
         return ZStack {
-            HowToRoom(camera: .init(picture: height, middle: height / 2, figureHeight: figure), yaw: yaw)
-            HowToFigure(height: figure)
+            HowToRoom(camera: .init(picture: height, middle: height / 2, figureHeight: figure), space: space, stage: stage, yaw: yaw)
+            if stage.isPlaceholder { HowToFigure(height: figure) }
         }
         .frame(width: size.height, height: size.width)
         .contentShape(Rectangle())
@@ -326,6 +348,8 @@ struct HowToLayout {
     let picture: CGFloat
     let figureHeight: CGFloat
     let camera: HowToRoom.Camera
+    /// Where the 3D lifter and the gear have to fit.
+    let space: HowToFraming.Space
 
     init(screen: CGSize, safeTop: CGFloat) {
         width = screen.width
@@ -334,6 +358,7 @@ struct HowToLayout {
         // The lifter stands between the exercise's name and the buttons, so nothing covers them.
         let top = safeTop + 44 + 8, bottom = picture - 56 - 12
         figureHeight = max(120, min(bottom - top, width * 0.86)) / 0.935 // the picture has some air around the body
+        space = .init(width: Float(width * 0.94), top: Float(top), height: Float(max(120, bottom - top)), sunTop: Float(top + 39))
         camera = .init(picture: picture, middle: (top + bottom) / 2, figureHeight: figureHeight)
     }
 }

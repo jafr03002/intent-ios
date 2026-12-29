@@ -217,7 +217,7 @@
     "howTo": null,
     "animation": {
      "key": "fly_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -617,7 +617,7 @@
     "howTo": null,
     "animation": {
      "key": "smith_flat",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -658,7 +658,7 @@
     "howTo": null,
     "animation": {
      "key": "smith_incline_press",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -698,7 +698,7 @@
     "howTo": null,
     "animation": {
      "key": "smith_decline",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -779,7 +779,7 @@
     "howTo": null,
     "animation": {
      "key": "ohp_bb",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -861,7 +861,7 @@
     "howTo": null,
     "animation": {
      "key": "smith_shoulder",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -941,7 +941,7 @@
     "howTo": null,
     "animation": {
      "key": "lat_raise",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -980,7 +980,7 @@
     "howTo": null,
     "animation": {
      "key": "lateral_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1020,7 +1020,7 @@
     "howTo": null,
     "animation": {
      "key": "yraise_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1137,7 +1137,7 @@
     "howTo": null,
     "animation": {
      "key": "rear_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1215,7 +1215,7 @@
     "howTo": null,
     "animation": {
      "key": "db_curl",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1294,7 +1294,7 @@
     "howTo": null,
     "animation": {
      "key": "ez_preacher",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1334,7 +1334,7 @@
     "howTo": null,
     "animation": {
      "key": "bb_curl",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1373,7 +1373,7 @@
     "howTo": null,
     "animation": {
      "key": "ez_curl_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1412,7 +1412,7 @@
     "howTo": null,
     "animation": {
      "key": "dhandle_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1451,7 +1451,7 @@
     "howTo": null,
     "animation": {
      "key": "drag_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1527,7 +1527,7 @@
     "howTo": null,
     "animation": {
      "key": "hammer_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1606,7 +1606,7 @@
     "howTo": null,
     "animation": {
      "key": "pushdown_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1684,7 +1684,7 @@
     "howTo": null,
     "animation": {
      "key": "overhead_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1725,7 +1725,7 @@
     "howTo": null,
     "animation": {
      "key": "row",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1766,7 +1766,7 @@
     "howTo": null,
     "animation": {
      "key": "smith_row2",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1892,7 +1892,7 @@
     "howTo": null,
     "animation": {
      "key": "landmine_row",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -1974,7 +1974,7 @@
     "howTo": null,
     "animation": {
      "key": "row_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2015,7 +2015,7 @@
     "howTo": null,
     "animation": {
      "key": "high_row",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2056,7 +2056,7 @@
     "howTo": null,
     "animation": {
      "key": "high_row_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2097,7 +2097,7 @@
     "howTo": null,
     "animation": {
      "key": "smith_high",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2138,7 +2138,7 @@
     "howTo": null,
     "animation": {
      "key": "wide_pull_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2179,7 +2179,7 @@
     "howTo": null,
     "animation": {
      "key": "close_pull_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2261,7 +2261,7 @@
     "howTo": null,
     "animation": {
      "key": "close_pull",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2302,7 +2302,7 @@
     "howTo": null,
     "animation": {
      "key": "lat_row_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2343,7 +2343,7 @@
     "howTo": null,
     "animation": {
      "key": "lat_row",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2385,7 +2385,7 @@
     "howTo": null,
     "animation": {
      "key": "sa_pull_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2468,7 +2468,7 @@
     "howTo": null,
     "animation": {
      "key": "leg_press",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -2552,7 +2552,7 @@
     "howTo": null,
     "animation": {
      "key": "smith_squat2",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -2592,7 +2592,7 @@
     "howTo": null,
     "animation": {
      "key": "hack_squat2",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -2632,7 +2632,7 @@
     "howTo": null,
     "animation": {
      "key": "pendulum",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -2673,7 +2673,7 @@
     "howTo": null,
     "animation": {
      "key": "hip_press",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -2706,8 +2706,8 @@
      "quads"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the back pad so your knees line up with the machine's pivot, and the roller so it rests just above your feet.",
+    "howTo": "Hold the handles, straighten your legs and squeeze your thighs, then lower slowly without letting the weights touch down.",
     "animation": {
      "key": "leg_ext",
      "approved": true,
@@ -2870,7 +2870,7 @@
     "howTo": null,
     "animation": {
      "key": "lying_ham",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -2994,7 +2994,7 @@
     "howTo": null,
     "animation": {
      "key": "stiff",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -3121,7 +3121,7 @@
     "howTo": null,
     "animation": {
      "key": "hinge45_band",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lower",
@@ -3197,7 +3197,7 @@
     "howTo": null,
     "animation": {
      "key": "kick_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -3316,7 +3316,7 @@
     "howTo": null,
     "animation": {
      "key": "standing_calf2",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -3353,7 +3353,7 @@
     "howTo": null,
     "animation": {
      "key": "seated_calf2",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -3390,7 +3390,7 @@
     "howTo": null,
     "animation": {
      "key": "toe_press",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -3453,7 +3453,7 @@
     "howTo": null,
     "animation": {
      "key": "crunch_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",
@@ -3609,7 +3609,7 @@
     "howTo": null,
     "animation": {
      "key": "pallof_c",
-     "approved": false,
+     "approved": true,
      "tempo": [
       {
        "phase": "lift",

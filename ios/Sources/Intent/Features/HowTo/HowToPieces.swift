@@ -1,7 +1,7 @@
 import IntentDesign
 import SwiftUI
 
-/// Stands where the exercise's 3D animation goes: a dark figure in front of the sun.
+/// Stands in for the 3D lifter when an exercise has no animation: a dark figure in front of the sun.
 struct HowToFigure: View {
     let height: CGFloat
 

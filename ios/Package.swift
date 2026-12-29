@@ -28,6 +28,7 @@ let package = Package(
             dependencies: [
                 .product(name: "IntentCore", package: "IntentKit"),
                 .product(name: "IntentDesign", package: "IntentKit"),
+                .product(name: "IntentMotion", package: "IntentKit"),
                 .product(name: "IntentAPI", package: "IntentKit"),
                 .product(name: "IntentAuth", package: "IntentKit"),
                 .product(name: "RevenueCat", package: "purchases-ios-spm"),
