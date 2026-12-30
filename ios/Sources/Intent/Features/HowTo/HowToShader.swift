@@ -31,7 +31,7 @@ struct Frame {
 #define ROOM 6.5
 #define SUN_X -0.22
 #define SUN_Z 6.1
-#define SUN_SIZE 2.62
+#define SUN_SIZE 2.22
 
 float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float n1(float x) {
@@ -90,32 +90,24 @@ float3 room(float2 frag, float4 frame, float4 view, float4 place, float4 lightTu
     bool onFloor = floorT < wallT;
     float3 hit = eye + dir * min(floorT, wallT);
 
-    float high = hit.y;
-    float3 wall = mix(float3(0.169, 0.173, 0.188), float3(0.102, 0.106, 0.118), smoothstep(0.1, 1.2, high));
-    wall = mix(wall, float3(0.0), smoothstep(0.8, 2.5, high));
-    float away = length(hit.xz - float2(0.0, 2.2)) / (ROOM + 2.2);
-    float3 floorColor = mix(float3(0.375, 0.38, 0.42), float3(0.169, 0.173, 0.188), smoothstep(0.1, 0.98, away));
-    float edge = clamp(0.5 + (wallT - floorT) * 0.6, 0.0, 1.0);  // no hard line at the horizon
-    float3 col = mix(wall, floorColor, edge);
+    // Black all around. Only a faint pool of light on the floor, so the lifter stands on something.
+    float3 col = float3(0.0);
+    if (onFloor) col = float3(0.150, 0.153, 0.168) * glow(hit.xz / float2(2.5, 2.3));
 
-    // The sun stands on the horizon, far behind the lifter.
+    // The sun hangs far behind the lifter, whole: there is no horizon to sink behind.
     float sunT = (-SUN_Z - eye.z) / dir.z;
     if (sunT > 0.0) {
         float3 s = eye + dir * sunT;
         float2 p = float2(s.x - SUN_X, s.y - sunY);
-        if (!onFloor) {
-            col += float3(0.90, 0.94, 1.0) * glow(p / float2(3.2, 2.7)) * 0.15;
-            float2 uv = float2(p.x, -p.y) / SUN_SIZE + 0.5;
-            if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
-                float4 t = SAMPLE_LOD(sun, uv, 0.6);             // premultiplied
-                float k = 0.8 * smoothstep(0.0, 0.10, high);
-                col = col * (1.0 - t.a * k) + t.rgb * k;
-            }
+        float2 uv = float2(p.x, -p.y) / SUN_SIZE + 0.5;
+        if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
+            float4 t = SAMPLE_LOD(sun, uv, 0.6);                 // premultiplied
+            col = col * (1.0 - t.a * 0.8) + t.rgb * 0.8;
         }
     }
 
-    // Beams fan out from where the sun is on screen. They are light on the wall and the floor,
-    // and the lifter is drawn on top of this picture, so they can never cross them.
+    // Beams fan out from where the sun is on screen. They fade out close to it, to keep the
+    // rest black. The lifter is drawn on top of this picture, so they can never cross them.
     float3 toSun = float3(SUN_X, sunY, -SUN_Z) - eye;
     float depth = dot(toSun, ahead);
     if (depth > 0.5) {
@@ -124,14 +116,13 @@ float3 room(float2 frag, float4 frame, float4 view, float4 place, float4 lightTu
         float r = length(v), ang = atan2(v.x, v.y);
         float beam = 0.62 * n1(ang * 6.5 + frame.w * 0.09 + 20.0) + 0.38 * n1(ang * 15.0 - frame.w * 0.13 + 60.0);
         beam = smoothstep(0.40, 0.86, beam);
-        float fall = exp(-r * 2.1) * smoothstep(0.10, 0.24, r);
+        float fall = exp(-r * 3.4) * smoothstep(0.10, 0.24, r);
         float side = (0.35 + 0.65 * exp(-ang * ang * 0.55)) * (1.0 - smoothstep(2.5, 3.14, abs(ang)));
         float off = max(0.0, abs(at.x) / (frame.x * 0.5) - 0.9);
-        col += float3(0.90, 0.94, 1.0) * (beam * 0.62 + 0.10) * fall * side * view.w * exp(-off * 1.1);
+        col += float3(0.90, 0.94, 1.0) * beam * 0.62 * fall * side * view.w * exp(-off * 1.1);
     }
 
     if (onFloor) {
-        col += float3(0.90, 0.94, 1.0) * glow((hit.xz - float2(SUN_X * 0.8, -4.2)) / float2(2.3, 2.4)) * 0.13;
         if (lifter > 0.0) {
             // The shadows of the lifter and the gear.
             float ct = cos(place.w), st = sin(place.w);
@@ -148,7 +139,7 @@ float3 room(float2 frag, float4 frame, float4 view, float4 place, float4 lightTu
             col *= 1.0 - 0.62 * exp(-dot(hit.xz * float2(1.0, 1.7), hit.xz * float2(1.0, 1.7)) * 5.5);
         }
     }
-    return col + dither(frag * scale);
+    return max(col + dither(frag * scale), float3(0.0));
 }
 
 // ---- The lifter and the gear, lit like the videos (three.js: RoomEnvironment and four lamps) ----

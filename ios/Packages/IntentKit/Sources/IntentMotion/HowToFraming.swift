@@ -83,7 +83,7 @@ public struct HowToFraming: Sendable {
 
         let pitch = camera.el * .pi / 180, az = camera.az * .pi / 180
         let target = SIMD3(camera.at[0], camera.at[1], camera.at[2])
-        // The sun stands on the horizon; when the camera looks down it sinks, to stay in the picture.
+        // The sun hangs behind the lifter; when the camera looks down it sinks, to stay in the picture.
         let front = all[0]
         let q = (self.middle(front, space) - space.sunTop) / focal, d0 = camera.d * focal / front.scale
         let rise = (q * (d0 + Self.sun * cos(pitch)) - Self.sun * sin(pitch)) / (cos(pitch) + q * sin(pitch))
