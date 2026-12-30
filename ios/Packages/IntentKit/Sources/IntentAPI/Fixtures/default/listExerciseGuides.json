@@ -775,8 +775,8 @@
      "triceps",
      "upper_chest"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the bar on a rack just below shoulder height, grip it shoulder width, lift it off, and take a step back.",
+    "howTo": "Brace your core, press the bar straight up until your arms are fully extended overhead, then lower it under control back to your upper chest.",
     "animation": {
      "key": "ohp_bb",
      "approved": true,
@@ -816,8 +816,8 @@
      "triceps",
      "upper_chest"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the handles are level with your shoulders, and grab them shoulder width.",
+    "howTo": "Brace your core, press the handles straight up until your arms are fully extended, then lower them under control back to shoulder level.",
     "animation": {
      "key": "shoulder_press",
      "approved": true,
@@ -857,8 +857,8 @@
      "triceps",
      "upper_chest"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the bench to a slight incline, line the bar up just in front of your upper chest, set the safeties just below your shoulders, and grab the bar shoulder width.",
+    "howTo": "Unrack the bar, brace your core, press it straight up until your arms are fully extended, then lower it under control back to your upper chest.",
     "animation": {
      "key": "smith_shoulder",
      "approved": true,
@@ -898,7 +898,7 @@
      "traps"
     ],
     "setup": null,
-    "howTo": null,
+    "howTo": "With a slight bend in your elbows, raise the dumbbells out to your sides as if dragging them along a wall, until your arms reach about shoulder height, then lower them slowly.",
     "animation": {
      "key": "db_lateral",
      "approved": true,
@@ -937,8 +937,8 @@
      "front_delts",
      "traps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the machine's pivot point lines up with your shoulders, and place the pads at your elbows.",
+    "howTo": "Raise your arms out to the sides until your elbows are in line with your head, then lower slowly.",
     "animation": {
      "key": "lat_raise",
      "approved": true,
@@ -976,8 +976,8 @@
     "secondaryMuscles": [
      "traps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable low, stand sideways to the machine, and start with the handle next to your quad.",
+    "howTo": "With a slight bend in your elbow, raise your arm out to the side as if dragging it along a wall, until it reaches shoulder level, then lower slowly.",
     "animation": {
      "key": "lateral_c",
      "approved": true,
@@ -1016,8 +1016,8 @@
      "rear_delts",
      "traps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Grab the left handle with your right hand and the right handle with your left, then take a step back.",
+    "howTo": "Starting with your hands in front of your quads, raise your arms up and out in a Y shape, as if dragging them along a wall, until your elbows reach head height, then lower slowly.",
     "animation": {
      "key": "yraise_c",
      "approved": true,
@@ -1055,8 +1055,8 @@
     "secondaryMuscles": [
      "traps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the handles are in front of you, level with your shoulders.",
+    "howTo": "With a slight bend in your elbows, bring your arms out to the sides until your hands are in line with your shoulders, then return slowly.",
     "animation": {
      "key": "rear_fly",
      "approved": true,
@@ -1095,7 +1095,7 @@
      "traps"
     ],
     "setup": null,
-    "howTo": null,
+    "howTo": "Start with the dumbbells just below your body and a slight bend in your elbows, raise your arms out to the sides until your hands are in line with your shoulders, then lower slowly.",
     "animation": {
      "key": "db_rear",
      "approved": true,
@@ -1133,8 +1133,8 @@
     "secondaryMuscles": [
      "traps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Grab the left handle with your right hand and the right handle with your left, then take a step back.",
+    "howTo": "With a slight bend in your elbows, start with your hands in front of you, pull your arms out to the sides until your hands are in line with your shoulders, then return slowly.",
     "animation": {
      "key": "rear_c",
      "approved": true,
@@ -1721,8 +1721,8 @@
      "lats",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the handles are at shoulder height, and grab them a little wider than your shoulders.",
+    "howTo": "Squeeze your shoulder blades together, pull your elbows back and high, then return slowly.",
     "animation": {
      "key": "row",
      "approved": true,
@@ -1762,8 +1762,8 @@
      "rear_delts",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the bar just below knee height and grab it shoulder width.",
+    "howTo": "Lead with your elbows, pull the bar to just above your belly button while flaring your elbows out to the sides, then lower slowly until your arms are straight.",
     "animation": {
      "key": "smith_row2",
      "approved": true,
@@ -1804,8 +1804,8 @@
      "biceps",
      "lower_back"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Grab the bar just outside shoulder width and hinge forward with a flat back.",
+    "howTo": "Lead with your elbows and pull the bar to your belly button, then lower it slowly to about knee height without letting your torso rise.",
     "animation": {
      "key": "bb_row",
      "approved": true,
@@ -1846,8 +1846,8 @@
      "biceps",
      "lower_back"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Stand over the bar, grab the handles, and hinge forward with a flat back.",
+    "howTo": "Lead with your elbows and pull the handles toward your belly button, then lower slowly until your arms are straight, without letting your torso rise.",
     "animation": {
      "key": "tbar_row",
      "approved": true,
@@ -1888,8 +1888,8 @@
      "biceps",
      "lower_back"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Stand over the bar, grab it with both hands just behind the plates, and hinge forward with a flat back.",
+    "howTo": "Keep your elbows close to your body and pull the bar toward your belly button, then lower slowly until your arms are straight.",
     "animation": {
      "key": "landmine_row",
      "approved": true,
@@ -1929,8 +1929,8 @@
      "rear_delts",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Put one knee and the same-side hand on the bench, and keep your back flat.",
+    "howTo": "Pull your elbow back toward your hip, keeping it close to your body, then lower the dumbbell slowly until your arm is straight.",
     "animation": {
      "key": "db_row",
      "approved": true,
@@ -1970,8 +1970,8 @@
      "lats",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Grab the bar a little wider than shoulder width.",
+    "howTo": "Squeeze your shoulder blades together, pull your elbows back and high, then return slowly.",
     "animation": {
      "key": "row_c",
      "approved": true,
