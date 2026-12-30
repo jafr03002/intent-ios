@@ -12,7 +12,7 @@ struct HowToRequest: Identifiable {
     var id: String { name }
 }
 
-/// How to do one exercise: the lifter in a grey room with the Intent sun behind them, one
+/// How to do one exercise: the lifter in a black room with the Intent sun behind them, one
 /// sentence under it, then the muscles. The button at the bottom left switches the sentence
 /// between how-to and setup.
 ///
@@ -162,7 +162,7 @@ struct HowToScreen: View {
         }
     }
 
-    /// The room is taller than the picture, so its floor fades to black behind the sentence.
+    /// The room is taller than the picture, so the light on its floor fades out behind the sentence.
     private func scene(_ layout: HowToLayout) -> some View {
         ZStack(alignment: .top) {
             HowToRoom(camera: layout.camera, space: layout.space, stage: stage, yaw: yaw, paused: fullscreen || away)

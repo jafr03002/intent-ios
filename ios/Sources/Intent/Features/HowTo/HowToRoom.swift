@@ -3,7 +3,7 @@ import IntentMotion
 import MetalKit
 import SwiftUI
 
-/// The picture on the how-to page: a grey gym room with the big Intent sun on the horizon and
+/// The picture on the how-to page: a black room with the big Intent sun behind the lifter and
 /// soft beams of light, and in front of it the lifter doing the exercise. Turning the view
 /// (`yaw`) moves past the sun, which stays where it is in the room.
 ///
@@ -42,12 +42,7 @@ struct HowToRoom: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(stops: [
-                .init(color: .black, location: 0.16),
-                .init(color: Color(white: 0.11), location: 0.33),
-                .init(color: Color(white: 0.30), location: 0.60),
-                .init(color: Color(white: 0.34), location: 1),
-            ], startPoint: .top, endPoint: .bottom)
+            Color.black
             // The room waits for the lifter: where the camera stands depends on the exercise.
             if let renderer, !stage.isLoading {
                 RoomMetalView(renderer: renderer, camera: camera, space: space, lifter: stage.lifter, yaw: yaw,
