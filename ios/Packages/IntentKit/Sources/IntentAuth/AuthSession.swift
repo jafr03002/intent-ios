@@ -10,10 +10,21 @@ protocol AuthBackend: AnyObject {
     func signOut() async throws
     /// Deletes the signed-in Clerk user (Apple requires in-app account deletion).
     func deleteUser() async throws
+    /// Native Sign in with Apple; signs in, or creates the account if it's new.
+    func signInWithApple() async throws
 }
 
 extension AuthBackend {
     func deleteUser() async throws {}
+    func signInWithApple() async throws { throw AppleSignInError.unavailable }
+}
+
+/// Why `AuthSession.signInWithApple()` didn't sign anyone in.
+public enum AppleSignInError: Error, Equatable {
+    /// The person closed Apple's sheet. Not an error to show.
+    case cancelled
+    /// No Clerk on this platform (Linux tests).
+    case unavailable
 }
 
 /// The app's single handle on authentication. Create one at launch, put it in the
@@ -66,6 +77,13 @@ public final class AuthSession {
 
     public func signOut() async throws {
         try await backend.signOut()
+    }
+
+    /// Apple's own sheet (Face ID, "Hide My Email"), then Clerk signs the person in,
+    /// or signs them up if the Apple ID is new. Throws `AppleSignInError.cancelled`
+    /// when they close the sheet. `state` turns `.signedIn` on success.
+    public func signInWithApple() async throws {
+        try await backend.signInWithApple()
     }
 
     /// Deletes the Clerk user itself (the web's `user.delete()`), after the app's own

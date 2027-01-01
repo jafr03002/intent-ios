@@ -14,7 +14,7 @@ ios/
     IntentApp.swift             entry: registers fonts, creates AppServices
     AppServices.swift           the ONE AuthSession + IntentAPIClient (mock-aware)
     DebugScreen.swift/RootView  -IntentScreen <name> opens any screen directly
-    Shell/                      AppRootView (sign-in → onboarding gate → tabs), MainTabView
+    Shell/                      AppRootView (welcome + sign-in → onboarding gate → tabs), MainTabView
     Features/<Feature>/         one folder per screen family (Dashboard, Program, Log, ...)
   Packages/IntentKit/           local SwiftPM package
     IntentCore                  pure logic ported from web src/lib, Foundation only,

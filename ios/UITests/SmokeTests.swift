@@ -96,6 +96,16 @@ final class SmokeTests: XCTestCase {
         }
     }
 
+    /// Signed out: the welcome screen's email button opens Clerk's sign-in sheet.
+    func testWelcomeOpensSignIn() {
+        launch("welcome")
+        XCTAssertTrue(app.buttons["Continue with Apple"].firstMatch.waitForExistence(timeout: 20), "no Apple button")
+        shoot("welcome")
+        tap("Continue with email")
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 20), "the sign-in sheet didn't open")
+        shoot("welcome-sign-in")
+    }
+
     func testRotation() {
         launch("dashboard")
         XCTAssertTrue(app.buttons["Program"].firstMatch.waitForExistence(timeout: 20))
