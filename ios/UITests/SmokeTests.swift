@@ -188,9 +188,13 @@ final class SmokeTests: XCTestCase {
     /// Scrolls until the row is clear of the dictation box: a row behind it counts as
     /// hittable, but the box (and its microphone) takes the tap.
     private func toggleByHand(_ name: String, line: UInt = #line) {
+        bringUp(name, line: line)
+        toggle(name).tap()
+    }
+
+    private func bringUp(_ name: String, line: UInt) {
         for _ in 0..<6 where option(name).frame.maxY > readable.upperBound { app.swipeUp(velocity: .slow) }
         XCTAssertLessThanOrEqual(option(name).frame.maxY, readable.upperBound, "\(name) can't be reached", line: line)
-        toggle(name).tap()
     }
 
     private func checkInView(_ element: XCUIElement, _ note: String, line: UInt = #line) {
@@ -263,6 +267,7 @@ final class SmokeTests: XCTestCase {
     func testNutritionFailedLog() {
         launch("nutrition", scenario: "write-error")
         XCTAssertTrue(option("Eggs on toast").waitForExistence(timeout: 20))
+        bringUp("Eggs on toast", line: #line)
         option("Eggs on toast").tap()
         sleep(2)
         shoot("nutrition-log-failed")

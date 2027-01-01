@@ -443,6 +443,7 @@ struct NutritionScreen: View {
                             }
                         }
                         .font(.intent(14))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .monospacedDigit()
                         .accessibilityElement(children: .combine)
                     }
@@ -463,6 +464,7 @@ struct NutritionScreen: View {
                         .monospacedDigit()
                 }
                 .font(.intent(13.5))
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 9)
             }
@@ -508,6 +510,7 @@ struct NutritionScreen: View {
                             .foregroundStyle(Color(white: 0.36))
                     }
                     .font(.intent(13.5))
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 9)
                 }
