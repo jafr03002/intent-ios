@@ -77,6 +77,7 @@ struct SettingsScreen: View {
                     subscriptionSection.id("subscription")
                     privacySection.id("privacy")
                     accountSection.id("account")
+                    nutritionCredit.id("credit")
                 } else if let failure = data.loadFailure {
                     LoadFailureView(failure: failure) { await reload() }
                     // Both switches live on this phone, so they work without the server.
@@ -124,6 +125,16 @@ struct SettingsScreen: View {
     private func reload() async {
         await data.load(services.api)
         fillFields()
+    }
+
+    /// Required by the licence of the food values behind the Nutrition tab
+    /// (api-server/src/lib/nutrition/ingredients.ts): name the source, link the licence, say it was changed.
+    private var nutritionCredit: some View {
+        Text("Nutrition data from [Livsmedelsverket](https://www.livsmedelsverket.se/en/about-us/open-data/food-composition-data/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adapted.")
+            .font(.intent(13))
+            .foregroundStyle(Color.intent.mutedForeground)
+            .tint(Color.intent.foreground)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Header
@@ -644,7 +655,7 @@ struct SettingsScreen: View {
             proxy.scrollTo("colors", anchor: .top)
         case .bottom:
             try? await Task.sleep(for: .milliseconds(150))
-            proxy.scrollTo("account", anchor: .bottom)
+            proxy.scrollTo("credit", anchor: .bottom)
         case .privacy:
             try? await Task.sleep(for: .milliseconds(150))
             proxy.scrollTo("privacy", anchor: .center)
