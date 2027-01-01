@@ -2011,8 +2011,8 @@
      "rear_delts",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so you can just reach the handles with your arms straight, and rest your chest against the pad.",
+    "howTo": "Pull your elbows down and back until the handles reach your chest and squeeze your shoulder blades together, then slowly return until your arms are straight.",
     "animation": {
      "key": "high_row",
      "approved": true,
@@ -2052,8 +2052,8 @@
      "lats",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Lock your thighs under the pad, grab the bar a little wider than shoulder width, and lean back.",
+    "howTo": "Keep the lean, pull the bar to your chest and squeeze your shoulder blades together, then slowly let it back up until your arms are straight.",
     "animation": {
      "key": "high_row_c",
      "approved": true,
@@ -2093,8 +2093,8 @@
      "lats",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Place an incline bench in the Smith machine, rest your chest on it, and grab the bar wider than your shoulders.",
+    "howTo": "Lead with your elbows and flare them out to the sides as you pull the bar up toward your chest, then lower slowly until your arms are straight.",
     "animation": {
      "key": "smith_high",
      "approved": true,
@@ -2134,8 +2134,8 @@
      "rear_delts",
      "traps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the pad snug against your thighs and grab the bar slightly wider than your shoulders.",
+    "howTo": "Lean back slightly and drive your elbows down toward your sides until the bar is just below your chin, then slowly let it back up until your arms are straight.",
     "animation": {
      "key": "wide_pull_c",
      "approved": true,
@@ -2175,8 +2175,8 @@
      "rear_delts",
      "traps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Attach a close-grip handle and set the pad snug against your thighs.",
+    "howTo": "Lean back slightly and drive your elbows down toward your hips until the handle is just below your chin, then slowly let it back up until your arms are straight.",
     "animation": {
      "key": "close_pull_c",
      "approved": true,
@@ -2216,8 +2216,8 @@
      "rear_delts",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so you can just reach the handles with your arms straight, and lock your thighs under the pad.",
+    "howTo": "Drive your elbows down toward your sides until the handles are just below your chin, then slowly let them back up until your arms are straight.",
     "animation": {
      "key": "wide_pull",
      "approved": true,
@@ -2257,8 +2257,8 @@
      "rear_delts",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so you can just reach the handles with your arms straight, and lock your thighs under the pad.",
+    "howTo": "Keep your elbows close to your body and drive them down toward your hips until the handles are around shoulder height, then slowly let them back up until your arms are straight.",
     "animation": {
      "key": "close_pull",
      "approved": true,
@@ -2298,8 +2298,8 @@
      "rear_delts",
      "traps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Attach a close-grip handle and sit tall with a slight bend in your knees.",
+    "howTo": "Brace your core hard, keep your elbows close, and pull them back toward your hips until the handle reaches your stomach, then slowly let it back with only a slight lean forward.",
     "animation": {
      "key": "lat_row_c",
      "approved": true,
@@ -2339,8 +2339,8 @@
      "rear_delts",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the handles line up with the bottom of your chest, and keep your chest against the pad.",
+    "howTo": "Keep your elbows close to your body and pull them back toward your hips until they're just behind you, then slowly return until your arms are straight.",
     "animation": {
      "key": "lat_row",
      "approved": true,
@@ -2381,8 +2381,8 @@
      "biceps",
      "rear_delts"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable up high, place an incline bench facing it, and rest your chest against the pad.",
+    "howTo": "Start with your arm reaching up toward the cable and drive your elbow down toward your hip, as if you're dragging the cable down along a wall, then slowly let your arm reach back up.",
     "animation": {
      "key": "sa_pull_c",
      "approved": true,
@@ -2424,8 +2424,8 @@
      "rear_delts",
      "biceps"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so you can just reach the handle with your arm straight, and rest your chest against the pad.",
+    "howTo": "Drive your elbow down toward your hip, as if you're dragging the handle down along a wall, then slowly let your arm reach back up.",
     "animation": {
      "key": "sa_pull",
      "approved": true,
@@ -2464,8 +2464,8 @@
      "glutes",
      "adductors"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Place your feet about shoulder width in the middle of the platform, then release the safety handles.",
+    "howTo": "Hold yourself down in the seat with the handles and lower the platform as deep as you can without your lower back lifting, then push through the middle of your feet.",
     "animation": {
      "key": "leg_press",
      "approved": true,
@@ -2508,8 +2508,8 @@
      "adductors",
      "lower_back"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the bar on a rack just below shoulder height, rest it on your upper back, lift it off, and take a step back.",
+    "howTo": "Brace your core and sit down between your legs until your thighs are around parallel to the floor, then push the floor away and stand back up.",
     "animation": {
      "key": "bb_squat",
      "approved": true,
@@ -2548,8 +2548,8 @@
      "glutes",
      "adductors"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the safeties just below your lowest point, rest the bar on your upper back, and place your feet slightly in front of the bar.",
+    "howTo": "Brace your core and sit straight down until your thighs are around parallel to the floor, then push the floor away and stand back up.",
     "animation": {
      "key": "smith_squat2",
      "approved": true,
@@ -2588,8 +2588,8 @@
      "glutes",
      "adductors"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Place your feet about shoulder width in the middle of the platform, with your back and shoulders tight against the pads.",
+    "howTo": "Let your knees travel forward over your toes and go as deep as you can with your heels down, then push the platform away through the middle of your feet.",
     "animation": {
      "key": "hack_squat2",
      "approved": true,
@@ -2628,8 +2628,8 @@
      "glutes",
      "adductors"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Place your feet about shoulder width on the platform, with your back and shoulders tight against the pads.",
+    "howTo": "Let your knees travel forward over your toes and go as deep as you can with your heels down, then push the platform away through the middle of your feet.",
     "animation": {
      "key": "pendulum",
      "approved": true,
@@ -2669,8 +2669,8 @@
      "hamstrings",
      "adductors"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so your knees start almost at your chest, and place your feet about shoulder width, a little above the middle of the platform.",
+    "howTo": "Hold yourself down in the seat with the handles and bring your knees toward your chest as far as you can without your hips lifting, then push through your heels, without locking your knees.",
     "animation": {
      "key": "hip_press",
      "approved": true,
@@ -2706,8 +2706,8 @@
      "quads"
     ],
     "secondaryMuscles": [],
-    "setup": "Set the back pad so your knees line up with the machine's pivot, and the roller so it rests just above your feet.",
-    "howTo": "Hold the handles, straighten your legs and squeeze your thighs, then lower slowly without letting the weights touch down.",
+    "setup": "Set the back pad so your knees line up with the machine's pivot point, and the roller so it sits just above your feet.",
+    "howTo": "Pull yourself down into the seat with the handles and extend your legs until they're straight, then slowly lower them back down.",
     "animation": {
      "key": "leg_ext",
      "approved": true,
@@ -2747,8 +2747,8 @@
      "adductors",
      "hamstrings"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Stand a big step in front of the bench and rest the top of your back foot on it.",
+    "howTo": "Stay upright and let your front knee travel forward as you lower yourself, until your thigh is around parallel to the floor, then push back up through your front foot.",
     "animation": {
      "key": "db_bss",
      "approved": true,
@@ -2784,8 +2784,8 @@
      "adductors"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the pads as wide as you can, and place them against the inside of your knees.",
+    "howTo": "Drive your knees together as if you're pulling two walls toward each other, then slowly let them open until you can't go any wider.",
     "animation": {
      "key": "adduct",
      "approved": true,
@@ -2825,8 +2825,8 @@
     "secondaryMuscles": [
      "calves"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the back pad so your knees line up with the machine's pivot point, the roller just above your heels, and the thigh pad tight.",
+    "howTo": "Pull your heels down and back under the seat as far as they go, then slowly let your legs back up until they're almost straight.",
     "animation": {
      "key": "seated_ham",
      "approved": true,
@@ -2866,8 +2866,8 @@
     "secondaryMuscles": [
      "calves"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Lie down with your knees in line with the machine's pivot point, and set the roller just above your heels.",
+    "howTo": "Press your hips into the pad and curl your heels up toward your glutes as far as they go, then slowly lower them until your legs are almost straight.",
     "animation": {
      "key": "lying_ham",
      "approved": true,
@@ -2906,8 +2906,8 @@
      "glutes",
      "lower_back"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the pad just below your hips so you can bend freely.",
+    "howTo": "Keep your back flat and bend at your hips until you feel a stretch in your hamstrings, then drive your hips into the pad until your body is in a straight line.",
     "animation": {
      "key": "hinge45",
      "approved": true,
@@ -2949,8 +2949,8 @@
      "lower_back",
      "forearms"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Grab the bar about shoulder width and stand tall with a slight bend in your knees.",
+    "howTo": "Push your hips back as if you're closing a door behind you, and keep the bar close to your legs until it's just below your knees, then drive your hips forward to stand back up.",
     "animation": {
      "key": "rdl",
      "approved": true,
@@ -2990,8 +2990,8 @@
      "lower_back",
      "forearms"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Grab the bar about shoulder width and stand tall with your legs almost straight.",
+    "howTo": "Push your hips back and lower the bar close to your legs to around the middle of your shins, keeping your back flat, then drive your hips forward to stand back up.",
     "animation": {
      "key": "stiff",
      "approved": true,
@@ -3035,8 +3035,8 @@
      "traps",
      "forearms"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Stand with the bar over the middle of your feet and grab it just outside your legs.",
+    "howTo": "Brace your core, pull the bar tight, and push the floor away until you stand tall, then lower it close to your legs back to the floor.",
     "animation": {
      "key": "deadlift",
      "approved": true,
@@ -3077,8 +3077,8 @@
      "hamstrings",
      "quads"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Rest your upper back on the bench with the bar over your hips, use a mat if it presses too hard, and place your feet so your shins are straight up and down at the top.",
+    "howTo": "Keep your chin tucked and drive your hips up until your body is level from your shoulders to your knees, then squeeze your glutes, and slowly lower back down.",
     "animation": {
      "key": "hip_thrust",
      "approved": true,
@@ -3117,8 +3117,8 @@
      "hamstrings",
      "lower_back"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Hook the band under the front of the machine and put it over your neck, then set the pad just below your hips.",
+    "howTo": "Keep your chin tucked and bend at your hips until you feel a stretch in your glutes, then drive your hips into the pad and squeeze your glutes.",
     "animation": {
      "key": "hinge45_band",
      "approved": true,
@@ -3154,8 +3154,8 @@
      "glute_med"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Start with your knees together and the pads against the outside of your knees.",
+    "howTo": "Drive your knees out to the sides as far as you can, as if you're pushing two walls apart, then slowly bring them back together.",
     "animation": {
      "key": "abduct",
      "approved": true,
@@ -3193,8 +3193,8 @@
     "secondaryMuscles": [
      "hamstrings"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable all the way down, strap the cuff around your ankle, and lean forward while holding on to the machine.",
+    "howTo": "Brace your core and push your heel back and up until your glute is fully squeezed, without arching your lower back, then slowly bring your leg back in.",
     "animation": {
      "key": "kick_c",
      "approved": true,
@@ -3234,8 +3234,8 @@
      "hamstrings",
      "adductors"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Rest the top of your back foot on the bench and take a longer step forward than on a normal split squat.",
+    "howTo": "Lean slightly forward and sit your hips back and down until you feel a stretch in your front glute, then push back up through your front heel.",
     "animation": {
      "key": "db_bss_glute",
      "approved": true,
@@ -3275,8 +3275,8 @@
      "hamstrings",
      "adductors"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Place a bench behind you, set the safeties just below your lowest point, and take a long step forward with your front foot.",
+    "howTo": "Lean slightly forward and sit your hips back and down until you feel a stretch in your front glute, then push back up through your front heel.",
     "animation": {
      "key": "smith_bulgarian",
      "approved": true,
@@ -3312,8 +3312,8 @@
      "calves"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Place your shoulders under the pads and the front of your feet on the edge of the step.",
+    "howTo": "Push through your big toes and rise as high as you can, then slowly lower your heels until you feel a stretch in your calves.",
     "animation": {
      "key": "standing_calf2",
      "approved": true,
@@ -3349,8 +3349,8 @@
      "calves"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the pad snug just above your knees and place the front of your feet on the edge of the step.",
+    "howTo": "Push through your big toes and lift your heels as high as you can, then slowly lower them until you feel a stretch in your calves.",
     "animation": {
      "key": "seated_calf2",
      "approved": true,
@@ -3386,8 +3386,8 @@
      "calves"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the safety just below where you're working, and place the front of your feet on the bottom edge of the platform with your legs almost straight.",
+    "howTo": "Hold yourself down in the seat with the handles and push the platform away with your toes as far as you can, then slowly let them come back until you feel a stretch in your calves.",
     "animation": {
      "key": "toe_press",
      "approved": true,
@@ -3428,8 +3428,8 @@
      "glutes",
      "quads"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Place your elbows right under your shoulders.",
+    "howTo": "Squeeze your glutes and brace your core as if someone is about to punch you in the stomach, and hold a straight line from your head to your heels.",
     "animation": {
      "key": "db_plank",
      "approved": true,
@@ -3449,8 +3449,8 @@
     "secondaryMuscles": [
      "obliques"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable up high, attach a rope, and kneel down with your hands beside your head.",
+    "howTo": "Keep your hips still and curl your ribs down toward your hips, as if you're rolling yourself up, then slowly come back up.",
     "animation": {
      "key": "crunch_c",
      "approved": true,
@@ -3488,8 +3488,8 @@
     "secondaryMuscles": [
      "obliques"
     ],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the seat so the machine bends where your waist does, and keep your lower back against the pad.",
+    "howTo": "Let your arms just hold on and curl your ribs down toward your hips, then slowly come back up.",
     "animation": {
      "key": "crunch_m",
      "approved": true,
@@ -3528,7 +3528,7 @@
      "obliques"
     ],
     "setup": null,
-    "howTo": null,
+    "howTo": "Without swinging, raise your legs until they're around parallel to the floor, as if you're tipping your hips up toward your ribs, then slowly lower them back down.",
     "animation": {
      "key": "leg_raise",
      "approved": true,
@@ -3568,7 +3568,7 @@
      "obliques"
     ],
     "setup": null,
-    "howTo": null,
+    "howTo": "Press your lower back into the floor and raise your legs until they point straight up, then lower them slowly without letting your lower back lift.",
     "animation": {
      "key": "db_legraise",
      "approved": true,
@@ -3605,8 +3605,8 @@
      "abs"
     ],
     "secondaryMuscles": [],
-    "setup": null,
-    "howTo": null,
+    "setup": "Set the cable to just above your belly button, grab the handle with both hands, and take one step out to the side.",
+    "howTo": "Brace your core and press the handle straight out without letting the cable twist you, then slowly bring it back in.",
     "animation": {
      "key": "pallof_c",
      "approved": true,
