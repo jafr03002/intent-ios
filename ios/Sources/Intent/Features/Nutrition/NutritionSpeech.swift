@@ -20,6 +20,9 @@ final class NutritionSpeech {
     /// Set when dictation can't run (permission denied, no recognizer).
     private(set) var problem: String?
 
+    /// How loud it is, for the ribbon and the button's ring.
+    let meter = VoiceMeter()
+
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
@@ -61,7 +64,8 @@ final class NutritionSpeech {
                 problem = "Couldn't start the microphone. Type it instead."
                 return
             }
-            Self.installTap(on: input, format: format, feeding: request)
+            meter.reset()
+            Self.installTap(on: input, format: format, feeding: request, meter: meter)
             tapInstalled = true
             engine.prepare()
             try engine.start()
@@ -106,12 +110,14 @@ final class NutritionSpeech {
     nonisolated private static func installTap(
         on input: AVAudioInputNode,
         format: AVAudioFormat,
-        feeding request: SFSpeechAudioBufferRecognitionRequest
+        feeding request: SFSpeechAudioBufferRecognitionRequest,
+        meter: VoiceMeter
     ) {
         // The request is only appended to here, on the audio thread.
         nonisolated(unsafe) let request = request
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             request.append(buffer)
+            meter.hear(buffer)
         }
     }
 
