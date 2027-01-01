@@ -28,7 +28,7 @@ struct WelcomeView: View {
                     VStack(spacing: 0) {
                         Spacer(minLength: 24)
                         VStack(spacing: 18) {
-                            IntentSunMark(size: 64)
+                            sun
                             Text("Intent")
                                 .font(.intent(44, .light, relativeTo: .largeTitle))
                                 .foregroundStyle(.white)
@@ -51,11 +51,12 @@ struct WelcomeView: View {
                                     Text("Continue with Apple")
                                 }
                             }
-                            .buttonStyle(AppleCapsuleButtonStyle())
+                            .buttonStyle(WelcomeButtonStyle(filled: true, font: .system(.body, weight: .medium)))
+                            .accessibilityLabel("Continue with Apple")
                             .disabled(appleBusy)
 
                             Button("Continue with email") { showingAuth = true }
-                                .buttonStyle(.intentOutline)
+                                .buttonStyle(WelcomeButtonStyle(filled: false, font: .intent(17, .medium)))
 
                             Button("More options") { showingAuth = true }
                                 .font(.intent(14))
@@ -94,6 +95,15 @@ struct WelcomeView: View {
         }
     }
 
+    /// The HD sun: the 96px mark is soft at this size.
+    @ViewBuilder private var sun: some View {
+        if let image = IntentBrand.sunImageHD {
+            image.resizable().interpolation(.high).scaledToFit().frame(width: 64, height: 64).accessibilityHidden(true)
+        } else {
+            IntentSunMark(size: 64)
+        }
+    }
+
     private func continueWithApple() async {
         appleBusy = true
         defer { appleBusy = false }
@@ -110,22 +120,28 @@ struct WelcomeView: View {
     }
 }
 
-/// Apple's "Continue with Apple" look on our pill: white, black Apple logo and
-/// title, the system font (Apple's button guidelines), same height as our buttons.
-private struct AppleCapsuleButtonStyle: ButtonStyle {
+/// The two sign-in pills, in sentence case as Apple's button guidelines ask (the app's
+/// own pills are in capitals): white for Apple with the system font, outlined for email.
+private struct WelcomeButtonStyle: ButtonStyle {
+    let filled: Bool
+    let font: Font
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 17, weight: .medium))
+            .font(font)
             .lineLimit(1)
-            .frame(maxWidth: .infinity)
-            .frame(height: IntentMetrics.controlHeight)
-            .foregroundStyle(.black)
-            .background(Capsule().fill(.white.opacity(configuration.isPressed ? 0.85 : 1)))
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: IntentMetrics.controlHeight)
+            .foregroundStyle(filled ? .black : .white)
+            .background(Capsule().fill(.white.opacity(filled ? (configuration.isPressed ? 0.85 : 1) : (configuration.isPressed ? 0.15 : 0))))
+            .overlay {
+                if !filled { Capsule().strokeBorder(.white.opacity(0.9), lineWidth: IntentMetrics.hairline) }
+            }
             .contentShape(Capsule())
             .opacity(isEnabled ? 1 : 0.7)
-            .accessibilityLabel("Continue with Apple")
     }
 }
 
