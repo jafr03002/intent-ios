@@ -4553,7 +4553,7 @@ extension Components {
             public var carbs: Swift.Double
             /// - Remark: Generated from `#/components/schemas/NutritionEntry/fat`.
             public var fat: Swift.Double
-            /// An AI estimate (dictation) rather than computed from the ingredient table
+            /// Some number in it is an AI estimate (dictation), not from the ingredient or food table
             ///
             /// - Remark: Generated from `#/components/schemas/NutritionEntry/estimated`.
             public var estimated: Swift.Bool
@@ -4574,7 +4574,7 @@ extension Components {
             ///   - protein:
             ///   - carbs:
             ///   - fat:
-            ///   - estimated: An AI estimate (dictation) rather than computed from the ingredient table
+            ///   - estimated: Some number in it is an AI estimate (dictation), not from the ingredient or food table
             ///   - opId:
             ///   - createdAt:
             public init(
