@@ -80,7 +80,7 @@ struct DictationRibbon: View {
             let trace = source.trace(at: context.date)
             let t = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1000)
             Canvas { canvas, size in
-                let points = 60
+                let points = 160
                 // 2.5 s from edge to edge.
                 let span = 150.0
                 let middle = size.height / 2
@@ -91,7 +91,7 @@ struct DictationRibbon: View {
                     // Tapers into the button's side.
                     return 0.9 + level * reach * min(1, u * 7 + 0.15)
                 }
-                func wobble(_ i: Int) -> CGFloat { reduceMotion ? 0 : 0.18 * sin(Double(i) * 0.35 - t * 6) }
+                func wobble(_ i: Int) -> CGFloat { reduceMotion ? 0 : 0.18 * sin(Double(i) / Double(points) * 21 - t * 6) }
                 func x(_ i: Int) -> CGFloat { size.width * (1 - CGFloat(i) / CGFloat(points)) }
                 var path = Path()
                 path.move(to: CGPoint(x: x(0), y: middle - half(0)))
