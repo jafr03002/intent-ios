@@ -185,6 +185,14 @@ final class SmokeTests: XCTestCase {
         return (window.minY + 20)...(box.minY - 6)
     }
 
+    /// Scrolls until the row is clear of the dictation box: a row behind it counts as
+    /// hittable, but the box (and its microphone) takes the tap.
+    private func toggleByHand(_ name: String, line: UInt = #line) {
+        for _ in 0..<6 where option(name).frame.maxY > readable.upperBound { app.swipeUp(velocity: .slow) }
+        XCTAssertLessThanOrEqual(option(name).frame.maxY, readable.upperBound, "\(name) can't be reached", line: line)
+        toggle(name).tap()
+    }
+
     private func checkInView(_ element: XCUIElement, _ note: String, line: UInt = #line) {
         guard element.exists else { return XCTFail("\(note): not there", line: line) }
         let frame = element.frame, band = readable
@@ -201,8 +209,7 @@ final class SmokeTests: XCTestCase {
         sleep(1)
         for (step, i) in [2, 0, 1, 2].enumerated() {
             let (name, lastFood) = Self.breakfast[i]
-            if !option(name).isHittable { app.swipeUp(velocity: .slow) }
-            toggle(name).tap()
+            toggleByHand(name)
             sleep(2)
             shoot("nutrition-open-\(step)-\(name)")
             XCTAssertEqual(toggles("Hide").count, 1, "one card open at a time")
@@ -221,8 +228,9 @@ final class SmokeTests: XCTestCase {
     func testNutritionSelecting() {
         launch("nutrition")
         XCTAssertTrue(option("Yogurt bowl").waitForExistence(timeout: 20))
-        toggle("Eggs on toast").tap()
+        toggleByHand("Eggs on toast")
         sleep(2)
+        XCTAssertEqual(toggles("Hide").count, 1, "the card didn't open")
         option("Oats and berries").tap()
         XCTAssertTrue(option("Oats and berries").wait(for: \.isSelected, toEqual: true, timeout: 5), "not logged")
         sleep(1)
@@ -236,8 +244,9 @@ final class SmokeTests: XCTestCase {
 
         launch("nutrition") // the fixture's answer to a log has lunch eaten too
         XCTAssertTrue(option("Yogurt bowl").waitForExistence(timeout: 20))
-        toggle("Yogurt bowl").tap()
+        toggleByHand("Yogurt bowl")
         sleep(2)
+        XCTAssertEqual(toggles("Hide").count, 1, "the card didn't open")
         if !app.buttons["Next meal"].firstMatch.isHittable { app.swipeDown(velocity: .slow) }
         tap("Next meal")
         XCTAssertTrue(option("Chicken and rice").waitForExistence(timeout: 5))

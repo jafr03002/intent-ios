@@ -86,9 +86,15 @@ struct NutritionScreen: View {
     var body: some View {
         ScrollViewReader { proxy in
             page
-                .onChange(of: reveal) { _, target in
-                    guard let target else { return }
-                    withAnimation(reduceMotion ? nil : cardMotion) { proxy.scrollTo(target.id, anchor: target.anchor) }
+                .task(id: reveal) {
+                    guard let target = reveal else { return }
+                    // A scroll can't go past the page's end as it was before the card grew:
+                    // wait for the new height, and settle once more when the card is done.
+                    for wait in [30, 330] {
+                        try? await Task.sleep(for: .milliseconds(wait))
+                        guard !Task.isCancelled else { return }
+                        withAnimation(reduceMotion ? nil : cardMotion) { proxy.scrollTo(target.id, anchor: target.anchor) }
+                    }
                 }
         }
     }
