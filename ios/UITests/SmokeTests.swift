@@ -158,4 +158,106 @@ final class SmokeTests: XCTestCase {
             XCTAssertTrue(app.windows.firstMatch.frame.contains(tab.frame), "the tab bar came back off the screen")
         }
     }
+
+    // MARK: Nutrition cards
+
+    private static let breakfast = [("Oats and berries", "Peanut butter"), ("Eggs on toast", "Avocado"), ("Yogurt bowl", "Honey")]
+
+    private func option(_ name: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS 'foods' AND NOT label CONTAINS 'logged'", name)).firstMatch
+    }
+
+    private func toggles(_ verb: String) -> XCUIElementQuery {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(verb) foods"))
+    }
+
+    /// The chevron on the same row as the option's name.
+    private func toggle(_ name: String) -> XCUIElement {
+        let row = option(name).frame
+        return app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Show foods' OR label BEGINSWITH 'Hide foods'"))
+            .allElementsBoundByIndex.first { abs($0.frame.midY - row.midY) < 12 } ?? toggles("Show").firstMatch
+    }
+
+    /// Where the page can be read: under the clock, above the dictation box.
+    private var readable: ClosedRange<CGFloat> {
+        let window = app.windows.firstMatch.frame
+        let box = app.textFields.firstMatch.frame
+        return (window.minY + 20)...(box.minY - 6)
+    }
+
+    private func checkInView(_ element: XCUIElement, _ note: String, line: UInt = #line) {
+        guard element.exists else { return XCTFail("\(note): not there", line: line) }
+        let frame = element.frame, band = readable
+        print("SMOKE \(note): \(Int(frame.minY))-\(Int(frame.maxY)) in \(Int(band.lowerBound))-\(Int(band.upperBound))")
+        XCTAssertTrue(frame.minY >= band.lowerBound && frame.maxY <= band.upperBound, "\(note): off the readable part", line: line)
+    }
+
+    /// Opening a card brings all of it into view, whichever card was open before.
+    func testNutritionCardOpensInView() {
+        launch("nutrition")
+        XCTAssertTrue(option("Yogurt bowl").waitForExistence(timeout: 20))
+        // The macros open too: the least room there is.
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Calories today'")).firstMatch.tap()
+        sleep(1)
+        for (step, i) in [2, 0, 1, 2].enumerated() {
+            let (name, lastFood) = Self.breakfast[i]
+            if !option(name).isHittable { app.swipeUp(velocity: .slow) }
+            toggle(name).tap()
+            sleep(2)
+            shoot("nutrition-open-\(step)-\(name)")
+            XCTAssertEqual(toggles("Hide").count, 1, "one card open at a time")
+            checkInView(option(name), "\(step) \(name), name")
+            checkInView(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", lastFood)).firstMatch,
+                        "\(step) \(name), last food")
+        }
+        toggle("Yogurt bowl").tap()
+        sleep(2)
+        shoot("nutrition-closed")
+        XCTAssertEqual(toggles("Hide").count, 0, "the card didn't close")
+        checkInView(option("Yogurt bowl"), "closed card")
+    }
+
+    /// Logging, unlogging and paging leave no other card open behind them.
+    func testNutritionSelecting() {
+        launch("nutrition")
+        XCTAssertTrue(option("Yogurt bowl").waitForExistence(timeout: 20))
+        toggle("Eggs on toast").tap()
+        sleep(2)
+        option("Oats and berries").tap()
+        XCTAssertTrue(option("Oats and berries").wait(for: \.isSelected, toEqual: true, timeout: 5), "not logged")
+        sleep(1)
+        shoot("nutrition-logged-other-open")
+        XCTAssertEqual(toggles("Hide").count, 0, "the card that wasn't picked is still open")
+        checkInView(option("Oats and berries"), "logged card")
+        option("Oats and berries").tap()
+        XCTAssertTrue(option("Oats and berries").wait(for: \.isSelected, toEqual: false, timeout: 5), "not unlogged")
+        sleep(1)
+        shoot("nutrition-unlogged")
+
+        launch("nutrition") // the fixture's answer to a log has lunch eaten too
+        XCTAssertTrue(option("Yogurt bowl").waitForExistence(timeout: 20))
+        toggle("Yogurt bowl").tap()
+        sleep(2)
+        if !app.buttons["Next meal"].firstMatch.isHittable { app.swipeDown(velocity: .slow) }
+        tap("Next meal")
+        XCTAssertTrue(option("Chicken and rice").waitForExistence(timeout: 5))
+        sleep(1)
+        shoot("nutrition-next-meal")
+        checkInView(app.buttons["Previous meal"].firstMatch, "pager after turning")
+        tap("Previous meal")
+        sleep(1)
+        XCTAssertEqual(toggles("Hide").count, 0, "a card stayed open on a meal that was left")
+        shoot("nutrition-back")
+    }
+
+    /// A log the server turns down goes back to how it was, and says so.
+    func testNutritionFailedLog() {
+        launch("nutrition", scenario: "write-error")
+        XCTAssertTrue(option("Eggs on toast").waitForExistence(timeout: 20))
+        option("Eggs on toast").tap()
+        sleep(2)
+        shoot("nutrition-log-failed")
+        XCTAssertFalse(option("Eggs on toast").isSelected, "a failed log still looks logged")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Couldn't log that")).firstMatch.exists, "no message")
+    }
 }
