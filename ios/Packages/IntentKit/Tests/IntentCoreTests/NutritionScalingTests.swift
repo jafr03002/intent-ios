@@ -3,8 +3,8 @@ import Testing
 @testable import IntentCore
 
 // The Nutrition tab's portion rules (NutritionScaling): only unlogged meals move,
-// portions scale by one clamped factor in 5 g steps, the setting can turn it off,
-// and no target means library portions.
+// portions scale in 5 g steps within limits, protein foods towards the protein target,
+// the setting can turn it off, and no target means library portions.
 
 @Suite("Nutrition scaling")
 struct NutritionScalingTests {
@@ -30,24 +30,24 @@ struct NutritionScalingTests {
     @Test func budgetSplitsWhatIsLeftAcrossUnloggedMealsOnly() {
         let bases: [Double] = [500, 700, 300, 700] // sums to 2200
         // Fresh day: each meal gets its share of the target.
-        let fresh = NutritionScaling.budget(index: 1, targetKcal: 2200, eatenKcal: 0, mealBases: bases, logged: [], resize: true)
+        let fresh = NutritionScaling.budget(index: 1, target: 2200, eaten: 0, mealBases: bases, logged: [], resize: true)
         #expect(fresh == 700)
         // Breakfast logged at 900: 1300 left over lunch/snack/dinner (1700 of base).
-        let after = NutritionScaling.budget(index: 1, targetKcal: 2200, eatenKcal: 900, mealBases: bases, logged: [0], resize: true)!
+        let after = NutritionScaling.budget(index: 1, target: 2200, eaten: 900, mealBases: bases, logged: [0], resize: true)!
         #expect(abs(after - 1300 * 700 / 1700) < 0.0001)
         // Over the target: nothing left, budget floors at 0 (the scale clamp keeps 60%).
-        let over = NutritionScaling.budget(index: 3, targetKcal: 2200, eatenKcal: 2600, mealBases: bases, logged: [0, 1], resize: true)
+        let over = NutritionScaling.budget(index: 3, target: 2200, eaten: 2600, mealBases: bases, logged: [0, 1], resize: true)
         #expect(over == 0)
     }
 
     @Test func resizeOffKeepsThePlannedShare() {
         let bases: [Double] = [500, 700, 300, 700]
-        let b = NutritionScaling.budget(index: 1, targetKcal: 2200, eatenKcal: 1500, mealBases: bases, logged: [0], resize: false)
+        let b = NutritionScaling.budget(index: 1, target: 2200, eaten: 1500, mealBases: bases, logged: [0], resize: false)
         #expect(b == 700)
     }
 
     @Test func noTargetMeansLibraryPortions() {
-        let b = NutritionScaling.budget(index: 0, targetKcal: nil, eatenKcal: 0, mealBases: [500], logged: [], resize: true)
+        let b = NutritionScaling.budget(index: 0, target: nil, eaten: 0, mealBases: [500], logged: [], resize: true)
         #expect(b == nil)
         let s = NutritionScaling.scaled([chicken, rice], toKcal: b)
         #expect(s.factor == 1)
@@ -66,6 +66,57 @@ struct NutritionScalingTests {
         #expect(mid.foods.map(\.grams) == [85, 85])
         // Macros per 100 g travel unchanged.
         #expect(mid.foods[0].protein == 31)
+    }
+
+    // The library's chicken and rice, with its real values.
+    let dinner = [
+        Food(grams: 170, protein: 23.1, carbs: 0, fat: 1.2),   // chicken, raw
+        Food(grams: 90, protein: 7.5, carbs: 78.2, fat: 0.7),  // rice, dry
+        Food(grams: 150, protein: 2.9, carbs: 3.5, fat: 0.6),  // broccoli
+        Food(grams: 10, protein: 0, carbs: 0, fat: 92),        // olive oil
+    ]
+
+    @Test func aSmallMealKeepsItsProteinAndCutsTheRest() {
+        let base = NutritionScaling.macros(of: dinner)
+        let s = NutritionScaling.scaled(dinner, toKcal: base.kcal * 0.8, protein: base.protein)
+        let m = NutritionScaling.macros(of: s.foods)
+        #expect(abs(m.protein - base.protein) < 2)
+        #expect(abs(m.kcal - base.kcal * 0.8) < 25)
+        #expect(s.foods[0].grams >= 170)
+        #expect(s.foods[1].grams < 90 * 0.8)
+        // Broccoli only follows the meal.
+        #expect(s.foods[2].grams == 120)
+    }
+
+    @Test func aBigMealAddsTheRestNotMoreProteinThanPlanned() {
+        let base = NutritionScaling.macros(of: dinner)
+        let s = NutritionScaling.scaled(dinner, toKcal: base.kcal * 1.3, protein: 0)
+        #expect(s.foods[0].grams == 170)
+        #expect(s.foods[1].grams > 90 * 1.3)
+        #expect(abs(NutritionScaling.macros(of: s.foods).kcal - base.kcal * 1.3) < 25)
+    }
+
+    @Test func caloriesWinWhenTheProteinIsOutOfReach() {
+        let base = NutritionScaling.macros(of: dinner)
+        for share in [0.6, 0.8, 1, 1.2, 1.5] {
+            let s = NutritionScaling.scaled(dinner, toKcal: base.kcal * share, protein: 500)
+            #expect(abs(NutritionScaling.macros(of: s.foods).kcal - base.kcal * share) < 25)
+            #expect(s.foods[0].grams <= 255) // 150%
+            #expect(s.foods[1].grams >= 35)  // 40%
+        }
+    }
+
+    @Test func aMealOfOneKindScalesEvenly() {
+        let s = NutritionScaling.scaled([rice, rice], toKcal: NutritionScaling.macros(of: [rice, rice]).kcal * 0.8, protein: 100)
+        #expect(s.foods.map(\.grams) == [80, 80])
+    }
+
+    @Test func proteinFoodsAreTheOnesEatenForIt() {
+        #expect(Food(grams: 1, protein: 20.2, carbs: 0.7, fat: 14.1).isProteinFood)  // salmon
+        #expect(Food(grams: 1, protein: 12.1, carbs: 0, fat: 9.8).isProteinFood)     // eggs
+        #expect(!Food(grams: 1, protein: 11.9, carbs: 71.5, fat: 1.3).isProteinFood) // pasta
+        #expect(!Food(grams: 1, protein: 20.7, carbs: 0.5, fat: 53.2).isProteinFood) // almonds
+        #expect(!Food(grams: 1, protein: 16.7, carbs: 2.1, fat: 22.1).isProteinFood) // feta
     }
 
     @Test func resizeLineOnlyFromFivePercent() {

@@ -5,20 +5,34 @@ import Foundation
 /// Rules (decided with Jakob, Dec 2026):
 /// - Only meals that aren't logged yet move. The calories left in the day are split
 ///   across them in the proportions the plan started with (each meal's average option).
-/// - Portions scale, meals never swap: every food's grams scale by one factor,
-///   clamped to 60–150% and rounded to 5 g, so dinner stays something you planned.
+/// - Portions scale, meals never swap: a meal stays within 60–150% of its planned
+///   calories, in 5 g steps, so dinner stays something you planned.
+/// - Protein first (Jan 2027): the protein left in the day is split like the calories.
+///   Protein foods are sized to reach it and the rest of the meal fills the calories
+///   left. Calories win when a meal can't reach both. Vegetables follow the meal's size.
 /// - It's per day: nothing carries over, every day starts at full size.
 /// - Resizing is a user setting. Off, every option stays at its planned share of the target.
 /// - With no calorie target, options keep their library portions.
 public enum NutritionScaling {
     public static let minFactor = 0.6
     public static let maxFactor = 1.5
+    /// How far rice, bread and the like may shrink to make room for protein.
+    public static let minRestFactor = 0.4
 
     public struct Food: Equatable, Sendable {
         public var grams: Double
         public var protein: Double
         public var carbs: Double
         public var fat: Double
+
+        private var kcalPer100: Double { protein * 4 + carbs * 4 + fat * 9 }
+
+        /// Eaten for its protein: meat, fish, eggs, whey. At least 10 g per 100 g and 30% of
+        /// its calories, which leaves out pasta, nuts and feta.
+        var isProteinFood: Bool { protein >= 10 && protein * 4 >= kcalPer100 * 0.3 }
+
+        /// Vegetables: too few calories to be worth cutting, and they keep a small meal filling.
+        var isLight: Bool { kcalPer100 < 40 }
 
         /// Per-100 g macros, as the API sends them.
         public init(grams: Double, protein: Double, carbs: Double, fat: Double) {
@@ -70,36 +84,75 @@ public enum NutritionScaling {
         return options.map { macros(of: $0).kcal }.reduce(0, +) / Double(options.count)
     }
 
-    /// What meal `index` is planned at on a fresh day.
-    public static func initialBudget(index: Int, targetKcal: Double, mealBases: [Double]) -> Double {
-        let total = mealBases.reduce(0, +)
-        guard total > 0, mealBases.indices.contains(index) else { return 0 }
-        return targetKcal * mealBases[index] / total
+    /// The same share for protein: its options' average grams at library size.
+    public static func baseProtein(ofMeal options: [[Food]]) -> Double {
+        guard !options.isEmpty else { return 0 }
+        return options.map { macros(of: $0).protein }.reduce(0, +) / Double(options.count)
     }
 
-    /// The kcal an unlogged meal's options are sized to, or nil when there's no target.
+    /// What meal `index` is planned at on a fresh day. Like `budget`, for kcal or protein:
+    /// target and bases in the same unit.
+    public static func initialBudget(index: Int, target: Double, mealBases: [Double]) -> Double {
+        let total = mealBases.reduce(0, +)
+        guard total > 0, mealBases.indices.contains(index) else { return 0 }
+        return target * mealBases[index] / total
+    }
+
+    /// The kcal (or protein) an unlogged meal's options are sized to, or nil when there's no target.
     public static func budget(
         index: Int,
-        targetKcal: Double?,
-        eatenKcal: Double,
+        target: Double?,
+        eaten: Double,
         mealBases: [Double],
         logged: Set<Int>,
         resize: Bool
     ) -> Double? {
-        guard let targetKcal, targetKcal > 0 else { return nil }
-        guard resize else { return initialBudget(index: index, targetKcal: targetKcal, mealBases: mealBases) }
+        guard let target, target > 0 else { return nil }
+        guard resize else { return initialBudget(index: index, target: target, mealBases: mealBases) }
         let open = mealBases.indices.filter { !logged.contains($0) }
         let openTotal = open.map { mealBases[$0] }.reduce(0, +)
         guard openTotal > 0, mealBases.indices.contains(index) else { return 0 }
-        return max(0, targetKcal - eatenKcal) * mealBases[index] / openTotal
+        return max(0, target - eaten) * mealBases[index] / openTotal
     }
 
-    /// The option's foods scaled to `budget` kcal (unchanged when budget is nil).
-    public static func scaled(_ foods: [Food], toKcal budget: Double?) -> (factor: Double, foods: [Food]) {
+    /// The option's foods scaled to `budget` kcal (unchanged when budget is nil), with the
+    /// protein foods sized towards `protein` grams. `factor` is the whole meal's.
+    public static func scaled(_ foods: [Food], toKcal budget: Double?, protein: Double? = nil) -> (factor: Double, foods: [Food]) {
         let base = macros(of: foods).kcal
         guard let budget, base > 0 else { return (1, foods) }
         let factor = min(maxFactor, max(minFactor, budget / base))
-        return (factor, foods.map { var f = $0; f.grams = round5($0.grams * factor); return f })
+        let split = protein.flatMap { proteinSplit(foods, factor: factor, protein: $0) } ?? (protein: factor, rest: factor)
+        return (factor, foods.map {
+            var f = $0
+            f.grams = round5($0.grams * ($0.isLight ? factor : $0.isProteinFood ? split.protein : split.rest))
+            return f
+        })
+    }
+
+    /// One factor for the protein foods and one for the rest, so the meal keeps the calories
+    /// `factor` gives it and comes as close to `target` grams of protein as the limits allow.
+    /// Nil when the meal has only one of the two kinds.
+    private static func proteinSplit(_ foods: [Food], factor: Double, protein target: Double) -> (protein: Double, rest: Double)? {
+        let light = macros(of: foods.filter(\.isLight))
+        let p = macros(of: foods.filter { !$0.isLight && $0.isProteinFood })
+        let r = macros(of: foods.filter { !$0.isLight && !$0.isProteinFood })
+        // > 0: a protein food always has more protein per kcal than the rest.
+        let spread = p.protein * r.kcal - r.protein * p.kcal
+        guard p.kcal > 0, r.kcal > 0, spread > 0 else { return nil }
+        let kcal = factor * (p.kcal + r.kcal)
+        let wanted = target - factor * light.protein
+
+        // Protein foods never shrink more than the meal does, and never below plan in a bigger one.
+        let least = min(1, factor)
+        var pf = min(maxFactor, max(least, (wanted * r.kcal - kcal * r.protein) / spread))
+        var rf = (kcal - pf * p.kcal) / r.kcal
+        // The rest hit a limit: the protein foods take the calories it can't.
+        let clamped = min(maxFactor, max(minRestFactor, rf))
+        if clamped != rf {
+            rf = clamped
+            pf = min(maxFactor, max(least, (kcal - rf * r.kcal) / p.kcal))
+        }
+        return (pf, rf)
     }
 
     /// "Resized −14% for earlier meals": the change against a fresh day, or nil under 5%.

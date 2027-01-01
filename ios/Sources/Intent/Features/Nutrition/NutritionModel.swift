@@ -91,15 +91,31 @@ final class NutritionModel {
         meals.map { NutritionScaling.baseKcal(ofMeal: $0.options.map(coreFoods)) }
     }
 
+    private var proteinBases: [Double] {
+        meals.map { NutritionScaling.baseProtein(ofMeal: $0.options.map(coreFoods)) }
+    }
+
     private var loggedSet: Set<Int> { Set(meals.indices.filter { isLogged(meal: $0) }) }
 
     /// The kcal an unlogged meal is sized to (nil without a target).
     func budget(meal index: Int) -> Double? {
         NutritionScaling.budget(
             index: index,
-            targetKcal: targets?.kcal,
-            eatenKcal: totals?.kcal ?? 0,
+            target: targets?.kcal,
+            eaten: totals?.kcal ?? 0,
             mealBases: mealBases,
+            logged: loggedSet,
+            resize: resize
+        )
+    }
+
+    /// The protein an unlogged meal's protein foods are sized to (nil without a target).
+    private func proteinBudget(meal index: Int) -> Double? {
+        NutritionScaling.budget(
+            index: index,
+            target: targets?.protein,
+            eaten: totals?.protein ?? 0,
+            mealBases: proteinBases,
             logged: loggedSet,
             resize: resize
         )
@@ -108,7 +124,7 @@ final class NutritionModel {
     /// "Resized −14% for earlier meals", only while resizing is on and the meal is open.
     func resizePercent(meal index: Int) -> Int? {
         guard resize, !isLogged(meal: index), let target = targets?.kcal else { return nil }
-        let initial = NutritionScaling.initialBudget(index: index, targetKcal: target, mealBases: mealBases)
+        let initial = NutritionScaling.initialBudget(index: index, target: target, mealBases: mealBases)
         return NutritionScaling.resizePercent(budget: budget(meal: index), initial: initial)
     }
 
@@ -121,8 +137,10 @@ final class NutritionModel {
                           macros: .init(kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat))
             }
         }
-        let size = isLogged(meal: index) ? loggedKcal(meal: index) : budget(meal: index)
-        let scaled = NutritionScaling.scaled(coreFoods(option), toKcal: size).foods
+        let logged = isLogged(meal: index)
+        let size = logged ? loggedKcal(meal: index) : budget(meal: index)
+        let protein = logged ? entries(meal: index).map(\.protein).reduce(0, +) : proteinBudget(meal: index)
+        let scaled = NutritionScaling.scaled(coreFoods(option), toKcal: size, protein: protein).foods
         return zip(option.foods, scaled).enumerated().map { i, pair in
             ShownFood(id: i, name: pair.0.name, grams: pair.1.grams, unit: pair.0.unit.rawValue,
                       macros: NutritionScaling.macros(of: pair.1))
