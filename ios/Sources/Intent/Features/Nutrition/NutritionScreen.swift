@@ -44,6 +44,11 @@ struct NutritionScreen: View {
     @State private var speech = NutritionSpeech()
     @State private var note = ""
     @State private var showCalendar = false
+    /// The card to bring on screen next; every request is new, so the same card can be asked for twice.
+    @State private var reveal: Reveal?
+    /// The page's readable height (above the dictation box).
+    @State private var pageHeight: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var noteFocused: Bool
     /// Nil outside the tab shell (standalone debug hosts): no tour then.
     @Environment(DashboardTourController.self) private var tour: DashboardTourController?
@@ -68,7 +73,54 @@ struct NutritionScreen: View {
         return services.api
     }
 
+    private struct Reveal: Equatable {
+        let id: String
+        /// Nil moves the page only as far as needed.
+        let anchor: UnitPoint?
+        let token = UUID()
+    }
+
+    /// Cards open, close and scroll on one curve, so a card doesn't wobble on its way.
+    private var cardMotion: Animation { .easeInOut(duration: 0.3) }
+
     var body: some View {
+        ScrollViewReader { proxy in
+            page
+                .onChange(of: reveal) { _, target in
+                    guard let target else { return }
+                    withAnimation(reduceMotion ? nil : cardMotion) { proxy.scrollTo(target.id, anchor: target.anchor) }
+                }
+        }
+    }
+
+    /// Opens an option's foods (shutting any other) with the card in the middle of the
+    /// page, or shuts it where it is.
+    private func toggle(_ option: NutritionModel.Option) {
+        let opening = !model.expanded.contains(option.id)
+        withAnimation(cardMotion) { model.expanded = opening ? [option.id] : [] }
+        // Too tall for the middle: start at its name instead of somewhere in the foods.
+        let tall = typeSize.isAccessibilitySize || pageHeight < 380
+        if opening { reveal = Reveal(id: option.id, anchor: tall ? .top : .center) }
+    }
+
+    private func pick(_ option: NutritionModel.Option, meal index: Int) {
+        guard !model.sending else { return }
+        // Another card's foods left open would read as the meal that was logged.
+        if !model.expanded.isEmpty, !model.expanded.contains(option.id) {
+            withAnimation(cardMotion) { model.expanded = [] }
+            reveal = Reveal(id: option.id, anchor: nil)
+        }
+        Task { await model.tap(option: option, meal: index, client) }
+    }
+
+    private func turn(to index: Int) {
+        withAnimation(.easeOut(duration: 0.2)) {
+            model.currentMeal = index
+            model.expanded = []
+        }
+    }
+
+    private var page: some View {
         IntentPage {
             header
             if model.day != nil {
@@ -82,6 +134,7 @@ struct NutritionScreen: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomDock }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 - 76 }
         .task {
             await model.load(client)
             applyDebug()
@@ -240,18 +293,20 @@ struct NutritionScreen: View {
                         .labelStyle(.titleAndIcon)
                 }
                 if let custom = model.custom(meal: index) {
-                    customCard(custom, meal: meal, index: index)
+                    customCard(custom, meal: meal, index: index).id(Self.customID)
                 } else {
-                    let hasPick = model.pick(meal: index) != nil
+                    let pickedID = model.pickedOption(meal: index)
                     let tourTarget: String? = meal.options.contains(where: { $0.id == tourOptionID })
                         ? tourOptionID : meal.options.first?.id
                     VStack(spacing: 9) {
                         ForEach(meal.options, id: \.id) { option in
                             optionCard(option, meal: meal, index: index, tourTarget: option.id == tourTarget)
-                                .opacity(hasPick && model.pick(meal: index)?.optionId != option.id ? 0.42 : 1)
+                                .id(option.id)
+                                .opacity(pickedID != nil && pickedID != option.id ? 0.42 : 1)
                                 .modifier(NutritionTourAnchor(id: option.id == meal.options.first?.id ? .nutritionFirstOption : nil))
                         }
                     }
+                    .animation(.easeOut(duration: 0.25), value: pickedID)
                     .tourAnchor(.nutritionOptions)
                 }
             }
@@ -270,11 +325,11 @@ struct NutritionScreen: View {
             }
             Spacer()
             NutritionPagerButton(systemImage: "chevron.left", label: "Previous meal", enabled: index > 0) {
-                withAnimation(.easeOut(duration: 0.2)) { model.currentMeal = index - 1 }
+                turn(to: index - 1)
             }
             .tourAnchor(.nutritionPrevMeal)
             NutritionPagerButton(systemImage: "chevron.right", label: "Next meal", enabled: index < model.meals.count - 1) {
-                withAnimation(.easeOut(duration: 0.2)) { model.currentMeal = index + 1 }
+                turn(to: index + 1)
             }
             .tourAnchor(.nutritionNextMeal)
         }
@@ -283,10 +338,10 @@ struct NutritionScreen: View {
 
     private func optionCard(_ option: NutritionModel.Option, meal: NutritionModel.Meal, index: Int,
                             tourTarget: Bool = false) -> some View {
-        let picked = model.pick(meal: index)?.optionId == option.id
+        let picked = model.pickedOption(meal: index) == option.id
         let open = model.expanded.contains(option.id)
         let foods = model.shownFoods(meal: index, option: option)
-        let adjustments = picked ? model.adjustments(meal: index) : []
+        let adjustments = picked && model.pick(meal: index)?.optionId == option.id ? model.adjustments(meal: index) : []
         var total = NutritionScaling.Macros()
         for food in foods { total = total + food.macros }
         for change in adjustments {
@@ -299,7 +354,7 @@ struct NutritionScreen: View {
         return VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Button {
-                    Task { await model.tap(option: option, meal: index, client) }
+                    pick(option, meal: index)
                 } label: {
                     HStack(spacing: 12) {
                         NutritionMealIcon(icon: meal.icon, picked: picked)
@@ -317,26 +372,25 @@ struct NutritionScreen: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(model.sending)
                 .accessibilityAddTraits(picked ? .isSelected : [])
                 .accessibilityHint(picked ? "Tap again to unlog" : "Logs this option")
                 .modifier(NutritionTourAnchor(id: tourTarget ? .nutritionOptionRow : nil))
 
                 Button {
-                    withAnimation(.easeOut(duration: 0.2)) {
-                        // One option open at a time, so the other two stay on screen to compare.
-                        model.expanded = open ? [] : [option.id]
-                    }
+                    toggle(option)
                 } label: {
                     Image(systemName: "chevron.down")
                         .font(.system(size: 13))
                         .foregroundStyle(muted)
                         .rotationEffect(.degrees(open ? 180 : 0))
                         .frame(width: 34, height: 34)
-                        .touchTarget(visible: 34)
+                        // The whole end of the row: a near miss would log the meal instead.
+                        .padding(.leading, 12).padding(.trailing, 8).padding(.vertical, 16)
+                        .contentShape(Rectangle())
+                        .padding(.leading, -12).padding(.trailing, -8).padding(.vertical, -16)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(open ? "Hide foods" : "Show foods")
+                .accessibilityLabel("\(open ? "Hide" : "Show") foods in \(option.name)")
                 .modifier(NutritionTourAnchor(id: tourTarget ? .nutritionOptionToggle : nil))
             }
             .padding(.leading, 14)
@@ -410,6 +464,8 @@ struct NutritionScreen: View {
         .foregroundStyle(ink)
         .background(picked ? Color.intent.foreground : Color.intent.card,
                     in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        // Foods coming or going stay inside the card instead of showing over the next one.
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .animation(.easeOut(duration: 0.25), value: picked)
     }
 
@@ -489,7 +545,21 @@ struct NutritionScreen: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
                 .intentSurface(radius: 18)
+                .id(Self.extraID(extra))
             }
+        }
+    }
+
+    private static let customID = "custom-meal"
+    private static func extraID(_ entry: NutritionModel.Entry) -> String { "extra-\(entry.id)" }
+
+    /// After a dictated note: whatever it changed, on screen.
+    private func revealDictated(meal index: Int, extrasBefore: Set<Int>) {
+        if let extra = model.extras.last(where: { !extrasBefore.contains($0.id) }) {
+            reveal = Reveal(id: Self.extraID(extra), anchor: nil)
+        } else if index == model.currentMeal {
+            let id = model.custom(meal: index) != nil ? Self.customID : model.pickedOption(meal: index)
+            if let id { reveal = Reveal(id: id, anchor: nil) }
         }
     }
 
@@ -598,7 +668,11 @@ struct NutritionScreen: View {
         guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         noteFocused = false
         Task {
-            if await model.dictate(text, client) { note = "" }
+            let meal = model.currentMeal, extras = Set(model.extras.map(\.id))
+            if await model.dictate(text, client) {
+                note = ""
+                revealDictated(meal: meal, extrasBefore: extras)
+            }
         }
     }
 }

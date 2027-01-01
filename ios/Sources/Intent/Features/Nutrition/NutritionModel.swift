@@ -43,6 +43,9 @@ final class NutritionModel {
     /// Recommended litres of water a day, from the profile (nil without a body weight).
     private(set) var waterLitres: Double?
     private(set) var sending = false
+    /// An option tapped and still on its way to the server: shown as picked (nil = as
+    /// unlogged) right away, and put back if the server turns it down.
+    private var pending: (meal: Int, optionID: String?)?
     var currentMeal = 0
     var bandOpen = false
     var expanded: Set<String> = []
@@ -73,6 +76,11 @@ final class NutritionModel {
     var extras: [Entry] { (day?.entries ?? []).filter { $0.mealIndex == nil } }
 
     func pick(meal index: Int) -> Entry? { entries(meal: index).first { $0.kind == .pick } }
+    /// The option shown as picked: the one just tapped, else the one logged.
+    func pickedOption(meal index: Int) -> String? {
+        if let pending, pending.meal == index { return pending.optionID }
+        return pick(meal: index)?.optionId
+    }
     func custom(meal index: Int) -> Entry? { entries(meal: index).first { $0.kind == .custom } }
     func adjustments(meal index: Int) -> [Entry] { entries(meal: index).filter { $0.kind == .adjustment } }
     func isLogged(meal index: Int) -> Bool { !entries(meal: index).isEmpty }
@@ -194,10 +202,14 @@ final class NutritionModel {
             demoTap(option: option, meal: index)
             return
         }
+        guard !sending else { return }
+        defer { pending = nil }
         if pick(meal: index)?.optionId == option.id {
+            pending = (index, nil)
             await clear(meal: index, client)
             return
         }
+        pending = (index, option.id)
         let foods = shownFoods(meal: index, option: option)
         let input = IntentSchemas.NutritionPickInput(
             date: date,
