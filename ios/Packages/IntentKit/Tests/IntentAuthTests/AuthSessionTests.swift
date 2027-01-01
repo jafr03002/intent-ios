@@ -84,6 +84,16 @@ struct AuthSessionTests {
         #expect(changed.value)
         #expect(session.state.isSignedIn)
     }
+
+    @Test func appleSignInWithoutClerkIsUnavailable() async {
+        // A backend with no Apple flow (Linux, or not wired) must fail loudly,
+        // never leave the welcome screen thinking it worked.
+        let session = AuthSession(backend: FakeAuthBackend(state: .signedOut))
+        await #expect(throws: AppleSignInError.unavailable) {
+            try await session.signInWithApple()
+        }
+        #expect(!session.state.isSignedIn)
+    }
 }
 
 /// Set from observation's @Sendable onChange, which fires synchronously on mutation.

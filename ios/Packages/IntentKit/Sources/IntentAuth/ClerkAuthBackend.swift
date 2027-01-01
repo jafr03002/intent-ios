@@ -1,4 +1,5 @@
 #if canImport(ClerkKit)
+import AuthenticationServices
 import ClerkKit
 import Foundation
 
@@ -42,6 +43,18 @@ final class ClerkAuthBackend: AuthBackend {
     func deleteUser() async throws {
         guard let user = clerk.user else { return }
         _ = try await user.delete()
+    }
+
+    /// Clerk's native flow (ClerkKit `Auth+Apple`): Apple's ASAuthorization sheet,
+    /// then the identity token goes to Clerk, which signs up a new Apple ID or signs
+    /// in an existing one. Needs the "Sign in with Apple" capability on the App ID
+    /// and Apple enabled as a native provider in the Clerk dashboard (APP-2).
+    func signInWithApple() async throws {
+        do {
+            try await clerk.auth.signInWithApple()
+        } catch let error as ASAuthorizationError where error.code == .canceled {
+            throw AppleSignInError.cancelled
+        }
     }
 }
 #endif
