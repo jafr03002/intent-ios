@@ -88,12 +88,24 @@ struct NutritionScalingTests {
         #expect(s.foods[2].grams == 120)
     }
 
-    @Test func aBigMealAddsTheRestNotMoreProteinThanPlanned() {
+    @Test func aBigMealAddsTheRestNotMoreProtein() {
         let base = NutritionScaling.macros(of: dinner)
-        let s = NutritionScaling.scaled(dinner, toKcal: base.kcal * 1.3, protein: 0)
-        #expect(s.foods[0].grams == 170)
+        let s = NutritionScaling.scaled(dinner, toKcal: base.kcal * 1.3, protein: base.protein)
+        let m = NutritionScaling.macros(of: s.foods)
+        #expect(abs(m.protein - base.protein) < 2)
+        #expect(abs(m.kcal - base.kcal * 1.3) < 25)
+        #expect(s.foods[0].grams < 170)        // the extra rice brings protein too
         #expect(s.foods[1].grams > 90 * 1.3)
-        #expect(abs(NutritionScaling.macros(of: s.foods).kcal - base.kcal * 1.3) < 25)
+    }
+
+    @Test func proteinFoodsKeep60PercentAndTheRestStopsAtDouble() {
+        let base = NutritionScaling.macros(of: dinner)
+        for share in [0.6, 0.8, 1, 1.2, 1.5] {
+            let s = NutritionScaling.scaled(dinner, toKcal: base.kcal * share, protein: 0)
+            #expect(s.foods[0].grams >= 100) // 60% of 170, rounded to 5 g
+            #expect(s.foods[1].grams <= 180)
+            #expect(abs(NutritionScaling.macros(of: s.foods).kcal - base.kcal * share) < 25)
+        }
     }
 
     @Test func caloriesWinWhenTheProteinIsOutOfReach() {
@@ -117,6 +129,44 @@ struct NutritionScalingTests {
         #expect(!Food(grams: 1, protein: 11.9, carbs: 71.5, fat: 1.3).isProteinFood) // pasta
         #expect(!Food(grams: 1, protein: 20.7, carbs: 0.5, fat: 53.2).isProteinFood) // almonds
         #expect(!Food(grams: 1, protein: 16.7, carbs: 2.1, fat: 22.1).isProteinFood) // feta
+    }
+
+    @Test func vegetablesAreLightButLeanProteinFoodsAreNot() {
+        #expect(Food(grams: 1, protein: 3.3, carbs: 9.5, fat: 0.5).isLight)    // mixed vegetables
+        #expect(Food(grams: 1, protein: 2.8, carbs: 4, fat: 0.4).isLight)      // broccoli
+        #expect(!Food(grams: 1, protein: 10.2, carbs: 3.6, fat: 0.4).isLight)  // Greek yogurt 0%
+        #expect(!Food(grams: 1, protein: 10.9, carbs: 0.7, fat: 0.2).isLight)  // egg whites
+        #expect(!Food(grams: 1, protein: 2, carbs: 15.4, fat: 0.1).isLight)    // potatoes
+    }
+
+    @Test func preWorkoutIsNeverSizedForProteinAndTheOtherMealsMakeItUp() {
+        let bases: [Double] = [40, 50, 30, 50]
+        func budget(_ i: Int, eaten: Double = 0, logged: Set<Int> = [], resize: Bool = true) -> Double? {
+            NutritionScaling.proteinBudget(index: i, target: 170, eaten: eaten, mealBases: bases,
+                                           preWorkout: [2: 20], logged: logged, resize: resize)
+        }
+        #expect(budget(2) == nil)
+        // 150 g left for the other three, in their own proportions.
+        let others = [0, 1, 3].compactMap { budget($0) }
+        #expect(abs(others.reduce(0, +) - 150) < 0.0001)
+        #expect(abs(others[0] - 150 * 40 / 140) < 0.0001)
+        // Once it's logged its protein is in `eaten`, so it isn't taken off twice.
+        #expect(abs(budget(3, eaten: 120, logged: [0, 1, 2])! - 50) < 0.0001)
+        #expect(abs(budget(3, eaten: 100, logged: [0, 1])! - 50) < 0.0001)
+        // Resizing off: the same share whatever is logged.
+        #expect(budget(1, eaten: 90, logged: [0, 2], resize: false) == budget(1))
+        #expect(NutritionScaling.proteinBudget(index: 0, target: nil, eaten: 0, mealBases: bases, preWorkout: [:], logged: [], resize: true) == nil)
+    }
+
+    @Test func aPreWorkoutMealKeepsItsShareOfCarbsOnASmallDay() {
+        let meal = [
+            Food(grams: 110, protein: 22.5, carbs: 0, fat: 2.6),   // chicken, raw
+            Food(grams: 85, protein: 7.1, carbs: 78.7, fat: 0.7),  // rice, dry
+            Food(grams: 50, protein: 3.3, carbs: 9.5, fat: 0.5),   // mixed vegetables
+        ]
+        let base = NutritionScaling.macros(of: meal)
+        let small = NutritionScaling.macros(of: NutritionScaling.scaled(meal, toKcal: base.kcal * 0.8).foods)
+        #expect(abs(small.carbs / small.kcal - base.carbs / base.kcal) < 0.005)
     }
 
     @Test func resizeLineOnlyFromFivePercent() {

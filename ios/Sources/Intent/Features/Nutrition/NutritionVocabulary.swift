@@ -22,12 +22,15 @@ enum NutritionVocabulary {
         "banana", "milk", "chicken breast", "salmon", "beef mince", "mince", "tuna",
         "tofu", "cottage cheese", "feta", "protein bar", "jasmine rice", "rice",
         "pasta", "potatoes", "quinoa", "tortilla", "rice cakes", "apple", "broccoli",
-        "mixed vegetables", "veg", "tomato sauce", "almonds", "olive oil",
+        "mixed vegetables", "veg", "tomato sauce", "almonds", "olive oil", "egg whites",
+        "cream of rice", "semolina", "strawberries", "wholegrain bread", "ground beef",
+        "beef strips", "ground turkey", "sliced turkey", "sweet potato", "burger bun",
+        "black beans", "kidney beans", "sweetcorn", "crushed tomatoes", "salad",
         // Meal options (mealLibrary.ts)
-        "oats and berries", "eggs on toast", "yogurt bowl", "chicken and rice",
-        "beef pasta", "chicken wrap", "cottage cheese and apple",
-        "protein bar and banana", "tuna rice cakes", "salmon and potatoes",
-        "tofu quinoa bowl", "chicken stir-fry",
+        "oats and berries", "protein pancakes", "overnight oats", "eggs on toast",
+        "yogurt bowl", "chicken and rice", "beef and rice", "chicken and potatoes",
+        "burrito bowl", "chicken pasta", "beef chili", "beef tacos", "tuna pasta",
+        "turkey bagel", "salmon and potatoes", "tofu quinoa bowl", "chicken stir-fry",
     ]
 
     /// Foods outside the library that people log by voice and recognizers often get wrong.
@@ -55,7 +58,7 @@ enum NutritionVocabulary {
         var onScreen: [String] = []
         if let day {
             for meal in day.meals {
-                for option in meal.options {
+                for option in meal.options + (meal.more ?? []) + (meal.basics ?? []) {
                     onScreen.append(option.name)
                     onScreen.append(contentsOf: option.foods.map(\.name))
                 }

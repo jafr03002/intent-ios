@@ -4436,31 +4436,57 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/NutritionMeal/icon`.
             public var icon: Components.Schemas.NutritionMeal.IconPayload
+            /// Eaten before training: its carbs are never cut to make room for protein.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionMeal/preWorkout`.
+            public var preWorkout: Swift.Bool?
+            /// The three options shown first. They alone set the meal's share of the day.
+            ///
             /// - Remark: Generated from `#/components/schemas/NutritionMeal/options`.
             public var options: [Components.Schemas.NutritionOption]
+            /// Options behind "View more alternatives". Picked like any other option.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionMeal/more`.
+            public var more: [Components.Schemas.NutritionOption]?
+            /// Plain meals that are always there, in the Basics card. Empty = no card.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NutritionMeal/basics`.
+            public var basics: [Components.Schemas.NutritionOption]?
             /// Creates a new `NutritionMeal`.
             ///
             /// - Parameters:
             ///   - index:
             ///   - label:
             ///   - icon:
-            ///   - options:
+            ///   - preWorkout: Eaten before training: its carbs are never cut to make room for protein.
+            ///   - options: The three options shown first. They alone set the meal's share of the day.
+            ///   - more: Options behind "View more alternatives". Picked like any other option.
+            ///   - basics: Plain meals that are always there, in the Basics card. Empty = no card.
             public init(
                 index: Swift.Int,
                 label: Swift.String,
                 icon: Components.Schemas.NutritionMeal.IconPayload,
-                options: [Components.Schemas.NutritionOption]
+                preWorkout: Swift.Bool? = nil,
+                options: [Components.Schemas.NutritionOption],
+                more: [Components.Schemas.NutritionOption]? = nil,
+                basics: [Components.Schemas.NutritionOption]? = nil
             ) {
                 self.index = index
                 self.label = label
                 self.icon = icon
+                self.preWorkout = preWorkout
                 self.options = options
+                self.more = more
+                self.basics = basics
             }
             public enum CodingKeys: String, CodingKey {
                 case index
                 case label
                 case icon
+                case preWorkout
                 case options
+                case more
+                case basics
             }
         }
         /// - Remark: Generated from `#/components/schemas/NutritionEntryFood`.

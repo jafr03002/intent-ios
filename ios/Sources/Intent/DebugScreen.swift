@@ -139,6 +139,8 @@ enum DebugScreen: String, CaseIterable {
     case nutritionSending = "nutrition-sending"
     case nutritionHeard = "nutrition-heard"
     case nutritionCalendar = "nutrition-calendar"
+    case nutritionBasics = "nutrition-basics"
+    case nutritionMore = "nutrition-more"
     case settingsColors = "settings-colors"
     case settingsBottom = "settings-bottom"
     case settingsDelete = "settings-delete"

@@ -14,6 +14,7 @@
           "index": 0,
           "label": "Breakfast",
           "icon": "breakfast",
+          "preWorkout": false,
           "options": [
             {
               "id": "b-oats-berries",
@@ -25,9 +26,9 @@
                   "grams": 80,
                   "unit": "g",
                   "per100": {
-                    "protein": 13,
-                    "carbs": 60,
-                    "fat": 7
+                    "protein": 13.2,
+                    "carbs": 57.6,
+                    "fat": 6.5
                   }
                 },
                 {
@@ -48,7 +49,7 @@
                   "unit": "g",
                   "per100": {
                     "protein": 0.7,
-                    "carbs": 14,
+                    "carbs": 12.1,
                     "fat": 0.3
                   }
                 },
@@ -58,9 +59,277 @@
                   "grams": 15,
                   "unit": "g",
                   "per100": {
-                    "protein": 25,
-                    "carbs": 20,
-                    "fat": 50
+                    "protein": 22.2,
+                    "carbs": 17.3,
+                    "fat": 51.4
+                  }
+                }
+              ]
+            },
+            {
+              "id": "b-protein-pancakes",
+              "name": "Protein pancakes with blueberries",
+              "foods": [
+                {
+                  "ingredientId": "oats",
+                  "name": "Oats",
+                  "grams": 65,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 13.2,
+                    "carbs": 57.6,
+                    "fat": 6.5
+                  }
+                },
+                {
+                  "ingredientId": "egg_whites",
+                  "name": "Egg whites",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 10.9,
+                    "carbs": 0.7,
+                    "fat": 0.2
+                  }
+                },
+                {
+                  "ingredientId": "eggs",
+                  "name": "Eggs",
+                  "grams": 55,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 12.6,
+                    "carbs": 0.7,
+                    "fat": 9.5
+                  }
+                },
+                {
+                  "ingredientId": "whey",
+                  "name": "Whey protein",
+                  "grams": 20,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 80,
+                    "carbs": 8,
+                    "fat": 6
+                  }
+                },
+                {
+                  "ingredientId": "blueberries",
+                  "name": "Blueberries",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.7,
+                    "carbs": 12.1,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "honey",
+                  "name": "Honey",
+                  "grams": 10,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.3,
+                    "carbs": 82.2,
+                    "fat": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "b-egg-white-scramble",
+              "name": "Egg white scramble with spinach and toast",
+              "foods": [
+                {
+                  "ingredientId": "egg_whites",
+                  "name": "Egg whites",
+                  "grams": 200,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 10.9,
+                    "carbs": 0.7,
+                    "fat": 0.2
+                  }
+                },
+                {
+                  "ingredientId": "eggs",
+                  "name": "Eggs",
+                  "grams": 55,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 12.6,
+                    "carbs": 0.7,
+                    "fat": 9.5
+                  }
+                },
+                {
+                  "ingredientId": "spinach",
+                  "name": "Spinach",
+                  "grams": 60,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2.9,
+                    "carbs": 1.4,
+                    "fat": 0.4
+                  }
+                },
+                {
+                  "ingredientId": "wholegrain_bread",
+                  "name": "Wholegrain bread",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 12.4,
+                    "carbs": 36.7,
+                    "fat": 3.5
+                  }
+                },
+                {
+                  "ingredientId": "avocado",
+                  "name": "Avocado",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2,
+                    "carbs": 1.8,
+                    "fat": 14.7
+                  }
+                }
+              ]
+            }
+          ],
+          "more": [
+            {
+              "id": "b-overnight-oats",
+              "name": "Protein overnight oats",
+              "foods": [
+                {
+                  "ingredientId": "oats",
+                  "name": "Oats",
+                  "grams": 60,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 13.2,
+                    "carbs": 57.6,
+                    "fat": 6.5
+                  }
+                },
+                {
+                  "ingredientId": "greek_yogurt",
+                  "name": "Greek yogurt 0%",
+                  "grams": 200,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 10.2,
+                    "carbs": 3.6,
+                    "fat": 0.4
+                  }
+                },
+                {
+                  "ingredientId": "whey",
+                  "name": "Whey protein",
+                  "grams": 15,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 80,
+                    "carbs": 8,
+                    "fat": 6
+                  }
+                },
+                {
+                  "ingredientId": "strawberries",
+                  "name": "Strawberries",
+                  "grams": 100,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.7,
+                    "carbs": 5.7,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "almonds",
+                  "name": "Almonds",
+                  "grams": 15,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.2,
+                    "carbs": 9.1,
+                    "fat": 49.9
+                  }
+                }
+              ]
+            },
+            {
+              "id": "b-breakfast-burrito",
+              "name": "Breakfast burrito",
+              "foods": [
+                {
+                  "ingredientId": "tortilla",
+                  "name": "Flour tortilla",
+                  "grams": 70,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 8,
+                    "carbs": 46.9,
+                    "fat": 7.6
+                  }
+                },
+                {
+                  "ingredientId": "egg_whites",
+                  "name": "Egg whites",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 10.9,
+                    "carbs": 0.7,
+                    "fat": 0.2
+                  }
+                },
+                {
+                  "ingredientId": "eggs",
+                  "name": "Eggs",
+                  "grams": 55,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 12.6,
+                    "carbs": 0.7,
+                    "fat": 9.5
+                  }
+                },
+                {
+                  "ingredientId": "turkey_breast",
+                  "name": "Sliced turkey breast",
+                  "grams": 60,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.8,
+                    "carbs": 3,
+                    "fat": 0.8
+                  }
+                },
+                {
+                  "ingredientId": "salsa",
+                  "name": "Tomato salsa",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.5,
+                    "carbs": 4.7,
+                    "fat": 0.2
+                  }
+                },
+                {
+                  "ingredientId": "avocado",
+                  "name": "Avocado",
+                  "grams": 30,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2,
+                    "carbs": 1.8,
+                    "fat": 14.7
                   }
                 }
               ]
@@ -72,12 +341,23 @@
                 {
                   "ingredientId": "eggs",
                   "name": "Eggs",
-                  "grams": 150,
+                  "grams": 110,
                   "unit": "g",
                   "per100": {
-                    "protein": 13,
-                    "carbs": 1,
-                    "fat": 10
+                    "protein": 12.6,
+                    "carbs": 0.7,
+                    "fat": 9.5
+                  }
+                },
+                {
+                  "ingredientId": "egg_whites",
+                  "name": "Egg whites",
+                  "grams": 100,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 10.9,
+                    "carbs": 0.7,
+                    "fat": 0.2
                   }
                 },
                 {
@@ -86,9 +366,9 @@
                   "grams": 80,
                   "unit": "g",
                   "per100": {
-                    "protein": 9,
-                    "carbs": 49,
-                    "fat": 3
+                    "protein": 10.8,
+                    "carbs": 49.7,
+                    "fat": 2.4
                   }
                 },
                 {
@@ -98,8 +378,8 @@
                   "unit": "g",
                   "per100": {
                     "protein": 2,
-                    "carbs": 9,
-                    "fat": 15
+                    "carbs": 1.8,
+                    "fat": 14.7
                   }
                 }
               ]
@@ -114,9 +394,9 @@
                   "grams": 250,
                   "unit": "g",
                   "per100": {
-                    "protein": 10,
-                    "carbs": 4,
-                    "fat": 0
+                    "protein": 10.2,
+                    "carbs": 3.6,
+                    "fat": 0.4
                   }
                 },
                 {
@@ -125,9 +405,9 @@
                   "grams": 50,
                   "unit": "g",
                   "per100": {
-                    "protein": 10,
-                    "carbs": 64,
-                    "fat": 15
+                    "protein": 11.4,
+                    "carbs": 46,
+                    "fat": 19.5
                   }
                 },
                 {
@@ -137,7 +417,7 @@
                   "unit": "g",
                   "per100": {
                     "protein": 1.1,
-                    "carbs": 23,
+                    "carbs": 20.2,
                     "fat": 0.3
                   }
                 },
@@ -147,55 +427,264 @@
                   "grams": 10,
                   "unit": "g",
                   "per100": {
-                    "protein": 0,
-                    "carbs": 82,
+                    "protein": 0.3,
+                    "carbs": 82.2,
                     "fat": 0
                   }
                 }
               ]
             }
-          ]
+          ],
+          "basics": []
         },
         {
           "index": 1,
           "label": "Lunch",
           "icon": "lunch",
+          "preWorkout": false,
           "options": [
             {
-              "id": "l-chicken-rice",
-              "name": "Chicken and rice",
+              "id": "l-burrito-bowl",
+              "name": "Chicken burrito bowl",
               "foods": [
                 {
                   "ingredientId": "chicken_breast",
-                  "name": "Chicken breast",
-                  "grams": 170,
+                  "name": "Chicken breast, raw",
+                  "grams": 180,
                   "unit": "g",
                   "per100": {
-                    "protein": 31,
+                    "protein": 22.5,
                     "carbs": 0,
-                    "fat": 3.6
+                    "fat": 2.6
                   }
                 },
                 {
                   "ingredientId": "jasmine_rice",
-                  "name": "Jasmine rice, dry",
-                  "grams": 90,
+                  "name": "White rice, dry",
+                  "grams": 65,
                   "unit": "g",
                   "per100": {
-                    "protein": 7,
-                    "carbs": 79,
-                    "fat": 0.6
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
                   }
                 },
                 {
-                  "ingredientId": "broccoli",
-                  "name": "Broccoli",
+                  "ingredientId": "black_beans",
+                  "name": "Black beans, canned",
+                  "grams": 90,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 6,
+                    "carbs": 9.7,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "sweetcorn",
+                  "name": "Sweetcorn, canned",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2.3,
+                    "carbs": 12.3,
+                    "fat": 1.2
+                  }
+                },
+                {
+                  "ingredientId": "salsa",
+                  "name": "Tomato salsa",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.5,
+                    "carbs": 4.7,
+                    "fat": 0.2
+                  }
+                },
+                {
+                  "ingredientId": "avocado",
+                  "name": "Avocado",
+                  "grams": 40,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2,
+                    "carbs": 1.8,
+                    "fat": 14.7
+                  }
+                }
+              ]
+            },
+            {
+              "id": "l-chicken-pasta",
+              "name": "Chicken pasta with tomato and spinach",
+              "foods": [
+                {
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 22.5,
+                    "carbs": 0,
+                    "fat": 2.6
+                  }
+                },
+                {
+                  "ingredientId": "pasta",
+                  "name": "Pasta, dry",
+                  "grams": 75,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 13,
+                    "carbs": 71.5,
+                    "fat": 1.5
+                  }
+                },
+                {
+                  "ingredientId": "crushed_tomatoes",
+                  "name": "Crushed tomatoes",
                   "grams": 150,
                   "unit": "g",
                   "per100": {
-                    "protein": 2.8,
-                    "carbs": 7,
+                    "protein": 1.6,
+                    "carbs": 5.4,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "spinach",
+                  "name": "Spinach",
+                  "grams": 60,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2.9,
+                    "carbs": 1.4,
                     "fat": 0.4
+                  }
+                },
+                {
+                  "ingredientId": "olive_oil",
+                  "name": "Olive oil",
+                  "grams": 8,
+                  "unit": "ml",
+                  "per100": {
+                    "protein": 0,
+                    "carbs": 0,
+                    "fat": 92
+                  }
+                }
+              ]
+            },
+            {
+              "id": "l-beef-chili",
+              "name": "Lean beef chili with rice",
+              "foods": [
+                {
+                  "ingredientId": "beef_mince",
+                  "name": "Lean ground beef 5%, raw",
+                  "grams": 170,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.4,
+                    "carbs": 0,
+                    "fat": 5
+                  }
+                },
+                {
+                  "ingredientId": "kidney_beans",
+                  "name": "Kidney beans, canned",
+                  "grams": 100,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 8,
+                    "carbs": 16,
+                    "fat": 1
+                  }
+                },
+                {
+                  "ingredientId": "crushed_tomatoes",
+                  "name": "Crushed tomatoes",
+                  "grams": 200,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.6,
+                    "carbs": 5.4,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "bell_pepper",
+                  "name": "Bell pepper",
+                  "grams": 60,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1,
+                    "carbs": 3.9,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "jasmine_rice",
+                  "name": "White rice, dry",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
+                  }
+                }
+              ]
+            }
+          ],
+          "more": [
+            {
+              "id": "l-tuna-pasta",
+              "name": "Tuna pasta",
+              "foods": [
+                {
+                  "ingredientId": "tuna",
+                  "name": "Tuna in water",
+                  "grams": 170,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 19.4,
+                    "carbs": 0,
+                    "fat": 1
+                  }
+                },
+                {
+                  "ingredientId": "pasta",
+                  "name": "Pasta, dry",
+                  "grams": 75,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 13,
+                    "carbs": 71.5,
+                    "fat": 1.5
+                  }
+                },
+                {
+                  "ingredientId": "crushed_tomatoes",
+                  "name": "Crushed tomatoes",
+                  "grams": 120,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.6,
+                    "carbs": 5.4,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "sweetcorn",
+                  "name": "Sweetcorn, canned",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2.3,
+                    "carbs": 12.3,
+                    "fat": 1.2
                   }
                 },
                 {
@@ -222,19 +711,19 @@
                   "unit": "g",
                   "per100": {
                     "protein": 13,
-                    "carbs": 75,
+                    "carbs": 71.5,
                     "fat": 1.5
                   }
                 },
                 {
                   "ingredientId": "beef_mince",
-                  "name": "Beef mince 10%",
+                  "name": "Lean ground beef 5%, raw",
                   "grams": 130,
                   "unit": "g",
                   "per100": {
-                    "protein": 20,
+                    "protein": 21.4,
                     "carbs": 0,
-                    "fat": 10
+                    "fat": 5
                   }
                 },
                 {
@@ -243,9 +732,9 @@
                   "grams": 150,
                   "unit": "g",
                   "per100": {
-                    "protein": 1.5,
-                    "carbs": 7,
-                    "fat": 0.5
+                    "protein": 1.4,
+                    "carbs": 5.6,
+                    "fat": 1.6
                   }
                 }
               ]
@@ -256,24 +745,24 @@
               "foods": [
                 {
                   "ingredientId": "tortilla",
-                  "name": "Tortilla",
+                  "name": "Flour tortilla",
                   "grams": 120,
                   "unit": "g",
                   "per100": {
                     "protein": 8,
-                    "carbs": 50,
-                    "fat": 8
+                    "carbs": 46.9,
+                    "fat": 7.6
                   }
                 },
                 {
                   "ingredientId": "chicken_breast",
-                  "name": "Chicken breast",
+                  "name": "Chicken breast, raw",
                   "grams": 150,
                   "unit": "g",
                   "per100": {
-                    "protein": 31,
+                    "protein": 22.5,
                     "carbs": 0,
-                    "fat": 3.6
+                    "fat": 2.6
                   }
                 },
                 {
@@ -282,9 +771,9 @@
                   "grams": 100,
                   "unit": "g",
                   "per100": {
-                    "protein": 2,
-                    "carbs": 7,
-                    "fat": 0.3
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
                   }
                 },
                 {
@@ -293,156 +782,127 @@
                   "grams": 30,
                   "unit": "g",
                   "per100": {
-                    "protein": 14,
-                    "carbs": 4,
-                    "fat": 21
+                    "protein": 14.2,
+                    "carbs": 3.9,
+                    "fat": 21.5
                   }
                 }
               ]
             }
-          ]
-        },
-        {
-          "index": 2,
-          "label": "Snack",
-          "icon": "snack",
-          "options": [
+          ],
+          "basics": [
             {
-              "id": "s-cottage-apple",
-              "name": "Cottage cheese and apple",
+              "id": "l-chicken-rice",
+              "name": "Chicken and rice",
               "foods": [
                 {
-                  "ingredientId": "cottage_cheese",
-                  "name": "Cottage cheese",
-                  "grams": 250,
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 180,
                   "unit": "g",
                   "per100": {
-                    "protein": 11,
-                    "carbs": 3.4,
-                    "fat": 4
-                  }
-                },
-                {
-                  "ingredientId": "apple",
-                  "name": "Apple",
-                  "grams": 150,
-                  "unit": "g",
-                  "per100": {
-                    "protein": 0.3,
-                    "carbs": 14,
-                    "fat": 0.2
-                  }
-                },
-                {
-                  "ingredientId": "almonds",
-                  "name": "Almonds",
-                  "grams": 15,
-                  "unit": "g",
-                  "per100": {
-                    "protein": 21,
-                    "carbs": 22,
-                    "fat": 50
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s-bar-banana",
-              "name": "Protein bar and banana",
-              "foods": [
-                {
-                  "ingredientId": "protein_bar",
-                  "name": "Protein bar",
-                  "grams": 60,
-                  "unit": "g",
-                  "per100": {
-                    "protein": 33,
-                    "carbs": 40,
-                    "fat": 15
-                  }
-                },
-                {
-                  "ingredientId": "banana",
-                  "name": "Banana",
-                  "grams": 120,
-                  "unit": "g",
-                  "per100": {
-                    "protein": 1.1,
-                    "carbs": 23,
-                    "fat": 0.3
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s-tuna-ricecakes",
-              "name": "Tuna rice cakes",
-              "foods": [
-                {
-                  "ingredientId": "tuna",
-                  "name": "Tuna in water",
-                  "grams": 120,
-                  "unit": "g",
-                  "per100": {
-                    "protein": 26,
+                    "protein": 22.5,
                     "carbs": 0,
-                    "fat": 1
+                    "fat": 2.6
                   }
                 },
                 {
-                  "ingredientId": "rice_cakes",
-                  "name": "Rice cakes",
-                  "grams": 40,
+                  "ingredientId": "jasmine_rice",
+                  "name": "White rice, dry",
+                  "grams": 80,
                   "unit": "g",
                   "per100": {
-                    "protein": 8,
-                    "carbs": 80,
-                    "fat": 3
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
                   }
                 },
                 {
                   "ingredientId": "mixed_veg",
                   "name": "Mixed vegetables",
-                  "grams": 100,
+                  "grams": 150,
                   "unit": "g",
                   "per100": {
-                    "protein": 2,
-                    "carbs": 7,
-                    "fat": 0.3
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                },
+                {
+                  "ingredientId": "olive_oil",
+                  "name": "Olive oil",
+                  "grams": 10,
+                  "unit": "ml",
+                  "per100": {
+                    "protein": 0,
+                    "carbs": 0,
+                    "fat": 92
                   }
                 }
               ]
-            }
-          ]
-        },
-        {
-          "index": 3,
-          "label": "Dinner",
-          "icon": "dinner",
-          "options": [
+            },
             {
-              "id": "d-salmon-potatoes",
-              "name": "Salmon and potatoes",
+              "id": "l-beef-rice",
+              "name": "Beef and rice",
               "foods": [
                 {
-                  "ingredientId": "salmon",
-                  "name": "Salmon",
-                  "grams": 160,
+                  "ingredientId": "beef_mince",
+                  "name": "Lean ground beef 5%, raw",
+                  "grams": 180,
                   "unit": "g",
                   "per100": {
-                    "protein": 20,
+                    "protein": 21.4,
                     "carbs": 0,
-                    "fat": 13
+                    "fat": 5
+                  }
+                },
+                {
+                  "ingredientId": "jasmine_rice",
+                  "name": "White rice, dry",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "id": "l-chicken-potatoes",
+              "name": "Chicken and potatoes",
+              "foods": [
+                {
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 22.5,
+                    "carbs": 0,
+                    "fat": 2.6
                   }
                 },
                 {
                   "ingredientId": "potatoes",
                   "name": "Potatoes",
-                  "grams": 300,
+                  "grams": 380,
                   "unit": "g",
                   "per100": {
                     "protein": 2,
-                    "carbs": 17,
+                    "carbs": 15.4,
                     "fat": 0.1
                   }
                 },
@@ -452,9 +912,875 @@
                   "grams": 150,
                   "unit": "g",
                   "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                },
+                {
+                  "ingredientId": "olive_oil",
+                  "name": "Olive oil",
+                  "grams": 10,
+                  "unit": "ml",
+                  "per100": {
+                    "protein": 0,
+                    "carbs": 0,
+                    "fat": 92
+                  }
+                }
+              ]
+            },
+            {
+              "id": "l-beef-potatoes",
+              "name": "Beef and potatoes",
+              "foods": [
+                {
+                  "ingredientId": "beef_mince",
+                  "name": "Lean ground beef 5%, raw",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.4,
+                    "carbs": 0,
+                    "fat": 5
+                  }
+                },
+                {
+                  "ingredientId": "potatoes",
+                  "name": "Potatoes",
+                  "grams": 380,
+                  "unit": "g",
+                  "per100": {
                     "protein": 2,
-                    "carbs": 7,
+                    "carbs": 15.4,
+                    "fat": 0.1
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "label": "Pre-workout",
+          "icon": "snack",
+          "preWorkout": true,
+          "options": [
+            {
+              "id": "s-cream-of-rice",
+              "name": "Cream of rice with whey",
+              "foods": [
+                {
+                  "ingredientId": "cream_of_rice",
+                  "name": "Cream of rice, dry",
+                  "grams": 70,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 6.3,
+                    "carbs": 81.7,
+                    "fat": 0.5
+                  }
+                },
+                {
+                  "ingredientId": "whey",
+                  "name": "Whey protein",
+                  "grams": 30,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 80,
+                    "carbs": 8,
+                    "fat": 6
+                  }
+                },
+                {
+                  "ingredientId": "blueberries",
+                  "name": "Blueberries",
+                  "grams": 60,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.7,
+                    "carbs": 12.1,
                     "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "honey",
+                  "name": "Honey",
+                  "grams": 10,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.3,
+                    "carbs": 82.2,
+                    "fat": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s-semolina",
+              "name": "Semolina porridge with whey",
+              "foods": [
+                {
+                  "ingredientId": "semolina",
+                  "name": "Semolina, dry",
+                  "grams": 65,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 12.7,
+                    "carbs": 68.9,
+                    "fat": 1.1
+                  }
+                },
+                {
+                  "ingredientId": "milk",
+                  "name": "Milk 1%",
+                  "grams": 200,
+                  "unit": "ml",
+                  "per100": {
+                    "protein": 3.4,
+                    "carbs": 5,
+                    "fat": 1
+                  }
+                },
+                {
+                  "ingredientId": "whey",
+                  "name": "Whey protein",
+                  "grams": 20,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 80,
+                    "carbs": 8,
+                    "fat": 6
+                  }
+                },
+                {
+                  "ingredientId": "honey",
+                  "name": "Honey",
+                  "grams": 15,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.3,
+                    "carbs": 82.2,
+                    "fat": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s-ricecakes-banana",
+              "name": "Rice cakes with honey, banana and whey",
+              "foods": [
+                {
+                  "ingredientId": "rice_cakes",
+                  "name": "Rice cakes",
+                  "grams": 45,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 8.2,
+                    "carbs": 77.3,
+                    "fat": 2.8
+                  }
+                },
+                {
+                  "ingredientId": "honey",
+                  "name": "Honey",
+                  "grams": 15,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.3,
+                    "carbs": 82.2,
+                    "fat": 0
+                  }
+                },
+                {
+                  "ingredientId": "banana",
+                  "name": "Banana",
+                  "grams": 120,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.1,
+                    "carbs": 20.2,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "whey",
+                  "name": "Whey protein",
+                  "grams": 30,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 80,
+                    "carbs": 8,
+                    "fat": 6
+                  }
+                }
+              ]
+            }
+          ],
+          "more": [
+            {
+              "id": "s-turkey-bagel",
+              "name": "Turkey bagel and an apple",
+              "foods": [
+                {
+                  "ingredientId": "bagel",
+                  "name": "Bagel, plain",
+                  "grams": 120,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 10.6,
+                    "carbs": 50.8,
+                    "fat": 1.3
+                  }
+                },
+                {
+                  "ingredientId": "turkey_breast",
+                  "name": "Sliced turkey breast",
+                  "grams": 90,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.8,
+                    "carbs": 3,
+                    "fat": 0.8
+                  }
+                },
+                {
+                  "ingredientId": "salad",
+                  "name": "Lettuce, tomato, cucumber",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.9,
+                    "carbs": 2.2,
+                    "fat": 0.2
+                  }
+                },
+                {
+                  "ingredientId": "apple",
+                  "name": "Apple",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.3,
+                    "carbs": 11.4,
+                    "fat": 0.2
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s-yogurt-banana",
+              "name": "Greek yogurt with banana, oats and honey",
+              "foods": [
+                {
+                  "ingredientId": "greek_yogurt",
+                  "name": "Greek yogurt 0%",
+                  "grams": 220,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 10.2,
+                    "carbs": 3.6,
+                    "fat": 0.4
+                  }
+                },
+                {
+                  "ingredientId": "banana",
+                  "name": "Banana",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.1,
+                    "carbs": 20.2,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "honey",
+                  "name": "Honey",
+                  "grams": 20,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.3,
+                    "carbs": 82.2,
+                    "fat": 0
+                  }
+                },
+                {
+                  "ingredientId": "oats",
+                  "name": "Oats",
+                  "grams": 30,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 13.2,
+                    "carbs": 57.6,
+                    "fat": 6.5
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s-chicken-rice",
+              "name": "Chicken and rice",
+              "foods": [
+                {
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 110,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 22.5,
+                    "carbs": 0,
+                    "fat": 2.6
+                  }
+                },
+                {
+                  "ingredientId": "jasmine_rice",
+                  "name": "White rice, dry",
+                  "grams": 85,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s-beef-rice",
+              "name": "Beef and rice",
+              "foods": [
+                {
+                  "ingredientId": "beef_mince",
+                  "name": "Lean ground beef 5%, raw",
+                  "grams": 100,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.4,
+                    "carbs": 0,
+                    "fat": 5
+                  }
+                },
+                {
+                  "ingredientId": "jasmine_rice",
+                  "name": "White rice, dry",
+                  "grams": 85,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s-chicken-potatoes",
+              "name": "Chicken and potatoes",
+              "foods": [
+                {
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 110,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 22.5,
+                    "carbs": 0,
+                    "fat": 2.6
+                  }
+                },
+                {
+                  "ingredientId": "potatoes",
+                  "name": "Potatoes",
+                  "grams": 400,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2,
+                    "carbs": 15.4,
+                    "fat": 0.1
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s-chicken-pasta",
+              "name": "Chicken pasta with tomato",
+              "foods": [
+                {
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 100,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 22.5,
+                    "carbs": 0,
+                    "fat": 2.6
+                  }
+                },
+                {
+                  "ingredientId": "pasta",
+                  "name": "Pasta, dry",
+                  "grams": 90,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 13,
+                    "carbs": 71.5,
+                    "fat": 1.5
+                  }
+                },
+                {
+                  "ingredientId": "crushed_tomatoes",
+                  "name": "Crushed tomatoes",
+                  "grams": 100,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.6,
+                    "carbs": 5.4,
+                    "fat": 0.3
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s-tuna-pasta",
+              "name": "Tuna pasta",
+              "foods": [
+                {
+                  "ingredientId": "tuna",
+                  "name": "Tuna in water",
+                  "grams": 110,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 19.4,
+                    "carbs": 0,
+                    "fat": 1
+                  }
+                },
+                {
+                  "ingredientId": "pasta",
+                  "name": "Pasta, dry",
+                  "grams": 90,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 13,
+                    "carbs": 71.5,
+                    "fat": 1.5
+                  }
+                },
+                {
+                  "ingredientId": "crushed_tomatoes",
+                  "name": "Crushed tomatoes",
+                  "grams": 100,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.6,
+                    "carbs": 5.4,
+                    "fat": 0.3
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s-chicken-sweet-potato",
+              "name": "Chicken and sweet potato",
+              "foods": [
+                {
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 120,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 22.5,
+                    "carbs": 0,
+                    "fat": 2.6
+                  }
+                },
+                {
+                  "ingredientId": "sweet_potato",
+                  "name": "Sweet potato",
+                  "grams": 390,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.6,
+                    "carbs": 17.1,
+                    "fat": 0.1
+                  }
+                }
+              ]
+            }
+          ],
+          "basics": []
+        },
+        {
+          "index": 3,
+          "label": "Dinner",
+          "icon": "dinner",
+          "preWorkout": false,
+          "options": [
+            {
+              "id": "d-beef-tacos",
+              "name": "Lean beef tacos",
+              "foods": [
+                {
+                  "ingredientId": "beef_mince",
+                  "name": "Lean ground beef 5%, raw",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.4,
+                    "carbs": 0,
+                    "fat": 5
+                  }
+                },
+                {
+                  "ingredientId": "tortilla",
+                  "name": "Flour tortilla",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 8,
+                    "carbs": 46.9,
+                    "fat": 7.6
+                  }
+                },
+                {
+                  "ingredientId": "salsa",
+                  "name": "Tomato salsa",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.5,
+                    "carbs": 4.7,
+                    "fat": 0.2
+                  }
+                },
+                {
+                  "ingredientId": "salad",
+                  "name": "Lettuce, tomato, cucumber",
+                  "grams": 100,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.9,
+                    "carbs": 2.2,
+                    "fat": 0.2
+                  }
+                },
+                {
+                  "ingredientId": "avocado",
+                  "name": "Avocado",
+                  "grams": 40,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2,
+                    "carbs": 1.8,
+                    "fat": 14.7
+                  }
+                },
+                {
+                  "ingredientId": "greek_yogurt",
+                  "name": "Greek yogurt 0%",
+                  "grams": 40,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 10.2,
+                    "carbs": 3.6,
+                    "fat": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "id": "d-chicken-sweet-potato",
+              "name": "Chicken, sweet potato and broccoli",
+              "foods": [
+                {
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 200,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 22.5,
+                    "carbs": 0,
+                    "fat": 2.6
+                  }
+                },
+                {
+                  "ingredientId": "sweet_potato",
+                  "name": "Sweet potato",
+                  "grams": 320,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1.6,
+                    "carbs": 17.1,
+                    "fat": 0.1
+                  }
+                },
+                {
+                  "ingredientId": "broccoli",
+                  "name": "Broccoli",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2.8,
+                    "carbs": 4,
+                    "fat": 0.4
+                  }
+                },
+                {
+                  "ingredientId": "olive_oil",
+                  "name": "Olive oil",
+                  "grams": 12,
+                  "unit": "ml",
+                  "per100": {
+                    "protein": 0,
+                    "carbs": 0,
+                    "fat": 92
+                  }
+                }
+              ]
+            },
+            {
+              "id": "d-beef-broccoli",
+              "name": "Beef and broccoli with rice",
+              "foods": [
+                {
+                  "ingredientId": "beef_strips",
+                  "name": "Lean beef strips, raw",
+                  "grams": 190,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 23.6,
+                    "carbs": 0,
+                    "fat": 2.9
+                  }
+                },
+                {
+                  "ingredientId": "jasmine_rice",
+                  "name": "White rice, dry",
+                  "grams": 75,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
+                  }
+                },
+                {
+                  "ingredientId": "broccoli",
+                  "name": "Broccoli",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2.8,
+                    "carbs": 4,
+                    "fat": 0.4
+                  }
+                },
+                {
+                  "ingredientId": "olive_oil",
+                  "name": "Olive oil",
+                  "grams": 10,
+                  "unit": "ml",
+                  "per100": {
+                    "protein": 0,
+                    "carbs": 0,
+                    "fat": 92
+                  }
+                }
+              ]
+            }
+          ],
+          "more": [
+            {
+              "id": "d-turkey-rice",
+              "name": "Turkey and rice bowl",
+              "foods": [
+                {
+                  "ingredientId": "turkey_mince",
+                  "name": "Ground turkey 7%, raw",
+                  "grams": 210,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 18.7,
+                    "carbs": 0,
+                    "fat": 8.3
+                  }
+                },
+                {
+                  "ingredientId": "jasmine_rice",
+                  "name": "White rice, dry",
+                  "grams": 70,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
+                  }
+                },
+                {
+                  "ingredientId": "bell_pepper",
+                  "name": "Bell pepper",
+                  "grams": 100,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 1,
+                    "carbs": 3.9,
+                    "fat": 0.3
+                  }
+                },
+                {
+                  "ingredientId": "spinach",
+                  "name": "Spinach",
+                  "grams": 50,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2.9,
+                    "carbs": 1.4,
+                    "fat": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "id": "d-lean-burger",
+              "name": "Lean burger and potato wedges",
+              "foods": [
+                {
+                  "ingredientId": "beef_mince",
+                  "name": "Lean ground beef 5%, raw",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.4,
+                    "carbs": 0,
+                    "fat": 5
+                  }
+                },
+                {
+                  "ingredientId": "burger_bun",
+                  "name": "Wholegrain burger bun",
+                  "grams": 70,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 12.4,
+                    "carbs": 38.8,
+                    "fat": 4.4
+                  }
+                },
+                {
+                  "ingredientId": "salad",
+                  "name": "Lettuce, tomato, cucumber",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 0.9,
+                    "carbs": 2.2,
+                    "fat": 0.2
+                  }
+                },
+                {
+                  "ingredientId": "potatoes",
+                  "name": "Potatoes",
+                  "grams": 200,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2,
+                    "carbs": 15.4,
+                    "fat": 0.1
+                  }
+                },
+                {
+                  "ingredientId": "olive_oil",
+                  "name": "Olive oil",
+                  "grams": 6,
+                  "unit": "ml",
+                  "per100": {
+                    "protein": 0,
+                    "carbs": 0,
+                    "fat": 92
+                  }
+                }
+              ]
+            },
+            {
+              "id": "d-salmon-potatoes",
+              "name": "Salmon and potatoes",
+              "foods": [
+                {
+                  "ingredientId": "salmon",
+                  "name": "Salmon, raw",
+                  "grams": 160,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 20.4,
+                    "carbs": 0,
+                    "fat": 13.4
+                  }
+                },
+                {
+                  "ingredientId": "potatoes",
+                  "name": "Potatoes",
+                  "grams": 300,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2,
+                    "carbs": 15.4,
+                    "fat": 0.1
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
                   }
                 }
               ]
@@ -480,9 +1806,9 @@
                   "grams": 80,
                   "unit": "g",
                   "per100": {
-                    "protein": 14,
-                    "carbs": 64,
-                    "fat": 6
+                    "protein": 14.1,
+                    "carbs": 57.2,
+                    "fat": 6.1
                   }
                 },
                 {
@@ -491,9 +1817,9 @@
                   "grams": 150,
                   "unit": "g",
                   "per100": {
-                    "protein": 2,
-                    "carbs": 7,
-                    "fat": 0.3
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
                   }
                 },
                 {
@@ -515,24 +1841,24 @@
               "foods": [
                 {
                   "ingredientId": "chicken_breast",
-                  "name": "Chicken breast",
+                  "name": "Chicken breast, raw",
                   "grams": 170,
                   "unit": "g",
                   "per100": {
-                    "protein": 31,
+                    "protein": 22.5,
                     "carbs": 0,
-                    "fat": 3.6
+                    "fat": 2.6
                   }
                 },
                 {
                   "ingredientId": "jasmine_rice",
-                  "name": "Jasmine rice, dry",
+                  "name": "White rice, dry",
                   "grams": 80,
                   "unit": "g",
                   "per100": {
-                    "protein": 7,
-                    "carbs": 79,
-                    "fat": 0.6
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
                   }
                 },
                 {
@@ -541,9 +1867,9 @@
                   "grams": 200,
                   "unit": "g",
                   "per100": {
-                    "protein": 2,
-                    "carbs": 7,
-                    "fat": 0.3
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
                   }
                 },
                 {
@@ -555,6 +1881,186 @@
                     "protein": 0,
                     "carbs": 0,
                     "fat": 92
+                  }
+                }
+              ]
+            }
+          ],
+          "basics": [
+            {
+              "id": "d-chicken-rice",
+              "name": "Chicken and rice",
+              "foods": [
+                {
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 22.5,
+                    "carbs": 0,
+                    "fat": 2.6
+                  }
+                },
+                {
+                  "ingredientId": "jasmine_rice",
+                  "name": "White rice, dry",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                },
+                {
+                  "ingredientId": "olive_oil",
+                  "name": "Olive oil",
+                  "grams": 10,
+                  "unit": "ml",
+                  "per100": {
+                    "protein": 0,
+                    "carbs": 0,
+                    "fat": 92
+                  }
+                }
+              ]
+            },
+            {
+              "id": "d-beef-rice",
+              "name": "Beef and rice",
+              "foods": [
+                {
+                  "ingredientId": "beef_mince",
+                  "name": "Lean ground beef 5%, raw",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.4,
+                    "carbs": 0,
+                    "fat": 5
+                  }
+                },
+                {
+                  "ingredientId": "jasmine_rice",
+                  "name": "White rice, dry",
+                  "grams": 80,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 7.1,
+                    "carbs": 78.7,
+                    "fat": 0.7
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "id": "d-chicken-potatoes",
+              "name": "Chicken and potatoes",
+              "foods": [
+                {
+                  "ingredientId": "chicken_breast",
+                  "name": "Chicken breast, raw",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 22.5,
+                    "carbs": 0,
+                    "fat": 2.6
+                  }
+                },
+                {
+                  "ingredientId": "potatoes",
+                  "name": "Potatoes",
+                  "grams": 380,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2,
+                    "carbs": 15.4,
+                    "fat": 0.1
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
+                  }
+                },
+                {
+                  "ingredientId": "olive_oil",
+                  "name": "Olive oil",
+                  "grams": 10,
+                  "unit": "ml",
+                  "per100": {
+                    "protein": 0,
+                    "carbs": 0,
+                    "fat": 92
+                  }
+                }
+              ]
+            },
+            {
+              "id": "d-beef-potatoes",
+              "name": "Beef and potatoes",
+              "foods": [
+                {
+                  "ingredientId": "beef_mince",
+                  "name": "Lean ground beef 5%, raw",
+                  "grams": 180,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 21.4,
+                    "carbs": 0,
+                    "fat": 5
+                  }
+                },
+                {
+                  "ingredientId": "potatoes",
+                  "name": "Potatoes",
+                  "grams": 380,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 2,
+                    "carbs": 15.4,
+                    "fat": 0.1
+                  }
+                },
+                {
+                  "ingredientId": "mixed_veg",
+                  "name": "Mixed vegetables",
+                  "grams": 150,
+                  "unit": "g",
+                  "per100": {
+                    "protein": 3.3,
+                    "carbs": 9.5,
+                    "fat": 0.5
                   }
                 }
               ]
