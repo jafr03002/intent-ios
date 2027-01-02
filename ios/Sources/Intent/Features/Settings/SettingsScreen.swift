@@ -130,7 +130,7 @@ struct SettingsScreen: View {
     /// Required by the licence of the food values behind the Nutrition tab
     /// (api-server/src/lib/nutrition/ingredients.ts): name the source, link the licence, say it was changed.
     private var nutritionCredit: some View {
-        Text("Nutrition data from [Livsmedelsverket](https://www.livsmedelsverket.se/en/about-us/open-data/food-composition-data/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adapted.")
+        Text("Nutrition data from [USDA FoodData Central](https://fdc.nal.usda.gov) and [Livsmedelsverket](https://www.livsmedelsverket.se/en/about-us/open-data/food-composition-data/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adapted.")
             .font(.intent(13))
             .foregroundStyle(Color.intent.mutedForeground)
             .tint(Color.intent.foreground)

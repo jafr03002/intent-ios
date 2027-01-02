@@ -95,6 +95,8 @@ struct RootView: View {
         case .nutritionSending: NavigationStack { NutritionScreen(debug: .sending) }
         case .nutritionHeard: NavigationStack { NutritionScreen(debug: .heard) }
         case .nutritionCalendar: NavigationStack { NutritionScreen(debug: .calendar) }
+        case .nutritionBasics: NavigationStack { NutritionScreen(debug: .basics) }
+        case .nutritionMore: NavigationStack { NutritionScreen(debug: .more) }
         case .settingsColors: NavigationStack { SettingsScreen(debug: .colors) }
         case .settingsBottom: NavigationStack { SettingsScreen(debug: .bottom) }
         case .settingsDelete: NavigationStack { SettingsScreen(debug: .deleteConfirm) }

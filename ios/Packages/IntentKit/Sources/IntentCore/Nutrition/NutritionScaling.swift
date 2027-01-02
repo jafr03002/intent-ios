@@ -10,6 +10,10 @@ import Foundation
 /// - Protein first (Jan 2027): the protein left in the day is split like the calories.
 ///   Protein foods are sized to reach it and the rest of the meal fills the calories
 ///   left. Calories win when a meal can't reach both. Vegetables follow the meal's size.
+///   On a big day the protein foods may shrink and the rest grows past 150%, so protein
+///   stays near its target instead of growing with the calories.
+/// - The pre-workout meal keeps its high share of carbs: it only scales as a whole, and
+///   the other meals make up the protein.
 /// - It's per day: nothing carries over, every day starts at full size.
 /// - Resizing is a user setting. Off, every option stays at its planned share of the target.
 /// - With no calorie target, options keep their library portions.
@@ -18,6 +22,8 @@ public enum NutritionScaling {
     public static let maxFactor = 1.5
     /// How far rice, bread and the like may shrink to make room for protein.
     public static let minRestFactor = 0.4
+    /// How far they may grow, so a big day's extra calories don't all come from protein foods.
+    public static let maxRestFactor = 2.0
 
     public struct Food: Equatable, Sendable {
         public var grams: Double
@@ -31,8 +37,9 @@ public enum NutritionScaling {
         /// its calories, which leaves out pasta, nuts and feta.
         var isProteinFood: Bool { protein >= 10 && protein * 4 >= kcalPer100 * 0.3 }
 
-        /// Vegetables: too few calories to be worth cutting, and they keep a small meal filling.
-        var isLight: Bool { kcalPer100 < 40 }
+        /// Vegetables and berries: too few calories to be worth cutting, and they keep a small
+        /// meal filling. (0% yogurt and egg whites are as light, but they're protein foods.)
+        var isLight: Bool { !isProteinFood && kcalPer100 < 60 }
 
         /// Per-100 g macros, as the API sends them.
         public init(grams: Double, protein: Double, carbs: Double, fat: Double) {
@@ -115,12 +122,43 @@ public enum NutritionScaling {
         return max(0, target - eaten) * mealBases[index] / openTotal
     }
 
+    /// How much a meal of `base` kcal grows or shrinks to land on `budget` (1 without a target).
+    public static func factor(budget: Double?, base: Double) -> Double {
+        guard let budget, base > 0 else { return 1 }
+        return min(maxFactor, max(minFactor, budget / base))
+    }
+
+    /// The protein an unlogged meal's protein foods are sized to, or nil when the meal isn't
+    /// sized for protein: no target, or a pre-workout meal. `preWorkout` is what those meals
+    /// hold at their own size; the other meals share what that leaves of the target.
+    public static func proteinBudget(
+        index: Int,
+        target: Double?,
+        eaten: Double,
+        mealBases: [Double],
+        preWorkout: [Int: Double],
+        logged: Set<Int>,
+        resize: Bool
+    ) -> Double? {
+        guard let target, preWorkout[index] == nil else { return nil }
+        // A logged pre-workout meal is already in `eaten`, which a fixed day ignores.
+        let held = preWorkout.filter { !resize || !logged.contains($0.key) }.values.reduce(0, +)
+        return budget(
+            index: index,
+            target: target - held,
+            eaten: eaten,
+            mealBases: mealBases.enumerated().map { preWorkout[$0.offset] == nil ? $0.element : 0 },
+            logged: logged,
+            resize: resize
+        )
+    }
+
     /// The option's foods scaled to `budget` kcal (unchanged when budget is nil), with the
     /// protein foods sized towards `protein` grams. `factor` is the whole meal's.
     public static func scaled(_ foods: [Food], toKcal budget: Double?, protein: Double? = nil) -> (factor: Double, foods: [Food]) {
         let base = macros(of: foods).kcal
-        guard let budget, base > 0 else { return (1, foods) }
-        let factor = min(maxFactor, max(minFactor, budget / base))
+        guard budget != nil, base > 0 else { return (1, foods) }
+        let factor = Self.factor(budget: budget, base: base)
         let split = protein.flatMap { proteinSplit(foods, factor: factor, protein: $0) } ?? (protein: factor, rest: factor)
         return (factor, foods.map {
             var f = $0
@@ -142,15 +180,13 @@ public enum NutritionScaling {
         let kcal = factor * (p.kcal + r.kcal)
         let wanted = target - factor * light.protein
 
-        // Protein foods never shrink more than the meal does, and never below plan in a bigger one.
-        let least = min(1, factor)
-        var pf = min(maxFactor, max(least, (wanted * r.kcal - kcal * r.protein) / spread))
+        var pf = min(maxFactor, max(minFactor, (wanted * r.kcal - kcal * r.protein) / spread))
         var rf = (kcal - pf * p.kcal) / r.kcal
         // The rest hit a limit: the protein foods take the calories it can't.
-        let clamped = min(maxFactor, max(minRestFactor, rf))
+        let clamped = min(maxRestFactor, max(minRestFactor, rf))
         if clamped != rf {
             rf = clamped
-            pf = min(maxFactor, max(least, (kcal - rf * r.kcal) / p.kcal))
+            pf = min(maxFactor, max(minFactor, (kcal - rf * r.kcal) / p.kcal))
         }
         return (pf, rf)
     }
