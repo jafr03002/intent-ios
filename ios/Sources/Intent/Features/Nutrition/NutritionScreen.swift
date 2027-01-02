@@ -17,13 +17,15 @@ enum NutritionDebug: Equatable {
     case toast
     /// The error toast with the server's monthly AI-limit text (SEC-3), wrapped.
     case toastLimit
+    /// The dictation box listening (the ribbon), sending, and just logged (the check).
+    case listening, sending, heard
     /// The calendar sheet (a placeholder for other days).
     case calendar
 
     var pinnedScenario: String? {
         switch self {
         case .none: nil
-        case .open, .calendar: "default"
+        case .open, .calendar, .listening, .sending, .heard: "default"
         case .logged, .custom, .toast, .toastLimit: "nutrition-logged"
         }
     }
@@ -53,9 +55,12 @@ struct NutritionScreen: View {
     /// Nil outside the tab shell (standalone debug hosts): no tour then.
     @Environment(DashboardTourController.self) private var tour: DashboardTourController?
     /// Genie "speaking" into the dictation box during the tour's demo: the same
-    /// states a real dictation shows (Listening…, the stop button, the spinner).
+    /// states a real dictation shows (the ribbon, the stop button, the turning ring).
     @State private var demoListening = false
     @State private var demoSending = false
+    @State private var demoStart = Date()
+    /// The check on the button, for a moment after a dictation was logged.
+    @State private var justLogged = false
     @State private var demoSample: NutritionModel.Day?
     /// The option Genie is about to touch: its name row and chevron carry the tour's
     /// tap anchors (the meal's first option when nil).
@@ -178,6 +183,13 @@ struct NutritionScreen: View {
         case .toastLimit:
             model.currentMeal = 0
             model.toast = .init(text: "You've used this month's AI allowance. It frees up gradually over the next few days; your check-ins keep working.", opId: nil)
+        case .listening:
+            demoListening = true
+        case .sending:
+            note = "Had a kebab and fries instead"
+            demoSending = true
+        case .heard:
+            justLogged = true
         case .calendar:
             showCalendar = true
         }
@@ -613,9 +625,12 @@ struct NutritionScreen: View {
     private var dictationBox: some View {
         let hasText = !note.trimmingCharacters(in: .whitespaces).isEmpty
         let recording = speech.isRecording || demoListening
+        let sending = model.sending || demoSending
+        let phase: DictationShutter.Phase = sending ? .sending : recording ? .listening : hasText ? .arrow : justLogged ? .logged : .mic
+        let voice: VoiceSource = demoListening ? .sample(start: demoStart) : .microphone(speech.meter)
         return HStack(spacing: 8) {
             TextField("", text: $note,
-                      prompt: Text(recording ? "Listening…" : "Ate something different? Just tell me")
+                      prompt: Text("Ate something different? Just tell me")
                         .foregroundStyle(Color.intent.mutedForeground))
                 .font(.intent(15))
                 .foregroundStyle(Color.intent.foreground)
@@ -624,6 +639,19 @@ struct NutritionScreen: View {
                 .submitLabel(.send)
                 .onSubmit { send() }
                 .disabled(model.sending || model.day == nil)
+                // While listening the voice is the picture; the words are in the box
+                // again the moment it stops.
+                .opacity(recording ? 0 : 1)
+                .allowsHitTesting(!recording)
+                .accessibilityHidden(recording)
+                .overlay {
+                    if recording {
+                        DictationRibbon(source: voice)
+                            .frame(height: 40)
+                            .transition(.opacity)
+                    }
+                }
+                .animation(.easeOut(duration: 0.2), value: recording)
             // Inside the one-line pill a counter at rest would squeeze the placeholder,
             // so it shows while typing (focused or text in the box), not while listening.
             if (noteFocused || hasText) && !recording {
@@ -641,23 +669,8 @@ struct NutritionScreen: View {
                     Task { await speech.start(vocabulary: words) }
                 }
             } label: {
-                ZStack {
-                    Circle().fill(Color.intent.foreground)
-                    if model.sending || demoSending {
-                        ProgressView().tint(.black)
-                    } else {
-                        Image(systemName: recording ? "stop.fill" : (hasText ? "arrow.up" : "mic"))
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(Color.black)
-                    }
-                }
-                .frame(width: 40, height: 40)
-                .overlay {
-                    if recording {
-                        Circle().stroke(Color.intent.foreground.opacity(0.35), lineWidth: 6).scaleEffect(1.15)
-                    }
-                }
-                .touchTarget(visible: 40)
+                DictationShutter(phase: phase, source: voice)
+                    .touchTarget(visible: 40)
             }
             .buttonStyle(.plain)
             .disabled(model.sending || model.day == nil)
@@ -680,8 +693,17 @@ struct NutritionScreen: View {
             let meal = model.currentMeal, extras = Set(model.extras.map(\.id))
             if await model.dictate(text, client) {
                 note = ""
+                showLogged()
                 revealDictated(meal: meal, extrasBefore: extras)
             }
+        }
+    }
+
+    private func showLogged() {
+        justLogged = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.1))
+            justLogged = false
         }
     }
 }
@@ -735,7 +757,7 @@ private enum GeniePace {
     static let result: Duration = .milliseconds(1800)
     /// The finger lifting off after the change, before the next thing happens.
     static let release: Duration = .milliseconds(650)
-    /// "Listening…" before the first word arrives.
+    /// The ribbon alone, before the first word arrives.
     static let listen: Duration = .milliseconds(1000)
     /// Between dictated words (a calm speaking pace).
     static let word: Duration = .milliseconds(420)
@@ -1032,7 +1054,7 @@ extension NutritionScreen {
     }
 
     /// Genie dictates through the real box, the way the user would: taps the mic
-    /// (Listening…), the words arrive at a speaking pace, taps stop (the spinner), and
+    /// (the ribbon), speaks at a calm pace, taps stop (the words, the turning ring), and
     /// the note goes through the screen's own dictation path, which on the example day
     /// is answered in the sandbox and logged on the meal on screen. False if cancelled
     /// or nothing was logged.
@@ -1043,7 +1065,10 @@ extension NutritionScreen {
             demoListening = false
             demoSending = false
         }
-        guard await genieTap(.nutritionMic, driver, { demoListening = true }) else { return false }
+        guard await genieTap(.nutritionMic, driver, {
+            demoStart = Date()
+            demoListening = true
+        }) else { return false }
         guard await geniePause(GeniePace.listen) else { note = ""; return false }
         for word in sentence.split(separator: " ") {
             guard !Task.isCancelled else { note = ""; return false }
@@ -1062,6 +1087,7 @@ extension NutritionScreen {
         note = ""
         var logged = false
         withAnimation(.easeOut(duration: 0.3)) { logged = model.demoDictate(text, meal: model.currentMeal) }
+        if logged { showLogged() }
         return logged && !Task.isCancelled
     }
 
