@@ -62,9 +62,11 @@ public struct FixtureTransport: ClientTransport {
             return Self.json(status: 401, #"{"error":"Unauthorized"}"#)
         case .aiLimit where MockFault.aiOperations.contains(operationID):
             return Self.json(status: 429, #"{"error":"\#(MockFault.aiLimitMessage)"}"#)
+        case .writeError where request.method != .get:
+            return Self.json(status: 500, #"{"error":"Internal server error"}"#)
         case .slow:
             try await Task.sleep(for: .seconds(120))
-        case .aiLimit, nil:
+        case .aiLimit, .writeError, nil:
             break
         }
         var answer = try fixture(operationID: operationID)

@@ -13,6 +13,8 @@ public enum MockFault: String, CaseIterable, Sendable {
     case expired
     /// Reads work; everything that costs AI answers 429.
     case aiLimit = "ai-limit"
+    /// Reads work; every write answers 500.
+    case writeError = "write-error"
     /// Nothing answers: whatever the app shows while it waits.
     case slow
 
