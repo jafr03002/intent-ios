@@ -49,6 +49,9 @@ final class NutritionModel {
     var currentMeal = 0
     var bandOpen = false
     var expanded: Set<String> = []
+    /// Meals with "View more alternatives" / the Basics card opened.
+    var moreOpen: Set<Int> = []
+    var basicsOpen: Set<Int> = []
     var toast: Toast?
     /// "Resize remaining meals" (on by default). A device setting for now.
     var resize: Bool {
@@ -68,6 +71,9 @@ final class NutritionModel {
     var meals: [Meal] { day?.meals ?? [] }
     var targets: IntentSchemas.NutritionMacros? { day?.targets }
     var totals: IntentSchemas.NutritionMacros? { day?.totals }
+
+    func more(_ meal: Meal) -> [Option] { meal.more ?? [] }
+    func basics(_ meal: Meal) -> [Option] { meal.basics ?? [] }
 
     func entries(meal index: Int) -> [Entry] {
         (day?.entries ?? []).filter { $0.mealIndex == index }
@@ -117,13 +123,19 @@ final class NutritionModel {
         )
     }
 
-    /// The protein an unlogged meal's protein foods are sized to (nil without a target).
+    /// The protein an unlogged meal's protein foods are sized to (nil without a target, and
+    /// for the pre-workout meal: its carbs never make room for protein).
     private func proteinBudget(meal index: Int) -> Double? {
-        NutritionScaling.budget(
+        var preWorkout: [Int: Double] = [:]
+        for i in meals.indices where meals[i].preWorkout == true {
+            preWorkout[i] = proteinBases[i] * NutritionScaling.factor(budget: budget(meal: i), base: mealBases[i])
+        }
+        return NutritionScaling.proteinBudget(
             index: index,
             target: targets?.protein,
             eaten: totals?.protein ?? 0,
             mealBases: proteinBases,
+            preWorkout: preWorkout,
             logged: loggedSet,
             resize: resize
         )
@@ -164,6 +176,8 @@ final class NutritionModel {
         date = today
         day = nil
         expanded = []
+        moreOpen = []
+        basicsOpen = []
         toast = nil
         placedOnFirstMeal = false
         await load(client)
@@ -299,10 +313,6 @@ final class NutritionModel {
     private var demoSeq = 0
     private var demoEntrySeq = 0
 
-    /// Swaps in the example day: breakfast, lunch and dinner, nothing logged. Takes
-    /// the sample plan's meals, else (no sample) the real day's own meals with nothing
-    /// logged, so the demo can always run. False if there are no meals at all.
-    @discardableResult
     /// The meals the example day shows: breakfast, lunch and dinner (else the first three).
     static func demoMeals(from source: [Meal]) -> [Meal] {
         let keep: [Meal.IconPayload] = [.breakfast, .lunch, .dinner]
@@ -320,11 +330,20 @@ final class NutritionModel {
         if let first = meals.first?.options.first { names.firstOption = first.name }
         if meals.count > 1, let second = meals[1].options.first {
             names.secondOption = second.name
-            if let food = second.foods.first { names.secondFood = food.name }
+            if let food = second.foods.first { names.secondFood = Self.spoken(food) }
         }
         return names
     }
 
+    /// "Chicken breast, raw" as Genie says it: "chicken breast".
+    private static func spoken(_ food: IntentSchemas.NutritionLibraryFood) -> String {
+        food.name.components(separatedBy: ",")[0]
+    }
+
+    /// Swaps in the example day: breakfast, lunch and dinner, nothing logged. Takes
+    /// the sample plan's meals, else (no sample) the real day's own meals with nothing
+    /// logged, so the demo can always run. False if there are no meals at all.
+    @discardableResult
     func beginDemo(sample: Day?) -> Bool {
         guard !demoActive else { return true }
         let source: [Meal]
@@ -335,7 +354,12 @@ final class NutritionModel {
         }
         var demoMeals = Self.demoMeals(from: source)
         guard !demoMeals.isEmpty else { return false }
-        for i in demoMeals.indices { demoMeals[i].index = i }
+        for i in demoMeals.indices {
+            demoMeals[i].index = i
+            // Genie only needs the three: nothing extra between them and the dictation box.
+            demoMeals[i].more = nil
+            demoMeals[i].basics = nil
+        }
 
         realDay = day
         realMeal = currentMeal
@@ -385,7 +409,7 @@ final class NutritionModel {
     }
 
     /// Clears a meal of the example day (the option tapped again, or a dictated meal's
-    /// "Back to the 3 options").
+    /// "Back to the options").
     func demoClear(meal index: Int) {
         guard demoActive, var current = day else { return }
         current.entries.removeAll { $0.mealIndex == index }
@@ -428,10 +452,11 @@ final class NutritionModel {
         let opId = nextDemoOp()
         var entries = [pickEntry(meal: index, option: option, opId: opId, estimated: true)]
         let main = shownFoods(meal: index, option: option).first
+        let name = (option.foods.first.map(Self.spoken) ?? "").lowercased()
         if let main {
             let half = main.macros
             entries.append(Entry(
-                id: nextEntryID(), mealIndex: index, kind: .adjustment, label: "Half the \(main.name.lowercased())",
+                id: nextEntryID(), mealIndex: index, kind: .adjustment, label: "Half the \(name)",
                 foods: [], kcal: -half.kcal / 2, protein: -half.protein / 2, carbs: -half.carbs / 2, fat: -half.fat / 2,
                 estimated: true, opId: opId, createdAt: ""))
         }
@@ -440,7 +465,7 @@ final class NutritionModel {
                 id: nextEntryID(), mealIndex: index, kind: .adjustment, label: "Coke, 330 ml",
                 foods: [], kcal: 139, protein: 0, carbs: 35, fat: 0, estimated: true, opId: opId, createdAt: ""))
         }
-        let half = main.map { "half the \($0.name.lowercased())" } ?? "a smaller portion"
+        let half = main.map { _ in "half the \(name)" } ?? "a smaller portion"
         addDemo(entries, replacingMeal: index,
                 toast: "\(meals[index].label) updated: \(half)\(addsCoke ? ", plus a Coke" : "")", opId: opId)
     }

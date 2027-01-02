@@ -161,7 +161,7 @@ final class SmokeTests: XCTestCase {
 
     // MARK: Nutrition cards
 
-    private static let breakfast = [("Oats and berries", "Peanut butter"), ("Eggs on toast", "Avocado"), ("Yogurt bowl", "Honey")]
+    private static let breakfast = [("Oats and berries", "Peanut butter"), ("Protein pancakes", "Honey"), ("Egg white scramble", "Avocado")]
 
     private func option(_ name: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS 'foods' AND NOT label CONTAINS 'logged'", name)).firstMatch
@@ -207,7 +207,7 @@ final class SmokeTests: XCTestCase {
     /// Opening a card brings all of it into view, whichever card was open before.
     func testNutritionCardOpensInView() {
         launch("nutrition")
-        XCTAssertTrue(option("Yogurt bowl").waitForExistence(timeout: 20))
+        XCTAssertTrue(option("Egg white scramble").waitForExistence(timeout: 20))
         // The macros open too: the least room there is.
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Calories today'")).firstMatch.tap()
         sleep(1)
@@ -221,18 +221,18 @@ final class SmokeTests: XCTestCase {
             checkInView(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", lastFood)).firstMatch,
                         "\(step) \(name), last food")
         }
-        toggle("Yogurt bowl").tap()
+        toggle("Egg white scramble").tap()
         sleep(2)
         shoot("nutrition-closed")
         XCTAssertEqual(toggles("Hide").count, 0, "the card didn't close")
-        checkInView(option("Yogurt bowl"), "closed card")
+        checkInView(option("Egg white scramble"), "closed card")
     }
 
     /// Logging, unlogging and paging leave no other card open behind them.
     func testNutritionSelecting() {
         launch("nutrition")
-        XCTAssertTrue(option("Yogurt bowl").waitForExistence(timeout: 20))
-        toggleByHand("Eggs on toast")
+        XCTAssertTrue(option("Egg white scramble").waitForExistence(timeout: 20))
+        toggleByHand("Protein pancakes")
         sleep(2)
         XCTAssertEqual(toggles("Hide").count, 1, "the card didn't open")
         option("Oats and berries").tap()
@@ -247,13 +247,13 @@ final class SmokeTests: XCTestCase {
         shoot("nutrition-unlogged")
 
         launch("nutrition") // the fixture's answer to a log has lunch eaten too
-        XCTAssertTrue(option("Yogurt bowl").waitForExistence(timeout: 20))
-        toggleByHand("Yogurt bowl")
+        XCTAssertTrue(option("Egg white scramble").waitForExistence(timeout: 20))
+        toggleByHand("Egg white scramble")
         sleep(2)
         XCTAssertEqual(toggles("Hide").count, 1, "the card didn't open")
         if !app.buttons["Next meal"].firstMatch.isHittable { app.swipeDown(velocity: .slow) }
         tap("Next meal")
-        XCTAssertTrue(option("Chicken and rice").waitForExistence(timeout: 5))
+        XCTAssertTrue(option("Chicken burrito bowl").waitForExistence(timeout: 5))
         sleep(1)
         shoot("nutrition-next-meal")
         checkInView(app.buttons["Previous meal"].firstMatch, "pager after turning")
@@ -263,15 +263,46 @@ final class SmokeTests: XCTestCase {
         shoot("nutrition-back")
     }
 
+    /// The Basics card and "View more alternatives" open in view, and so do the meals in them.
+    func testNutritionBasicsAndMore() {
+        launch("nutrition")
+        XCTAssertTrue(option("Egg white scramble").waitForExistence(timeout: 20))
+        tap("Next meal")
+        XCTAssertTrue(option("Chicken burrito bowl").waitForExistence(timeout: 5))
+        sleep(1)
+        let basics = app.buttons["Basics"].firstMatch
+        for _ in 0..<6 where basics.frame.maxY > readable.upperBound { app.swipeUp(velocity: .slow) }
+        basics.tap()
+        sleep(2)
+        shoot("nutrition-basics-open")
+        checkInView(basics, "Basics")
+        checkInView(option("Chicken and rice"), "first of Basics")
+
+        toggleByHand("Beef and potatoes")
+        sleep(2)
+        shoot("nutrition-basics-foods")
+        XCTAssertEqual(toggles("Hide").count, 1, "the meal in Basics didn't open")
+        checkInView(option("Beef and potatoes"), "meal in Basics, name")
+        checkInView(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Mixed vegetables'")).firstMatch,
+                    "meal in Basics, last food")
+
+        let more = app.buttons["View more alternatives"].firstMatch
+        for _ in 0..<6 where more.frame.maxY > readable.upperBound { app.swipeUp(velocity: .slow) }
+        more.tap()
+        sleep(2)
+        shoot("nutrition-more-open")
+        checkInView(option("Tuna pasta"), "first of the alternatives")
+    }
+
     /// A log the server turns down goes back to how it was, and says so.
     func testNutritionFailedLog() {
         launch("nutrition", scenario: "write-error")
-        XCTAssertTrue(option("Eggs on toast").waitForExistence(timeout: 20))
-        bringUp("Eggs on toast", line: #line)
-        option("Eggs on toast").tap()
+        XCTAssertTrue(option("Protein pancakes").waitForExistence(timeout: 20))
+        bringUp("Protein pancakes", line: #line)
+        option("Protein pancakes").tap()
         sleep(2)
         shoot("nutrition-log-failed")
-        XCTAssertFalse(option("Eggs on toast").isSelected, "a failed log still looks logged")
+        XCTAssertFalse(option("Protein pancakes").isSelected, "a failed log still looks logged")
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Couldn't log that")).firstMatch.exists, "no message")
     }
 }
